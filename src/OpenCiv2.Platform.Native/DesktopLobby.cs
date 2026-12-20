@@ -63,6 +63,8 @@ public sealed class DesktopLobby : IDisposable
 
     public int Port => network.Port;
     public int PlayerCount => lobby.Count;
+    public MessageInbox Inbox => inbox;
+    public NetworkLobby Lobby => lobby;
     public GameAdvertisement? Answer => lobby.Answer;
     public string? Error => error;
 

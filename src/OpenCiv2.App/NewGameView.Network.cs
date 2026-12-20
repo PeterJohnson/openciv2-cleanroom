@@ -1,10 +1,17 @@
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Threading;
+using OpenCiv2.Session;
 
 namespace OpenCiv2.App;
 
-public delegate (Func<uint, string?> Pump, IDisposable Owner) OpenDesktopLobby(
+public interface INetworkSetup : IDisposable
+{
+    NetworkStart Setup { get; }
+    string? Pump(uint now);
+}
+
+public delegate INetworkSetup OpenDesktopLobby(
     string address, string player, string game, string? host, uint now);
 
 public sealed partial class SeamApp
@@ -30,7 +37,7 @@ internal sealed partial class NewGameView
     private void NetworkPage()
     {
         CloseLobby();
-        Reset("TCP/IP Multiplayer", "Test a connection and player registration. Game start is still in development.");
+        Reset("TCP/IP Multiplayer", "Host or join a new game over IPv4. Use 127.0.0.1 for two windows on this computer.");
         TextBox Input(string id, string label, string value)
         {
             var field = new TextBox { Text = value, MaxLength = 31 };
@@ -41,6 +48,7 @@ internal sealed partial class NewGameView
             return field;
         }
         var name = Input("player-name", "Player name", "Player");
+        name.MaxLength = 23;
         var address = Input("local-address", "Your IPv4 address", "127.0.0.1");
         var game = Input("game-name", "Game name for hosting", "OpenCiv2");
         var target = Input("host-address", "Host IPv4 address for joining", "127.0.0.1");
@@ -54,20 +62,40 @@ internal sealed partial class NewGameView
         {
             string player = name.Text?.Trim() ?? "";
             string title = game.Text?.Trim() ?? "";
-            if (player.Length == 0 || (host && title.Length == 0) || player.Any(c => c > 255) || title.Any(c => c > 255))
+            if (player.Length is 0 or > 23 || (host && title.Length == 0) || player.Any(c => c > 255) || title.Any(c => c > 255))
             {
-                status.Text = "Enter a player name and a game name for hosting using classic characters.";
+                status.Text = "Enter a player name up to 23 characters and a game name for hosting.";
                 return;
             }
             try
             {
                 var connection = SeamApp.OpenLobby!(address.Text?.Trim() ?? "", player, title,
                     host ? null : target.Text?.Trim() ?? "", unchecked((uint)Environment.TickCount));
-                lobbyOwner = connection.Owner;
+                lobbyOwner = connection;
                 body.Children.Remove(status);
                 Reset(host ? title : "Joining game", "TCP/IP · Internet");
                 status.Text = "Opening connection…";
                 body.Children.Add(status);
+                var setup = connection.Setup;
+                if (host)
+                {
+                    Button("network-start", "Choose civilizations", setup.Start);
+                    controls["network-start"].IsEnabled = false;
+                }
+                var selection = new ListBox { Height = 195 };
+                controls.Add("network-tribes", selection);
+                AutomationProperties.SetAutomationId(selection, "setup.network-tribes");
+                body.Children.Add(selection);
+                selection.IsVisible = false;
+                (int Leader, string Name)[] choices = [];
+                Button("network-confirm", "Confirm civilization", () =>
+                {
+                    if (selection.SelectedIndex is int index && index >= 0 && index < choices.Length)
+                    {
+                        setup.Choose(choices[index].Leader, player);
+                    }
+                });
+                controls["network-confirm"].IsVisible = false;
                 Button("back", "Leave lobby", NetworkPage);
                 var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
                 lobbyTimer = timer;
@@ -81,7 +109,25 @@ internal sealed partial class NewGameView
                     {
                         if (connection.Pump(unchecked((uint)Environment.TickCount)) is { } text)
                         {
-                            status.Text = text;
+                            status.Text = message.Text = text;
+                            if (host)
+                            {
+                                controls["network-start"].IsVisible = setup.Phase == 0;
+                                controls["network-start"].IsEnabled = setup.CanStart;
+                            }
+                            selection.IsVisible = controls["network-confirm"].IsVisible = setup.Choosing;
+                            if (setup.Choosing)
+                            {
+                                var available = setup.Choices().ToArray();
+                                if (!choices.SequenceEqual(available))
+                                {
+                                    int old = selection.SelectedIndex;
+                                    int previous = old >= 0 && old < choices.Length ? choices[old].Leader : -1;
+                                    choices = available;
+                                    selection.ItemsSource = choices.Select(c => c.Name).ToArray();
+                                    selection.SelectedIndex = Math.Max(0, Array.FindIndex(choices, c => c.Leader == previous));
+                                }
+                            }
                         }
                     }
                     catch (Exception e) when (e is IOException or System.ComponentModel.Win32Exception or ArgumentException)

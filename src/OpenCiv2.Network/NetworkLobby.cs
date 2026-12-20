@@ -95,6 +95,18 @@ public sealed class NetworkLobby
         }
     }
 
+    public bool Assign(ushort sender, int civilization)
+    {
+        int index = Array.FindIndex(players, p => p.Connection == sender);
+        if (index < 0)
+        {
+            return false;
+        }
+        mappings[civilization] = index;
+        players[index] = players[index] with { Civilization = civilization, Active = 1, Host = (byte)(sender == 0 ? 1 : 0) };
+        return true;
+    }
+
     public bool PublishList()
     {
         var packet = new byte[640];

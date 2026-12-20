@@ -66,6 +66,10 @@ public sealed class GameState
     public CivilizationNames[] Names { get; } = Enumerable.Range(0, EntityLimits.Civilizations).Select(_ => new CivilizationNames()).ToArray();
     public sbyte[] PendingLeaderOverrides { get; } = Enumerable.Repeat((sbyte)-1, EntityLimits.Civilizations).ToArray();
     public MultiplayerState Multiplayer = new();
+    /// <summary>Scoped N02 host synchronization during W03 revelation. No callback is persisted.</summary>
+    public Action? HostTileSynchronization { get; set; }
+    public bool CanInitializeWorld => Globals.Multiplayer is GameMode.SinglePlayer or GameMode.Hotseat ||
+        (Globals.Multiplayer == GameMode.Tcp && Multiplayer.NetworkHost && HostTileSynchronization != null);
     public EventState Events { get; } = new();
     public ScenarioVariables ScenarioVariables { get; } = new();
     public PowerHistoryArray<CivilizationArray<byte>> PowerHistory;

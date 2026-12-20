@@ -137,7 +137,7 @@ public static class StartingSites
     public static void Compensate(GameState world, ProcessContext process, UnitCreation creation,
         GameplayRandom random, string call)
     {
-        if (world.Globals.Turn != 0 || world.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat)
+        if (world.Globals.Turn != 0 || !world.CanInitializeWorld
             || world.Entities.Cities.Scanned.ToArray().Any(city => city.Token.Occupied))
         {
             throw new InvalidOperationException("Local start balancing requires turn zero before city creation");

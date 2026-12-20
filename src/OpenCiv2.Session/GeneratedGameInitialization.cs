@@ -25,21 +25,22 @@ public sealed class GeneratedGameInitialization : IDisposable
     public bool Cancelled { get; private set; }
     public int CurrentCivilization => nextCivilization;
 
-    public GeneratedGameInitialization(SessionRuntime runtime, StartingPositions hints, GameplayRandom random, string call)
+    public GeneratedGameInitialization(SessionRuntime runtime, StartingPositions hints, GameplayRandom random, string call, Action? synchronize = null)
     {
         ArgumentNullException.ThrowIfNull(runtime);
         ArgumentNullException.ThrowIfNull(random);
         ArgumentException.ThrowIfNullOrEmpty(call);
-        if (runtime.World.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat) || !runtime.World.Map.Allocated)
+        bool tcpHost = runtime.World.Globals.Multiplayer == GameMode.Tcp && runtime.World.Multiplayer.NetworkHost && synchronize != null;
+        if ((!tcpHost && runtime.World.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat)) || !runtime.World.Map.Allocated)
         {
-            throw new InvalidOperationException("Generated starting setup requires a local generated or imported map");
+            throw new InvalidOperationException("Generated starting setup requires a local or TCP host map and its synchronization service");
         }
         this.runtime = runtime;
         this.hints = hints;
         this.random = random;
         this.call = call;
-        var effects = new StartingEffects(runtime);
-        var stacks = new StackOperations(runtime.World, new(50_000_000, 64));
+        var effects = new StartingEffects(runtime, synchronize: synchronize);
+        var stacks = new StackOperations(runtime.World, new(50_000_000, 64), synchronization: synchronize);
         effects.Revelation = new(runtime.World, runtime.Process.Rules.Definitions, stacks, effects);
         services = new(new(runtime.World, runtime.Process, stacks, effects),
             new(runtime.World, runtime.Process.Rules.Definitions, new(50_000_000, 64), effects),
@@ -112,7 +113,7 @@ public sealed class GeneratedGameInitialization : IDisposable
         Release();
     }
 
-    internal sealed class StartingEffects(SessionRuntime runtime, Action<UnitCreationNotice>? capacityNotice = null)
+    internal sealed class StartingEffects(SessionRuntime runtime, Action<UnitCreationNotice>? capacityNotice = null, Action? synchronize = null)
         : IUnitCreationEffects, IUnitDeletionEffects, IUnitRevelationEffects
     {
         public UnitRevelation Revelation { private get; set; } = null!;
@@ -153,8 +154,8 @@ public sealed class GeneratedGameInitialization : IDisposable
             }
         }
 
-        public void SynchronizeCreation() => throw new InvalidOperationException("Starting setup is local");
+        public void SynchronizeCreation() => (synchronize ?? throw new InvalidOperationException("Starting setup is local"))();
 
-        public void SynchronizeDeletion(MapPoint position, CitySlot? home) => throw new InvalidOperationException("Starting setup is local");
+        public void SynchronizeDeletion(MapPoint position, CitySlot? home) => (synchronize ?? throw new InvalidOperationException("Starting setup is local"))();
     }
 }

@@ -22,7 +22,8 @@ public static class MapKnowledge
 
     internal static void RequireLocal(GameState world)
     {
-        if (world.Globals.Multiplayer >= GameMode.Tcp)
+        if (world.Globals.Multiplayer >= GameMode.Tcp &&
+            !(world.Globals.Multiplayer == GameMode.Tcp && world.Multiplayer.NetworkHost && world.HostTileSynchronization != null))
         {
             throw new InvalidOperationException("Network revelation requires the owning tile synchronization service");
         }

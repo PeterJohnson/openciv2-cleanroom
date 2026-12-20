@@ -1,0 +1,291 @@
+using System.Buffers.Binary;
+using OpenCiv2.Base.Randomness;
+using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Core.Rules;
+using OpenCiv2.Core.State;
+using OpenCiv2.Formats;
+using OpenCiv2.Network;
+
+namespace OpenCiv2.Session;
+
+/// <summary>N01 §§6–8. Fresh Internet game with the installed rules and ordinary names.</summary>
+public sealed class NetworkStart : IDisposable
+{
+    private readonly MessageInbox inbox;
+    private readonly NetworkLobby lobby;
+    private readonly bool host;
+    private readonly byte[] events = new byte[50000];
+    private readonly GameplayRandom random;
+    private readonly SessionRuntime runtime;
+    private readonly RuleInstaller installer;
+    private NetworkWorldImage image;
+    private GeneratedGameInitialization? initialization;
+    private int selected = -1;
+    private int localCivilization;
+    private string ruler = "";
+    private bool waiting, choosing, mapReceived, fullReceived;
+    public int Phase { get; private set; }
+    public bool Ready { get; private set; }
+    public bool Choosing => choosing && !waiting;
+    public bool CanStart => host && Phase == 0 && lobby.Count >= 2;
+    public int LocalCivilization => localCivilization;
+    public NetworkWorldImage Image => image;
+
+    public NetworkStart(SessionRuntime runtime, MessageInbox inbox, NetworkLobby lobby, bool host,
+        GameplayRandom random, LoadedContent content)
+    {
+        this.runtime = runtime;
+        this.inbox = inbox;
+        this.lobby = lobby;
+        this.host = host;
+        this.random = random;
+        runtime.PrepareNewGame();
+        var world = runtime.World;
+        world.Globals.Multiplayer = GameMode.Tcp;
+        world.Multiplayer.NetworkHost = host;
+        world.Globals.Difficulty = Difficulty.Chieftain;
+        world.Multiplayer.Saved.OpenGame = true;
+        world.WorldSetup.Width = 80;
+        world.WorldSetup.Height = 50;
+        for (int i = 0; i < 5; i++)
+        {
+            world.WorldSetup.Parameters[i] = 1;
+        }
+        content.Labels?.Install(runtime.Process.Rules.Labels);
+        installer = new RuleInstaller(content.Rules, runtime.Process.Rules);
+        installer.Load(true);
+        RuleCompatibility.InstallUnitFlags(runtime.Process.Rules.Definitions, content.Rules);
+        image = new(new(80, 50), host);
+        inbox.Dispatch += Dispatch;
+    }
+
+    public IEnumerable<(int Leader, string Name)> Choices()
+    {
+        var leaders = runtime.Process.Rules.Leaders;
+        for (int i = 0; i < leaders.Length; i++)
+        {
+            int color = leaders[i].Color;
+            if (color is >= 1 and <= 7 && (lobby.Claimed & (1 << color)) == 0)
+            {
+                yield return (i, leaders[i].Plural.Text);
+            }
+        }
+    }
+
+    private void Send(uint kind, int a, int b = 0) =>
+        inbox.Send(255, Messages.EncodeArguments(kind, [a, b, 0, 0, 0, 0], [], 0));
+
+    public void Start()
+    {
+        if (!CanStart)
+        {
+            throw new InvalidOperationException("Waiting for another player.");
+        }
+        lobby.PublishList();
+        Phase = 1;
+        Send(40, 1);
+        inbox.ResetCounts();
+        byte[] path = new byte[540];
+        Messages.InitializeHeader(path, 6, 540);
+        inbox.Send(255, path);
+        image.CaptureJoin(runtime, events);
+        inbox.Send(255, image.Packet(ImageKind.Join));
+        choosing = true;
+    }
+
+    public void Choose(int leader, string name)
+    {
+        if (!Choosing || !Choices().Any(c => c.Leader == leader))
+        {
+            return;
+        }
+        if (name.Length is < 1 or > 23 || name.Any(c => c is '\0' or > '\xff'))
+        {
+            throw new ArgumentException("Choose a ruler name of 1 to 23 classic characters.");
+        }
+        ruler = name;
+        selected = leader;
+        waiting = true;
+        inbox.ResetCounts();
+        lobby.RequestNation(runtime.Process.Rules.Leaders[leader].Color, leader);
+    }
+
+    private void CompleteChoice()
+    {
+        if (inbox.Received(39) != 0)
+        {
+            waiting = false;
+            return;
+        }
+        if (inbox.Received(38) == 0)
+        {
+            return;
+        }
+        var leader = runtime.Process.Rules.Leaders[selected];
+        var info = new NetworkPlayerInfo(leader.Color, selected, 0, ruler, leader.CityStyle);
+        var world = runtime.World;
+        localCivilization = leader.Color;
+        world.Globals.PlayerCiv = (sbyte)localCivilization;
+        world.Multiplayer.LocalHuman = localCivilization;
+        Apply(info);
+        if (host)
+        {
+            lobby.Assign(0, localCivilization);
+        }
+        else
+        {
+            inbox.Send(0, info.Packet());
+            inbox.ResetCounts();
+        }
+        choosing = waiting = false;
+    }
+
+    private void Apply(NetworkPlayerInfo info)
+    {
+        int civ = info.Civilization;
+        var world = runtime.World;
+        world.Globals.HumanPlayers = world.Globals.HumanPlayers.With(civ);
+        world.Civilizations[civ].Tribe = (short)info.Leader;
+        world.Civilizations[civ].LeaderPortrait = (byte)(info.Leader + info.Gender * 21);
+        var leader = runtime.Process.Rules.Leaders[info.Leader];
+        leader.Female = info.Gender != 0;
+        leader.LeaderName = leader.Names[info.Gender] with { Custom = true };
+        world.Names[civ].Leader = info.Name;
+        world.Names[civ].CityStyle = (short)info.Style;
+    }
+
+    private void Dispatch(ushort sender, Message message)
+    {
+        if (host)
+        {
+            if (message.Header.Kind == 46 && Phase == 1)
+            {
+                var info = NetworkPlayerInfo.Decode(message);
+                Apply(info);
+                if (!lobby.Assign(sender, info.Civilization))
+                {
+                    runtime.World.Globals.HumanPlayers = runtime.World.Globals.HumanPlayers.With(info.Civilization, false);
+                    lobby.RequestNation(info.Civilization, info.Leader, true);
+                    inbox.Header(sender, 12);
+                    return;
+                }
+                inbox.Increment(48);
+            }
+            return;
+        }
+        if (sender != 0)
+        {
+            return;
+        }
+        switch (message.Header.Kind)
+        {
+            case 40:
+                Phase = BinaryPrimitives.ReadInt32LittleEndian(message.Body.ToArray());
+                break;
+            case 9:
+            case 7:
+            case 8:
+                var arguments = Messages.DecodeArguments(Messages.Encode(message));
+                var applied = image.ReceiveShared(arguments, (uint)inbox.Received(7), runtime);
+                if (applied.Stop != ImageApplyStop.Complete)
+                {
+                    throw new InvalidDataException("Incomplete world image.");
+                }
+                if (message.Header.Kind == 9)
+                {
+                    choosing = true;
+                }
+                if (message.Header.Kind == 7)
+                {
+                    fullReceived = true;
+                }
+                break;
+            case 10:
+                image = image.ReceiveMap(Messages.DecodeArguments(Messages.Encode(message)), runtime);
+                mapReceived = true;
+                break;
+            case 22 when mapReceived && fullReceived && localCivilization > 0:
+                runtime.World.Globals.PlayerCiv = (sbyte)localCivilization;
+                runtime.World.Multiplayer.LocalHuman = localCivilization;
+                inbox.ResetCounts();
+                inbox.SetupComplete = true;
+                break;
+            case 156 when inbox.SetupComplete:
+                Ready = true;
+                break;
+        }
+    }
+
+    public void Poll(uint now)
+    {
+        if (waiting)
+        {
+            CompleteChoice();
+        }
+        if (!host || Ready)
+        {
+            return;
+        }
+        if (Phase == 1 && localCivilization != 0 &&
+            !lobby.Players.Skip(1).Any(p => p.Active == 1 && p.Civilization == -1))
+        {
+            Phase = 2;
+            Send(40, Phase);
+            lobby.PublishList();
+            var world = runtime.World;
+            world.Multiplayer.PlayerCount = lobby.Count;
+            world.Globals.NumEnemies = (byte)(lobby.Count - 1);
+            world.Globals.CivsAlive = world.Globals.HumanPlayers.With(0);
+            installer.Advances(true);
+            installer.Units(true);
+            installer.Improvements(true);
+            var hints = new StartingPositions();
+            WorldGeneration.Generate(runtime, ref hints, random, "network/map", new(now));
+            image = new(world.Map.Geometry, true);
+            initialization = new(runtime, hints, random, "network/start", SynchronizeSetup);
+        }
+        if (initialization == null)
+        {
+            return;
+        }
+        runtime.World.HostTileSynchronization = SynchronizeSetup;
+        bool completed;
+        try
+        {
+            completed = initialization.Poll(256);
+        }
+        finally
+        {
+            runtime.World.HostTileSynchronization = null;
+        }
+        if (completed)
+        {
+            initialization.Dispose();
+            initialization = null;
+            image.Capture(runtime, events);
+            inbox.Send(255, image.Packet(ImageKind.MapHeader));
+            inbox.Send(255, image.Packet(ImageKind.Full));
+            Send(37, 0, 0);
+            inbox.Header(255, 22);
+            inbox.ResetCounts();
+            Phase = 3;
+            Send(40, Phase);
+            inbox.SetupComplete = true;
+            inbox.Header(255, 156);
+            Ready = true;
+        }
+    }
+
+    private void SynchronizeSetup()
+    {
+        image.Capture(runtime, events);
+        image.Changes.Send(lobby.Count, false, false, 2, 0, () => 0, bytes => inbox.Send(255, bytes), _ => { });
+    }
+
+    public void Dispose()
+    {
+        inbox.Dispatch -= Dispatch;
+        initialization?.Dispose();
+    }
+}

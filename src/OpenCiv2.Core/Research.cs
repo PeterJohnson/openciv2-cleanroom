@@ -17,16 +17,16 @@ public static class Research
     public static int CompleteStarting(
         GameState world, RuleState rules, int civilization, GameplayRandom random, string call)
     {
-        if (world.Globals.Turn != 0 || world.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
+        if (world.Globals.Turn != 0 || !world.CanInitializeWorld)
         {
-            throw new InvalidOperationException("Starting research requires local turn zero before city creation.");
+            throw new InvalidOperationException("Starting research requires authorized turn zero before city creation.");
         }
 
         foreach (ref readonly var city in world.Entities.Cities.Scanned)
         {
             if (city.Token.Occupied && city.Owner.Value == civilization)
             {
-                throw new InvalidOperationException("Starting research requires local turn zero before city creation.");
+                throw new InvalidOperationException("Starting research requires authorized turn zero before city creation.");
             }
         }
 
@@ -53,9 +53,9 @@ public static class Research
     /// advance count, first-discoverer, production, wonder, tutorial or free-advance effects run here.</summary>
     public static void GrantStarting(GameState world, int civilization, int advance, int source = 0)
     {
-        if (world.Globals.Turn != 0 || world.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
+        if (world.Globals.Turn != 0 || !world.CanInitializeWorld)
         {
-            throw new InvalidOperationException("Starting grants require local turn zero");
+            throw new InvalidOperationException("Starting grants require authorized turn zero");
         }
         StoreAdvance(world, civilization, advance, source);
     }
