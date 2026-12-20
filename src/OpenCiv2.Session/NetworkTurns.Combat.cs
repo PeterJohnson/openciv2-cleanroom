@@ -59,13 +59,51 @@ public sealed partial class NetworkTurns
             Current(), kind, names[0], names[1])])), recipient));
     }
 
-    private void CombatPacket(int viewer, uint kind, int[] fields, byte[]? payload = null)
+    void INetworkDecisions.CombatLosses(int viewer, bool lost, int count) =>
+        SendText(viewer, lost ? 53 : 54, 0, 0, [], count);
+
+    void INetworkDecisions.Ransom(int viewer, int gold)
+    {
+        SendText(viewer, 55, 62, 0, [OpenCiv2.Session.MovementText.Number(gold)]);
+        CombatPacket(viewer, 120);
+    }
+
+    private void ReceiveCombatResult(ArgumentMessage message)
+    {
+        int kind = message.Arguments[0];
+        if (!ReadText(message, kind == 55 ? 1 : 0, kind != 55, out var text, out int count))
+        { return; }
+        // U06 transmits a count without participant names. Do not consult
+        // local combat state for the identity of a remote battle.
+        string line = kind switch
+        {
+            53 => $"You lost {count} units in battle.",
+            54 => $"You defeated {count} units in battle.",
+            _ => $"The ransom for the captured barbarian leader was {text[0]} gold."
+        };
+        QueuePopup(() => new EventText(new(Local, new([line])), recipient));
+    }
+
+    void INetworkDecisions.CombatReports() =>
+        inbox.Send(255, Messages.EncodeArguments(127, [2, 0, 0, 0, 0, 0], [], 0));
+
+    void INetworkDecisions.EndCombat(int viewer, MapPoint origin)
+    {
+        CombatPacket(viewer, 163);
+        CombatPacket(viewer, 117, [origin.X, origin.Y, 0, 0, 0, 0]);
+    }
+
+    private void CombatPacket(int viewer, uint kind, int[]? fields = null, byte[]? payload = null)
     {
         int slot = lobby.Mappings[viewer];
         if (slot >= 0 && slot < lobby.Players.Count && lobby.Players[slot] is { Active: 1 } player &&
             player.Civilization == viewer)
         {
-            inbox.Send(checked((ushort)player.Connection), Messages.EncodeArguments(kind, fields, payload ?? [], 0));
+            ushort destination = checked((ushort)player.Connection);
+            if (fields == null)
+            { inbox.Header(destination, kind); }
+            else
+            { inbox.Send(destination, Messages.EncodeArguments(kind, fields, payload ?? [], 0)); }
         }
     }
 

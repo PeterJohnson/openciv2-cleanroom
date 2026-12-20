@@ -480,6 +480,10 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 0, false, false, 8)]
     [InlineData(false, 0, false, false, 9)]
     [InlineData(true, 0, false, false, 9)]
+    [InlineData(false, 0, false, false, 43)]
+    [InlineData(true, 0, false, false, 43)]
+    [InlineData(false, 0, false, false, 44)]
+    [InlineData(true, 0, false, false, 44)]
     [InlineData(true, 1, false, false, 41)]
     [InlineData(false, 1, false, false, 42)]
     [InlineData(false, 1, false, false, 37)]
@@ -915,6 +919,9 @@ public sealed partial class DesktopNetworkTests
                 AddUnit(attacker, tiles.First(p => p != target && world.Map.Geometry.InBounds(p) &&
                     world.Map.TileAt(p).Terrain != Terrain.Ocean && world.Map.UnitOwner(p) == null));
             }
+            bool stacked = attack is 43 or 44;
+            if (stacked)
+            { AddUnit(defender, target); }
             var slot = AddUnit(defender, target);
             int type = world.Entities.Units.At(unit.Slot).Type.Value;
             foreach (var side in new[] { first, second })
@@ -1008,10 +1015,12 @@ public sealed partial class DesktopNetworkTests
             int popups = dispatched[106];
             int subversions = world.Civilizations[attacker].SubversionCount;
             List<int> alerts = [];
-            if (allied)
+            if (allied || stacked)
             {
                 (byHost ? guest : host).Inbox.Dispatch += (_, packet) =>
                 {
+                    if (stacked && packet.Header.Kind is 127 or 163 or 117)
+                    { alerts.Add((int)packet.Header.Kind); }
                     if (packet.Header.Kind == 126)
                     { alerts.Add(126); }
                     if (packet.Header.Kind == 106)
@@ -1149,6 +1158,27 @@ public sealed partial class DesktopNetworkTests
                         DiplomaticAttitudes.Get(second.World, defender, otherSeat) == 100);
                     Assert.False(receiving.World.Civilizations[otherSeat].Treaties[attacker].War);
                 }
+                return;
+            }
+            if (stacked)
+            {
+                Until(() => alerts.Count >= 4);
+                Assert.Equal([53, 127, 163, 117], alerts.Take(4));
+                Assert.Equal(2, acting.Gameplay.Combat.State.KillCount);
+                foreach (var peer in new[] { first.World, second.World })
+                { Assert.Equal(2, peer.Civilizations[defender].UnitsLost[2]); }
+                var victim = (byHost ? remote : local).Player!;
+                var read = victim.Submit(new(NetworkTurns.Advance, new([])));
+                Until(() =>
+                {
+                    (byHost ? second : first).AdvanceOne();
+                    read = victim.Result(read.Correlation.Command)!;
+                    Assert.False(read.Status.Terminal(), read.Code);
+                    return read.Interaction != null;
+                });
+                Assert.Contains("lost 2 units", read.Interaction!.Spec.Prompt);
+                Assert.True(victim.Reply(read.Interaction.Id, 0).Accepted);
+                Assert.Equal(before, observerRandom.Draws);
                 return;
             }
             if (treaty)

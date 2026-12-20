@@ -40,6 +40,19 @@ public sealed partial class CombatExecution
             this.roundBudget = roundBudget;
         }
         private CombatDecision? Complete(int result) { Result = result; phase = CombatExecutionPhase.Completed; return Pending = null; }
+        private CombatDecision? FinishBattle(int result)
+        {
+            if (parent.World.NetworkDecisions is { } network)
+            {
+                parent.World.NetworkMovement!.Synchronize();
+                for (int viewer = 1; viewer < EntityLimits.Civilizations; viewer++)
+                {
+                    if (parent.Workspace.Seen[viewer] && viewer != parent.World.Multiplayer.LocalHuman)
+                    { network.EndCombat(viewer, Combat!.Origin); }
+                }
+            }
+            return Complete(result);
+        }
         private void Resolve() { resolution = parent.Services.Resolution.Begin(Combat!, won, call + "/resolution"); phase = CombatExecutionPhase.Resolution; }
         public CombatDecision? Resume(ResearchReply? answer = null)
         {
@@ -137,7 +150,7 @@ public sealed partial class CombatExecution
                             aftermath.Dispose();
                             aftermath = null;
                             if (!won)
-                            { return Complete(0); }
+                            { return FinishBattle(0); }
                             continuation = parent.Services.Continuation.Survive(Combat!, call + "/survivor");
                             phase = CombatExecutionPhase.Survivor;
                             break;
@@ -151,7 +164,7 @@ public sealed partial class CombatExecution
                             failures.AddRange(continuation.PresentationFailures);
                             continuation.Dispose();
                             continuation = null;
-                            return Complete(result);
+                            return phase == CombatExecutionPhase.Nuclear ? Complete(result) : FinishBattle(result);
                         default:
                             throw new InvalidOperationException("Unknown combat execution phase");
                     }

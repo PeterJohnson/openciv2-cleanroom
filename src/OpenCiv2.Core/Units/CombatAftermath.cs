@@ -46,6 +46,14 @@ public sealed partial class CombatAftermath(GameState world, RuleState ruleState
             { Notice(CombatFinalNoticeKind.MultipleLoss, combat, state.KillCount); }
             else if (world.Multiplayer.LocalHuman == resolved.Winner)
             { Notice(CombatFinalNoticeKind.MultipleWin, combat, state.KillCount); }
+            if (world.NetworkDecisions is { } decisions)
+            {
+                bool Remote(int owner) => owner != world.Multiplayer.LocalHuman && world.Globals.HumanPlayers.Contains(owner);
+                if (Remote(resolved.Loser))
+                { decisions.CombatLosses(resolved.Loser, true, state.KillCount); }
+                else if (Remote(resolved.Winner))
+                { decisions.CombatLosses(resolved.Winner, false, state.KillCount); }
+            }
         }
         if (resolved.Ransom)
         {
@@ -55,6 +63,15 @@ public sealed partial class CombatAftermath(GameState world, RuleState ruleState
             {
                 Notice(CombatFinalNoticeKind.Ransom, combat, gold: gold);
                 operation.Present(effects.RefreshInfo);
+            }
+            else if (!world.Multiplayer.Saved.AutoplayActive && world.NetworkDecisions is { } reward)
+            {
+                world.NetworkMovement!.Synchronize();
+                for (int viewer = 1; viewer < EntityLimits.Civilizations; viewer++)
+                {
+                    if (viewer != world.Multiplayer.LocalHuman && state.Seen[viewer])
+                    { reward.Ransom(viewer, gold); }
+                }
             }
         }
         if (forceWar)
@@ -117,5 +134,9 @@ public sealed partial class CombatAftermath(GameState world, RuleState ruleState
 
     private CombatWorkspace Workspace => state;
     private AllyHelp Help => help;
-    private void Finish(Operation operation) => operation.Present(effects.RefreshMilitaryAdvisor);
+    private void Finish(Operation operation)
+    {
+        operation.Present(effects.RefreshMilitaryAdvisor);
+        world.NetworkDecisions?.CombatReports();
+    }
 }
