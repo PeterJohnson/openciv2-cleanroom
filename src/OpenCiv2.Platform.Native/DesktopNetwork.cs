@@ -9,14 +9,14 @@ namespace OpenCiv2.Platform.Native;
 /// <summary>N05 §§2–7. Single-dispatcher IPv4 provider. Pump during modal UI as well as ordinary play.</summary>
 public sealed class DesktopNetwork : IDisposable
 {
-    private sealed class Writer(Socket socket, string? prefix) : ISocketTransport
+    private sealed class Writer(Socket socket, string? prefix, DesktopNetwork owner) : ISocketTransport
     {
         public SocketResult Transmit(ReadOnlySpan<byte> bytes)
         {
             var sent = socket.Send(bytes, SocketFlags.None, out var error);
             if (sent > 0 && prefix != null)
             {
-                File.AppendAllBytes(prefix + "-tx.bin", bytes[..sent]);
+                owner.Record(prefix + "-tx.bin", bytes[..sent]);
             }
             return new(sent, error switch
             {
@@ -32,24 +32,32 @@ public sealed class DesktopNetwork : IDisposable
     }
 
     private readonly string? captureDirectory;
+    private readonly string? timeline;
     private readonly Dictionary<Socket, string> captures = new();
+
+    private void Record(string path, ReadOnlySpan<byte> bytes)
+    {
+        long tick = Environment.TickCount64;
+        File.AppendAllBytes(path, bytes);
+        File.AppendAllText(timeline!, FormattableString.Invariant($"{tick}\t{Path.GetFileName(path)}\t{bytes.Length}\n"));
+    }
 
     private Writer CreateWriter(Socket socket)
     {
         if (captureDirectory == null)
         {
-            return new(socket, null);
+            return new(socket, null, this);
         }
         string prefix = Path.Combine(captureDirectory, $"tcp-{Guid.NewGuid():N}");
         captures.Add(socket, prefix);
-        return new(socket, prefix);
+        return new(socket, prefix, this);
     }
 
     private void RecordDatagram(string direction, ReadOnlySpan<byte> bytes)
     {
         if (captureDirectory != null)
         {
-            File.WriteAllBytes(Path.Combine(captureDirectory, $"udp-{Guid.NewGuid():N}-{direction}.bin"), bytes);
+            Record(Path.Combine(captureDirectory, $"udp-{Guid.NewGuid():N}-{direction}.bin"), bytes);
         }
     }
 
@@ -73,6 +81,10 @@ public sealed class DesktopNetwork : IDisposable
     public DesktopNetwork(bool host, int port = 4993, int discoveryPort = 4994, string? captureDirectory = null)
     {
         this.captureDirectory = captureDirectory;
+        if (captureDirectory != null)
+        {
+            timeline = Path.Combine(captureDirectory, $"timeline-{Guid.NewGuid():N}.tsv");
+        }
         Peers = new(host);
         Peers.Retired += Retire;
         try
@@ -288,7 +300,7 @@ public sealed class DesktopNetwork : IDisposable
                     {
                         if (captures.TryGetValue(socket, out string? prefix))
                         {
-                            File.AppendAllBytes(prefix + "-rx.bin", buffer.AsSpan(0, count));
+                            Record(prefix + "-rx.bin", buffer.AsSpan(0, count));
                         }
                         Peers.Receive(id, buffer.AsSpan(0, count), now);
                     }

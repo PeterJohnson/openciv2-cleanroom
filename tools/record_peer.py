@@ -10,6 +10,50 @@ import subprocess
 import sys
 
 
+def read_timelines(directory, streams):
+    """Map each local I/O completion to the frames whose last byte it delivered."""
+    names = {row["file"]: row.get("trace", {}).get("frames", []) for row in streams}
+    owners = {}
+    timelines = []
+    for path in sorted(directory.glob("timeline-*.tsv")):
+        data = path.read_bytes()
+        events = []
+        offsets = {}
+        indices = {}
+        first = last = None
+        for line, record in enumerate(data.decode("utf-8").splitlines(), 1):
+            fields = record.split("\t")
+            if len(fields) != 3 or not fields[0].isdecimal() or not fields[2].isdecimal():
+                raise ValueError(f"{path.name}:{line} invalid timeline record")
+            tick, name, count = int(fields[0]), fields[1], int(fields[2])
+            if name not in names or owners.setdefault(name, path.name) != path.name:
+                raise ValueError(f"{path.name}:{line} unknown or shared stream")
+            if (last is not None and tick < last) or (name.startswith("udp-") and name in offsets):
+                raise ValueError(f"{path.name}:{line} invalid order or repeated datagram")
+            if first is None:
+                first = tick
+            last = tick
+            start = offsets.get(name, 0)
+            end = offsets[name] = start + count
+            completed = []
+            frames = names[name]
+            index = indices.get(name, 0)
+            while index < len(frames) and frames[index]["offset"] + frames[index]["size"] <= end:
+                completed.append(index)
+                index += 1
+            indices[name] = index
+            events.append(dict(elapsedMs=tick-first, file=name, offset=start, length=count, completed=completed))
+        if not events or not data.endswith(b"\n"):
+            raise ValueError(f"{path.name} incomplete timeline")
+        for name, size in offsets.items():
+            if size != (directory / name).stat().st_size:
+                raise ValueError(f"{name} timeline byte count mismatch")
+        timelines.append(dict(file=path.name, sha256=hashlib.sha256(data).hexdigest(), events=events))
+    if timelines and names.keys() != owners.keys():
+        raise ValueError("Missing timeline entries for " + ", ".join(sorted(names.keys() - owners.keys())))
+    return timelines
+
+
 def replay(directory, checker, trace=False, expected=None):
     streams = sorted(directory.glob("*.bin"))
     results = []
@@ -38,12 +82,22 @@ def replay(directory, checker, trace=False, expected=None):
             if other not in names:
                 missing.append(other)
     report = dict(streams=results, missing=missing)
+    if trace:
+        try:
+            timelines = read_timelines(directory, results)
+            if timelines:
+                report["timelines"] = timelines
+        except (ValueError, OSError) as error:
+            report["timelineError"] = str(error)
+            failed = True
     if expected is not None:
         # Compare decoded records as well as raw hashes. A changed decoder can
         # preserve all bytes while interpreting the wrong field boundaries.
         previous = {row["file"]: row for row in expected["streams"]}
         current = {row["file"]: row for row in results}
         changes = [name for name in sorted(previous.keys() | current.keys()) if previous.get(name) != current.get(name)]
+        if report.get("timelines") != expected.get("timelines"):
+            changes.append("timelines")
         report["changed"] = changes
         failed |= bool(changes)
     print(json.dumps(report, indent=2))
@@ -57,7 +111,7 @@ def main():
     parser.add_argument("--desktop", type=Path)
     parser.add_argument("--content", type=Path, default=Path("build/desktop/content"))
     parser.add_argument("--host", choices=["original", "cleanroom"])
-    parser.add_argument("--trace", action="store_true", help="Include TCP frame offsets and image section checksums")
+    parser.add_argument("--trace", action="store_true", help="Include TCP frames, image checksums and local I/O timing")
     parser.add_argument("--expect", type=Path, help="Compare a private capture to its previous replay JSON")
     args = parser.parse_args()
     expected = None
