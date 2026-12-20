@@ -133,7 +133,8 @@ public sealed class WarAllyRequests(GameState world, RuleState rules, EmissaryRe
                         { yield return decision; }
                     }
                     DiplomaticRelations.Set(world, sender, partner, new() { Peace = true, Alliance = true });
-                    war.Declare(partner, enemy, sender);
+                    foreach (bool wait in war.DeclareSteps(partner, enemy, sender))
+                    { yield return null; }
                     if (!paid)
                     { world.Civilizations[partner].LastContactTurn[sender] = unchecked((short)(world.Globals.Turn + 16)); }
                     DiplomaticRelations.Set(world, partner, enemy, new() { War = true });

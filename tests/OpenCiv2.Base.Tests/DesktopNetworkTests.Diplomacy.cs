@@ -17,7 +17,8 @@ public sealed partial class DesktopNetworkTests
     public enum DiplomacyCase
     {
         MilitaryGift, Withdrawal, CancelAlliance, OceanExpulsion, MercenaryBetrayal, AidRefused, EmissaryDismissed,
-        CallDeclined, LateAlliance, EspionageIncident, ProposalSolidarity, OpeningSolidarity, JoinWar
+        CallDeclined, LateAlliance, EspionageIncident, ProposalSolidarity, OpeningSolidarity, JoinWar,
+        PaidWarAlliance, UnpaidWarAlliance
     }
 
     public static TheoryData<DiplomacyCase, bool, bool> DiplomacyCases
@@ -29,8 +30,10 @@ public sealed partial class DesktopNetworkTests
             {
                 foreach (bool simultaneous in new[] { false, true })
                 {
-                    foreach (bool byHost in new[] { false, true })
-                    { cases.Add(action, simultaneous, byHost); }
+                    cases.Add(action, simultaneous, false);
+                    // Kind 161 carries an AI request from the host to a remote human.
+                    if (action is not (DiplomacyCase.PaidWarAlliance or DiplomacyCase.UnpaidWarAlliance))
+                    { cases.Add(action, simultaneous, true); }
                 }
             }
             return cases;
@@ -182,6 +185,10 @@ public sealed partial class DesktopNetworkTests
             case DiplomacyCase.LateAlliance:
                 AnswerCall();
                 break;
+            case DiplomacyCase.PaidWarAlliance:
+            case DiplomacyCase.UnpaidWarAlliance:
+                AcceptPoliticalAlliance();
+                break;
             case DiplomacyCase.EspionageIncident:
                 ResolveIncident();
                 break;
@@ -214,7 +221,20 @@ public sealed partial class DesktopNetworkTests
                 Assert.True(state.Civilizations[ai].Treaties[actor].Vendetta);
                 Assert.False(state.Civilizations[actor].Treaties[ai].War);
             }
-            Assert.True(state.Civilizations[ai].Treaties[actor].Peace);
+            if (action is DiplomacyCase.PaidWarAlliance or DiplomacyCase.UnpaidWarAlliance)
+            {
+                int payment = action == DiplomacyCase.PaidWarAlliance ? 100 : 0;
+                Assert.Equal(initialGold + payment, state.Civilizations[actor].Gold);
+                Assert.Equal(200 - payment, state.Civilizations[other].Gold);
+                Assert.Equal(initialCredit + 1, state.Civilizations[other].ReputationCredit[actor]);
+                Assert.True(state.Civilizations[other].Treaties[actor].Alliance);
+                Assert.True(state.Civilizations[ai].Treaties[actor].War);
+                Assert.True(state.Civilizations[actor].Treaties[ai].Aggressor);
+                Assert.True(state.Civilizations[actor].Treaties[ai].ExtendedAggressor);
+                Assert.Equal(state.Globals.Turn + 16, state.Civilizations[actor].LastContactTurn[other]);
+            }
+            else
+            { Assert.True(state.Civilizations[ai].Treaties[actor].Peace); }
             Assert.False(state.Civilizations[ai].Treaties[actor].Alliance);
             Assert.False(state.Civilizations[actor].Treaties[ai].Alliance);
             Assert.Equal(destination, state.Entities.Units.At(front).Position);
@@ -432,6 +452,51 @@ public sealed partial class DesktopNetworkTests
                 Assert.False(world.Diplomacy.AiMeetingActive);
                 Assert.Equal(["Begone", "maps", "AllianceCancelled"], allianceEffects.Events);
             }
+        }
+
+        void AcceptPoliticalAlliance()
+        {
+            var source = first.World;
+            source.Globals.Turn = (short)(4 * other);
+            source.Globals.PowerRank[other] = 4;
+            source.Civilizations[other].Advances = default;
+            source.Civilizations[other].NumAdvances = 0;
+            source.Civilizations[other].Gold = 200;
+            source.Civilizations[other].MilitaryStrength = 20;
+            source.Civilizations[ai].MilitaryStrength = (ushort)(action == DiplomacyCase.PaidWarAlliance ? 40 : 30);
+            source.Civilizations[other].Treaties[actor] = new() { Contact = true };
+            source.Civilizations[other].Treaties[ai].Fighting = true;
+            source.Civilizations[actor].Treaties[other] = new() { Contact = true };
+            source.Civilizations[actor].Treaties[ai].Contact = true;
+            local.Synchronize();
+            until(() => world.Civilizations[other].Gold == 200 && world.Civilizations[actor].Treaties[ai].Contact);
+            int invitations = guest.Inbox.Received(161);
+            source.NetworkDecisions!.Politics(other, actor, true);
+            var player = remote.Player!;
+            until(() =>
+            {
+                remote.PumpClock();
+                return guest.Inbox.Received(161) > invitations && player.ObserveSinglePlayer()!.CanAdvance;
+            });
+            var reply = player.Submit(new(NetworkTurns.Advance, new([])));
+            int prompts = 0;
+            until(() =>
+            {
+                remote.PumpClock();
+                second.AdvanceOne();
+                reply = player.Result(reply.Correlation.Command)!;
+                Assert.False(reply.Status is CommandStatus.Failed or CommandStatus.Rejected, reply.Code);
+                if (reply.Interaction is { } question)
+                {
+                    Assert.Contains(prompts == 0 ? "emissary" : "ends your alliance", question.Spec.Prompt);
+                    Assert.True(player.Reply(question.Id, prompts++).Accepted);
+                }
+                return reply.Status.Terminal() && !world.Diplomacy.MeetingActive;
+            });
+            Assert.Equal(2, prompts);
+            Assert.Equal(invitations + 1, guest.Inbox.Received(161));
+            Assert.False(world.Diplomacy.MeetingActive);
+            reputationCost = world.Globals.Difficulty == Difficulty.Chieftain ? 0 : 1;
         }
 
         void AnswerCall()

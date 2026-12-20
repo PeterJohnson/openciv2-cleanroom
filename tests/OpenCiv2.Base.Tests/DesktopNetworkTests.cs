@@ -2956,7 +2956,9 @@ public sealed partial class DesktopNetworkTests
             if (placement is { } diplomaticAction)
             {
                 // A call for help is answered during the other peer's turn.
-                if (!simultaneous && (diplomaticAction is DiplomacyCase.CallDeclined or DiplomacyCase.LateAlliance ? hostResponds : !hostResponds))
+                bool offTurn = diplomaticAction is DiplomacyCase.CallDeclined or DiplomacyCase.LateAlliance
+                    or DiplomacyCase.PaidWarAlliance or DiplomacyCase.UnpaidWarAlliance;
+                if (!simultaneous && (offTurn ? hostResponds : !hostResponds))
                 {
                     Run(first, local, NetworkTurns.EndTurn);
                     Until(() => two.ObserveSinglePlayer()!.CanAdvance);
