@@ -258,6 +258,11 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                     QueuePopup(() => new EventText(new(Local,
                         new([$"A {drop[0]} {drop[1]} is paradropping near {drop[2]}."])), recipient));
                 }
+                else if (popup.Arguments[0] == 22 && ReadText(popup, 2, false, out var schism, out _))
+                {
+                    QueuePopup(() => new EventText(new(Local,
+                        new([SinglePlayerLifecyclePresentation.SchismText(Current(), schism[0], schism[1])])), recipient));
+                }
                 else if (popup.Arguments[0] == 14 && sender == 0 && !Host)
                 { ReceiveDestruction(popup); }
                 else if (popup.Arguments[0] is 2 or 78 && sender == 0 && !Host)

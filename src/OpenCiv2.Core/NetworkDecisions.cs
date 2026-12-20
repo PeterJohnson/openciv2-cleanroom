@@ -16,6 +16,7 @@ public interface INetworkDecisions
     void CapitalMoved(string city, string adjective);
     void Manhattan(int viewer, CitySlot city);
     void Historian();
+    void Schism(CivilWarNotice notice);
     void Destroyed(CivilizationDestroyedNotice notice);
     void UnlockNation(int owner);
     void PublishMap();

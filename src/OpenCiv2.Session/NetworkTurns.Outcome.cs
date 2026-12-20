@@ -58,6 +58,9 @@ public sealed partial class NetworkTurns
         { yield return false; }
     }
 
+    void INetworkDecisions.Schism(CivilWarNotice notice) =>
+        SendText(255, 22, 0, 0, [notice.ParentAdjective, notice.RebelAdjective]);
+
     void INetworkDecisions.Destroyed(CivilizationDestroyedNotice notice) =>
         SendText(255, 14, notice.Civilization, 0, [notice.Adjective, notice.KillerName]);
 

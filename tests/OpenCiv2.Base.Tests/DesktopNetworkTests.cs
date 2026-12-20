@@ -533,6 +533,10 @@ public sealed partial class DesktopNetworkTests
     [InlineData(false, 0, false, true, 88)]
     [InlineData(true, 0, false, true, 89)]
     [InlineData(false, 0, false, true, 89)]
+    [InlineData(true, 0, false, false, 100)]
+    [InlineData(false, 0, false, false, 100)]
+    [InlineData(true, 0, false, false, 101)]
+    [InlineData(false, 0, false, false, 101)]
     [InlineData(true, 0, false, false, 87)]
     [InlineData(false, 0, false, false, 87)]
     [InlineData(true, 0, false, false, 83)]
@@ -2178,6 +2182,25 @@ public sealed partial class DesktopNetworkTests
                     Assert.False(state.Globals.CivsAlive.Contains(victim));
                 }
                 CheckAlerts(true, "civilization has been destroyed");
+                return;
+            }
+            if (attack is 100 or 101)
+            {
+                bool byHost = attack == 101;
+                var receiving = byHost ? guest.Inbox : host.Inbox;
+                var random = byHost ? guestRandom : hostRandom;
+                ulong beforeSchism = random.Draws;
+                List<int> schisms = [];
+                receiving.Dispatch += (_, packet) =>
+                {
+                    if (packet.Header.Kind == 106)
+                    { schisms.Add(Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0]); }
+                };
+                var notice = FoundationCases.FoundationSuite.ExerciseRemoteSchism((byHost ? first : second).World.NetworkDecisions!);
+                Until(() => schisms.Count != 0);
+                CheckAlerts(byHost, $"Civil war has divided the {notice.ParentAdjective} civilization. The {notice.RebelAdjective} rebels have emerged.");
+                Assert.Equal([22], schisms);
+                Assert.Equal(beforeSchism, random.Draws);
                 return;
             }
             if (attack == 87)

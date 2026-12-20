@@ -101,6 +101,18 @@ public static partial class FoundationSuite
         Throws<InvalidOperationException>(() => ScenarioPermissions.AllowSchism(lifetime.World, 2, _ => lifetime.World.Events.Collection.Reset()));
     }
 
+    public static CivilWarNotice ExerciseRemoteSchism(INetworkDecisions network)
+    {
+        var f = new CivilWarFixture();
+        f.City(0, new(2, 2), 12, palace: true);
+        f.City(1, new(14, 2), 8, 2);
+        f.City(2, new(16, 4), 3, 2);
+        f.World.NetworkDecisions = network;
+        using var op = f.War.Begin(2);
+        f.Complete(op);
+        return f.Notices.Single();
+    }
+
     private static void CivilWarRegionsKnowledgeAndUnits()
     {
         var f = new CivilWarFixture(); var w = f.World;

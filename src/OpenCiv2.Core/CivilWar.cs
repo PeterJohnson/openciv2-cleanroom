@@ -76,7 +76,9 @@ public sealed partial class CivilWar(GameState world, RuleState rules, StackOper
         int rebel = selected.Rebel, capitalRegion = selected.CapitalRegion;
         int[] regions = selected.RegionPopulations.ToArray();
         world.Globals.CivsAlive = world.Globals.CivsAlive.With(rebel);
-        effects.Schism(new(parent, rebel, CivilizationText.Adjective(world, rules, parent), CivilizationText.Adjective(world, rules, rebel)));
+        var notice = new CivilWarNotice(parent, rebel, CivilizationText.Adjective(world, rules, parent), CivilizationText.Adjective(world, rules, rebel));
+        effects.Schism(notice);
+        world.NetworkDecisions?.Schism(notice);
         InitializeRebel(parent, rebel);
         int loyalPopulation = regions[capitalRegion], rebelPopulation = 0;
         for (int region = 0; region < regions.Length; ++region)

@@ -115,7 +115,9 @@ public sealed class SinglePlayerLifecyclePresentation(Func<OperationContext> cur
         ? UnitActionText.Read(context, UnitActionTextKind.SpaceshipReturning, $"{OutcomeText.Date(context.World, context.World.Globals.Year)} · The {adjective} spaceship is returning home.", new(Adjective: adjective))
         : UnitActionText.Read(context, UnitActionTextKind.SpaceshipDestroyed, $"{OutcomeText.Date(context.World, context.World.Globals.Year)} · The {adjective} spaceship has been destroyed.", new(Adjective: adjective));
     public void Schism(CivilWarNotice notice) =>
-        Announce(UnitActionText.Read(Current, UnitActionTextKind.CivilWar, $"Civil war has divided the {notice.ParentAdjective} civilization. The {notice.RebelAdjective} rebels have emerged.", new(Adjective: notice.ParentAdjective, Other: notice.RebelAdjective)));
+        Announce(SchismText(Current, notice.ParentAdjective, notice.RebelAdjective));
+    internal static string SchismText(OperationContext context, string parent, string rebel) =>
+        UnitActionText.Read(context, UnitActionTextKind.CivilWar, $"Civil war has divided the {parent} civilization. The {rebel} rebels have emerged.", new(Adjective: parent, Other: rebel));
     public void Incident(EspionageIncidentNotice notice)
     {
         string victim = notice.Victim.Plural;
