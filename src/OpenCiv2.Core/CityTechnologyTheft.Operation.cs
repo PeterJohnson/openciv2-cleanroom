@@ -297,10 +297,12 @@ public sealed partial class CityTechnologyTheft
                 parent.Effects.Redraw(w.Entities.Cities.At(m.City).Position);
                 if (parent.HumanNotice(m.Actor))
                 { parent.Effects.Sound(); parent.Notice(m, TechnologyTheftNoticeKind.Detected, detector: type); }
+                w.NetworkDecisions?.CitySpy(m, CitySpyAction.Detected, type.Value);
                 Complete();
             }
             else
             {
+                w.NetworkDecisions?.CitySpy(m, CitySpyAction.Theft, candidate);
                 if (parent.HumanNotice(m.Actor))
                 { parent.Effects.Sound(); parent.Notice(m, TechnologyTheftNoticeKind.Stolen, candidate); }
                 grant = parent.Grants.Begin(m.Actor, candidate, m.Victim, false, call + "/grant");

@@ -242,6 +242,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
             newGame: !Setup.Restored, firstSession: chatProfiles.Add(chatFiles.DirectoryPath));
         turns.Draw += presentation.DrawRemote;
         turns.BarracksSound += () => presentation.PlayBarracks(Setup.LocalCivilization);
+        turns.MediumExplosion += () => presentation.PlayMediumExplosion(Setup.LocalCivilization);
         turns.SpySound += () => presentation.PlaySpy(Setup.LocalCivilization);
         turns.TurnAnnounced += () => presentation.AnnounceTurn(Setup.LocalCivilization);
         turns.CloseTimerWindows += () => closeRequested = true;

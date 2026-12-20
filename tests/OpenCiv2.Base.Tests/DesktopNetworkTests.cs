@@ -417,6 +417,34 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 0, false, false, 14)]
     [InlineData(true, 0, false, false, 15)]
     [InlineData(true, 0, false, false, 16)]
+    [InlineData(false, 0, false, false, 17)]
+    [InlineData(true, 0, false, false, 17)]
+    [InlineData(false, 0, false, false, 18)]
+    [InlineData(true, 0, false, false, 18)]
+    [InlineData(false, 0, false, false, 19)]
+    [InlineData(true, 0, false, false, 19)]
+    [InlineData(false, 0, false, false, 20)]
+    [InlineData(true, 0, false, false, 20)]
+    [InlineData(false, 0, false, false, 21)]
+    [InlineData(true, 0, false, false, 21)]
+    [InlineData(false, 0, false, false, 22)]
+    [InlineData(true, 0, false, false, 22)]
+    [InlineData(false, 0, false, false, 23)]
+    [InlineData(true, 0, false, false, 23)]
+    [InlineData(false, 0, false, false, 24)]
+    [InlineData(true, 0, false, false, 24)]
+    [InlineData(false, 0, false, false, 25)]
+    [InlineData(true, 0, false, false, 25)]
+    [InlineData(false, 0, false, false, 26)]
+    [InlineData(true, 0, false, false, 26)]
+    [InlineData(false, 0, false, false, 27)]
+    [InlineData(true, 0, false, false, 27)]
+    [InlineData(false, 0, false, false, 28)]
+    [InlineData(true, 0, false, false, 28)]
+    [InlineData(false, 0, false, false, 29)]
+    [InlineData(true, 0, false, false, 29)]
+    [InlineData(false, 0, false, false, 30)]
+    [InlineData(true, 0, false, false, 30)]
     [InlineData(false, 0, false, false, 7)]
     [InlineData(true, 0, false, false, 7)]
     [InlineData(false, 0, false, false, 8)]
@@ -1189,10 +1217,10 @@ public sealed partial class DesktopNetworkTests
                 Assert.Equal(before, hostRandom.Draws);
                 return;
             }
-            if (attack is >= 7 and <= 12)
+            if (attack is >= 7 and <= 12 or >= 17)
             {
-                bool byHost = attack <= 8 || attack == 11;
-                bool intercept = attack >= 11;
+                bool byHost = attack <= 8 || attack == 11 || attack >= 17 && attack % 2 == 1;
+                bool spy = attack >= 11;
                 if (!byHost && !simultaneous)
                 {
                     Run(first, local, NetworkTurns.EndTurn);
@@ -1218,7 +1246,7 @@ public sealed partial class DesktopNetworkTests
                 {
                     var units = machine.Process.Rules.Definitions.Units;
                     int type = machine.World.Entities.Units.At(unit.Slot).Type.Value;
-                    if (intercept)
+                    if (spy)
                     { machine.World.Entities.Units.At(unit.Slot).Type = new(UnitTypeIds.Spy); }
                     else
                     { units[type] = units[type] with { Attack = 9, Role = RuleRole.Attack }; }
@@ -1236,6 +1264,7 @@ public sealed partial class DesktopNetworkTests
                         state.Map.TileAt(city.Position).Owner = (byte)loser;
                         city.Owner = city.Founder = new((byte)loser);
                         city.Size = 9;
+                        if (attack is 21 or 22) { city.ShieldBox = 15; }
                         city.Name = i == 0 ? "Capital" : "Refuge";
                         city.KnownTo = state.Globals.HumanPlayers;
                     }
@@ -1247,9 +1276,92 @@ public sealed partial class DesktopNetworkTests
                     state.Civilizations[loser].TotalCitySize = 18;
                     state.Civilizations[loser].Gold = 2000;
                     BuildingQueries.SetBuilding(state, new(0), BuildingIds.Palace, true);
+                    if (attack is 25 or 26)
+                    {
+                        BuildingQueries.SetBuilding(state, new(0), BuildingIds.Temple, true);
+                        state.Civilizations[winner].Advances = state.Civilizations[winner].Advances.With(AdvanceIds.Gunpowder);
+                    }
+                    if (attack >= 27)
+                    {
+                        state.Civilizations[winner].Advances = default;
+                        state.Civilizations[loser].Advances = default(AdvanceSet).With(AdvanceIds.Writing);
+                    }
+                }
+                if (attack >= 29)
+                {
+                    var detector = AddUnit(loser, destinations[direction]);
+                    ref var guard = ref first.World.Entities.Units.At(detector);
+                    guard.Type = new(UnitTypeIds.Spy);
+                    guard.Flags.Veteran = true;
+                    local.Synchronize();
+                    Until(() => second.World.Entities.Units.Live(detector));
+                    var random = byHost ? hostRandom : guestRandom;
+                    for (int attempt = 0; ; attempt++)
+                    {
+                        Assert.True(attempt < 100);
+                        var checkpoint = random.Capture();
+                        random.PrimaryModulo(new ChoiceKey("test.spy", "scan", attempt), 100);
+                        if (random.PrimaryModulo(new ChoiceKey("test.spy", "detect", attempt), 100) < 60)
+                        {
+                            random.Restore(checkpoint, checkpoint.Position.Draws);
+                            break;
+                        }
+                    }
                 }
                 acting.Synchronize();
-                if (intercept)
+                if (attack >= 17)
+                {
+                    var (action, text) = attack switch
+                    {
+                        17 or 18 => (CityMission.Embassy, "established an embassy"),
+                        19 or 20 => (CityMission.Investigate, "investigated Capital"),
+                        21 or 22 => (CityMission.Sabotage, "sabotaged production"),
+                        23 or 24 => (CityMission.Poison, "poisoned the water"),
+                        25 or 26 => (CityMission.Sabotage, "destroyed"),
+                        27 or 28 => (CityMission.Steal, "stole"),
+                        _ => (CityMission.Steal, "caught")
+                    };
+                    int soundCount = 0;
+                    defending.SpySound += () => soundCount++;
+                    defending.MediumExplosion += () => soundCount += 2;
+                    var observer = byHost ? guestRandom : hostRandom;
+                    ulong priorDraws = observer.Draws;
+                    choices.Enqueue((int)action);
+                    if (action is CityMission.Embassy or CityMission.Investigate or CityMission.Steal || attack is 25 or 26)
+                    { choices.Enqueue(0); }
+                    int reports = receiver.Received(106);
+                    Run(activeRuntime, acting, PlayerMovementCommands.Move, new("unit", new CommandValue.Unit(unit)),
+                        new("direction", new CommandValue.Integer(direction)));
+                    Assert.Empty(choices);
+                    Until(() => receiver.Received(106) > reports && new[] { activeRuntime.World, passiveRuntime.World }.All(state =>
+                        action switch
+                        {
+                            CityMission.Embassy => state.Civilizations[winner].Treaties[loser].Embassy,
+                            CityMission.Investigate => state.Entities.Cities.Storage[0].Flags.Investigated,
+                            CityMission.Sabotage when attack is 25 or 26 => !BuildingQueries.HasBuilding(state, new(0), BuildingIds.Temple),
+                            CityMission.Sabotage => state.Entities.Cities.Storage[0].ShieldBox == 0,
+                            CityMission.Steal when attack >= 29 => !state.Civilizations[winner].Advances.Contains(AdvanceIds.Writing) &&
+                                !state.Entities.Cities.Storage[0].Flags.TechnologyStolen && state.Entities.Units.Live(unit.Slot),
+                            CityMission.Steal => state.Civilizations[winner].Advances.Contains(AdvanceIds.Writing) && state.Entities.Cities.Storage[0].Flags.TechnologyStolen,
+                            _ => state.Entities.Cities.Storage[0].Size == 8
+                        }));
+                    var player = defending.Player!;
+                    var command = player.Submit(new(NetworkTurns.Advance, new([])));
+                    Until(() =>
+                    {
+                        passiveRuntime.AdvanceOne();
+                        command = player.Result(command.Correlation.Command)!;
+                        Assert.False(command.Status.Terminal(), command.Code);
+                        return command.Interaction != null;
+                    });
+                    Assert.Contains(text, command.Interaction!.Spec.Prompt);
+                    Assert.Null(command.Interaction.Spec.CityReport);
+                    Assert.True(player.Reply(command.Interaction.Id, 0).Accepted);
+                    Assert.Equal(attack is 25 or 26 ? 2 : 1, soundCount);
+                    Assert.Equal(priorDraws, observer.Draws);
+                    return;
+                }
+                if (spy)
                 {
                     var authority = byHost ? hostRandom : guestRandom;
                     var observer = byHost ? guestRandom : hostRandom;
@@ -2506,20 +2618,21 @@ public sealed partial class DesktopNetworkTests
         world.Globals.GameOptions.Tutorial = false;
         var content = new SinglePlayerGameplayContent(names, new(), new(), GameplayContent.Builtin.Values,
             new(world.Map), new SilentMedia(), lines => lines, () => NativeEspionageText.Missions(pack), () => null, "Food");
+        NetworkTurns? owner = null;
         SinglePlayerSessionPresentation Present(Func<OperationContext> current)
         {
+            var windows = new SinglePlayerWindows(current, () => owner!.Gameplay, _ => new(1));
             var view = new SinglePlayerGameplayPresentation(current, () => setup.LocalCivilization,
                 _ => 197, _ => throw new InvalidOperationException(), () => { });
             return new(view, view.Cities(() => false, (_, _) => { }, _ => { }, _ => { }),
                 new(current, () => setup.LocalCivilization, () => null, () => { }, _ => { }),
                 view.Turns.Civilization((_, _) => null, (_, _) => { }),
                 view.Turns.Rounds(() => { }, _ => { }, _ => { }, () => { }, _ => { }, () => { }),
-                () => new(new(0, 0), null), _ => throw new InvalidOperationException(),
-                _ => throw new InvalidOperationException(),
+                () => new(new(0, 0), null), windows.Espionage, windows.Emissary,
                 visit => new("City " + visit.Name, new(1), new CommandValue.City(visit.City), new([0])),
                 _ => throw new InvalidOperationException());
         }
-        var owner = new NetworkTurns(runtime, random, new(42, "presentation"), content,
+        owner = new NetworkTurns(runtime, random, new(42, "presentation"), content,
             new(new(false), 0, 0, "", "Diplomat", ""), new NativeRansomText(pack), Present, _ => new(1),
             new(new BufferedHallStorage()), inbox, lobby, setup.Image, clock);
         owner.ShowTurnPrompts = false;

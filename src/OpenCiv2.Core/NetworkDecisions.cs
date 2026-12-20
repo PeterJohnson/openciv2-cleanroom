@@ -2,6 +2,8 @@ using OpenCiv2.Contracts;
 
 namespace OpenCiv2.Core;
 
+public enum CitySpyAction { Embassy, Investigation, Theft, Detected, Building, Production, Water }
+
 /// <summary>Remote human decisions and one-way notifications. The session owns peer mapping.</summary>
 public interface INetworkDecisions
 {
@@ -14,6 +16,7 @@ public interface INetworkDecisions
     Func<int?> AskBribe(int actor, int target, int price, bool affordable);
     Func<bool> RequestBribe(int target, int actor, int price);
     void ChatSpySound();
+    void CitySpy(CityMissionContext mission, CitySpyAction action, int item = 0, string? name = null);
     void SpyRelocated(MapPoint origin, MapPoint destination);
     void SpyNotice(Units.SpyNotice notice);
     void UnitSabotage(UnitMissionSubject actor, UnitMissionSubject target);

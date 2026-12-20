@@ -135,7 +135,12 @@ public sealed partial class CityEspionageVisits(GameState world, RuleState ruleS
                         if (!embassy && human)
                         { w.Entities.Cities.At(m.City).Flags.Investigated = true; }
                         if (!w.Multiplayer.Saved.AutoplayActive && parent.Human(m.Victim))
-                        { parent.Notice(m, embassy ? CityEspionageVisitKind.Intelligence : CityEspionageVisitKind.City); }
+                        {
+                            if (w.NetworkDecisions is { } network && w.Multiplayer.LocalHuman != m.Victim)
+                            { network.CitySpy(m, embassy ? CitySpyAction.Embassy : CitySpyAction.Investigation); }
+                            else
+                            { parent.Notice(m, embassy ? CityEspionageVisitKind.Intelligence : CityEspionageVisitKind.City); }
+                        }
                         phase = Phase.Done;
                         return null;
                     default:

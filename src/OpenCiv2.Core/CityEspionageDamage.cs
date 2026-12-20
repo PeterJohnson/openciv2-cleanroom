@@ -150,6 +150,7 @@ public sealed class CityEspionageDamage(GameState world, RuleState ruleState, Ga
                 { city.Size = unchecked((sbyte)(city.Size - 1)); }
                 MapKnowledge.RevealCity(w, m.Actor, m.City);
                 parent.Effects.Redraw(city.Position);
+                w.NetworkDecisions?.CitySpy(m, CitySpyAction.Water);
                 if (parent.HumanNotice(m.Actor))
                 {
                     parent.Effects.Sound(CityEspionageSound.Spy);
@@ -225,6 +226,7 @@ public sealed class CityEspionageDamage(GameState world, RuleState ruleState, Ga
                 {
                     w.Entities.Cities.At(m.City).ShieldBox = 0;
                     parent.Effects.RefreshCity(m.City);
+                    w.NetworkDecisions?.CitySpy(m, CitySpyAction.Production, name: productionName);
                     if (parent.HumanNotice(m.Actor))
                     { parent.Notice(m, CityEspionageNoticeKind.ProductionSabotaged, name: productionName); }
                 }
@@ -234,6 +236,7 @@ public sealed class CityEspionageDamage(GameState world, RuleState ruleState, Ga
                     parent.Effects.Redraw(w.Entities.Cities.At(m.City).Position);
                     string name = rules.Improvements[target].Identity.Name;
                     parent.Effects.Publish();
+                    w.NetworkDecisions?.CitySpy(m, CitySpyAction.Building, target, name);
                     if (parent.HumanNotice(m.Actor))
                     {
                         parent.Effects.RefreshCity(m.City);
