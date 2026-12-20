@@ -18,6 +18,7 @@ def main():
     parser.add_argument('--simultaneous', action='store_true')
     parser.add_argument('--autoplay', action='store_true', help='Enable one turn of autoplay via the custom timer')
     parser.add_argument('--scenario-from', type=Path, help='Generate an authored scenario from a cleanroom save with FoundationProbe')
+    parser.add_argument('--scenario-reward', action='store_true', help='Exercise an every-turn JustOnce gift to the second civilization')
     parser.add_argument('--scenario-play', action='store_true', help='Use a turn-one scenario and continue through multiple rounds')
     parser.add_argument('--scenario-rules', action='store_true', help='Install the independent F03 fixture in both scenario folders')
     parser.add_argument('--profile', action='store_true')
@@ -81,6 +82,8 @@ def main():
         args.vote = True
     if args.bad_rules or args.bad_guest_rules:
         args.scenario_rules = True
+    if args.scenario_reward and not args.resume_from:
+        args.scenario_play = True
     if args.scenario_play and not args.scenario_from:
         parser.error("--scenario-play requires --scenario-from")
     if args.scenario_rules and not args.scenario_from:
@@ -138,7 +141,10 @@ def main():
                 (folder / 'RULES.TXT').write_bytes((fixture / 'RULES.TXT').read_bytes())
         subprocess.run(['dotnet', str(probe), '--desktop-new-scenario', str(args.scenario_from), str(scenario)], check=True)
         scenario.with_suffix('.txt').write_text('@SCENARIO\n^^Technology %NUMBER0/10\nHold both banks.\n\n@END\n')
-        (scenario.parent / 'events.txt').write_text('@BEGINEVENTS\n@IF\nScenarioLoaded\n@THEN\nText\nFlood warning\nENDTEXT\nJustOnce\n@ENDIF\n@ENDEVENTS\n')
+        events = '@BEGINEVENTS\n@IF\nScenarioLoaded\n@THEN\nText\nFlood warning\nENDTEXT\nJustOnce\n@ENDIF\n'
+        if args.scenario_reward:
+            events += '@IF\nTurn\nTurn=Every\n@THEN\nChangeMoney\nReceiver=Scenario People 2\nAmount=17\nJustOnce\n@ENDIF\n'
+        (scenario.parent / 'events.txt').write_text(events + '@ENDEVENTS\n')
         args.profile = True
     driver = X11()
     driver.x.XMoveWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_int]
@@ -541,6 +547,9 @@ def main():
                 if play['Stopped'] or (state.get('command') or {}).get('Status') == 5:
                     raise RuntimeError(f"{role} failed on turn {turn}: {state['message']}")
                 if play['CanAct'] and play['Turn'] == turn + turn_offset:
+                    if args.scenario_reward:
+                        expected = 67 if role == 'join' else 50
+                        assert play['Gold'] == expected, (role, play['Turn'], play['Civilization'], play['Gold'], expected)
                     if args.ruler and role == 'join' and turn == 1:
                         assert (play['Ruler'], play['Civilization'], play['RulerTitle']) == ('linn', 'rangers', 'chief'), play
                     return state
