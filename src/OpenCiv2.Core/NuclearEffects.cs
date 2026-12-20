@@ -31,8 +31,13 @@ public sealed partial class NuclearEffects(GameState world, RuleState ruleState,
         index == 8 ? new(0, 0) : MapNeighborhoods.Directions[index], world.Globals.Rules.FlatWorld);
     private void Notice(NuclearNoticeKind kind, int recipient, string name, List<Exception> failures)
     {
-        if (world.Globals.HumanPlayers.Contains(recipient & 31))
-        { Present(() => effects.Notice(new(kind, recipient, name)), failures); }
+        if (!world.Globals.HumanPlayers.Contains(recipient & 31))
+        { return; }
+        var notice = new NuclearNotice(kind, recipient, name);
+        if (world.NetworkDecisions is { } network && recipient != world.Multiplayer.LocalHuman)
+        { network.NuclearNotice(notice); }
+        else
+        { Present(() => effects.Notice(notice), failures); }
     }
 
     /// <summary>Direct blast deliberately retains units, diplomacy, city ownership and aggregate population.</summary>
@@ -42,12 +47,13 @@ public sealed partial class NuclearEffects(GameState world, RuleState ruleState,
         Blast(center, call, failures);
         return failures.AsReadOnly();
     }
-    private void Blast(MapPoint center, string call, List<Exception> failures)
+    private Func<bool>? Blast(MapPoint center, string call, List<Exception> failures)
     {
         MapKnowledge.RequireLocal(world);
         ArgumentException.ThrowIfNullOrEmpty(call);
         if (!world.Map.Geometry.InBounds(center))
-        { return; }
+        { return null; }
+        world.NetworkDecisions?.BeginBlast();
         for (int index = 0; index <= 8; ++index)
         {
             var point = Neighbor(center, index);
@@ -75,12 +81,20 @@ public sealed partial class NuclearEffects(GameState world, RuleState ruleState,
             for (int observer = 1; observer < EntityLimits.Civilizations; ++observer)
             { MapKnowledge.Remember(world, observer, point); }
             if (Draw("pollution", index, 3) != 0)
-            { PollutionPlacement.Place(world, point); }
+            { PollutionPlacement.Place(world, point, world.NetworkDecisions); }
             Present(() => effects.Redraw(point), failures);
         }
+        return world.NetworkDecisions?.EndBlast();
+
         int Draw(string site, int index, int bound) => random.PrimaryModulo(new ChoiceKey("U07.blast." + site, call, index), bound);
     }
-    private void Clear(MapPoint point, MapFeatures features) => world.Map.Mutate(new TileChange.Features(point, features, false));
+    private void Clear(MapPoint point, MapFeatures features)
+    {
+        var before = world.Map.TileAt(point).Features;
+        world.Map.Mutate(new TileChange.Features(point, features, false));
+        if (world.Map.TileAt(point).Features != before)
+        { world.NetworkDecisions?.BlastFeature(point, features, false); }
+    }
     private static void Present(Action action, List<Exception> failures)
     {
         try
@@ -107,6 +121,9 @@ public sealed partial class NuclearEffects(GameState world, RuleState ruleState,
                 return false;
             }
         }
+        if (world.NetworkDecisions is { } network && targetOwner != world.Multiplayer.LocalHuman &&
+            world.Globals.HumanPlayers.Contains(targetOwner & 31))
+        { network.ShowNuke(targetOwner, target); }
         Present(() => effects.Animate(target, attacker, targetOwner), failures);
         return true;
     }

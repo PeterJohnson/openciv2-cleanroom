@@ -8,6 +8,21 @@ namespace OpenCiv2.Session;
 
 public sealed partial class NetworkTurns
 {
+    void INetworkDecisions.NuclearNotice(NuclearNotice notice) =>
+        SendText(notice.Recipient, notice.Kind == NuclearNoticeKind.UseWeapons ? 41 : 42, 0, 0, [notice.Name]);
+
+    void INetworkDecisions.ShowNuke(int viewer, MapPoint target) =>
+        CombatPacket(viewer, 125, [target.X, target.Y, 0, 0, 0, 0]);
+
+    private void ReceiveNuclearNotice(ArgumentMessage message)
+    {
+        if (!ReadText(message, 1, false, out var names, out _))
+        { return; }
+        var kind = message.Arguments[0] == 41 ? NuclearNoticeKind.UseWeapons : NuclearNoticeKind.Intercepted;
+        QueuePopup(() => new EventText(new(Local,
+            new([SinglePlayerCombatPresentation.NuclearText(Current(), kind, names[0])])), recipient));
+    }
+
     private static readonly (CombatOpeningNoticeKind Kind, int Strings)[] combatAnnouncements =
     [
         (CombatOpeningNoticeKind.MissileAttack, 1),

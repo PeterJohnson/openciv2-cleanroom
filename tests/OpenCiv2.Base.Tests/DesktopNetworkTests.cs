@@ -493,6 +493,14 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 2, false, false, 47)]
     [InlineData(false, 2, false, false, 48)]
     [InlineData(true, 2, false, false, 48)]
+    [InlineData(true, 0, false, false, 55)]
+    [InlineData(true, 0, false, false, 56)]
+    [InlineData(true, 0, false, false, 57)]
+    [InlineData(true, 0, false, false, 58)]
+    [InlineData(false, 0, false, false, 55)]
+    [InlineData(false, 0, false, false, 56)]
+    [InlineData(false, 0, false, false, 57)]
+    [InlineData(false, 0, false, false, 58)]
     [InlineData(true, 0, false, false, 53)]
     [InlineData(true, 0, false, false, 54)]
     [InlineData(false, 0, false, false, 53)]
@@ -972,6 +980,9 @@ public sealed partial class DesktopNetworkTests
                 AddUnit(attacker, tiles.First(p => p != target && world.Map.Geometry.InBounds(p) &&
                     world.Map.TileAt(p).Terrain != Terrain.Ocean && world.Map.UnitOwner(p) == null));
             }
+            bool nuclear = attack is >= 55 and <= 58, intercept = attack is 57 or 58;
+            var impact = directions.Select(d => new MapPoint(world.Map.Geometry.WrapX(target.X + d.x, world.Globals.Rules.FlatWorld),
+                target.Y + d.y)).Where(world.Map.Geometry.InBounds).ToArray();
             bool ships = attack is 45 or 46;
             bool stacked = attack is 43 or 44;
             if (stacked)
@@ -1006,6 +1017,34 @@ public sealed partial class DesktopNetworkTests
                     city.KnownTo = state.Globals.HumanPlayers;
                     state.Civilizations[attacker].CityCount = 1;
                     state.Civilizations[attacker].TotalCitySize = 3;
+                }
+                if (nuclear)
+                {
+                    var state = side.World;
+                    state.Globals.RevealMap = 1;
+                    rules[type] = rules[type] with { Attack = 99, Domain = RuleDomain.Air, Range = 1 };
+                    state.Globals.CityEnd = 1;
+                    state.Entities.Cities.SetEnd(1);
+                    ref var city = ref state.Entities.Cities.Storage[0];
+                    city.Token = new(100);
+                    city.Position = target;
+                    state.Map.TileAt(target).Features |= MapFeatures.CitySite;
+                    state.Map.TileAt(target).Owner = (byte)defender;
+                    city.Owner = city.Founder = new((byte)defender);
+                    city.Size = 6;
+                    city.Name = "Haven";
+                    city.KnownTo = state.Globals.HumanPlayers;
+                    state.Civilizations[defender].CityCount = 1;
+                    state.Civilizations[defender].TotalCitySize = 6;
+                    foreach (var point in impact)
+                    {
+                        ref var tile = ref state.Map.TileAt(point);
+                        tile.Terrain = Terrain.Plains;
+                        tile.Features |= MapFeatures.Road | MapFeatures.Fortification;
+                        for (int viewer = 1; viewer < 8; viewer++)
+                        { state.Map.Remembered(viewer, point) = MapFeatures.None; }
+                    }
+                    if (intercept) { BuildingQueries.SetBuilding(state, new(0), BuildingIds.SdiDefense, true); }
                 }
                 if (ships) { rules[2] = rules[2] with { Domain = RuleDomain.Sea }; }
                 if (loses) { rules[2] = rules[2] with { Defense = 90, Firepower = 10 }; }
@@ -1067,15 +1106,17 @@ public sealed partial class DesktopNetworkTests
                     Assert.Equal(attacker, world.Entities.Units.At(unit.Slot).Owner.Value);
                 }
             }
+            int batchStart = dispatched[89];
             int popups = dispatched[106];
             int subversions = world.Civilizations[attacker].SubversionCount;
             List<int> alerts = [];
-            if (allied || stacked || ships)
+            if (allied || stacked || ships || nuclear)
             {
                 (byHost ? guest : host).Inbox.Dispatch += (_, packet) =>
                 {
                     if (stacked && packet.Header.Kind is 127 or 163 or 117)
                     { alerts.Add((int)packet.Header.Kind); }
+                    if (nuclear && packet.Header.Kind == 125) { alerts.Add(125); }
                     if (packet.Header.Kind == 126)
                     { alerts.Add(126); }
                     if (packet.Header.Kind == 106)
@@ -1099,6 +1140,39 @@ public sealed partial class DesktopNetworkTests
             Run(machine, acting, PlayerMovementCommands.Move, new("unit", new CommandValue.Unit(unit)),
                 new("direction", new CommandValue.Integer(direction)));
             Assert.Equal(before, observerRandom.Draws);
+            if (nuclear)
+            {
+                Until(() => alerts.Count >= 2 && new[] { first.World, second.World }.All(state =>
+                    !state.Entities.Units.Live(unit.Slot) && state.Entities.Units.Live(slot) == intercept &&
+                    state.Entities.Cities.Storage[0].Size == (intercept ? 6 : 3)));
+                Assert.Equal(intercept ? new[] { 41, 42 } : [41, 125], alerts);
+                if (intercept)
+                {
+                    CheckAlerts(byHost, "used nuclear weapons", "Haven");
+                    Assert.Contains(acting.Player!.ObserveNotices()!.Items, n => n.Text.Contains("Haven", StringComparison.Ordinal));
+                    Assert.Equal(attackStart, attackerRandom.Draws);
+                }
+                else
+                {
+                    CheckAlerts(byHost, "used nuclear weapons");
+                    if (!byHost) { Until(() => dispatched[89] >= batchStart + 2); }
+                    foreach (var point in impact)
+                    {
+                        var features = first.World.Map.TileAt(point).Features;
+                        Assert.False(features.HasFlag(MapFeatures.Fortification));
+                        Assert.Equal(features, second.World.Map.TileAt(point).Features);
+                        for (int viewer = 1; viewer < 8; viewer++)
+                        {
+                            Assert.True(first.World.Map.Remembered(viewer, point).HasFlag(MapFeatures.Road));
+                            Assert.Equal(first.World.Map.Remembered(viewer, point), second.World.Map.Remembered(viewer, point));
+                        }
+                    }
+                    Assert.Equal(first.World.Globals.PollutedTiles, second.World.Globals.PollutedTiles);
+                    Assert.True(attackerRandom.Draws > attackStart);
+                }
+                Assert.Equal(before, observerRandom.Draws);
+                return;
+            }
             if (sabotage)
             {
                 Assert.Empty(choices);

@@ -139,12 +139,13 @@ public sealed partial class SinglePlayerCombatPresentation(
         announcement.CityName is { } city ? MovementText.Read(Current, MovementTextKind.ParadropCity, $"A {announcement.Adjective} {announcement.UnitName} is paradropping to ({announcement.Target.X}, {announcement.Target.Y}) near {city}.", new(Adjective: announcement.Adjective, Unit: announcement.UnitName, X: MovementText.Number(announcement.Target.X), Y: MovementText.Number(announcement.Target.Y), City: city)) : MovementText.Read(Current, MovementTextKind.ParadropDestination, $"A {announcement.Adjective} {announcement.UnitName} is paradropping to ({announcement.Target.X}, {announcement.Target.Y}).", new(Adjective: announcement.Adjective, Unit: announcement.UnitName, X: MovementText.Number(announcement.Target.X), Y: MovementText.Number(announcement.Target.Y))));
     public void Notice(CapturePartisansNotice notice) => Tell(viewer(),
         MovementText.Read(Current, MovementTextKind.Partisans, $"{notice.Adjective} partisans have gathered near {notice.CityName}.", new(Adjective: notice.Adjective, City: notice.CityName)), item: UnitTypeIds.Partisans);
-    public void Notice(NuclearNotice notice) => Tell(notice.Recipient, notice.Kind switch
+    public void Notice(NuclearNotice notice) => Tell(notice.Recipient, NuclearText(Current, notice.Kind, notice.Name));
+    internal static string NuclearText(OperationContext context, NuclearNoticeKind kind, string name) => kind switch
     {
-        NuclearNoticeKind.UseWeapons => MovementText.Read(Current, MovementTextKind.NuclearUseWeapons, $"The {notice.Name} have used nuclear weapons.", new(Name: notice.Name)),
-        NuclearNoticeKind.Intercepted => MovementText.Read(Current, MovementTextKind.NuclearIntercepted, $"The nuclear attack was intercepted by the defenses of {notice.Name}.", new(Name: notice.Name)),
-        _ => throw new ArgumentOutOfRangeException(nameof(notice))
-    });
+        NuclearNoticeKind.UseWeapons => MovementText.Read(context, MovementTextKind.NuclearUseWeapons, $"The {name} have used nuclear weapons.", new(Name: name)),
+        NuclearNoticeKind.Intercepted => MovementText.Read(context, MovementTextKind.NuclearIntercepted, $"The nuclear attack was intercepted by the defenses of {name}.", new(Name: name)),
+        _ => throw new ArgumentOutOfRangeException(nameof(kind))
+    };
     public void Treaty(CombatTreatyNotice notice) => Tell(notice.Recipient, TreatyText(Current, notice.Kind, notice.AttackerName));
     internal static string TreatyText(OperationContext context, CombatTreatyNoticeKind kind, string name) => kind switch
     {

@@ -103,6 +103,22 @@ public sealed partial class NetworkTurns
     void INetworkMovement.Explore(MapPoint point, int observer) =>
         Append([2, point.X, point.Y, 1 << observer, 1]);
 
+    void INetworkDecisions.BeginBlast()
+    {
+        Array.Clear(tiles);
+        used = 1;
+        records = 0;
+    }
+
+    void INetworkDecisions.BlastFeature(MapPoint point, MapFeatures feature, bool set) =>
+        Append([0, point.X, point.Y, StateConversion.EncodeMapFeatures(feature), set ? 1 : 0]);
+
+    Func<bool>? INetworkDecisions.EndBlast()
+    {
+        FlushTiles();
+        return inbox.WaitingForFlush ? () => !inbox.WaitingForFlush : null;
+    }
+
     private void Append(ReadOnlySpan<int> record)
     {
         if (Host)
@@ -150,9 +166,16 @@ public sealed partial class NetworkTurns
         {
             BinaryPrimitives.WriteInt32LittleEndian(tiles, records);
             inbox.Send(0, Messages.EncodeArguments(89, [0, 0, 0, 0, 0, 0], tiles.AsSpan(0, used * 4), 0));
+            Array.Clear(tiles);
             used = 1;
             records = 0;
         }
+        else
+        { return; }
+        // A pending drain already observes all queued writes, including
+        // later fragments of the same tile batch.
+        if (!inbox.WaitingForFlush)
+        { inbox.FlushThen(milliseconds, 5000); }
     }
 
     private void ApplyTiles(ArgumentMessage message)

@@ -13,6 +13,7 @@ public sealed partial class NuclearEffects
         private readonly bool checkSdi;
         private readonly string call;
         private CivilizationElimination.Operation? child;
+        private Func<bool>? drained;
         private bool started, faulted, disposed, advancing;
         private int index, first = -1;
         private readonly List<Exception> failures = [];
@@ -81,7 +82,10 @@ public sealed partial class NuclearEffects
                     first = -1;
                     ++index;
                 }
-                parent.Blast(target, call, failures);
+                drained ??= parent.Blast(target, call, failures);
+                if (drained != null && !drained())
+                { return null; }
+                drained = null;
                 Result = 1;
                 return null;
             }

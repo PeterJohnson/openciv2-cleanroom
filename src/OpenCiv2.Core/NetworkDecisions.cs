@@ -9,6 +9,11 @@ public interface INetworkDecisions
 {
     void AllyNotice(DiplomaticWarNotice notice);
     void WarEnded(int viewer, int first, int second);
+    void NuclearNotice(NuclearNotice notice);
+    void BeginBlast();
+    void BlastFeature(MapPoint point, MapFeatures feature, bool set);
+    Func<bool>? EndBlast();
+    void ShowNuke(int viewer, MapPoint target);
     void CombatOpening(int viewer, Units.CombatOpeningNotice notice);
     void Promotion(Units.CombatPromotionNotice notice);
     void CombatReports();

@@ -35,7 +35,7 @@ public sealed partial class NuclearEffects
     }
     public sealed partial class Operation
     {
-        public bool CanCapture => !disposed && !faulted && !advancing && (child?.CanCapture ?? true);
+        public bool CanCapture => !disposed && !faulted && !advancing && drained == null && (child?.CanCapture ?? true);
         public NuclearState Capture()
         {
             if (!CanCapture)
