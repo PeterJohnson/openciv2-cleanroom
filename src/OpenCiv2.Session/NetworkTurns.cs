@@ -16,7 +16,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     private enum Stage
     {
         Round, Events, Scan, Announce, Wait, Notice, Upkeep, Movement, Human, Finish,
-        BeginRound, AfterGlobal, PublishActor, SentTurn, Global, AIProduction, BeginProduction,
+        BeginRound, AfterGlobal, Retirement, CheckOutcome, EndSent, Reports, Close, PublishActor, SentTurn, Global, AIProduction, BeginProduction,
         LocalProduction, ClientNotices, BeginAI, BeginHuman, SentMovement,
         ProductionBegin, ProductionEnd, ReportProduction, WaitProduction,
         AIMovement, WaitAI, WaitMovement, WaitHuman
@@ -52,9 +52,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         : null;
     public override bool Stopped => stopped || failed;
     public override long CompletedRounds => rounds;
-    protected override bool HasInputBoundary => !PendingDecision && !ExecutingCallback && !Parley.Active && !Joining && !Voting && human?.NeedsInput == true;
+    protected override bool HasInputBoundary => !Finishing && !PendingDecision && !ExecutingCallback && !Parley.Active && !Joining && !Voting && human?.NeedsInput == true;
     internal override bool CanAdvance(CommandActor command) => base.CanAdvance(command) &&
-        !Voting && !Joining && !Transferring && (callbackPrompt != null || !ExecutingCallback && !Parley.Active && (PendingDecision || MayContinue));
+        !Voting && !Joining && !Transferring && (callbackPrompt != null || !ExecutingCallback && !Parley.Active && (PendingDecision || EndSequence || MayContinue));
     private string Call => $"network/{World.Globals.Turn}/{actor}";
 
     public NetworkTurns(SessionRuntime runtime, GameplayRandom random, PresentationRandom cosmetic,
@@ -67,6 +67,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         simultaneous = World.Multiplayer.Saved.Simultaneous;
         resume = World.Multiplayer.ResumeCiv;
         this.inbox = inbox;
+        networkHall = hall;
         this.milliseconds = milliseconds ?? (() => unchecked((uint)Environment.TickCount));
         heartbeat = new(inbox, this.milliseconds);
         timer = CreateTimer();
@@ -185,6 +186,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 return;
             case 120 or 121 or 127:
                 break;
+            case 107 when !Host && sender == 0:
+                ReceiveOutcome(Messages.DecodeArguments(Messages.Encode(packet)));
+                break;
             case 106:
                 var popup = Messages.DecodeArguments(Messages.Encode(packet));
                 if (popup.Arguments[0] == 61)
@@ -193,6 +197,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 { ReceiveLines(popup); }
                 else if (Host || sender != 0)
                 { break; }
+                else if (popup.Arguments[0] is >= 7 and <= 10)
+                { ReceiveRetirement(popup.Arguments[0]); }
                 else if (popup.Arguments[0] == 83)
                 { LostNotice(popup); }
                 else
@@ -309,6 +315,17 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
 
     private IContinuation? Step()
     {
+        if (stage is Stage.EndSent or Stage.Reports or Stage.Close ||
+            EndSequence && stage is Stage.Wait or Stage.ProductionBegin or Stage.WaitAI or Stage.WaitMovement or Stage.Finish)
+        { return OutcomeStep(); }
+        if (stage == Stage.Retirement)
+        { return CheckRetirement(); }
+        if (stage == Stage.CheckOutcome)
+        {
+            if (World.PendingEndReason != EndReason.None)
+            { return PublishOutcome(); }
+            stage = Stage.Events;
+        }
         if (simultaneous && stage != Stage.Human)
         {
             return SimultaneousStep();
@@ -322,15 +339,14 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 World.HumanWonders.Update(World);
                 next = resume;
                 if (resume != 0)
-                { goto case Stage.Events; }
+                { return CheckRetirement(); }
                 stage = Stage.AfterGlobal;
                 return new GlobalTurnOperation(Global.Begin(0, Call), recipient, presentation.Intelligence,
                     Reports.Throne, Reports.HistorianText);
             case Stage.AfterGlobal:
                 Synchronize();
-                return Barrier(Stage.Events);
+                return Barrier(Stage.Retirement);
             case Stage.Events:
-                stage = Stage.Events;
                 if (AdvanceEvents() is { } child)
                 { return child; }
                 if (World.Events.Loaded && (resume == 0 || World.Multiplayer.ResumeEvent != 0))
@@ -435,6 +451,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 {
                     ClearResume();
                     Exhaust(actor, true);
+                    if (World.PendingEndReason != EndReason.None)
+                    { return PublishOutcome(); }
                     if (scheduled)
                     {
                         Depart();

@@ -89,6 +89,8 @@ public sealed partial class CivilizationElimination
                         {
                             world.PendingEndReason = EndReason.Defeat;
                         }
+                        else
+                        { world.NetworkDecisions?.Defeat(civilization); }
 
                         var passwords = world.Multiplayer.Saved.Passwords.ToArray();
                         passwords[civilization] = string.Empty;

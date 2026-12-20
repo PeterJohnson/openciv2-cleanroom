@@ -15,7 +15,9 @@ public sealed class HallOfFameOperation(HallOfFame hall, int? civilizationToReco
 
     public OperationStep Resume(OperationContext context, OperationInput input)
     {
-        if (context.World.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
+        if (context.World.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat) &&
+            !(context.World.Globals.Multiplayer == GameMode.Tcp && context.World.NetworkDecisions != null &&
+              civilizationToRecord == context.World.Multiplayer.LocalHuman))
         {
             return new(CommandStatus.Failed, Code: "local_game_required");
         }

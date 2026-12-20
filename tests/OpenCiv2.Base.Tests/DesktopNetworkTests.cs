@@ -317,7 +317,9 @@ public sealed class DesktopNetworkTests
     [InlineData(true, 0, false, false, 0, true)]
     [InlineData(false, 1, false, false, 0, false, true)]
     [InlineData(true, 1, false, false, 0, false, true)]
-    public void GeneratedWorldAndTurnsWithMovement(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false, int attack = 0, bool assets = false, bool diplomacy = false)
+    [InlineData(false, 0, false, false, 0, false, false, true)]
+    [InlineData(true, 0, false, false, 0, false, false, true)]
+    public void GeneratedWorldAndTurnsWithMovement(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false, int attack = 0, bool assets = false, bool diplomacy = false, bool retirement = false)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
@@ -503,6 +505,7 @@ public sealed class DesktopNetworkTests
         void Count(ushort sender, Message packet) => dispatched[packet.Header.Kind]++;
         host.Inbox.Dispatch += Count;
         guest.Inbox.Dispatch += Count;
+        List<string> outcomes = [];
         bool checkDrain = prompts;
         Queue<int> choices = new();
         void Run(SessionRuntime runtime, NetworkTurns turns, string name, params NamedValue[] args)
@@ -531,7 +534,13 @@ public sealed class DesktopNetworkTests
                 {
                     return true;
                 }
-                if (prompts && command.Interaction is { } notice && notice.Spec.Prompt.Contains("it is your turn.", StringComparison.Ordinal))
+                if (retirement && command.Interaction is { } report)
+                {
+                    outcomes.Add(report.Spec.Prompt);
+                    Assert.True(outcomes.Count < 30);
+                    Assert.True(player.Reply(report.Id, report.Spec.Choices[0]).Accepted);
+                }
+                else if (prompts && command.Interaction is { } notice && notice.Spec.Prompt.Contains("it is your turn.", StringComparison.Ordinal))
                 {
                     Assert.Equal(simultaneous, notice.Spec.Prompt.Contains("at the same time", StringComparison.Ordinal));
                     notices++;
@@ -733,6 +742,34 @@ public sealed class DesktopNetworkTests
             Assert.Equal(0, machine.World.Casualties[defender].Count);
             Assert.Equal(first.World.Entities.Units.At(unit.Slot).Damage, second.World.Entities.Units.At(unit.Slot).Damage);
             Assert.Equal(first.World.Entities.Units.At(unit.Slot).Position, second.World.Entities.Units.At(unit.Slot).Position);
+        }
+        if (retirement)
+        {
+            first.World.Globals.Status.Scenario = true;
+            first.World.Scenario.MaximumTurns = 1;
+            Run(first, local, NetworkTurns.Advance);
+            Assert.True(local.Stopped);
+            Assert.StartsWith("Scenario ended", outcomes[0]);
+            Assert.Contains("Ada", outcomes[0]);
+            int hostReports = outcomes.Count;
+            Assert.True(hostReports > 2);
+            Until(() => guest.Inbox.Received(107) != 0);
+            Assert.Equal(EndReason.Retirement, second.World.PendingEndReason);
+            Assert.True(second.World.Globals.Status.Won);
+            remote.RecordLoss(0);
+            remote.PumpClock();
+            Assert.False(remote.Stopped);
+            Run(second, remote, NetworkTurns.Advance);
+            Assert.Contains("Lee", outcomes[hostReports]);
+            Run(second, remote, NetworkTurns.Advance);
+            Assert.True(remote.Stopped);
+            Until(() => host.Inbox.Received(45) == 1);
+            Assert.Equal(1, dispatched[107]);
+            Assert.Equal(1, dispatched[simultaneous ? 143 : 162]);
+            Assert.Equal(0, dispatched[simultaneous ? 139 : 22]);
+            Assert.Equal(EndReason.None, second.World.PendingEndReason);
+            Assert.Equal(EndReason.None, first.World.PendingEndReason);
+            return;
         }
         int initialGold = first.World.Civilizations[a.LocalCivilization].Gold;
         if (assets)

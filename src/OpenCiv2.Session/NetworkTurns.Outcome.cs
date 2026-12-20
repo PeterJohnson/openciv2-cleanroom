@@ -1,0 +1,90 @@
+using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Core.State;
+using OpenCiv2.Formats;
+using OpenCiv2.Network;
+
+namespace OpenCiv2.Session;
+
+public sealed partial class NetworkTurns
+{
+    private readonly HallOfFame networkHall;
+    private bool EndSequence => !Host && inbox.Received(107) != 0;
+    public bool Finishing => stage is Stage.EndSent or Stage.Reports or Stage.Close ||
+        EndSequence && World.PendingEndReason != EndReason.None;
+
+    private int[] Outcome(EndReason reason) =>
+        [StateConversion.EncodeGameStatus(World.Globals.Status), (int)reason, World.SpaceshipWinner, 0, 0, 0];
+
+    void INetworkDecisions.Defeat(int civilization) =>
+        SendDecision(civilization, 107, Outcome(EndReason.Defeat));
+
+    private void ReceiveOutcome(ArgumentMessage message)
+    {
+        var args = message.Arguments;
+        World.Globals.Status = StateConversion.DecodeGameStatus(unchecked((ushort)args[0]));
+        World.PendingEndReason = (EndReason)args[1];
+        World.SpaceshipWinner = args[2];
+        if (World.PendingEndReason != EndReason.None && stage == Stage.Human)
+        {
+            World.PlayerPhaseActive = false;
+            inputHandled = true;
+        }
+    }
+
+    private void ReceiveRetirement(int kind)
+    {
+        decisions.Enqueue(() => new RetirementNotice(kind, Reports.Calendar));
+    }
+
+    private sealed class RetirementNotice(int kind, CalendarValues calendar) : IContinuation
+    {
+        public OperationStep Resume(OperationContext context, OperationInput input) =>
+            OutcomeText.Acknowledged(input) ? new() : new(CommandStatus.AwaitingInteraction,
+                Interaction: ScheduledRetirementOperation.Notice(context, kind is 7 or 8, kind is 8 or 10, calendar));
+        public void Dispose() { }
+    }
+
+    private IContinuation CheckRetirement()
+    {
+        stage = Stage.CheckOutcome;
+        return new ScheduledRetirementOperation(Reports.Calendar, kind => BroadcastVote(kind));
+    }
+
+    private IContinuation PublishOutcome()
+    {
+        timer.Stop(false);
+        Synchronize();
+        inbox.Send(255, Messages.EncodeArguments(107, Outcome(World.PendingEndReason), [], 0));
+        return Barrier(Stage.Reports);
+    }
+
+    // N03 §§4,6. Even an end sequence received during a wait has the normal
+    // completion tail. Only a pending outcome takes the quit/report path.
+    private IContinuation? OutcomeStep()
+    {
+        switch (stage)
+        {
+            case Stage.EndSent:
+                ClearResume();
+                if (World.PendingEndReason == EndReason.None)
+                {
+                    stage = simultaneous ? Stage.ProductionBegin : Stage.Wait;
+                    return null;
+                }
+                inbox.Send(0, Messages.EncodeArguments(45, [Local, 0, 0, 0, 0, 0], [], 0));
+                return Barrier(Stage.Reports);
+            case Stage.Reports:
+                stage = Stage.Close;
+                return new PendingOutcomeOperation(networkHall, Reports);
+            case Stage.Close:
+                RequestStop();
+                return null;
+            default:
+                timer.Stop(true);
+                Synchronize();
+                inbox.Send(0, Messages.EncodeArguments(simultaneous ? 143u : 162u, [Local, 0, 0, 0, 0, 0], [], 0));
+                return Barrier(Stage.EndSent);
+        }
+    }
+}

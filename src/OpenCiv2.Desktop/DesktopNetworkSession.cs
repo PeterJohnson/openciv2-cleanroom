@@ -208,6 +208,9 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
         ParticipantId? seat = null;
         ParticipantId Recipient(int civilization) => civilization == Setup.LocalCivilization && seat.HasValue
             ? seat.Value : throw new InvalidOperationException("No local player for this decision.");
+        var chatFiles = new DesktopChatFiles(directory, profileName, Setup.LocalCivilization);
+        int historySize = chatFiles.Capacity();
+        HallOfFame hall = Directory.Exists(directory) ? new(new ClassicStorage(directory)) : new(new BufferedHallStorage());
         turns = new(runtime, random, new(unchecked((ulong)DateTime.UtcNow.Ticks), "network/view"), gameplay,
             new(new(false), 0, 0, "", "Diplomat", ""), gameplay.Ransom,
             current =>
@@ -219,9 +222,8 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
                     Visit = visit => visit.Kind == CityEspionageVisitKind.Intelligence ? (intelligence = original.Visit(visit)) : original.Visit(visit)
                 };
             }, Recipient,
-            new(new BufferedHallStorage()), connection.Inbox, connection.Lobby, Setup.Image);
-        var chatFiles = new DesktopChatFiles(directory, profileName, Setup.LocalCivilization);
-        turns.Chat.Configure(chatFiles.Capacity(), chatFiles.History, chatFiles.Write, chatFiles.Macro);
+            hall, connection.Inbox, connection.Lobby, Setup.Image);
+        turns.Chat.Configure(historySize, chatFiles.History, chatFiles.Write, chatFiles.Macro);
         turns.Draw += presentation.DrawRemote;
         turns.TurnAnnounced += () => presentation.AnnounceTurn(Setup.LocalCivilization);
         turns.CloseTimerWindows += () => closeRequested = true;
@@ -252,7 +254,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     {
         connection.Pump(unchecked((uint)Environment.TickCount));
         turns!.PumpClock();
-        if (connection.Error != null && !Stopped)
+        if (connection.Error != null && !Stopped && !turns.Finishing)
         {
             turns!.RequestStop();
             runtime.Publish();

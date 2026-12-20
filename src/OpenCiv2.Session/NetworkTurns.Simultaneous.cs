@@ -1,5 +1,6 @@
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 using OpenCiv2.Network;
 
@@ -110,17 +111,16 @@ public sealed partial class NetworkTurns
             case Stage.BeginRound:
                 World.HumanWonders.Update(World);
                 next = 0;
-                stage = Stage.Events;
                 if (resume != 0)
                 {
-                    goto case Stage.Events;
+                    return CheckRetirement();
                 }
                 stage = Stage.AfterGlobal;
                 return new GlobalTurnOperation(Global.Begin(0, Call), recipient, presentation.Intelligence,
                     Reports.Throne, Reports.HistorianText);
             case Stage.AfterGlobal:
                 Synchronize();
-                return Barrier(Stage.Events);
+                return Barrier(Stage.Retirement);
             case Stage.Events:
                 if (AdvanceEvents() is { } child)
                 { return child; }
@@ -248,6 +248,8 @@ public sealed partial class NetworkTurns
                 inbox.ResetCount(143);
                 Complete(out completionIndex);
                 Exhaust(completionIndex, true);
+                if (World.PendingEndReason != EndReason.None)
+                { return PublishOutcome(); }
                 rounds++;
                 stage = Stage.Round;
                 if (scheduled)

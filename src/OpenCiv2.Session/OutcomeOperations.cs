@@ -22,8 +22,8 @@ internal static class OutcomeText
     public static bool Acknowledged(OperationInput input) => input.Kind is OperationInputKind.Choice or OperationInputKind.Cancel or OperationInputKind.Timeout;
 }
 
-/// <summary>V08 §5 local-game equality check. No one-shot or autoplay suppression; completion follows the notice.</summary>
-public sealed class ScheduledRetirementOperation(CalendarValues? calendar = null) : IContinuation
+/// <summary>V08 §5 equality check. No one-shot or autoplay suppression; completion follows the notice.</summary>
+public sealed class ScheduledRetirementOperation(CalendarValues? calendar = null, Action<int>? announce = null) : IContinuation
 {
     private readonly CalendarValues calendar = calendar ?? GameplayContent.Builtin.Values.Calendar;
     private bool checkedSchedule, ending;
@@ -33,7 +33,8 @@ public sealed class ScheduledRetirementOperation(CalendarValues? calendar = null
         var world = context.World;
         if (!checkedSchedule)
         {
-            if (world.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
+            if (world.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat) &&
+                !(world.Globals.Multiplayer == GameMode.Tcp && world.Multiplayer.NetworkHost && announce != null))
             { return new(CommandStatus.Failed, Code: "local_game_required"); }
             checkedSchedule = true;
             if (world.Globals.Status.Won || world.PendingEndReason != EndReason.None)
@@ -43,12 +44,9 @@ public sealed class ScheduledRetirementOperation(CalendarValues? calendar = null
             ending = !warning && (scenario ? world.Globals.Turn == world.Scenario.MaximumTurns : world.Globals.Year == calendar.EndYear);
             if (!warning && !ending)
             { return new(); }
-            int owner = world.Multiplayer.LocalHuman;
-            string ruler = (OutcomeText.Title(context, owner) + " " + OutcomeText.Leader(context, owner)).Trim();
-            string heading = ending ? scenario ? "Scenario ended" : "Scheduled retirement" : scenario ? "Scenario warning" : "Retirement warning";
-            notice = OutcomeText.Notice(heading + "\n" + ruler + "\n" +
-                (scenario ? ending ? "The scenario turn limit has been reached." : $"The scenario ends in {calendar.ScenarioWarningLeadTurns} turns."
-                    : ending ? $"The year is {calendar.EndYear}. Your civilization's final results are ready." : $"The year is {calendar.WarningYear}. Retirement is scheduled for {calendar.EndYear}."));
+            if (world.Globals.Multiplayer == GameMode.Tcp)
+            { announce!(scenario ? ending ? 8 : 7 : ending ? 10 : 9); }
+            notice = Notice(context, scenario, ending, calendar);
             context.Effect(ending ? "game.retirement.notice" : "game.retirement.warning", OwnedList<NamedValue>.Empty);
         }
         else if (notice is not null && OutcomeText.Acknowledged(input))
@@ -62,6 +60,16 @@ public sealed class ScheduledRetirementOperation(CalendarValues? calendar = null
             return new();
         }
         return notice is null ? new() : new(CommandStatus.AwaitingInteraction, Interaction: notice);
+    }
+
+    internal static InteractionSpec Notice(OperationContext context, bool scenario, bool ending, CalendarValues calendar)
+    {
+        int owner = context.World.Multiplayer.LocalHuman;
+        string ruler = (OutcomeText.Title(context, owner) + " " + OutcomeText.Leader(context, owner)).Trim();
+        string heading = ending ? scenario ? "Scenario ended" : "Scheduled retirement" : scenario ? "Scenario warning" : "Retirement warning";
+        return OutcomeText.Notice(heading + "\n" + ruler + "\n" +
+            (scenario ? ending ? "The scenario turn limit has been reached." : $"The scenario ends in {calendar.ScenarioWarningLeadTurns} turns."
+                : ending ? $"The year is {calendar.EndYear}. Your civilization's final results are ready." : $"The year is {calendar.WarningYear}. Retirement is scheduled for {calendar.EndYear}."));
     }
 }
 
