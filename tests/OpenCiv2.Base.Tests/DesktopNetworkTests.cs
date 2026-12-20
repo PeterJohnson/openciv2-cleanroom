@@ -584,6 +584,10 @@ public sealed partial class DesktopNetworkTests
     [InlineData(false, 0, false, false, 114)]
     [InlineData(true, 0, false, false, 115)]
     [InlineData(false, 0, false, false, 115)]
+    [InlineData(true, 0, false, false, 125)]
+    [InlineData(false, 0, false, false, 125)]
+    [InlineData(true, 0, false, false, 126)]
+    [InlineData(false, 0, false, false, 126)]
     [InlineData(true, 0, false, false, 117)]
     [InlineData(false, 0, false, false, 117)]
     [InlineData(true, 0, false, false, 118)]
@@ -1347,6 +1351,8 @@ public sealed partial class DesktopNetworkTests
                     return command.Interaction != null;
                 });
                 Assert.Contains(phrase, command.Interaction!.Spec.Prompt);
+                if (phrase == "taken your knowledge")
+                { Assert.Equal(RuleIllustrationKind.Technology, command.Interaction.Spec.Options[0].Illustration!.Kind); }
                 if (phrase == "cannot be bribed")
                 { Assert.Equal(new RuleIllustration(RuleIllustrationKind.Government, (int)Government.Democracy), command.Interaction.Spec.Options[0].Illustration); }
                 if (phrase is "were identified" or "not identified")
@@ -3071,6 +3077,9 @@ public sealed partial class DesktopNetworkTests
                 return;
             }
             bool device = attack is >= 117 and <= 120;
+            bool taken = attack is 125 or 126;
+            if (taken)
+            { attack = attack == 125 ? 7 : 9; }
             bool partisans = attack is 31 or 32;
             if (partisans)
             { attack = attack == 31 ? 7 : 9; }
@@ -3147,7 +3156,10 @@ public sealed partial class DesktopNetworkTests
                         BuildingQueries.SetBuilding(state, new(0), BuildingIds.Temple, true);
                         state.Civilizations[winner].Advances = state.Civilizations[winner].Advances.With(AdvanceIds.Gunpowder);
                     }
-                    if (attack >= 27)
+                    // Isolate ordinary palace tests from generated starting technology differences.
+                    if (!taken && !partisans && attack is >= 7 and <= 10)
+                    { state.Civilizations[loser].Advances = state.Civilizations[winner].Advances; }
+                    if (taken || attack >= 27)
                     {
                         state.Civilizations[winner].Advances = default;
                         state.Civilizations[loser].Advances = default(AdvanceSet).With(AdvanceIds.Writing);
@@ -3381,6 +3393,14 @@ public sealed partial class DesktopNetworkTests
                 Assert.Equal(1, winnerCues);
                 Assert.Equal(1, loserCues);
                 Assert.Equal(timeout ? 1 : 0, packets.Count(k => k == 24));
+                if (taken)
+                {
+                    Until(() => packets.Contains(99) && passiveRuntime.World.Civilizations[winner].Advances.Contains(AdvanceIds.Writing));
+                    Assert.Single(packets, p => p == 99);
+                    Assert.True(activeRuntime.World.Civilizations[winner].Advances.Contains(AdvanceIds.Writing));
+                    Assert.True(passiveRuntime.World.Civilizations[loser].Advances.Contains(AdvanceIds.Writing));
+                    CheckAlerts(byHost, "taken your knowledge");
+                }
                 int start = packets.IndexOf(137);
                 Assert.True(start > 0, string.Join(",", packets));
                 if (partisans)
@@ -3411,7 +3431,8 @@ public sealed partial class DesktopNetworkTests
                     Assert.Equal(2, defending.Player!.ObserveNotices()!.Items.Count(n => n.Text.Contains("Capital", StringComparison.Ordinal)));
                     return;
                 }
-                Assert.Equal(new uint[] { 120, 137, 138, 113, 114, 27, 120 }, packets.Skip(start - 1).Take(7));
+                uint[] expected = taken ? [120, 137, 138, 113, 114, 27, 99, 120] : [120, 137, 138, 113, 114, 27, 120];
+                Assert.Equal(expected, packets.Skip(start - 1).Take(expected.Length));
                 Assert.Single(defending.Player!.ObserveNotices()!.Items, n => n.Text.Contains("Capital", StringComparison.Ordinal));
                 return;
             }

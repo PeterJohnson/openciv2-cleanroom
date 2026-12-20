@@ -91,7 +91,10 @@ public sealed partial class SinglePlayerDiplomacyPresentation(Func<OperationCont
     public void CancelledAlliance(int actor, DiplomaticParty other) => Tell(actor, DiplomacyText.Read(Current, DiplomacyTextKind.AllianceCancelled, $"Your alliance with the {other.Plural} has ended.", new(Name: other.Plural)));
     public void Accepted(int requester, DiplomaticParty grantor) => Tell(requester, DiplomacyText.Read(Current, DiplomacyTextKind.MapsAccepted, $"The {grantor.Plural} agree to exchange maps.", new(Name: grantor.Plural)));
     public void Notice(TakenTechnologyNotice notice) => Tell(notice.Victim,
-        DiplomacyText.Read(Current, DiplomacyTextKind.TechnologyTaken, $"The {notice.CivilizationName} have taken your knowledge of {notice.AdvanceName}.", new(Name: notice.CivilizationName, Advance: notice.AdvanceName)));
+        TakenText(Current, notice.CivilizationName, notice.AdvanceName));
+    internal static string TakenText(OperationContext context, string civilization, string advance) =>
+        DiplomacyText.Read(context, DiplomacyTextKind.TechnologyTaken, $"The {civilization} have taken your knowledge of {advance}.",
+            new(Name: civilization, Advance: advance));
     public void Notice(ContactNotice notice)
     {
         string a = notice.First.Plural, b = notice.Second.Plural;

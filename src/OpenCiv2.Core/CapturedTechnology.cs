@@ -27,7 +27,15 @@ public sealed partial class CapturedTechnology(GameState world, RuleState rules,
     private ProductionOrders Production => production;
     private ResearchGoals Goals => goals;
     private bool Human(int c) => world.Globals.HumanPlayers.Contains(c);
-    private void Taken(int c, int victim, int advance) => notice(new(c, victim, advance, CivilizationText.Plural(world, rules, c), rules.Definitions.Advances[advance].Identity.Name));
+    private void Taken(int c, int victim, int advance)
+    {
+        var taken = new TakenTechnologyNotice(c, victim, advance, CivilizationText.Plural(world, rules, c),
+            rules.Definitions.Advances[advance].Identity.Name);
+        if (world.Multiplayer.LocalHuman == victim)
+        { notice(taken); }
+        else
+        { world.NetworkDecisions?.TakenTechnology(taken); }
+    }
     public Operation Begin(int civilization, int victim, string call) => new(this, civilization, victim, call);
 
     public sealed partial class Operation(CapturedTechnology parent, int civilization, int victim, string call) : IDisposable
@@ -125,7 +133,7 @@ public sealed partial class CapturedTechnology(GameState world, RuleState rules,
             ArgumentOutOfRangeException.ThrowIfNegative(advance);
             ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(advance, RuleLimits.Advances);
             var w = parent.World;
-            if (!w.Multiplayer.Saved.AutoplayActive && parent.Human(victim) && w.Multiplayer.LocalHuman == victim)
+            if (!w.Multiplayer.Saved.AutoplayActive && parent.Human(victim))
             { parent.Taken(civilization, victim, advance); }
             selected = advance;
             grant = parent.Grants.Begin(civilization, advance, victim, false, call + "/grant");

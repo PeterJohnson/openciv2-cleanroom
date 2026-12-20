@@ -252,6 +252,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 { ReceiveExpulsion(popup); }
                 else if (popup.Arguments[0] is 18 or 19 or 20 or 62 or 70 or 71 or 72 or 74 or 77 or 84)
                 { ReceiveProduction(popup); }
+                else if (popup.Arguments[0] == 99)
+                { ReceiveTakenTechnology(popup); }
                 else if (popup.Arguments[0] is >= 25 and <= 31 or 75 or 94)
                 { ReceiveCapture(popup); }
                 else if (popup.Arguments[0] is 23 or 24)

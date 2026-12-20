@@ -120,6 +120,18 @@ public sealed partial class NetworkTurns
         SendText(viewer, kind, notice.NewOwner, slot, words, notice.NumericArgument);
     }
 
+    void INetworkDecisions.TakenTechnology(TakenTechnologyNotice notice) =>
+        SendText(notice.Victim, 99, notice.Advance, 0, [notice.CivilizationName, notice.AdvanceName]);
+
+    private void ReceiveTakenTechnology(ArgumentMessage message)
+    {
+        int advance = message.Arguments[3];
+        if ((uint)advance >= RuleLimits.Advances || !ReadText(message, 2, false, out var names, out _))
+        { return; }
+        QueuePopup(() => new EventText(new(Local, new([SinglePlayerDiplomacyPresentation.TakenText(Current(), names[0], names[1])])), recipient,
+            ResearchIllustrations.For(runtime.Process.Rules.Definitions, ResearchTopic.Advance, advance)));
+    }
+
     private void ReceiveCapture(ArgumentMessage message)
     {
         var a = message.Arguments;

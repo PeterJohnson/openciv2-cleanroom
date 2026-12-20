@@ -37,6 +37,7 @@ public interface INetworkDecisions
     void MercenaryWar(int viewer, DiplomaticParty partner, DiplomaticParty target);
     void WarEnded(int viewer, int first, int second);
     void NuclearNotice(NuclearNotice notice);
+    void TakenTechnology(TakenTechnologyNotice notice);
     void PlantedDevice(PlantedNuclearNotice notice);
     void BeginBlast();
     void BlastFeature(MapPoint point, MapFeatures feature, bool set);
