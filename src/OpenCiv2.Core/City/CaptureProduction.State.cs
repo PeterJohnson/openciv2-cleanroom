@@ -43,7 +43,7 @@ public sealed partial class CaptureProduction
 
     public sealed partial class Operation
     {
-        public bool CanCapture => !disposed && !faulted && !advancing
+        public bool CanCapture => !disposed && !faulted && !advancing && publishing == null
             && city.Value is >= 0 and < EntityLimits.Cities
             && newOwner is >= 0 and < EntityLimits.Civilizations && oldOwner is >= 0 and < EntityLimits.Civilizations
             && (child?.CanCapture ?? true);

@@ -29,7 +29,7 @@ public sealed partial class CaptureProduction(GameState world, RuleTables rules,
     private CivilizationElimination.Operation Support(CitySlot city, int owner, string call) =>
         lifecycle.BeginSupportedLoss(removal, city.Value, owner, call + "/support", incidents);
 
-    private CaptureCityVisit? Repair(CitySlot slot, int newOwner, int oldOwner, MapPoint center)
+    private bool Repair(CitySlot slot, int newOwner, int oldOwner, MapPoint center)
     {
         ref var city = ref world.Entities.Cities.At(slot);
         bool human = world.Globals.HumanPlayers.Contains(newOwner);
@@ -50,18 +50,18 @@ public sealed partial class CaptureProduction(GameState world, RuleTables rules,
             unchecked
             { ++world.Civilizations[newOwner].UnitsInProduction[city.Production]; }
             production.Set(slot, 99);
-            return null;
+            return false;
         }
         effects.RedrawNeighbors(city.Position);
         TransferredCityProduction.Repair(world, rules, slot, newOwner);
+        world.NetworkDecisions?.BeginTileBatch();
         foreach (var offset in MapNeighborhoods.Directions)
         {
             var point = MapNeighborhoods.Offset(world.Map.Geometry, center, offset, world.Globals.Rules.FlatWorld);
             if (world.Map.Geometry.InBounds(point) && !world.Map.TileAt(point).RevealedTo.Contains(newOwner))
             { MapKnowledge.Explore(world, newOwner, point); effects.Redraw(point); }
         }
-        world.Calculation.Processing = true;
-        return new(new(slot, city.Token), newOwner, city.Name);
+        return true;
     }
 
     public sealed partial class Operation : IDisposable
@@ -73,6 +73,7 @@ public sealed partial class CaptureProduction(GameState world, RuleTables rules,
         private readonly string call;
         private CivilizationElimination.Operation? child;
         private CaptureProductionDecision? pending;
+        private Func<bool>? publishing;
         private bool started, faulted, disposed, advancing;
         public bool Completed { get; private set; }
         public CaptureProductionDecision? Pending => pending;
@@ -109,6 +110,8 @@ public sealed partial class CaptureProduction(GameState world, RuleTables rules,
                     Completed = true;
                     return null;
                 }
+                if (publishing != null)
+                { return OpenWindow(); }
                 if (!started)
                 { started = true; child = parent.Support(city, oldOwner, call); }
                 var incident = child!.ResumeDecision(pending is CaptureProductionDecision.Lifecycle ? reply : null);
@@ -119,13 +122,25 @@ public sealed partial class CaptureProduction(GameState world, RuleTables rules,
                 { return null; }
                 child.Dispose();
                 child = null;
-                if (parent.Repair(city, newOwner, oldOwner, center) is { } window)
-                { return pending = new CaptureProductionDecision.Window(window); }
+                if (parent.Repair(city, newOwner, oldOwner, center))
+                {
+                    publishing = parent.World.NetworkDecisions?.EndTileBatch();
+                    return OpenWindow();
+                }
                 Completed = true;
                 return null;
             }
             catch { faulted = true; child?.Dispose(); throw; }
             finally { advancing = false; }
+        }
+        private CaptureProductionDecision? OpenWindow()
+        {
+            if (publishing?.Invoke() == false)
+            { return null; }
+            publishing = null;
+            parent.World.Calculation.Processing = true;
+            ref var record = ref parent.World.Entities.Cities.At(city);
+            return pending = new CaptureProductionDecision.Window(new(new(city, record.Token), newOwner, record.Name));
         }
         public void Dispose() { disposed = true; child?.Dispose(); }
     }

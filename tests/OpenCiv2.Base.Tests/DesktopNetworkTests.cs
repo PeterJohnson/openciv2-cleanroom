@@ -3345,6 +3345,29 @@ public sealed partial class DesktopNetworkTests
                     state.Map.Remembered(winner, captured) = MapFeatures.Road;
                     state.Map.Remembered(loser, captured) = MapFeatures.Road;
                 }
+                var neighbors = Enumerable.Range(0, 8).Select(i => LocalCityEconomy.Position(first.World, captured, i))
+                    .Where(first.World.Map.Geometry.InBounds).ToArray();
+                var hiddenNeighbors = neighbors.Where((point, index) => point != from && index % 2 == 0).ToArray();
+                Assert.NotEmpty(hiddenNeighbors);
+                var exploration = new OpenCiv2.IO.ByteWriter();
+                exploration.I32(hiddenNeighbors.Length);
+                foreach (var point in hiddenNeighbors)
+                {
+                    exploration.I32(2);
+                    exploration.I32(point.X);
+                    exploration.I32(point.Y);
+                    exploration.I32(1 << winner);
+                    exploration.I32(1);
+                }
+                foreach (var state in new[] { first.World, second.World })
+                {
+                    foreach (var point in neighbors)
+                    {
+                        ref var tile = ref state.Map.TileAt(point);
+                        tile.RevealedTo = tile.RevealedTo.With(winner, !hiddenNeighbors.Contains(point));
+                    }
+                }
+                int revealed = 0;
                 var claims = new OpenCiv2.IO.ByteWriter();
                 claims.I32(radius.Length - 1);
                 foreach (var tile in radius.Skip(1))
@@ -3371,6 +3394,8 @@ public sealed partial class DesktopNetworkTests
                     {
                         if (update.Payload.SequenceEqual(claims.ToArray()))
                         { batches++; }
+                        if (update.Payload.SequenceEqual(exploration.ToArray()))
+                        { revealed++; }
                     }
                     else if (update.Arguments[0] == captured.X && update.Arguments[1] == captured.Y)
                     { centerUpdates.Add(update); }
@@ -3419,6 +3444,9 @@ public sealed partial class DesktopNetworkTests
                 acting.Synchronize();
                 Until(() => passiveRuntime.World.Entities.Cities.Storage[0].Owner.Value == winner && packets.Count(k => k == 120) >= 2);
                 Assert.Equal(byHost ? 0 : 1, batches);
+                Assert.Equal(byHost ? 0 : 1, revealed);
+                foreach (var state in new[] { first.World, second.World })
+                { Assert.All(neighbors, point => Assert.True(state.Map.IsRevealedTo(point, winner))); }
                 Assert.Equal(timeout ? new uint[] { 148, 151, 151 } : [151u, 151u], centerUpdates.Select(packet => packet.Header.Kind));
                 if (timeout)
                 { Assert.Equal([captured.X, captured.Y, winner, byHost ? 0 : 1, 0, 0], centerUpdates[0].Arguments); }
