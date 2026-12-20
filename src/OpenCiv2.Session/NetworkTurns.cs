@@ -79,7 +79,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         timer = CreateTimer();
         this.lobby = lobby;
         transfers = new(World, runtime.Process.Rules.Definitions, Gameplay.Stacks, Gameplay.Combat.Cession, Gameplay.Lifecycle.Revelation);
-        Parley = new(runtime, lobby, inbox, () => GameTicks, ExecuteOffer, transfers, Gameplay.Stacks);
+        Parley = new(runtime, lobby, inbox, () => GameTicks, ExecuteOffer, transfers, Gameplay.Stacks, Gameplay.Research.Reports, Synchronize);
         Chat = new(runtime, lobby, inbox, Parley);
         Drag = new(this);
         this.image = image;
@@ -138,6 +138,10 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         });
         runtime.Publish();
     }
+
+    public EncyclopediaContext? PrepareEncyclopedia() =>
+        !Stopped && !Transferring && !Joining && Player is { } player && !runtime.ContentEditing
+            ? EncyclopediaPreparation.Capture(runtime, player, null) : null;
 
     public void Synchronize() => Synchronize(false);
     private void Synchronize(bool priority)

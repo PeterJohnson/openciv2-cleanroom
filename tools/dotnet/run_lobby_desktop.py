@@ -44,6 +44,7 @@ def main():
     negotiation = parser.add_mutually_exclusive_group()
     negotiation.add_argument('--parley-timeout', action='store_true', help='Leave a negotiation invitation unanswered until both dialogs close')
     negotiation.add_argument('--withdraw', action='store_true', help='Withdraw an unanswered parley request')
+    negotiation.add_argument('--intelligence', action='store_true', help='Open the Civilopedia and check a denied peer intelligence visit during negotiations')
     negotiation.add_argument('--gold-edit', action='store_true', help='Type 5x9 with a 50-gold treasury and settle the corrected five-gold offer')
     negotiation.add_argument('--city-offer', action='store_true', help='Found a city, retain its selection during disclosure, decline it and accept gold')
     negotiation.add_argument('--unit-offer', action='store_true', help='Retain a checked unit across sorting and disclosure, decline it and then accept gold')
@@ -69,7 +70,7 @@ def main():
         parser.error('--test-password requires --save, --resume-from or --reconnect')
     if args.unit_offer or args.city_offer:
         args.disclosure = True
-    if args.withdraw or args.disclosure or args.parley_timeout or args.gold_edit:
+    if args.withdraw or args.disclosure or args.parley_timeout or args.gold_edit or args.intelligence:
         args.parley = True
     if args.chat_files:
         args.chat = True
@@ -771,6 +772,14 @@ def main():
                 if turn == (2 if exhausted else 1):
                     driver.x.XRaiseWindow(driver.display, window)
                     driver.x.XSetInputFocus(driver.display, window, 1, 0)
+                    if args.intelligence and role == 'host':
+                        driver.activate(window)
+                        driver.play_command(window, wait, 'encyclopedia')
+                        book = wait(lambda s: s.get('encyclopediaSelection'))
+                        assert book['encyclopediaSelection']['count'] > 1
+                        (root / 'encyclopedia.json').write_text(json.dumps(book['encyclopediaSelection']))
+                        driver.key('Escape')
+                        wait(lambda s: not s.get('encyclopediaOpen'))
                     if args.city_offer and role == 'host':
                         driver.activate(window)
                         driver.key('b')
@@ -901,6 +910,16 @@ def main():
                                                 break
                                         else:
                                             raise TimeoutError(f'Disclosure stalled at {meeting}')
+                                if args.intelligence:
+                                    driver.click(panel, dict(enabled=True, x=330, y=116, width=4, height=4))
+                                    time.sleep(.6)
+                                    visit = child_window(first)
+                                    assert visit != panel, 'Intelligence window not found'
+                                    driver.activate(visit)
+                                    subprocess.run(['import', '-window', str(visit), str(root / 'no-intelligence.png')], check=True)
+                                    driver.key('Escape')
+                                    time.sleep(.4)
+                                    assert read(first)['meeting']['stage'] == 'Compose'
                                 action(first, 'Compose')
                                 if args.unit_offer or args.city_offer:
                                     action(second, 'Review', 229)

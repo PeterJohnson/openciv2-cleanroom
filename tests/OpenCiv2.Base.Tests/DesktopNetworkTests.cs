@@ -553,6 +553,8 @@ public sealed partial class DesktopNetworkTests
     [InlineData(false, 0, false, true, 88)]
     [InlineData(true, 0, false, true, 89)]
     [InlineData(false, 0, false, true, 89)]
+    [InlineData(true, 0, false, false, 107)]
+    [InlineData(false, 0, false, false, 107)]
     [InlineData(true, 0, false, false, 106)]
     [InlineData(false, 0, false, false, 106)]
     [InlineData(true, 0, false, false, 105)]
@@ -758,6 +760,48 @@ public sealed partial class DesktopNetworkTests
         AdvisorKind? advisor = null;
         using var remote = Play(second, guest.Inbox, guest.Lobby, b, guestRandom, () => now, () => openCity,
             city => { Assert.Equal(openCity, city); windowRefreshes++; }, () => advisor, () => reportUpdates++);
+        if (attack == 107)
+        {
+            int viewer = a.LocalCivilization, target = b.LocalCivilization;
+            var meeting = local.Parley;
+            Assert.Null(meeting.OpenIntelligence());
+            Assert.True(meeting.Invite(target));
+            Until(() => remote.Parley.Stage == Meeting.Invited);
+            remote.Parley.Answer(true);
+            Until(() => meeting.Stage == Meeting.Accepted);
+            meeting.Compose();
+            var world = first.World;
+            world.Civilizations[target].Gold = 379;
+            world.Civilizations[viewer].Treaties[target].Embassy = false;
+            var denied = meeting.OpenIntelligence()!;
+            Assert.Null(denied.Embassy);
+            Assert.DoesNotContain("379", denied.Text);
+            meeting.CloseIntelligence();
+            world.Civilizations[viewer].Treaties[target].Embassy = true;
+            var allowed = meeting.OpenIntelligence()!;
+            Assert.Equal(379, allowed.Embassy!.Gold);
+            Assert.Equal(target, allowed.Embassy.Contact.Civilization);
+            Assert.Equal(viewer, allowed.Embassy.Actor);
+            ulong after = hostRandom.Draws;
+            Assert.Same(allowed, meeting.OpenIntelligence());
+            Assert.Equal(after, hostRandom.Draws);
+            Assert.Equal(local.Player!.Identity, local.PrepareEncyclopedia()!.Observer);
+            Assert.Equal(remote.Player!.Identity, remote.PrepareEncyclopedia()!.Observer);
+            now = 20000;
+            local.PumpClock();
+            Assert.Same(allowed, meeting.Intelligence);
+            now = 20017;
+            local.PumpClock();
+            Assert.Null(meeting.Intelligence);
+            Assert.Equal(Meeting.Compose, meeting.Stage);
+            world.Civilizations[viewer].Treaties[target].Embassy = false;
+            world.Globals.Status.Scored = true;
+            Assert.NotNull(meeting.OpenIntelligence()!.Embassy);
+            remote.Parley.Close();
+            Until(() => !meeting.Active);
+            Assert.Null(meeting.Intelligence);
+            return;
+        }
         if (attack == 106)
         {
             int packets = 0;

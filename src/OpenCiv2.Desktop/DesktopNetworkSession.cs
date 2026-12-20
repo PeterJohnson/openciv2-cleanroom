@@ -235,6 +235,10 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     public string? NetworkStatus => turns?.ConnectionFailure ?? connection.Error ?? turns?.TransferMessage ?? turns?.ResynchronizationFailure ?? (turns?.WaitingFor is { } name ? $"Waiting for {name}…" :
         turns?.LostPlayer is { } player ? $"{player} disconnected." : null);
     public ILocalOptions? Options => turns;
+    public EncyclopediaContext? PrepareEncyclopedia() => turns?.PrepareEncyclopedia();
+    public EncyclopediaPages? PrepareEncyclopediaPages() =>
+        resources != null && PrepareEncyclopedia() is { } context
+            ? DesktopEncyclopedia.Classic(context, resources.Encyclopedia, ClassicBase.OpenCiv2) : null;
     public IPlayerClient? Player => turns?.Player;
     public bool Ready => turns != null;
     public bool Busy => runtime.HasPendingCommands;

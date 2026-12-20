@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.Network;
 using OpenCiv2.Session;
 
@@ -10,7 +11,7 @@ namespace OpenCiv2.App;
 
 internal sealed partial class SinglePlayerView
 {
-    private Window? parleyWindow;
+    private Window? parleyWindow, parleyIntelligence;
     private Meeting shownMeeting;
     private string? parleyMessage;
     private int shownDisclosure;
@@ -22,9 +23,12 @@ internal sealed partial class SinglePlayerView
         {
             if (owner is INetworkSetup { Parley.Notice: { } notice } && parleyWindow != null)
             { feedback = notice; }
+            parleyIntelligence?.Close();
             parleyWindow?.Close();
             return;
         }
+        if (meeting.Intelligence == null)
+        { parleyIntelligence?.Close(); }
         if (TopLevel.GetTopLevel(this) is not Window parent)
         { return; }
         if (parleyWindow != null && shownMeeting == meeting.Stage && parleyMessage == meeting.Notice)
@@ -81,8 +85,11 @@ internal sealed partial class SinglePlayerView
             body.Children.Add(parleyHistory);
             var input = parleyInput = MessageInput($"Message {meeting.Name}");
             var send = new Button { Content = "Send chat" };
+            var intelligence = new Button { Content = "Intelligence" };
+            intelligence.Click += (_, _) => ShowPeerIntelligence(meeting);
+            DockPanel.SetDock(intelligence, Dock.Right);
             DockPanel.SetDock(send, Dock.Right);
-            body.Children.Add(new DockPanel { Children = { send, input } });
+            body.Children.Add(new DockPanel { Children = { intelligence, send, input } });
             void Send()
             {
                 if (chat.SendParley(input.Text ?? ""))
@@ -217,6 +224,58 @@ internal sealed partial class SinglePlayerView
             { meeting.Close(); }
         };
         parleyWindow.Show(parent);
+    }
+
+    private void ShowPeerIntelligence(NetworkParley meeting)
+    {
+        if (parleyWindow == null || parleyIntelligence != null || meeting.OpenIntelligence() is not { } report)
+        { return; }
+        var window = parleyIntelligence = new Window
+        {
+            Title = $"Intelligence · {meeting.Peer}",
+            Width = 660,
+            Height = report.Embassy == null ? 180 : 560,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+        var body = new StackPanel { Spacing = 10 };
+        var close = new Button { Content = "Close", IsCancel = true };
+        close.Click += (_, _) => window.Close();
+        DockPanel.SetDock(close, Dock.Bottom);
+        var summary = new DockPanel
+        {
+            Margin = new Thickness(16),
+            Children = { close, new ScrollViewer { Content = body } }
+        };
+        body.Children.Add(new TextBlock { Text = report.Text, TextWrapping = TextWrapping.Wrap });
+        if (report.Embassy is { } embassy)
+        {
+            var topics = new WrapPanel();
+            foreach (var advance in embassy.Advances)
+            {
+                var topic = new Button { Content = advance.Name, Margin = new Thickness(2) };
+                topic.Click += (_, _) =>
+                {
+                    void Open()
+                    {
+                        if (owner.PrepareEncyclopediaPages() is not { } pages)
+                        { return; }
+                        var book = new EncyclopediaView(Open, () => window.Content = summary, icons);
+                        window.Content = book;
+                        book.Open(pages, pages.Link(EncyclopediaKind.Advance, advance.Advance).TopicId);
+                    }
+                    Open();
+                };
+                topics.Children.Add(topic);
+            }
+            body.Children.Add(topics);
+        }
+        window.Content = summary;
+        window.Closed += (_, _) =>
+        {
+            parleyIntelligence = null;
+            meeting.CloseIntelligence();
+        };
+        _ = window.ShowDialog(parleyWindow);
     }
 
     private sealed record OfferPane(ComboBox Selector, OfferKind[] Kinds, ComboBoxItem[] Rows, Func<OfferItem?> Read)

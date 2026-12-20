@@ -14,6 +14,8 @@ public sealed partial class NetworkParley
 {
     private readonly ParleyTransfers transfers;
     private readonly StackOperations stacks;
+    private readonly DiplomaticReports reports;
+    private readonly Action synchronize;
     private readonly SessionRuntime runtime;
     private readonly NetworkLobby lobby;
     private readonly MessageInbox inbox;
@@ -44,7 +46,8 @@ public sealed partial class NetworkParley
     public ParleyOffer? Reviewing => Stage == Meeting.Review ? received : null;
     public int Balance => runtime.World.Civilizations[Local].Gold;
 
-    internal NetworkParley(SessionRuntime runtime, NetworkLobby lobby, MessageInbox inbox, Func<int> ticks, Action<ParleyOffer> execute, ParleyTransfers transfers, StackOperations stacks)
+    internal NetworkParley(SessionRuntime runtime, NetworkLobby lobby, MessageInbox inbox, Func<int> ticks, Action<ParleyOffer> execute, ParleyTransfers transfers,
+        StackOperations stacks, DiplomaticReports reports, Action synchronize)
     {
         this.runtime = runtime;
         this.lobby = lobby;
@@ -53,6 +56,8 @@ public sealed partial class NetworkParley
         this.execute = execute;
         this.transfers = transfers;
         this.stacks = stacks;
+        this.reports = reports;
+        this.synchronize = synchronize;
     }
 
     private ushort? Connection(int civilization)
@@ -481,6 +486,8 @@ public sealed partial class NetworkParley
     {
         if (!Active)
         { return; }
+        if (Intelligence != null && unchecked(ticks() - intelligenceStart) > 1200)
+        { CloseIntelligence(); }
         int elapsed = unchecked(ticks() - started);
         if (lobby.Handoff && Stage == Meeting.Invited)
         {
@@ -531,6 +538,7 @@ public sealed partial class NetworkParley
 
     private void Finish(string? notice)
     {
+        CloseIntelligence();
         Conceal();
         Invitation = "";
         Stage = Meeting.Closed;
