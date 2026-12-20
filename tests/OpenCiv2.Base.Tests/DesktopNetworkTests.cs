@@ -4605,11 +4605,11 @@ public sealed partial class DesktopNetworkTests
     [InlineData(false, true, true)]
     [InlineData(true, true, true)]
     public void ThirdPeerReconnectsToPromotedHost(bool promoteDecidingPlayer, bool paidHelp = false, bool simultaneous = false) =>
-        ThreePeers(promoteDecidingPlayer, paidHelp, simultaneous, false);
+        ThreePeers(paidHelp ? TransferCase.AcceptAid : TransferCase.Government, promoteDecidingPlayer, simultaneous);
 
     [Fact]
     public void GovernmentNoticesVisitRemoteObserversInCivilizationOrder() =>
-        ThreePeers(false, false, false, true);
+        ThreePeers(TransferCase.GovernmentNotices, false, false);
 
     private static UnitSlot PlaceWarrior(SessionRuntime first, NetworkTurns local, int owner, MapPoint at)
     {
@@ -4642,7 +4642,7 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, false)]
     [InlineData(true, true)]
     public void RefuseAidDuringTransfer(bool promoteResponder, bool simultaneous) =>
-        ThreePeers(promoteResponder, true, simultaneous, false, refuse: true);
+        ThreePeers(TransferCase.RefuseAid, promoteResponder, simultaneous);
 
     [Theory]
     [InlineData(false, false)]
@@ -4650,11 +4650,25 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, false)]
     [InlineData(true, true)]
     public void TransferAfterLift(bool promoteResponder, bool simultaneous) =>
-        ThreePeers(promoteResponder, true, simultaneous, false, refuse: true, afterLift: true);
+        ThreePeers(TransferCase.AfterLift, promoteResponder, simultaneous);
 
-    private static void ThreePeers(bool promoteDecidingPlayer, bool paidHelp, bool simultaneous, bool governmentNotices,
-        bool refuse = false, bool afterLift = false)
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void PoliticalOfferDuringTransfer(bool promoteResponder, bool simultaneous) =>
+        ThreePeers(TransferCase.PoliticalOffer, promoteResponder, simultaneous);
+
+    private enum TransferCase { GovernmentNotices, Government, AcceptAid, RefuseAid, AfterLift, PoliticalOffer }
+
+    private static void ThreePeers(TransferCase scenario, bool promoteDecidingPlayer, bool simultaneous)
     {
+        bool governmentNotices = scenario == TransferCase.GovernmentNotices;
+        bool paidHelp = scenario is not (TransferCase.Government or TransferCase.GovernmentNotices);
+        bool refuse = scenario is TransferCase.RefuseAid or TransferCase.AfterLift;
+        bool afterLift = scenario == TransferCase.AfterLift;
+        bool political = scenario == TransferCase.PoliticalOffer;
         uint now = 0;
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Room", null, now, 0, 0);
         using var successor = new DesktopLobby("127.0.0.2", "Lee", "", "127.0.0.1", now, host.Port, 0);
@@ -4884,26 +4898,46 @@ public sealed partial class DesktopNetworkTests
         int civ = deciding.World.Multiplayer.LocalHuman;
         int ally = 0, enemy = a.LocalCivilization;
         int treasury = deciding.World.Civilizations[civ].Gold;
-        uint kind = paidHelp ? 126u : 159u;
+        uint kind = political ? 161u : paidHelp ? 126u : 159u;
+        int priorRequests = destination.Inbox.Received(kind), otherRequests = bystander.Inbox.Received(kind);
         if (paidHelp)
         {
             var rivals = Enumerable.Range(1, 7).Where(id => first.World.Globals.CivsAlive.Contains(id) && !first.World.Globals.HumanPlayers.Contains(id)).ToArray();
             ally = rivals[0];
             enemy = rivals[1];
-            foreach (var world in new[] { first.World, second.World, third.World })
+            if (political)
             {
-                world.Civilizations[ally].Treaties[civ].Alliance = true;
-                world.Civilizations[civ].Treaties[ally].Alliance = true;
-                world.Civilizations[ally].Gold = 100;
-                world.Civilizations[ally].ContinentCities[1] = 2;
-                world.Civilizations[ally].ContinentMilitary[1] = 0;
-                world.Civilizations[enemy].ContinentAttack[1] = 10;
+                var source = first.World;
+                source.Globals.Turn = (short)(4 * ally);
+                source.Civilizations[ally].Gold = 200;
+                source.Civilizations[ally].MilitaryStrength = 20;
+                source.Civilizations[enemy].MilitaryStrength = 40;
+                source.Civilizations[ally].Advances = source.Civilizations[enemy].Advances = default;
+                source.Civilizations[ally].NumAdvances = source.Civilizations[enemy].NumAdvances = 0;
+                source.Civilizations[ally].Treaties[enemy].Fighting = true;
+                source.Civilizations[civ].Treaties[ally] = new() { Contact = true };
+                source.Civilizations[civ].Treaties[enemy] = new() { Peace = true, Contact = true };
+                original.Synchronize();
+                Until(() => deciding.World.Civilizations[ally].Gold == 200, "offer terms");
+                source.NetworkDecisions!.Politics(ally, civ, true);
             }
-            first.World.NetworkDecisions!.AskAlly(civ, ally, enemy);
+            else
+            {
+                foreach (var world in new[] { first.World, second.World, third.World })
+                {
+                    world.Civilizations[ally].Treaties[civ].Alliance = true;
+                    world.Civilizations[civ].Treaties[ally].Alliance = true;
+                    world.Civilizations[ally].Gold = 100;
+                    world.Civilizations[ally].ContinentCities[1] = 2;
+                    world.Civilizations[ally].ContinentMilitary[1] = 0;
+                    world.Civilizations[enemy].ContinentAttack[1] = 10;
+                }
+                first.World.NetworkDecisions!.AskAlly(civ, ally, enemy);
+            }
         }
         else
         { first.World.NetworkDecisions!.Government(civ, true); }
-        Until(() => destination.Inbox.Received(kind) == 1, "private decision");
+        Until(() => destination.Inbox.Received(kind) == priorRequests + 1, "private decision");
         var decision = participant.Submit(new(NetworkTurns.Advance, new([])));
         void AwaitPrompt(string label)
         {
@@ -4920,9 +4954,12 @@ public sealed partial class DesktopNetworkTests
         {
             Assert.Contains("emissary", decision.Interaction!.Spec.Prompt);
             Assert.True(participant.Reply(decision.Interaction.Id, 0).Accepted);
-            AwaitPrompt("call to arms");
-            Assert.Contains("request help", decision.Interaction!.Spec.Prompt);
-            Assert.True(participant.Reply(decision.Interaction.Id, 0).Accepted);
+            if (!political)
+            {
+                AwaitPrompt("call to arms");
+                Assert.Contains("request help", decision.Interaction!.Spec.Prompt);
+                Assert.True(participant.Reply(decision.Interaction.Id, 0).Accepted);
+            }
             AwaitPrompt("payment");
             Assert.Contains("100 gold", decision.Interaction!.Spec.Prompt);
             // Increase the treasury before migration. Recalculating would offer more.
@@ -4959,7 +4996,7 @@ public sealed partial class DesktopNetworkTests
             deciding.World.Diplomacy.Attitude = 51;
         }
         var pending = decision.Interaction!.Id;
-        Assert.Equal(0, bystander.Inbox.Received(kind));
+        Assert.Equal(otherRequests, bystander.Inbox.Received(kind));
         var priorGovernment = deciding.World.Civilizations[civ].Government;
         Assert.NotEqual(2, (int)priorGovernment);
         Assert.True(original.ScheduleTransfer());
@@ -5050,6 +5087,12 @@ public sealed partial class DesktopNetworkTests
             bool Settled(GameState world) => world.Civilizations[ally].Gold == 200 &&
                 world.Civilizations[civ].Gold == treasury + 100 && world.Civilizations[civ].Treaties[enemy].War;
             Until(() => Settled(second.World) && Settled(third.World), "paid war replicated");
+            if (political)
+            {
+                Assert.True(second.World.Civilizations[ally].Treaties[civ].Alliance);
+                Assert.True(third.World.Civilizations[ally].Treaties[civ].Alliance);
+                Assert.False(first.World.Civilizations[ally].Treaties[civ].Alliance);
+            }
             Assert.Equal(300, first.World.Civilizations[ally].Gold);
             Assert.Equal(treasury, first.World.Civilizations[civ].Gold);
         }
@@ -5060,7 +5103,7 @@ public sealed partial class DesktopNetworkTests
             Assert.Equal(priorGovernment, first.World.Civilizations[civ].Government);
         }
         Assert.False(participant.Reply(pending, answer).Accepted);
-        Assert.Equal(0, bystander.Inbox.Received(kind));
+        Assert.Equal(otherRequests, bystander.Inbox.Received(kind));
         StartRound(second, promoted, (third, remaining));
         ApproveMovement(promoted, false, remaining);
         Assert.Equal(initialMovement, second.Process.Rules.Definitions.Units[0].Movement);

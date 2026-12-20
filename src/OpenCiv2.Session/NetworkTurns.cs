@@ -729,6 +729,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 }
                 if (child == null && owner.callbackPrompt != null)
                 {
+                    // The callback also retains a private reply across a role change.
+                    remote = true;
                     var pending = owner.ResumeCallback(context, input);
                     if (pending != null)
                     { return pending; }
