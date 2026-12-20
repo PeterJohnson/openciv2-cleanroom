@@ -112,13 +112,16 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
             var world = runtime.World;
             return $"World received · Civilization {Setup.LocalCivilization} · {world.Map.Geometry.Width} × {world.Map.Geometry.Height} · {world.Entities.Units.End} units";
         }
+        if (Setup.ChoiceFailure is { } reason)
+        { return reason; }
         if (Setup.CheckingPassword)
         {
             return Setup.WrongPassword ? "Incorrect password. Try again." : "Enter the civilization password.";
         }
         if (Setup.Choosing)
         {
-            return "Select a civilization and confirm your choice.";
+            return Setup.AlreadyClaimed ? "That civilization was already chosen. Select another." :
+                "Select a civilization and confirm your choice.";
         }
         return Setup.Phase switch
         {

@@ -28,7 +28,13 @@ public sealed partial class NetworkTurns
             step.DestinationTerrain == Terrain.Ocean ? 1 : 0, step.To.X, step.To.Y], [], 0));
         inbox.FlushThen(milliseconds, 5000, () =>
         {
-            present();
+            // A queued write resumes from inbox polling, outside the command
+            // step. Publish the slide before processing the host state reply.
+            var previous = current;
+            current ??= runtime.NetworkContext();
+            try
+            { present(); }
+            finally { current = previous; }
             stackStart = GameTicks;
         });
     }

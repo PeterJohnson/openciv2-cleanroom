@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using OpenCiv2.Base.Randomness;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
@@ -22,9 +23,18 @@ public sealed partial class DesktopNetworkTests
         public bool Held { get; set; }
         public bool BreakAfterPrefix { get; set; }
         private bool broken;
+        public bool DelayedStack { get; private set; }
 
         public SocketResult Transmit(ReadOnlySpan<byte> bytes)
         {
+            // Stall the first kind 90 send, even if unrelated traffic changes.
+            if (!DelayedStack && bytes.Length >= 28 &&
+                BinaryPrimitives.ReadUInt32LittleEndian(bytes[12..]) == Messages.Magic &&
+                BinaryPrimitives.ReadUInt32LittleEndian(bytes[16..]) == 90)
+            {
+                DelayedStack = true;
+                return new(0, SocketError.WouldBlock);
+            }
             if (broken)
             { return new(0, SocketError.Fatal); }
             if (Held || ++calls % 7 == 0)
@@ -83,7 +93,8 @@ public sealed partial class DesktopNetworkTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void FragmentedProviderRunsTwoRounds(bool simultaneous)
+    [InlineData(false, true)]
+    public void FragmentedProviderHandlesClaimAndPlay(bool simultaneous, bool timeout = false)
     {
         var host = new SimulatedPeer(true);
         var guest = new SimulatedPeer(false);
@@ -130,8 +141,24 @@ public sealed partial class DesktopNetworkTests
         Assert.True(a.CanStart);
         a.Start(simultaneous, chatFromStart: true);
         Until(() => b.Choosing);
-        a.Choose(a.Choices().First().Leader, "Ada");
-        Until(() => guest.Lobby.Claimed != 0);
+        int shared = a.Choices().First().Leader;
+        a.Choose(shared, "Ada");
+        b.Choose(shared, "Lee");
+        if (timeout)
+        {
+            // Withhold the reply through the exact N01 civilization deadline.
+            b.Poll(tick + 59980);
+            Assert.Null(b.ChoiceFailure);
+            tick += 60000;
+            b.Poll(tick);
+            Assert.Equal("The host did not answer the civilization request.", b.ChoiceFailure);
+            Until(() => !b.Canceling && host.Lobby.Count == 1);
+            Assert.False(b.Ready);
+            return;
+        }
+        Until(() => b.AlreadyClaimed && guest.Lobby.Claimed != 0);
+        Assert.DoesNotContain(b.Choices(), candidate => candidate.Leader == shared);
+        Assert.True(b.CheckAvailability());
         b.Choose(b.Choices().First().Leader, "Lee");
         Until(() => a.Ready && b.Ready);
         Assert.True(host.Output.Partial > 0);
@@ -203,6 +230,7 @@ public sealed partial class DesktopNetworkTests
                         Assert.True(direction >= 0);
                         Advance(runtime, owner, PlayerMovementCommands.Move, new("unit", new CommandValue.Unit(unit)),
                             new("direction", new CommandValue.Integer(direction)));
+                        Assert.True(guest.Output.DelayedStack);
                         Assert.Equal(1, requests);
                         Assert.Equal(1, acknowledgments);
                         Assert.Equal(tiles[direction], first.World.Entities.Units.At(unit.Slot).Position);

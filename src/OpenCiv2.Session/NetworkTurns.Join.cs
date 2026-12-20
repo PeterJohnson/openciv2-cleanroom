@@ -15,31 +15,12 @@ public sealed partial class NetworkTurns
 
     private GameAdvertisement DescribeGame(GameAdvertisement basic)
     {
-        static byte Mask(CivilizationSet set)
-        {
-            int mask = 0;
-            for (int i = 1; i <= 7; i++)
-            {
-                if (set.Contains(i))
-                { mask |= 1 << i; }
-            }
-            return (byte)mask;
-        }
-        var settings = World.Multiplayer.Saved;
-        return basic with
+        var geometry = World.Map.Geometry;
+        return NetworkGameDetails.Describe(basic, World, lobby.Count, geometry.Width, geometry.Height) with
         {
             Game = lobby.Answer?.Game ?? basic.Game,
             Phase = 3,
-            Turn = World.Globals.Turn,
-            Open = (short)(settings.OpenGame && !Transferring ? 1 : 0),
-            Width = (short)World.Map.Geometry.Width,
-            Height = (short)World.Map.Geometry.Height,
-            Alive = Mask(World.Globals.CivsAlive),
-            Players = Mask(World.Globals.HumanPlayers),
-            Timer = settings.TurnTimeLimit,
-            Simultaneous = (short)(simultaneous ? 1 : 0),
-            DoubleProduction = (short)(settings.DoubleProduction ? 1 : 0),
-            DoubleMovement = (short)(settings.DoubleMovement ? 1 : 0)
+            Open = (short)(World.Multiplayer.Saved.OpenGame && !Transferring ? 1 : 0)
         };
     }
 

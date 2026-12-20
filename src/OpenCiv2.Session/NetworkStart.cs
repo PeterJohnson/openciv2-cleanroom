@@ -1,10 +1,12 @@
 using System.Buffers.Binary;
+using OpenCiv2.Base;
 using OpenCiv2.Base.Randomness;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Formats;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.Network;
 
 namespace OpenCiv2.Session;
@@ -32,6 +34,11 @@ public sealed class NetworkStart : IDisposable
     public bool Restored { get; private set; }
     public bool WrongPassword { get; private set; }
     private bool waiting, choosing, mapReceived, fullReceived;
+    private uint latestPoll, claimStart;
+    private PeerTransport.Flush? cancellation;
+    public string? ChoiceFailure { get; private set; }
+    public bool AlreadyClaimed { get; private set; }
+    public bool Canceling => cancellation != null;
     public int Phase { get; private set; }
     public bool Ready { get; private set; }
     public bool Choosing => choosing && !waiting && !CheckingPassword;
@@ -64,6 +71,14 @@ public sealed class NetworkStart : IDisposable
         installer.Load(true);
         RuleCompatibility.InstallUnitFlags(runtime.Process.Rules.Definitions, content.Rules);
         image = new(new(80, 50), host) { Rules = new(runtime.Process.Rules, content.Rules) };
+        if (host)
+        {
+            // All seven seats are available until the host chooses the roster.
+            world.Globals.NumEnemies = 6;
+            lobby.RunningGame = basic => NetworkGameDetails.Describe(basic, world, lobby.Count,
+                Restored ? world.Map.Geometry.Width : world.WorldSetup.Width,
+                Restored ? world.Map.Geometry.Height : world.WorldSetup.Height);
+        }
         inbox.Dispatch += Dispatch;
     }
 
@@ -97,12 +112,6 @@ public sealed class NetworkStart : IDisposable
         world.Globals.HumanPlayers = default;
         world.Multiplayer.NetworkHost = true;
         image = new(world.Map.Geometry, true) { Rules = image.Rules };
-        lobby.RunningGame = basic => basic with
-        {
-            Width = (short)world.Map.Geometry.Width,
-            Height = (short)world.Map.Geometry.Height,
-            Turn = world.Globals.Turn
-        };
         Restored = true;
     }
 
@@ -111,7 +120,7 @@ public sealed class NetworkStart : IDisposable
         if (host || !Choosing || lobby.Answer is not { } answer)
         { return null; }
         var world = runtime.World;
-        int year = world.Globals.Year;
+        int year = Restored ? world.Globals.Year : Calendar.Year(world.Globals.Turn, world.Globals, world.Scenario, GameplayContent.Builtin.Values.Calendar);
         bool monthly = world.Globals.Status.Scenario && world.Scenario.YearIncrement < 0;
         string date = CalendarText.Format(year, monthly, runtime.Process.Rules.Labels)
             ?? (monthly ? $"Month {year}" : $"{Math.Abs((long)year)} {(year < 0 ? "BC" : "AD")}");
@@ -130,7 +139,7 @@ public sealed class NetworkStart : IDisposable
                     (lobby.Claimed & (1 << civ)) == 0)
                 {
                     var tribe = leaders[world.Civilizations[civ].Tribe];
-                    yield return (civ, $"{tribe.Plural.Text} · {CivilizationText.Leader(world, runtime.Process.Rules, civ)} · {world.Civilizations[civ].CityCount} cities");
+                    yield return (civ, $"{tribe.Plural.Text} · {CivilizationText.Leader(world, runtime.Process.Rules, civ)} · {world.Civilizations[civ].CityCount} cities · {world.Civilizations[civ].MilitaryCount} military units");
                 }
             }
             yield break;
@@ -168,6 +177,7 @@ public sealed class NetworkStart : IDisposable
         if (!Restored)
         {
             opponents = computerPlayers;
+            runtime.World.Globals.NumEnemies = (byte)(lobby.Count + opponents - 1);
             runtime.World.Multiplayer.Saved.DoubleMovement = doubleMovement;
             runtime.World.Multiplayer.Saved.DoubleProduction = doubleProduction;
             runtime.World.Multiplayer.Saved.ChatFromStart = chatFromStart;
@@ -192,6 +202,25 @@ public sealed class NetworkStart : IDisposable
         inbox.Send(destination, image.Packet(ImageKind.Join));
     }
 
+    // N01 §§6,8. The list counts bit zero, but no player can choose it.
+    public bool CheckAvailability()
+    {
+        if (!Choosing || host)
+        { return Choosing; }
+        if (Choices().Any())
+        { return true; }
+        FailChoice("No civilizations are available.");
+        return false;
+    }
+
+    private void FailChoice(string reason)
+    {
+        ChoiceFailure = reason;
+        choosing = waiting = false;
+        inbox.Header(0, 50);
+        cancellation = inbox.BeginFlush(latestPoll, 180000);
+    }
+
     public void Choose(int leader, string name)
     {
         if (!Choosing || !Choices().Any(c => c.Leader == leader))
@@ -206,19 +235,29 @@ public sealed class NetworkStart : IDisposable
         WrongPassword = false;
         selected = leader;
         waiting = true;
-        inbox.ResetCounts();
+        AlreadyClaimed = false;
+        // The existing-civilization client resets after sending. The host's
+        // synchronous local reply must survive until CompleteChoice.
+        if (host || !Restored)
+        { inbox.ResetCounts(); }
         lobby.RequestNation(Restored ? leader : runtime.Process.Rules.Leaders[leader].Color, Restored ? 0 : leader);
+        if (!host && Restored)
+        { inbox.ResetCounts(); }
+        claimStart = Arithmetic.GameTicksFromMilliseconds(latestPoll);
     }
 
     private void CompleteChoice()
     {
         if (inbox.Received(39) != 0)
         {
+            AlreadyClaimed = true;
             waiting = false;
             return;
         }
         if (inbox.Received(38) == 0)
         {
+            if (!host && unchecked((int)(Arithmetic.GameTicksFromMilliseconds(latestPoll) - claimStart)) >= lobby.TimeoutSeconds * 60)
+            { FailChoice("The host did not answer the civilization request."); }
             return;
         }
         var world = runtime.World;
@@ -309,7 +348,7 @@ public sealed class NetworkStart : IDisposable
             }
             return;
         }
-        if (sender != 0)
+        if (sender != 0 || ChoiceFailure != null)
         {
             return;
         }
@@ -366,6 +405,16 @@ public sealed class NetworkStart : IDisposable
 
     public void Poll(uint now)
     {
+        latestPoll = now;
+        if (cancellation != null)
+        {
+            if (cancellation.Poll(now) != null)
+            {
+                cancellation.Dispose();
+                cancellation = null;
+            }
+            return;
+        }
         if (waiting)
         {
             CompleteChoice();
@@ -485,6 +534,7 @@ public sealed class NetworkStart : IDisposable
     public void Dispose()
     {
         inbox.Dispatch -= Dispatch;
+        cancellation?.Dispose();
         flush?.Dispose();
         initialization?.Dispose();
     }

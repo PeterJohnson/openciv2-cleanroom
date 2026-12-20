@@ -65,6 +65,7 @@ public sealed partial class SeamApp
 
 internal sealed partial class NewGameView
 {
+    private readonly NetworkGameDetails networkDetails = new();
     private DispatcherTimer? lobbyTimer;
     private IDisposable? lobbyOwner;
 
@@ -165,9 +166,8 @@ internal sealed partial class NewGameView
             {
                 var selected = Selected();
                 controls["network-connect"].IsEnabled = selected?.Selectable() == true && selected.Version == GameAdvertisement.ClassicVersion;
-                status.Text = selected == null ? "Searching…" :
-                    $"{selected.Address} · {selected.Width / 2} × {selected.Height} · {selected.Version}\n" +
-                    (selected.Selectable() ? "Open" : "Closed or full");
+                status.Text = selected == null ? "Searching…" : networkDetails.Display(selected) + "\n" +
+                    (selected.Version == GameAdvertisement.ClassicVersion ? selected.Version : $"Incompatible version · {selected.Version}");
             }
             list.SelectionChanged += (_, _) => Update();
             Update();
@@ -311,7 +311,12 @@ internal sealed partial class NewGameView
                     setup.ReplyPassword(null);
                 });
                 controls["network-cancel-password"].IsVisible = controls["network-confirm"].IsVisible = false;
-                Button("back", "Leave lobby", () => { connection.Leave(); NetworkPage(); });
+                Button("back", "Leave lobby", () =>
+                {
+                    if (setup.ChoiceFailure == null)
+                    { connection.Leave(); }
+                    NetworkPage();
+                });
                 var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
                 lobbyTimer = timer;
                 timer.Tick += (_, _) =>
@@ -378,14 +383,27 @@ internal sealed partial class NewGameView
                                 controls["network-reject"].IsEnabled = !connection.Rejecting;
                                 controls["network-start"].IsEnabled = setup.CanStart && !connection.Rejecting;
                             }
-                            if (!reviewed && setup.JoiningProfile() is { } summary)
+                            if (!reviewed)
                             {
+                                if (setup.JoiningProfile() is not { } summary)
+                                { return; }
                                 status.Text = message.Text = "Game profile";
                                 profile.Text = summary;
                                 controls["network-profile"].IsVisible = profile.IsVisible = true;
                                 return;
                             }
                             controls["network-profile"].IsVisible = profile.IsVisible = false;
+                            if (setup.Choosing)
+                            { setup.CheckAvailability(); }
+                            if (setup.ChoiceFailure is { } reason)
+                            {
+                                status.Text = message.Text = reason;
+                                selection.IsVisible = controls["network-confirm"].IsVisible = false;
+                                controls["back"].IsEnabled = !setup.Canceling;
+                                if (!setup.Canceling)
+                                { CloseLobby(); }
+                                return;
+                            }
                             selection.IsVisible = setup.Choosing;
                             controls["network-confirm"].IsVisible = setup.Choosing || setup.CheckingPassword;
                             password.IsVisible = controls["network-cancel-password"].IsVisible = setup.CheckingPassword;

@@ -178,6 +178,45 @@ public sealed partial class DesktopNetworkTests
     }
 
     [Fact]
+    public void DiscoveryShowsAdvertisedCalendarAndMasks()
+    {
+        var details = new NetworkGameDetails();
+        var game = new GameAdvertisement("127.0.0.1", "Test game", "Lee")
+        {
+            Open = 1,
+            Flags = StateConversion.EncodeGameStatus(new() { Scenario = true }),
+            Scenario = "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+            Turn = 4,
+            FirstLaunch = 2,
+            Increment = 10,
+            StartYear = 1851,
+            Width = 81,
+            Height = 30,
+            Timer = 65999,
+            Difficulty = (byte)Difficulty.King,
+            Alive = 0b10001001,
+            Players = 0b10000001,
+            Phase = 3,
+            Simultaneous = 1,
+            DoubleProduction = 1
+        };
+        var text = details.Display(GameAdvertisement.Decode(game.Encode()));
+        Assert.Equal(9, text.Split('\n').Length);
+        Assert.Contains("Test game · Open", text);
+        Assert.Contains("ABCDEFGHIJKLMNOPQRSTU · 1872 AD", text);
+        Assert.Contains("Map 40 × 30", text);
+        Assert.Contains("King · Simultaneous", text);
+        Assert.Contains("Production ×2 · Movement ×1", text);
+        Assert.Contains("Timer 01:05", text);
+        Assert.Contains("2 civilizations · 2 players", text);
+        text = details.Display(game with { Players = 7, Phase = 1, Timer = 0, Scenario = "", Flags = 0 });
+        Assert.Contains("Test game · Full", text);
+        Assert.Contains("Standard game", text);
+        Assert.Contains("Before start", text);
+        Assert.Contains("Timer Unlimited", text);
+    }
+
+    [Fact]
     public void FindLanGameJoinAndExpire()
     {
         var destination = new IPEndPoint(IPAddress.Loopback, 0);
@@ -433,6 +472,7 @@ public sealed partial class DesktopNetworkTests
         Assert.Null(a.JoiningProfile());
         var summary = b.JoiningProfile();
         Assert.Contains("Test game · Hosted by Ada", summary);
+        Assert.Contains("4000 BC", summary);
         Assert.Contains("1 human ·", summary);
         Assert.Contains("Timer 30 seconds", summary);
         Assert.Contains("Map 40 × 50", summary);
@@ -1969,7 +2009,27 @@ public sealed partial class DesktopNetworkTests
         Assert.Equal(reconnect, third.Process.Rules.DoubleMovementApplied);
         Assert.Equal(first.Process.Rules.Definitions.Units[0].Movement, third.Process.Rules.Definitions.Units[0].Movement);
         Assert.Equal(first.Process.Rules.Definitions.Units[0].Movement, second.Process.Rules.Definitions.Units[0].Movement);
-        Assert.False(host.Lobby.Describe().Selectable());
+        var listing = host.Lobby.Describe();
+        Assert.Equal(GameAdvertisement.Mask(host.PlayerCount), listing.Players);
+        Assert.Equal(StateConversion.EncodeCivilizations(first.World.Globals.CivsAlive), listing.Alive);
+        Assert.Equal(StateConversion.EncodeGameStatus(first.World.Globals.Status), listing.Flags);
+        Assert.Equal(first.World.Globals.FirstLaunchTurn, listing.FirstLaunch);
+        // Bit zero participates in LAN admission but is never selectable.
+        Assert.True(first.World.Globals.CivsAlive.Contains(0));
+        Assert.True(listing.Selectable());
+        using (var extra = new DesktopLobby("127.0.0.5", "Extra", "", "127.0.0.1", now, host.Port, 0))
+        using (var fourth = new SessionRuntime(new(), new(4)))
+        using (var full = new NetworkStart(fourth, extra.Inbox, extra.Lobby, false, new(923, "fourth"), new(rules)))
+        {
+            int beforeCount = host.PlayerCount;
+            peers.Add((extra, full));
+            Until(() => full.Choosing && extra.Answer != null, "full game profile");
+            Assert.Empty(full.Choices());
+            Assert.False(full.CheckAvailability());
+            Assert.Equal("No civilizations are available.", full.ChoiceFailure);
+            Until(() => !full.Canceling && host.PlayerCount == beforeCount, "full chooser cancellation");
+            peers.Remove((extra, full));
+        }
         if (reconnect)
         {
             Assert.False(local.Parley.Active);

@@ -26,9 +26,12 @@ def main():
     parser.add_argument('--parley', action='store_true')
     parser.add_argument('--chat', action='store_true')
     parser.add_argument('--retry', action='store_true', help='Join before the host starts listening, then retry the address')
+    parser.add_argument('--expire', action='store_true', help='Wait for a LAN listing to expire, then rehost')
     parser.add_argument('--lan', action='store_true')
     parser.add_argument('--registration', action='store_true')
     args = parser.parse_args()
+    if args.expire:
+        args.lan = True
     if args.retry and args.lan:
         parser.error('--retry requires a direct Internet join')
     if args.lose_host:
@@ -79,6 +82,8 @@ def main():
         if args.lan:
             steps = (('network', 'network-lan', 'network-host') if role == 'host'
                      else ('network', 'network-find', 'network-connect'))
+        if args.expire and role == 'join':
+            steps = ('network', 'network-find')
         for name in steps:
             control(name)
             time.sleep(.3)
@@ -95,6 +100,26 @@ def main():
             time.sleep(.4)
             driver.click(windows[role], control(name))
 
+        if args.expire:
+            controls['join']('network-connect')
+            def capture_listing(filename):
+                subprocess.run(['import', '-window', str(windows['join']), str(root / filename)], check=True)
+            capture_listing('listed.png')
+            click('host', 'back')
+            controls['host']('network-host')
+            deadline = time.monotonic() + 25
+            while time.monotonic() < deadline:
+                time.sleep(.2)
+                join = json.loads((root / 'join.json').read_text())['controls']['network-connect']
+                if join and not join['enabled']:
+                    break
+            else:
+                raise TimeoutError('Stale game remained selectable')
+            capture_listing('expired.png')
+            click('host', 'network-lan')
+            click('host', 'network-host')
+            click('join', 'network-connect')
+            controls['host']('network-start')
         if args.retry:
             controls['join']('network-retry')
             subprocess.run(['import', '-window', str(windows['join']), str(root / 'retry.png')], check=True)
