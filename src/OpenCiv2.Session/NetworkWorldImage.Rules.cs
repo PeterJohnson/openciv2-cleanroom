@@ -7,22 +7,24 @@ public sealed partial class NetworkWorldImage
 {
     internal NetworkRuleTables? Rules { get; set; }
 
-    internal static void SendOptions(SessionRuntime runtime, MessageInbox inbox, ushort destination)
+    internal static bool SendOptions(SessionRuntime runtime, MessageInbox inbox, ushort destination)
     {
         var saved = runtime.World.Multiplayer.Saved;
-        inbox.Send(destination, Messages.EncodeArguments(51, [saved.DoubleProductionWord,
+        return inbox.Send(destination, Messages.EncodeArguments(51, [saved.DoubleProductionWord,
             saved.DoubleMovementWord, saved.SimultaneousWord, 0, 0, 0], [], 0));
     }
 
-    internal void SendRules(SessionRuntime runtime, MessageInbox inbox, ushort destination)
+    internal bool SendRules(SessionRuntime runtime, MessageInbox inbox, ushort destination)
     {
         if (Rules == null)
         { throw new InvalidOperationException("Missing network rule tables."); }
         foreach (uint kind in Rules.Kinds)
         {
-            inbox.Send(destination, Messages.EncodeArguments(kind, [0, 0, 0, 0, 0, 0],
-                Rules.Encode(kind, runtime.Process.Rules.Definitions), 0));
+            if (!inbox.Send(destination, Messages.EncodeArguments(kind, [0, 0, 0, 0, 0, 0],
+                Rules.Encode(kind, runtime.Process.Rules.Definitions), 0)))
+            { return false; }
         }
+        return true;
     }
 
     internal void ReceiveRules(SessionRuntime runtime, Message message)

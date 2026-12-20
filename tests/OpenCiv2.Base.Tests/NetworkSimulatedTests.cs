@@ -24,15 +24,16 @@ public sealed partial class DesktopNetworkTests
         public bool BreakAfterPrefix { get; set; }
         public bool Broken { get; set; }
         public bool DelayedStack { get; private set; }
-        public bool RejectTransaction { get; set; }
+        public uint? RejectKind { get; set; }
+        public bool Immediate { get; set; }
 
         public SocketResult Transmit(ReadOnlySpan<byte> bytes)
         {
-            if (RejectTransaction && bytes.Length >= 28 &&
+            if (RejectKind is { } kind && bytes.Length >= 28 &&
                 BinaryPrimitives.ReadUInt32LittleEndian(bytes[12..]) == Messages.Magic &&
-                BinaryPrimitives.ReadUInt32LittleEndian(bytes[16..]) == 130)
+                BinaryPrimitives.ReadUInt32LittleEndian(bytes[16..]) == kind)
             {
-                RejectTransaction = false;
+                RejectKind = null;
                 return new(0, SocketError.IsConnected);
             }
             // Stall the first kind 90 send, even if unrelated traffic changes.
@@ -45,6 +46,11 @@ public sealed partial class DesktopNetworkTests
             }
             if (Broken)
             { return new(0, SocketError.Fatal); }
+            if (Immediate)
+            {
+                accepted.Enqueue(bytes.ToArray());
+                return new(bytes.Length);
+            }
             if (Held || ++calls % 7 == 0)
             {
                 Blocks++;
@@ -308,7 +314,28 @@ public sealed partial class DesktopNetworkTests
     [InlineData(false, false, false, null, false, 0, false, true)]
     [InlineData(false, false, false, null, false, 0, false, false, true)]
     [InlineData(true, false, false, null, false, 0, false, false, true)]
-    public void FragmentedProviderHandlesClaimAndPlay(bool simultaneous, bool timeout = false, bool missingScenario = false, WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false, bool wonder = false, bool political = false)
+    public void FragmentedProviderHandlesClaimAndPlay(bool simultaneous, bool timeout = false, bool missingScenario = false, WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false, bool wonder = false, bool political = false) =>
+        RunProvider(simultaneous, timeout, missingScenario, preset, autoplay, cancelAt, heartbeatLoss, wonder, political);
+
+    [Theory]
+    [InlineData(48)]
+    [InlineData(46)]
+    [InlineData(4)]
+    [InlineData(40)]
+    [InlineData(10)]
+    [InlineData(7)]
+    [InlineData(37)]
+    [InlineData(22)]
+    [InlineData(51)]
+    [InlineData(23)]
+    [InlineData(27)]
+    [InlineData(36)]
+    [InlineData(156)]
+    public void RejectLaunchPacket(int kind) => RunProvider(false, rejectLaunch: (uint)kind);
+
+    private static void RunProvider(bool simultaneous, bool timeout = false, bool missingScenario = false,
+        WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false,
+        bool wonder = false, bool political = false, uint? rejectLaunch = null)
     {
         var host = new SimulatedPeer(true);
         var guest = new SimulatedPeer(false);
@@ -468,6 +495,32 @@ public sealed partial class DesktopNetworkTests
         Assert.Throws<ArgumentException>(() => b.ChooseRuler(choice, ruler with { Style = 4 }));
         Assert.Throws<ArgumentException>(() => b.ChooseRuler(choice, ruler with { Plural = new string('x', 24) }));
         a.OfferSimultaneousTutorial = b.OfferSimultaneousTutorial = true;
+        if (rejectLaunch != null)
+        {
+            // Fail the named send itself, independently of earlier writable events.
+            bool fromGuest = rejectLaunch is 46 or 48;
+            var output = (fromGuest ? guest : host).Output;
+            output.Immediate = true;
+            output.RejectKind = rejectLaunch;
+            var failure = Assert.Throws<IOException>(() =>
+            {
+                b.ChooseRuler(choice, ruler);
+                Until(() => a.Ready);
+            });
+            Assert.Equal(failure.Message, (fromGuest ? b : a).ChoiceFailure);
+            for (int i = 0; i < 100; i++)
+            {
+                Pump();
+                a.Poll(tick);
+                b.Poll(tick);
+            }
+            Assert.Null(output.RejectKind);
+            Assert.False(a.Ready);
+            Assert.False(b.Ready);
+            Assert.False(host.Inbox.SetupComplete);
+            Assert.Equal(0, guest.Inbox.Received(156));
+            return;
+        }
         b.ChooseRuler(choice, ruler);
         if (simultaneous && !preset.HasValue)
         {
@@ -941,9 +994,9 @@ public sealed partial class DesktopNetworkTests
         Until(() => local.Parley.Stage == Meeting.Accepted);
         local.Parley.Compose();
         int transactions = guest.Inbox.Received(130);
-        host.Output.RejectTransaction = true;
+        host.Output.RejectKind = 130;
         Assert.False(local.Parley.Offer(OfferMode.Treaty, new(OfferKind.Treaty, 3)));
-        Assert.False(host.Output.RejectTransaction);
+        Assert.Null(host.Output.RejectKind);
         Assert.False(first.World.Civilizations[left].Treaties[right].Alliance);
         Until(() => !second.World.Civilizations[left].Treaties[right].Alliance);
         Assert.Equal(transactions, guest.Inbox.Received(130));
@@ -959,7 +1012,7 @@ public sealed partial class DesktopNetworkTests
             Assert.True(state.Civilizations[right].Treaties[left].Ceasefire);
         }
         int gold = local.Parley.Balance;
-        host.Output.RejectTransaction = true;
+        host.Output.RejectKind = 130;
         Assert.False(local.Parley.Offer(OfferMode.Gold, new(OfferKind.Gold, 1)));
         Assert.Equal(Meeting.AwaitResponse, local.Parley.Stage);
         Assert.NotNull(local.Parley.Notice);

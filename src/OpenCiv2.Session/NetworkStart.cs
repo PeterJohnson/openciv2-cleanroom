@@ -66,7 +66,7 @@ public sealed partial class NetworkStart : IDisposable
     public bool Ready { get; private set; }
     public bool ReleasingChoice { get; private set; }
     public bool Choosing => choosing && !waiting && !CheckingPassword && !ReleasingChoice;
-    public bool CanStart => host && Phase == 0 && lobby.Count >= 2 &&
+    public bool CanStart => host && ChoiceFailure == null && Phase == 0 && lobby.Count >= 2 &&
         (!Restored || lobby.Count <= runtime.World.Globals.CivsAlive.With(0, false).Count);
     public int LocalCivilization => localCivilization;
     public NetworkWorldImage Image => image;
@@ -229,8 +229,17 @@ public sealed partial class NetworkStart : IDisposable
         }
     }
 
+    private void RequireSend(bool accepted, string description)
+    {
+        if (accepted)
+        { return; }
+        ChoiceFailure = $"Could not send {description} during network setup.";
+        throw new IOException(ChoiceFailure);
+    }
+
     private void Send(uint kind, int a, int b = 0) =>
-        inbox.Send(255, Messages.EncodeArguments(kind, [a, b, 0, 0, 0, 0], [], 0));
+        RequireSend(inbox.Send(255, Messages.EncodeArguments(kind, [a, b, 0, 0, 0, 0], [], 0)),
+            kind == 37 ? "scenario event status" : "the game phase");
 
     // N03 §11. A negative custom entry toggles autoplay immediately and
     // leaves the timer chooser open, even if a preset is selected next.
@@ -302,12 +311,11 @@ public sealed partial class NetworkStart : IDisposable
             runtime.World.Multiplayer.Saved.TurnTimeLimit = seconds * 1000;
             runtime.World.Multiplayer.Saved.Simultaneous = simultaneous;
         }
-        lobby.PublishList();
+        RequireSend(lobby.PublishList(), "the player list");
         Phase = 1;
         Send(40, 1);
         inbox.ResetCounts();
-        if (!SendProfile(runtime, inbox, image, events, lobby.GamePath, 255))
-        { throw new IOException("Could not send the game profile within the classic transport limits."); }
+        RequireSend(SendProfile(runtime, inbox, image, events, lobby.GamePath, 255), "the game profile");
         choosing = true;
     }
 
@@ -407,7 +415,9 @@ public sealed partial class NetworkStart : IDisposable
         // synchronous local reply must survive until CompleteChoice.
         if (host || !Restored)
         { inbox.ResetCounts(); }
-        lobby.RequestNation(Restored ? leader : runtime.Process.Rules.Leaders[leader].Color, Restored ? 0 : leader);
+        bool sentClaim = lobby.RequestNation(Restored ? leader : runtime.Process.Rules.Leaders[leader].Color, Restored ? 0 : leader);
+        if (!host)
+        { RequireSend(sentClaim, "the civilization request"); }
         if (!host && Restored)
         { inbox.ResetCounts(); }
         claimStart = Arithmetic.GameTicksFromMilliseconds(latestPoll);
@@ -451,7 +461,7 @@ public sealed partial class NetworkStart : IDisposable
         }
         else
         {
-            inbox.Send(0, info.Packet());
+            RequireSend(inbox.Send(0, info.Packet()), "the player information");
             inbox.ResetCounts();
         }
         choosing = waiting = false;
@@ -622,7 +632,7 @@ public sealed partial class NetworkStart : IDisposable
             }
             return;
         }
-        if (leaving)
+        if (leaving || ChoiceFailure != null)
         { return; }
         if (ReleasingChoice)
         {
@@ -651,7 +661,7 @@ public sealed partial class NetworkStart : IDisposable
         {
             Phase = 2;
             Send(40, Phase);
-            lobby.PublishList();
+            RequireSend(lobby.PublishList(), "the player list");
             var world = runtime.World;
             world.Multiplayer.PlayerCount = lobby.Count;
             if (Restored)
@@ -697,8 +707,7 @@ public sealed partial class NetworkStart : IDisposable
     {
         NetworkEvents.Capture(runtime.World.Events, events);
         image.Capture(runtime, events);
-        if (!inbox.Send(255, image.Packet(ImageKind.MapHeader)) || !image.SendFull(inbox, 255))
-        { throw new IOException("Could not send the world within the classic transport limits."); }
+        RequireSend(inbox.Send(255, image.Packet(ImageKind.MapHeader)) && image.SendFull(inbox, 255), "the world");
         sent = Sent.World;
         flush = inbox.BeginFlush(now, 5000);
     }
@@ -715,7 +724,7 @@ public sealed partial class NetworkStart : IDisposable
         {
             case Sent.World:
                 Send(37, runtime.World.Events.Loaded ? 1 : 0, runtime.World.Events.Collection.Count);
-                inbox.Header(255, 22);
+                RequireSend(inbox.Header(255, 22), "the starting civilization");
                 sent = Sent.Start;
                 flush = inbox.BeginFlush(now, 180000);
                 break;
@@ -725,8 +734,8 @@ public sealed partial class NetworkStart : IDisposable
                 Send(40, Phase);
                 DoubleMovement.Apply(GameMode.Tcp, runtime.World.Multiplayer.Saved.DoubleMovement,
                     runtime.Process.Rules, _ => { });
-                NetworkWorldImage.SendOptions(runtime, inbox, 255);
-                image.SendRules(runtime, inbox, 255);
+                RequireSend(NetworkWorldImage.SendOptions(runtime, inbox, 255), "multiplayer options");
+                RequireSend(image.SendRules(runtime, inbox, 255), "the rules tables");
                 sent = Sent.Rules;
                 flush = inbox.BeginFlush(now, 180000);
                 break;
@@ -736,8 +745,8 @@ public sealed partial class NetworkStart : IDisposable
                 { return; }
                 goto case Sent.Tutorial;
             case Sent.Tutorial:
+                RequireSend(inbox.Header(255, 156), "the ready signal");
                 inbox.SetupComplete = true;
-                inbox.Header(255, 156);
                 sent = Sent.Ready;
                 flush = inbox.BeginFlush(now, 5000);
                 break;
