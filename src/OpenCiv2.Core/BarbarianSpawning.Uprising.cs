@@ -99,13 +99,22 @@ public sealed partial class BarbarianSpawning
                 unit.Visibility = unit.Visibility.Union(world.Map.TileAt(point).RevealedTo);
             }
         }
-        if (final is { } last && !world.Multiplayer.Saved.AutoplayActive
-            && world.Entities.Cities.At(selected).Owner.Value == world.Multiplayer.LocalHuman
-            && world.Map.TileAt(point).RevealedTo.Contains(world.Multiplayer.LocalHuman))
+        if (final is { } last && !world.Multiplayer.Saved.AutoplayActive)
         {
-            var notice = new BarbarianUprisingNotice(world.Multiplayer.LocalHuman, kind,
-                world.Entities.Cities.At(selected).Name, new(last, world.Entities.Units.At(last).Token), point);
-            operation.Present(() => effects.Notice(notice));
+            int owner = world.Entities.Cities.At(selected).Owner.Value;
+            var notice = new BarbarianUprisingNotice(owner, kind, world.Entities.Cities.At(selected).Name,
+                new(last, world.Entities.Units.At(last).Token), point);
+            if (owner == world.Multiplayer.LocalHuman)
+            {
+                if (world.Map.TileAt(point).RevealedTo.Contains(owner))
+                { operation.Present(() => effects.Notice(notice)); }
+            }
+            else if (world.NetworkDecisions is { } network && world.Globals.HumanPlayers.Contains(owner)
+                && world.Map.TileAt(point).RevealedTo.Contains(owner))
+            {
+                network.DrawSquare(owner, point);
+                network.Uprising(notice with { Owner = world.Entities.Cities.At(selected).Owner.Value });
+            }
         }
         if (world.Globals.HumanPlayers.Contains(world.Entities.Cities.At(selected).Owner.Value))
         { operation.Present(() => effects.Redraw(point)); }

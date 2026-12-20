@@ -1,6 +1,7 @@
 using OpenCiv2.Base.Randomness;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.Ai;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
@@ -188,6 +189,51 @@ public static partial class FoundationSuite
             Equal(allFail ? 1U : 4U, f.Data.Process.Tokens.NextUnit);
             Equal(allFail ? 1950 : 1947, (int)f.World.Civilizations[0].MilitaryCount);
         }
+    }
+
+    public static void ExerciseRemoteRaids(INetworkDecisions network, int host, int guest)
+    {
+        void Configure(GameState world)
+        {
+            world.NetworkDecisions = network;
+            world.Multiplayer.NetworkHost = true;
+            world.FlushTileBatch = () => { };
+            world.Globals.Multiplayer = GameMode.Tcp;
+            world.Multiplayer.LocalHuman = host;
+            world.Globals.HumanPlayers = CivilizationSet.Only(host).With(guest);
+            world.Globals.CivsAlive = world.Globals.CivsAlive.With(guest);
+        }
+        foreach (bool explored in new[] { false, true })
+        {
+            var spawn = new SpawnFixture(UprisingChoices());
+            Configure(spawn.World);
+            spawn.Data.AddCity(0, guest, new(10, 10), 8);
+            spawn.World.Entities.Cities.Storage[0].Name = "First city";
+            spawn.World.Civilizations[guest].Gold = 1000;
+            spawn.World.Civilizations[guest].TotalCitySize = 8;
+            spawn.World.Civilizations[guest].CityCount = 1;
+            spawn.World.Map.TileAt(new(20, 10)).RevealedTo = CivilizationSet.Only(host).With(guest, explored);
+            using var uprising = spawn.Begin();
+            spawn.Complete(uprising);
+            Equal(0, spawn.Notices.Count);
+            Equal(1, spawn.Draws.Count);
+            Equal(7, spawn.Types().Length);
+        }
+        var raid = new BarbarianOrderFixture();
+        Configure(raid.World);
+        raid.Ship();
+        raid.City(new(14, 10), guest);
+        foreach (var point in new[] { new MapPoint(14, 10), raid.At(0) })
+        {
+            ref var tile = ref raid.World.Map.TileAt(point);
+            tile.Terrain = Terrain.Grassland;
+            tile.Region = 1;
+            tile.RevealedTo = CivilizationSet.Only(guest);
+        }
+        using var landing = raid.Begin();
+        raid.Complete(landing);
+        Equal(AiTaskIds.UnloadRaid, raid.Data.Unit(0).AiTask);
+        Equal(0, raid.Notices.Count);
     }
 
     private static void BarbarianUprisingCountsAndGrouping()

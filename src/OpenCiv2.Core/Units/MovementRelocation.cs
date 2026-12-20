@@ -19,6 +19,7 @@ public sealed record MovementRelocationResult(bool HasHut, bool LocalSeen, bool 
 public interface INetworkMovement
 {
     void DrawArea(MapPoint point);
+    void DrawSquare(MapPoint point);
     void ShowMove(int viewer, UnitSlot slot, MovementStep step, bool animate);
     void CombatFocus(int viewer, PreparedCombat combat);
     void CombatRedraw(int viewer, MapPoint origin, MapPoint target);

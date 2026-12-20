@@ -65,18 +65,20 @@ public sealed class SinglePlayerTurnPresentation(Func<OperationContext> current,
                 _ => throw new ArgumentOutOfRangeException(nameof(notice))
             };
 
+    internal static string UprisingDescription(BarbarianUprisingKind kind) => kind switch
+    {
+        BarbarianUprisingKind.Uprising => "A barbarian uprising",
+        BarbarianUprisingKind.LargeUprising => "A large barbarian uprising",
+        BarbarianUprisingKind.Gunpowder => "A barbarian uprising with gunpowder weapons",
+        BarbarianUprisingKind.Industrial => "An industrial-era barbarian uprising",
+        BarbarianUprisingKind.Modern => "A modern barbarian uprising",
+        BarbarianUprisingKind.Fanatic => "A fanatic uprising",
+        _ => throw new ArgumentOutOfRangeException(nameof(kind))
+    };
+
     public void Notice(BarbarianUprisingNotice notice)
     {
-        string kind = notice.Kind switch
-        {
-            BarbarianUprisingKind.Uprising => "A barbarian uprising",
-            BarbarianUprisingKind.LargeUprising => "A large barbarian uprising",
-            BarbarianUprisingKind.Gunpowder => "A barbarian uprising with gunpowder weapons",
-            BarbarianUprisingKind.Industrial => "An industrial-era barbarian uprising",
-            BarbarianUprisingKind.Modern => "A modern barbarian uprising",
-            BarbarianUprisingKind.Fanatic => "A fanatic uprising",
-            _ => throw new ArgumentOutOfRangeException(nameof(notice))
-        };
+        string kind = UprisingDescription(notice.Kind);
         Tell(notice.Owner, $"{kind} has occurred near {notice.CityName} at ({notice.Position.X}, {notice.Position.Y}).", notice.Kind switch
         {
             BarbarianUprisingKind.Uprising => TurnNoticeTextKind.Uprising,

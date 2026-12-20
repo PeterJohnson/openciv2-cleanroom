@@ -180,6 +180,17 @@ public static partial class FoundationSuite
         using var cycle = f.Begin(); for (int i = 0; i < 6; ++i) { Equal(null, cycle.Resume()); Equal(false, cycle.Completed); }
         f.Random.RequireChoicesConsumed(); Equal(0, f.World.Civilizations[1].Gold); Equal(2, f.World.Entities.Units.End); Equal(0, f.Notices.Count);
     }
+    public static void ExerciseHutDraws(INetworkMovement network)
+    {
+        foreach (int reward in new[] { 0, 3 })
+        {
+            var f = new HutFixture(HutStart(reward));
+            f.World.NetworkMovement = network;
+            using var op = f.Begin();
+            f.Complete(op);
+        }
+    }
+
     private static void HutBarbarianPlacementAndTypes()
     {
         foreach (int cities in new[] { 1, 2, 4 })

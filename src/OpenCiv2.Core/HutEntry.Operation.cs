@@ -211,7 +211,7 @@ public sealed partial class HutEntry
                             parent.CityAwards(created, call);
                             if (movement.LocalHuman)
                             {
-                                Present(() => parent.Effects.RedrawNeighbors(point));
+                                RedrawArea();
                                 if (created is { } visit)
                                 {
                                     window = new(actor, new(visit, World.Entities.Cities.At(visit).Token), World.Entities.Cities.At(visit).Name);
@@ -245,7 +245,7 @@ public sealed partial class HutEntry
 
                                 if (movement.LocalHuman)
                                 {
-                                    Present(() => parent.Effects.RedrawNeighbors(point));
+                                    RedrawArea();
                                 }
                             }
                             else if (!movement.LocalHuman && World.Multiplayer.LocalHuman != actor)
@@ -257,7 +257,7 @@ public sealed partial class HutEntry
                             }
                             else
                             {
-                                Present(() => parent.Effects.RedrawNeighbors(point));
+                                RedrawArea();
                             }
 
                             return Complete();
@@ -288,6 +288,12 @@ public sealed partial class HutEntry
             catch { faulted = true; DisposeChildren(); throw; }
             finally { advancing = false; }
         }
+        private void RedrawArea()
+        {
+            Present(() => parent.Effects.RedrawNeighbors(point));
+            World.NetworkMovement?.DrawArea(point);
+        }
+
         private HutDecision? Barbarians(ResearchReply? reply)
         {
             while (step < 8)
@@ -323,6 +329,7 @@ public sealed partial class HutEntry
                     {
                         World.Entities.Units.At(spawned).Visibility = World.Entities.Units.At(spawned).Visibility.Union(World.Map.TileAt(point).RevealedTo);
                         Present(() => parent.Effects.Redraw(target));
+                        World.NetworkMovement?.DrawSquare(target);
                     }
                     if (single)
                     {

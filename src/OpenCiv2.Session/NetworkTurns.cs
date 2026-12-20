@@ -247,6 +247,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 { ReceiveBribeQuestion(sender, popup); }
                 else if (popup.Arguments[0] is >= 37 and <= 40)
                 { SpyReport(popup); }
+                else if (popup.Arguments[0] is 2 or 78 && sender == 0 && !Host)
+                { ReceiveRaid(popup); }
                 else if (popup.Arguments[0] is 3 or 4 && sender == 0 && !Host && ReadText(popup, 0, false, out _, out _))
                 {
                     var warming = popup.Arguments[0] == 4 ? WarmingNotice.FearWarming : WarmingNotice.GlobalWarming;

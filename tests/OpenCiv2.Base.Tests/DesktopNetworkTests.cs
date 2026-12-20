@@ -493,6 +493,8 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 2, false, false, 47)]
     [InlineData(false, 2, false, false, 48)]
     [InlineData(true, 2, false, false, 48)]
+    [InlineData(true, 0, false, false, 66)]
+    [InlineData(false, 0, false, false, 66)]
     [InlineData(true, 0, false, false, 65)]
     [InlineData(false, 0, false, false, 65)]
     [InlineData(true, 0, false, false, 61)]
@@ -1749,6 +1751,33 @@ public sealed partial class DesktopNetworkTests
                 Assert.Equal(0, staying.World.Globals.HumanPlayers.Count);
                 Assert.Equal(beforeUnlock + 2, lastPeer.Inbox.Received(42));
                 Assert.True(staying.World.Globals.CivsAlive.Contains(staying.World.Multiplayer.LocalHuman));
+                return;
+            }
+            if (attack == 66)
+            {
+                var packets = new List<int[]>();
+                var kinds = new List<uint>();
+                guest.Inbox.Dispatch += (_, packet) =>
+                {
+                    if (packet.Header.Kind is 106 or 114 or 117)
+                    { kinds.Add(packet.Header.Kind); packets.Add(Messages.DecodeArguments(Messages.Encode(packet)).Arguments.ToArray()); }
+                };
+                ulong before = guestRandom.Draws;
+                FoundationCases.FoundationSuite.ExerciseRemoteRaids(first.World.NetworkDecisions!, a.LocalCivilization, b.LocalCivilization);
+                Until(() => packets.Count >= 3);
+                Assert.Equal([20, 10, 0, 0, 0, 0], packets[0]);
+                Assert.Equal([2, 2, 0, 6, 0, 0], packets[1]);
+                Assert.Equal([78, 1, 0, 0, 0, 0], packets[2]);
+                CheckAlerts(true, "uprising has occurred near First city", "landing near Haven0");
+                Assert.Equal(3, packets.Count);
+                FoundationCases.FoundationSuite.ExerciseHutDraws(first.World.NetworkMovement!);
+                Until(() => packets.Count >= 7);
+                Assert.Equal([16, 12, 0, 0, 0, 0], packets[3]);
+                Assert.Equal([17, 11, 0, 0, 0, 0], packets[4]);
+                Assert.Equal([16, 14, 0, 0, 0, 0], packets[5]);
+                Assert.Equal([15, 11, 0, 0, 0, 0], packets[6]);
+                Assert.Equal([114u, 106u, 106u, 117u, 114u, 114u, 114u], kinds);
+                Assert.Equal(before, guestRandom.Draws);
                 return;
             }
             if (attack == 65)

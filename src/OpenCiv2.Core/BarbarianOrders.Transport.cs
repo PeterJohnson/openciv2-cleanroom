@@ -89,6 +89,7 @@ public sealed partial class BarbarianOrders
             Nearest(c, point);
             var nearest = c.City ?? throw new InvalidOperationException("Barbarian landing has no nearest city");
             string name = world.Entities.Cities.At(nearest).Name;
+            var notice = new BarbarianLandingNotice(v, new(c.Unit, Actor(c).Token), name, point);
             if (v == world.Multiplayer.LocalHuman)
             {
                 if (world.Globals.Multiplayer == GameMode.SinglePlayer)
@@ -97,9 +98,10 @@ public sealed partial class BarbarianOrders
                     op.Present(() => effects.EnsureVisible(point, c.Owner));
                     op.Present(() => effects.Redraw(point));
                 }
-                var notice = new BarbarianLandingNotice(v, new(c.Unit, Actor(c).Token), name, point);
                 op.Present(() => effects.Landing(notice));
             }
+            else
+            { world.NetworkDecisions?.RaiderLanding(notice); }
         }
         Actor(c).Visibility = Actor(c).Visibility.Union(world.Map.TileAt(point).RevealedTo);
         Actor(c).AiTask = AiTaskIds.UnloadRaid;
