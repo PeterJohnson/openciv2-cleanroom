@@ -302,7 +302,13 @@ internal sealed partial class NewGameView
                     };
                     var chat = new CheckBox { Content = "Chat before contact", Foreground = DesktopTheme.Ink };
                     controls.Add("network-chat", chat);
-                    body.Children.Add(chat);
+                    var starts = new CheckBox { Content = "Show human starting locations", Foreground = DesktopTheme.Ink };
+                    controls.Add("network-starts", starts);
+                    var sharing = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
+                    sharing.Children.Add(chat);
+                    sharing.Children.Add(starts);
+                    controls.Add("network-sharing", sharing);
+                    body.Children.Add(sharing);
                     var movement = new CheckBox { Content = "Double land movement", Foreground = DesktopTheme.Ink };
                     var production = new CheckBox { Content = "Double production", Foreground = DesktopTheme.Ink };
                     var bonuses = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
@@ -330,7 +336,7 @@ internal sealed partial class NewGameView
                         {
                             setup.Start(simultaneous.IsChecked == true, seconds.Value,
                                 Math.Clamp(opponents.SelectedIndex, 0, setup.MaximumOpponents), chat.IsChecked == true,
-                                movement.IsChecked == true, production.IsChecked == true, (Difficulty)level.SelectedIndex);
+                                movement.IsChecked == true, production.IsChecked == true, (Difficulty)level.SelectedIndex, starts.IsChecked == true);
                         }
                         catch (IOException error)
                         {
@@ -463,7 +469,7 @@ internal sealed partial class NewGameView
                                 }
                                 opponents.IsVisible = setup.Phase == 0 && !setup.Restored;
                                 controls["network-scenario-level"].IsVisible = setup.Phase == 0 && setup.ScenarioSetup;
-                                controls["network-bonuses"].IsVisible = controls["network-chat"].IsVisible =
+                                controls["network-bonuses"].IsVisible = controls["network-sharing"].IsVisible =
                                     controls["network-time"].IsVisible = controls["network-simultaneous"].IsVisible =
                                         setup.Phase == 0 && (!setup.Restored || setup.ScenarioSetup);
                                 controls["network-start"].IsVisible = setup.Phase == 0;

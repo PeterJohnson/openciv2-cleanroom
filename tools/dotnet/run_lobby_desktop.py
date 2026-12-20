@@ -290,6 +290,8 @@ def main():
             for role, window in windows.items():
                 subprocess.run(['import', '-window', str(window), str(root / (role + '.png'))], check=True)
             return
+        if args.world:
+            click('host', 'network-starts')
         if args.chat or args.parley:
             click('host', 'network-chat')
         if args.simultaneous:

@@ -127,6 +127,12 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         inbox.Dispatch += Receive;
         inbox.DrawNext += DrawNext;
         inbox.Relayed += Parley.Observe;
+        BeginHumanContact(effect =>
+        {
+            if (effect is { Route: TileSyncRoute.ClientBatch, Change: TileChange.Revelation tile })
+            { Append([2, tile.Position.X, tile.Position.Y, StateConversion.EncodeCivilizations(tile.Civilizations), 1]); }
+        });
+        runtime.Publish();
     }
 
     public void Synchronize() => Synchronize(false);

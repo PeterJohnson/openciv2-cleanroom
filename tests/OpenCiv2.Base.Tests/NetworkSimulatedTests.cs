@@ -302,7 +302,7 @@ public sealed partial class DesktopNetworkTests
             Assert.Equal(10, a.CustomTimer("10"));
             Assert.Equal(3600, a.CustomTimer("3600"));
         }
-        a.Start(simultaneous, chatFromStart: true);
+        a.Start(simultaneous, chatFromStart: true, showHumanStarts: preset == WorldSize.Large);
         if (missingScenario)
         {
             Until(() => b.ChoiceFailure != null && !b.Canceling && host.Lobby.Count == 1);
@@ -447,9 +447,25 @@ public sealed partial class DesktopNetworkTests
             if (message.Header.Kind == 91)
             { acknowledgments++; }
         };
+        bool shareStarts = preset != WorldSize.Normal;
+        foreach (var world in new[] { first.World, second.World })
+        {
+            Assert.Equal(preset == WorldSize.Large, world.Multiplayer.Saved.ShowHumanStarts != 0);
+            world.Map.Tiles[0].RevealedTo = CivilizationSet.Only(a.LocalCivilization);
+            world.Map.Tiles[1].RevealedTo = CivilizationSet.Only(0);
+            world.Civilizations[a.LocalCivilization].Treaties[b.LocalCivilization].Contact = false;
+        }
         using var local = Play(first, host.Inbox, host.Lobby, a, hostRandom, () => tick);
         using var remote = Play(second, guest.Inbox, guest.Lobby, b, guestRandom, () => tick);
 
+        foreach (var world in new[] { first.World, second.World })
+        {
+            Assert.Equal(shareStarts, world.Map.Tiles[0].RevealedTo.Contains(b.LocalCivilization));
+            Assert.Equal(CivilizationSet.Only(0), world.Map.Tiles[1].RevealedTo);
+            Assert.Equal(shareStarts, world.Civilizations[a.LocalCivilization].Treaties[b.LocalCivilization].Contact);
+            if (shareStarts)
+            { Assert.True(world.Civilizations[b.LocalCivilization].Treaties[b.LocalCivilization].Contact); }
+        }
         if (!autoplay && !heartbeatLoss)
         {
             // N02 §10. Both prompts arrive before either is shown. Only the

@@ -235,7 +235,7 @@ public sealed partial class NetworkStart : IDisposable
     public int MaximumOpponents => 7 - lobby.Count;
 
     public void Start(bool simultaneous = false, int seconds = 0, int computerPlayers = 0, bool chatFromStart = false,
-        bool doubleMovement = false, bool doubleProduction = false, Difficulty? scenarioDifficulty = null)
+        bool doubleMovement = false, bool doubleProduction = false, Difficulty? scenarioDifficulty = null, bool showHumanStarts = false)
     {
         if (!CanStart)
         {
@@ -274,6 +274,7 @@ public sealed partial class NetworkStart : IDisposable
             runtime.World.Multiplayer.Saved.DoubleMovement = doubleMovement;
             runtime.World.Multiplayer.Saved.DoubleProduction = doubleProduction;
             runtime.World.Multiplayer.Saved.ChatFromStart = chatFromStart;
+            runtime.World.Multiplayer.Saved.ShowHumanStarts = (short)(showHumanStarts ? 1 : 0);
             runtime.World.Multiplayer.Saved.TurnTimeLimit = seconds * 1000;
             runtime.World.Multiplayer.Saved.Simultaneous = simultaneous;
         }

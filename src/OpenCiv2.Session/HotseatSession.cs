@@ -90,30 +90,7 @@ public sealed partial class HotseatSession : LocalGameplaySession
         var world = runtime.World;
         DoubleMovement.Apply(world.Globals.Multiplayer, world.Multiplayer.Saved.DoubleMovement,
             runtime.Process.Rules, static _ => { }); // Normal turn input uses the completed rule table.
-        if (world.Multiplayer.ResumeCiv == 0 && world.Globals.Turn == 0
-            && (world.Multiplayer.Saved.ShowHumanStarts != 0 || world.Globals.Difficulty == Difficulty.Chieftain))
-        {
-            for (int index = 0; index < world.Map.Geometry.Area; ++index)
-            {
-                if (world.Map.Tiles[index].RevealedTo.Intersects(world.Globals.HumanPlayers))
-                {
-                    world.Map.Mutate(new TileChange.Revelation(world.Map.Geometry.Coordinates(index),
-                        world.Globals.HumanPlayers), synchronize: true,
-                        controls: new((int)world.Globals.Multiplayer, false, false, false));
-                }
-            }
-        }
-        if (world.Multiplayer.Saved.ShowHumanStarts != 0 || world.Globals.Difficulty == Difficulty.Chieftain)
-        {
-            for (int source = 0; source < EntityLimits.Civilizations; ++source)
-            {
-                for (int target = 0; target < EntityLimits.Civilizations; ++target)
-                {
-                    if (world.Globals.HumanPlayers.Contains(source) && world.Globals.HumanPlayers.Contains(target))
-                    { DiplomaticRelations.Set(world, source, target, new() { Contact = true }); }
-                }
-            }
-        }
+        BeginHumanContact();
         runtime.Publish();
     }
 

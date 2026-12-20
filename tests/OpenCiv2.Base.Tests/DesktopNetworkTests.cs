@@ -639,10 +639,13 @@ public sealed partial class DesktopNetworkTests
         }
         else
         {
-            Assert.Empty(local.Chat.Contacts());
-            second.World.Civilizations[a.LocalCivilization].Treaties[b.LocalCivilization].Contact = true;
+            // Chieftain grants contact even with ChatFromStart disabled.
+            Assert.Equal(b.LocalCivilization, Assert.Single(local.Chat.Contacts()).Civilization);
             Assert.Equal(a.LocalCivilization, Assert.Single(remote.Chat.Contacts()).Civilization);
-            second.World.Civilizations[a.LocalCivilization].Treaties[b.LocalCivilization].Contact = false;
+            ref var contact = ref second.World.Civilizations[a.LocalCivilization].Treaties[b.LocalCivilization];
+            contact.Contact = false;
+            Assert.Empty(remote.Chat.Contacts());
+            contact.Contact = true;
         }
         var one = local.Player!;
         var two = remote.Player!;
@@ -2979,8 +2982,19 @@ public sealed partial class DesktopNetworkTests
         Assert.Equal(a.Image.Data[22].Backing, b.Image.Data[22].Backing);
         a.Dispose();
         b.Dispose();
+        foreach (var world in new[] { first.World, second.World })
+        {
+            world.Multiplayer.Saved.ShowHumanStarts = 1;
+            world.Map.Tiles[0].RevealedTo = CivilizationSet.Only(a.LocalCivilization);
+            world.Civilizations[a.LocalCivilization].Treaties[b.LocalCivilization].Contact = false;
+        }
         using var local = Play(first, host, a, random, () => now);
         using var remote = Play(second, guest, b, other, () => now);
+        foreach (var world in new[] { first.World, second.World })
+        {
+            Assert.False(world.Map.Tiles[0].RevealedTo.Contains(b.LocalCivilization));
+            Assert.True(world.Civilizations[a.LocalCivilization].Treaties[b.LocalCivilization].Contact);
+        }
         void Advance(SessionRuntime runtime, NetworkTurns owner, string command = NetworkTurns.Advance)
         {
             var player = owner.Player!;
