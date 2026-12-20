@@ -131,7 +131,7 @@ internal sealed partial class NewGameView
         controls.Add("network-terrain", terrain);
         body.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Children = { lan, flat, terrain } });
         Button("network-host", "Host", () => Enter(true, lan.IsChecked == true));
-        Button("network-load", "Host saved game…", async () =>
+        Button("network-load", "Host saved game or scenario…", async () =>
         {
             var storage = TopLevel.GetTopLevel(this)?.StorageProvider;
             if (storage?.CanOpen != true)
@@ -141,9 +141,9 @@ internal sealed partial class NewGameView
             }
             var selected = await storage.OpenFilePickerAsync(new()
             {
-                Title = "Choose a network save",
+                Title = "Choose a network save or classic scenario",
                 AllowMultiple = false,
-                FileTypeFilter = [new("Multiplayer game") { Patterns = ["*.NET", "*.net"] }]
+                FileTypeFilter = [new("Multiplayer game") { Patterns = ["*.NET", "*.net", "*.SCN", "*.scn"] }]
             });
             if (selected.FirstOrDefault()?.TryGetLocalPath() is { } path && controls.ContainsKey("network-load"))
             {
@@ -259,6 +259,17 @@ internal sealed partial class NewGameView
                 var roster = new ComboBox();
                 if (host)
                 {
+                    if (setup.Briefing is { } briefing)
+                    {
+                        body.Children.Add(new ScrollViewer
+                        {
+                            MaxHeight = 110,
+                            Content = new TextBlock { Text = briefing, Foreground = DesktopTheme.Ink, TextWrapping = Avalonia.Media.TextWrapping.Wrap }
+                        });
+                    }
+                    var level = new ComboBox { ItemsSource = Enum.GetNames<Difficulty>(), SelectedIndex = difficulty.SelectedIndex, IsVisible = false };
+                    controls.Add("network-scenario-level", level);
+                    body.Children.Add(level);
                     controls.Add("network-guests", roster);
                     body.Children.Add(roster);
                     Button("network-reject", "Reject player", () =>
@@ -314,7 +325,7 @@ internal sealed partial class NewGameView
                         custom.IsVisible = false;
                         setup.Start(simultaneous.IsChecked == true, seconds.Value,
                             Math.Clamp(opponents.SelectedIndex, 0, setup.MaximumOpponents), chat.IsChecked == true,
-                            movement.IsChecked == true, production.IsChecked == true);
+                            movement.IsChecked == true, production.IsChecked == true, (Difficulty)level.SelectedIndex);
                     });
                     controls["network-start"].IsEnabled = false;
                 }
@@ -426,7 +437,11 @@ internal sealed partial class NewGameView
                                         .Select(n => n == 1 ? "1 computer player" : $"{n} computer players").ToArray();
                                     opponents.SelectedIndex = selected;
                                 }
-                                controls["network-bonuses"].IsVisible = controls["network-chat"].IsVisible = opponents.IsVisible = controls["network-time"].IsVisible = controls["network-simultaneous"].IsVisible = setup.Phase == 0 && !setup.Restored;
+                                opponents.IsVisible = setup.Phase == 0 && !setup.Restored;
+                                controls["network-scenario-level"].IsVisible = setup.Phase == 0 && setup.ScenarioSetup;
+                                controls["network-bonuses"].IsVisible = controls["network-chat"].IsVisible =
+                                    controls["network-time"].IsVisible = controls["network-simultaneous"].IsVisible =
+                                        setup.Phase == 0 && (!setup.Restored || setup.ScenarioSetup);
                                 controls["network-start"].IsVisible = setup.Phase == 0;
                                 var current = connection.Guests.ToArray();
                                 if (!guests.SequenceEqual(current))

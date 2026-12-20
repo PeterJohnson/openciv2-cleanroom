@@ -38,7 +38,8 @@ public sealed class ClassicLoadedUnitCleanup(GameState world, StackOperations st
             { return null; }
             try
             {
-                if (parent.World.Globals.Multiplayer >= OpenCiv2.Contracts.GameMode.Tcp)
+                if (parent.World.Globals.Multiplayer >= OpenCiv2.Contracts.GameMode.Tcp &&
+                    !(parent.World.CanInitializeWorld && parent.World.NetworkMovement == null))
                 { throw new InvalidOperationException("Retained loaded-unit cleanup requires local gameplay"); }
                 if (Pending is not null && answer is null)
                 { return Pending; }

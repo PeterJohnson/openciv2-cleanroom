@@ -12,7 +12,7 @@ using OpenCiv2.Network;
 namespace OpenCiv2.Session;
 
 /// <summary>N01 §§6–8. Fresh Internet game with the installed rules and ordinary names.</summary>
-public sealed class NetworkStart : IDisposable
+public sealed partial class NetworkStart : IDisposable
 {
     private readonly MessageInbox inbox;
     private readonly NetworkLobby lobby;
@@ -42,7 +42,8 @@ public sealed class NetworkStart : IDisposable
     public int Phase { get; private set; }
     public bool Ready { get; private set; }
     public bool Choosing => choosing && !waiting && !CheckingPassword;
-    public bool CanStart => host && Phase == 0 && lobby.Count >= 2;
+    public bool CanStart => host && Phase == 0 && lobby.Count >= 2 &&
+        (!Restored || lobby.Count <= runtime.World.Globals.CivsAlive.With(0, false).Count);
     public int LocalCivilization => localCivilization;
     public NetworkWorldImage Image => image;
 
@@ -138,15 +139,7 @@ public sealed class NetworkStart : IDisposable
         {
             throw new InvalidDataException("Choose a classic network save with at least two surviving civilizations.");
         }
-        var pathInfo = new NetworkGamePath(1, files.LoadedFilename, files.RememberedSubdirectory);
-        _ = pathInfo.Packet();
-        lobby.GamePath = pathInfo;
-        NetworkEvents.Capture(world.Events, events);
-        world.Globals.Multiplayer = GameMode.Tcp;
-        world.Globals.HumanPlayers = default;
-        world.Multiplayer.NetworkHost = true;
-        image = new(world.Map.Geometry, true) { Rules = image.Rules };
-        Restored = true;
+        AcceptLoaded(files, 1);
     }
 
     public string? JoiningProfile()
@@ -158,7 +151,13 @@ public sealed class NetworkStart : IDisposable
         bool monthly = world.Globals.Status.Scenario && world.Scenario.YearIncrement < 0;
         string date = CalendarText.Format(year, monthly, runtime.Process.Rules.Labels)
             ?? (monthly ? $"Month {year}" : $"{Math.Abs((long)year)} {(year < 0 ? "BC" : "AD")}");
-        return MultiplayerProfile.Format(world, null, date, answer.Game, MultiplayerProfile.Humans(lobby.Count) - 1, answer);
+        string summary = MultiplayerProfile.Format(world, null, date, answer.Game, MultiplayerProfile.Humans(lobby.Count) - 1, answer);
+        if (!ScenarioSetup)
+        { return summary; }
+        int end = world.Scenario.MaximumTurns == 0 ? 2000 : Calendar.Year(world.Scenario.MaximumTurns, world.Globals,
+            world.Scenario, GameplayContent.Builtin.Values.Calendar);
+        string finalDate = CalendarText.Format(end, monthly, runtime.Process.Rules.Labels) ?? end.ToString();
+        return summary + $"\nEnds {finalDate} · Technology cost {world.Scenario.TechnologyParadigm}/10";
     }
 
     public IEnumerable<(int Leader, string Name)> Choices()
@@ -172,8 +171,7 @@ public sealed class NetworkStart : IDisposable
                 if (world.Globals.CivsAlive.Contains(civ) && !world.Globals.HumanPlayers.Contains(civ) &&
                     (lobby.Claimed & (1 << civ)) == 0)
                 {
-                    var tribe = leaders[world.Civilizations[civ].Tribe];
-                    yield return (civ, $"{tribe.Plural.Text} · {CivilizationText.Leader(world, runtime.Process.Rules, civ)} · {world.Civilizations[civ].CityCount} cities · {world.Civilizations[civ].MilitaryCount} military units");
+                    yield return (civ, $"{CivilizationText.Plural(world, runtime.Process.Rules, civ)} · {CivilizationText.Leader(world, runtime.Process.Rules, civ)} · {world.Civilizations[civ].CityCount} cities · {world.Civilizations[civ].MilitaryCount} military units");
                 }
             }
             yield break;
@@ -195,7 +193,7 @@ public sealed class NetworkStart : IDisposable
     // leaves the timer chooser open, even if a preset is selected next.
     public int? CustomTimer(string text)
     {
-        if (!host || Phase != 0 || Restored)
+        if (!host || Phase != 0 || Restored && !ScenarioSetup)
         { throw new InvalidOperationException("Timer setup is closed."); }
         int seconds;
         try
@@ -213,7 +211,7 @@ public sealed class NetworkStart : IDisposable
     public int MaximumOpponents => 7 - lobby.Count;
 
     public void Start(bool simultaneous = false, int seconds = 0, int computerPlayers = 0, bool chatFromStart = false,
-        bool doubleMovement = false, bool doubleProduction = false)
+        bool doubleMovement = false, bool doubleProduction = false, Difficulty? scenarioDifficulty = null)
     {
         if (!CanStart)
         {
@@ -227,10 +225,28 @@ public sealed class NetworkStart : IDisposable
         {
             throw new ArgumentOutOfRangeException(nameof(computerPlayers));
         }
-        if (!Restored)
+        if (!Restored || ScenarioSetup)
         {
-            opponents = computerPlayers;
-            runtime.World.Globals.NumEnemies = (byte)(lobby.Count + opponents - 1);
+            var world = runtime.World;
+            if (ScenarioSetup)
+            {
+                if (scenarioDifficulty is { } difficulty)
+                {
+                    if (!Enum.IsDefined(difficulty))
+                    { throw new ArgumentOutOfRangeException(nameof(scenarioDifficulty)); }
+                    world.Globals.Difficulty = difficulty;
+                }
+                world.Globals.GameOptions.Tutorial = world.Globals.Difficulty == Difficulty.Chieftain;
+                world.Multiplayer.Saved.ResumeEvent = 1;
+                world.Multiplayer.ResumeEvent = 1;
+                world.Multiplayer.Saved.ResumeCiv = (byte)world.Multiplayer.LocalHuman;
+                world.Multiplayer.ResumeCiv = world.Multiplayer.LocalHuman;
+            }
+            else
+            {
+                opponents = computerPlayers;
+                world.Globals.NumEnemies = (byte)(lobby.Count + opponents - 1);
+            }
             runtime.World.Multiplayer.Saved.DoubleMovement = doubleMovement;
             runtime.World.Multiplayer.Saved.DoubleProduction = doubleProduction;
             runtime.World.Multiplayer.Saved.ChatFromStart = chatFromStart;
@@ -434,7 +450,7 @@ public sealed class NetworkStart : IDisposable
                         FailChoice($"Scenario data unavailable for {path.Subdirectory}.");
                         return;
                     }
-                    Restored = runtime.World.Multiplayer.Saved.ResumeCiv != 0 || Phase >= 2;
+                    Restored = lobby.GamePath.Kind == 2 || runtime.World.Multiplayer.Saved.ResumeCiv != 0 || Phase >= 2;
                     if (Restored)
                     {
                         MultiplayerOperations.RefreshPasswordFlags(ref runtime.World.Multiplayer);
@@ -457,6 +473,7 @@ public sealed class NetworkStart : IDisposable
                 runtime.World.Globals.PlayerCiv = (sbyte)localCivilization;
                 runtime.World.Multiplayer.LocalHuman = localCivilization;
                 runtime.World.Multiplayer.ResumeCiv = runtime.World.Multiplayer.Saved.ResumeCiv;
+                runtime.World.Multiplayer.ResumeEvent = runtime.World.Multiplayer.Saved.ResumeEvent;
                 inbox.ResetCounts();
                 inbox.SetupComplete = true;
                 break;

@@ -1680,6 +1680,8 @@ public sealed partial class DesktopNetworkTests
                     Assert.Equal(first.World.Entities.Units.End, saved.Units.Count);
                     Assert.Equal(4, saved.CursorX);
                     Reload(folder.FullName, saved, simultaneous);
+                    if (prompts)
+                    { Reload(folder.FullName, saved, simultaneous, scenario: true); }
                 }
                 finally
                 {
@@ -2503,7 +2505,7 @@ public sealed partial class DesktopNetworkTests
         Until(() => promoted.Chat.Unread == 1, "chat after transfer");
     }
 
-    private static void Reload(string directory, StoredSave saved, bool simultaneous, bool guestFile = false)
+    private static void Reload(string directory, StoredSave saved, bool simultaneous, bool guestFile = false, bool scenario = false)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Restored game", null, 0, 0, 0);
         using var first = new SessionRuntime(new(), new(19));
@@ -2515,8 +2517,49 @@ public sealed partial class DesktopNetworkTests
         var files = new ClassicFileState();
         var storage = new ClassicStorage(directory);
         files.Text.Home = files.Text.Working = files.Text.Search = ClassicStorage.ClassicPath(directory);
-        a.Load(ClassicStorage.ClassicPath(Path.Combine(directory, "network.NET")), files,
-            new(storage, () => { }, storage.ChangeDirectory, storage.Exists, ClassicStorage.PathEqual, () => new(rules)));
+        CoreLoadServices services = new(storage, () => { }, storage.ChangeDirectory, storage.Exists, ClassicStorage.PathEqual, () => new(rules));
+        if (scenario)
+        {
+            byte[] name = new byte[80];
+            "Two rivers"u8.CopyTo(name);
+            byte[] tribe = new byte[24];
+            "Riverfolk"u8.CopyTo(tribe);
+            var names = saved.Names.ToArray();
+            names[1] = names[1] with { Tribe = new(tribe) };
+            var campaign = saved with
+            {
+                Globals = saved.Globals with
+                {
+                    Multiplayer = 0,
+                    GameFlags = StateConversion.EncodeGameStatus(new() { ScenarioExport = true }),
+                    SavedCurrentCiv = (sbyte)saved.Multiplayer!.ResumeCiv
+                },
+                Names = new(names),
+                Scenario = new() { Name = new(name), TechnologyParadigm = 12 },
+                Leaders = new([saved.Leaders[0]]),
+                Multiplayer = null,
+                Events = null
+            };
+            string path = Path.Combine(directory, "rivers.SCN");
+            File.WriteAllBytes(path, ClassicFiles.EncodeStoredSave(campaign));
+            File.WriteAllText(Path.Combine(directory, "rivers.txt"), "@SCENARIO\n^Hold both banks.\n\n");
+            File.WriteAllText(Path.Combine(directory, "EVENTS.TXT"),
+                "@BEGINEVENTS\n@IF\nTurn\nTurn=9\n@THEN\nJustOnce\nText\nHigh water\nENDTEXT\n@ENDIF\n@IF\nScenarioLoaded\n@THEN\nJustOnce\nText\nFlood warning\nENDTEXT\nChangeMoney\nReceiver=Riverfolk\nAmount=19\n@ENDIF\n@ENDEVENTS\n");
+            var workspace = new TextWorkspace();
+            var source = new TextFiles(new ClassicTextFiles(storage).Open);
+            first.Process.OrdinaryPreferences.GameOptions.Music = true;
+            a.LoadScenario(ClassicStorage.ClassicPath(path), files, services, (_, _) => new([]),
+                () => new(workspace, files.Text, source, TextCase.Ascii), () => TestGameplay(first));
+            Assert.True(first.World.Events.Loaded);
+            Assert.Contains("Hold both banks.", a.Briefing);
+            Assert.Contains("Flood warning", a.Briefing);
+            Assert.True(a.ScenarioSetup);
+            Assert.Contains("Two rivers", a.Briefing);
+            Assert.Contains("12/10", a.Briefing);
+            Assert.Equal(0, first.World.Globals.HumanPlayers.Count);
+        }
+        else
+        { a.Load(ClassicStorage.ClassicPath(Path.Combine(directory, "network.NET")), files, services); }
         Assert.True(a.Restored);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
         using var b = new NetworkStart(second, guest.Inbox, guest.Lobby, false, other, new(rules));
@@ -2536,14 +2579,20 @@ public sealed partial class DesktopNetworkTests
             }
         }
         Until(() => guest.Answer != null);
-        a.Start();
+        a.Start(simultaneous, scenarioDifficulty: Difficulty.Prince);
         Until(() => b.Choosing);
         Assert.True(b.Restored);
-        Assert.Equal(1, guest.Lobby.GamePath.Kind);
-        Assert.Equal("network.NET", guest.Lobby.GamePath.Filename);
+        if (scenario)
+        {
+            Assert.Contains("Two rivers", b.JoiningProfile());
+            Assert.Contains("12/10", b.JoiningProfile());
+            Assert.Contains(b.Choices(), choice => choice.Name.Contains("Riverfolk", StringComparison.Ordinal));
+        }
+        Assert.Equal(scenario ? 2 : 1, guest.Lobby.GamePath.Kind);
+        Assert.Equal(scenario ? "rivers.SCN" : "network.NET", guest.Lobby.GamePath.Filename);
         Assert.Empty(guest.Lobby.GamePath.Subdirectory);
         a.Choose(saved.Multiplayer!.ResumeCiv, guestFile ? "Lee" : "Ada");
-        if (!guestFile)
+        if (!guestFile && !scenario)
         {
             Until(() => a.CheckingPassword);
             a.ReplyPassword("example");
@@ -2564,7 +2613,21 @@ public sealed partial class DesktopNetworkTests
             Assert.False(b.CheckingPassword);
         }
         Until(() => a.Ready && b.Ready);
-        if (saved.Events != null)
+        if (scenario)
+        {
+            foreach (var peer in new[] { first, second })
+            {
+                Assert.True(peer.World.Globals.Status.Scenario);
+                Assert.Equal(Difficulty.Prince, peer.World.Globals.Difficulty);
+                Assert.Equal(1, peer.World.Multiplayer.ResumeEvent);
+                Assert.Equal("Two rivers", peer.World.Scenario.Name);
+                Assert.Equal(saved.Civilizations[1].Gold + 19, peer.World.Civilizations[1].Gold);
+                Assert.True(peer.World.Events.Loaded);
+                Assert.Equal("High water", peer.World.Events.Collection.At(0).Strings[4].Value);
+                Assert.True(peer.World.Events.Collection.At(1).Values.Actions.Consumed);
+            }
+        }
+        else if (saved.Events != null)
         {
             Assert.True(second.World.Events.Loaded);
             Assert.True(second.World.Events.Collection.At(0).Values.Actions.Consumed);
@@ -2630,6 +2693,16 @@ public sealed partial class DesktopNetworkTests
         { Assert.Equal(3, second.World.Globals.Turn); }
     }
 
+    private static SinglePlayerGameplayContent TestGameplay(SessionRuntime runtime)
+    {
+        var pack = ClassicContent.Builtin.Load();
+        var definitions = NativeRules.Load(pack).Input.Definitions;
+        var names = NativeCityContent.LoadNames(pack, definitions, TextComparison.AsciiNameEqual).Catalog;
+        var world = runtime.World;
+        return new SinglePlayerGameplayContent(names, new(), new(), GameplayContent.Builtin.Values,
+            new(world.Map), new SilentMedia(), lines => lines, () => NativeEspionageText.Missions(pack), () => null, "Food");
+    }
+
     private static NetworkTurns Play(SessionRuntime runtime, DesktopLobby lobby, NetworkStart setup, GameplayRandom random, Func<uint> clock) =>
         Play(runtime, lobby.Inbox, lobby.Lobby, setup, random, clock);
 
@@ -2637,12 +2710,8 @@ public sealed partial class DesktopNetworkTests
         Func<CitySlot?>? selected = null, Action<CitySlot>? invalidate = null)
     {
         var pack = ClassicContent.Builtin.Load();
-        var definitions = NativeRules.Load(pack).Input.Definitions;
-        var names = NativeCityContent.LoadNames(pack, definitions, TextComparison.AsciiNameEqual).Catalog;
-        var world = runtime.World;
-        world.Globals.GameOptions.Tutorial = false;
-        var content = new SinglePlayerGameplayContent(names, new(), new(), GameplayContent.Builtin.Values,
-            new(world.Map), new SilentMedia(), lines => lines, () => NativeEspionageText.Missions(pack), () => null, "Food");
+        runtime.World.Globals.GameOptions.Tutorial = false;
+        var content = TestGameplay(runtime);
         NetworkTurns? owner = null;
         SinglePlayerSessionPresentation Present(Func<OperationContext> current)
         {

@@ -58,11 +58,23 @@ public sealed class SinglePlayerLifecyclePresentation(Func<OperationContext> cur
     public void Meet(int actingCivilization, int otherCivilization, MapPoint position) =>
         throw new InvalidOperationException("Revelation requires the retained diplomatic-contact service");
     private static InvalidOperationException Network() => new("Unit synchronization requires the owning network session");
-    private void Sync() => (Current.World.NetworkMovement ?? throw Network()).Synchronize();
+    private void Sync()
+    {
+        var world = Current.World;
+        if (world.NetworkMovement == null && world.CanInitializeWorld && world.Globals.Multiplayer == GameMode.Tcp)
+        { world.FlushTileBatch!(); }
+        else
+        { (world.NetworkMovement ?? throw Network()).Synchronize(); }
+    }
     public void SynchronizeCreation() => Sync();
     public void SynchronizeLoss(MapPoint? redraw) => Sync();
-    private void SynchronizeDeletion(MapPoint position, CitySlot? home) =>
-        (Current.World.NetworkMovement ?? throw Network()).SynchronizeDeletion(position, home);
+    private void SynchronizeDeletion(MapPoint position, CitySlot? home)
+    {
+        if (Current.World.NetworkMovement is { } network)
+        { network.SynchronizeDeletion(position, home); }
+        else
+        { Sync(); }
+    }
 
     public void Notice(UnitCreationNotice notice) => Tell(CreationText(notice));
     public void Tutorial(UnitCreationNotice notice, UnitType type)

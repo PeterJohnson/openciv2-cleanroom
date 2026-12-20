@@ -16,6 +16,7 @@ def main():
     parser.add_argument('--content', type=Path, default=Path('build/desktop/content'))
     parser.add_argument('--simultaneous', action='store_true')
     parser.add_argument('--autoplay', action='store_true', help='Enable one turn of autoplay via the custom timer')
+    parser.add_argument('--scenario-from', type=Path, help='Generate an authored scenario from a cleanroom save with FoundationProbe')
     parser.add_argument('--profile', action='store_true')
     parser.add_argument('--large', action='store_true', help='Use the large map in the world setup test')
     parser.add_argument('--world', action='store_true', help='Host a normal flat world at Prince with restless tribes')
@@ -45,6 +46,13 @@ def main():
         args.vote = True
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=False)
+    if args.scenario_from:
+        scenario = root / 'campaign.scn'
+        probe = Path('tests/OpenCiv2.FoundationProbe/bin/Release/net11.0/OpenCiv2.FoundationProbe.dll')
+        subprocess.run(['dotnet', str(probe), '--desktop-new-scenario', str(args.scenario_from), str(scenario)], check=True)
+        scenario.with_suffix('.txt').write_text('@SCENARIO\n^^Technology %NUMBER0/10\nHold both banks.\n\n@END\n')
+        (root / 'events.txt').write_text('@BEGINEVENTS\n@IF\nScenarioLoaded\n@THEN\nText\nFlood warning\nENDTEXT\nJustOnce\n@ENDIF\n@ENDEVENTS\n')
+        args.profile = True
     driver = X11()
     driver.x.XMoveWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_int]
     processes = []
@@ -92,6 +100,31 @@ def main():
         if args.expire and role == 'join':
             steps = ('network', 'network-find')
         for name in steps:
+            if name == 'network-host' and args.scenario_from:
+                driver.activate(window)
+                driver.click(window, control('network-load'))
+                deadline = time.monotonic() + 12
+                while time.monotonic() < deadline:
+                    dialog = driver.window_for(process.pid, excluding=window, visible=True, min_height=150)
+                    if dialog:
+                        break
+                    time.sleep(.1)
+                else:
+                    raise RuntimeError('No native network file chooser')
+                driver.wait_placement(dialog)
+                driver.activate(dialog)
+                time.sleep(.6)
+                driver.x.XSetInputFocus(driver.display, dialog, 1, 0)
+                driver.chord('Control_L', 'l')
+                driver.chord('Control_L', 'a')
+                for char in str(scenario):
+                    driver.key({'/': 'slash', '.': 'period', '-': 'minus'}.get(char, char))
+                time.sleep(.5)
+                driver.key('Return')
+                time.sleep(2)
+                control('network-scenario-level')
+                subprocess.run(['import', '-window', str(window), str(root / 'briefing.png')], check=True)
+                continue
             if args.world and name == 'network-host':
                 driver.activate(window)
                 for field, row in [('size', 2 if args.large else 1), ('difficulty', 2), ('barbarians', 2)]:
@@ -218,6 +251,17 @@ def main():
                         answered.add(key)
                         driver.click(windows[peer], next(iter(choices.values())))
             raise TimeoutError(f"{role} turn {turn}: {state['message']}")
+
+        if args.scenario_from:
+            for role in windows:
+                state = read(role)
+                assert state['play']['Civilization'].startswith('Scenario People'), state['play']['Civilization']
+            turn = read('host')['play']['Turn']
+            for role in (windows if args.simultaneous else ['host']):
+                state = ready(role, turn)
+                (root / (role + '-scenario.json')).write_text(json.dumps(state))
+            print('Scenario input', turn, flush=True)
+            return
 
         if args.autoplay:
             guest_ended = False

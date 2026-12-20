@@ -3,6 +3,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Base.Randomness;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Formats.Classic;
 using OpenCiv2.Formats.Content;
 using OpenCiv2.IO.Native;
 using OpenCiv2.Network;
@@ -86,12 +87,27 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
             {
                 var storage = new ClassicStorage(Path.GetDirectoryName(Path.GetFullPath(save))!);
                 files.Text.Home = files.Text.Search = files.Text.Working = ClassicStorage.ClassicPath(storage.Working);
-                Setup.Load(ClassicStorage.ClassicPath(save), files, new(storage, () => { }, storage.ChangeDirectory,
-                    storage.Exists, ClassicStorage.PathEqual, () => content));
+                var input = new CoreLoadServices(storage, () => { }, storage.ChangeDirectory,
+                    storage.Exists, ClassicStorage.PathEqual, () => content);
+                if (Path.GetExtension(save).Equals(".SCN", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (storage.Exists(files.Text.Home, "RULES.TXT"))
+                    { throw new InvalidDataException("This scenario has a separate rule table. Choose a scenario using the bundled rules."); }
+                    var workspace = new TextWorkspace();
+                    var text = new TextFiles(new ClassicTextFiles(storage).Open);
+                    Setup.LoadScenario(ClassicStorage.ClassicPath(save), files, input,
+                        (_, _) => new(Directory.EnumerateFiles(storage.Working)
+                            .Where(item => Path.GetExtension(item).Equals(".ALT", StringComparison.OrdinalIgnoreCase))
+                            .Select(item => Path.GetFileName(item))),
+                        () => new(workspace, files.Text, text, TextCase.Ascii), GameplayContentForWorld);
+                }
+                else
+                { Setup.Load(ClassicStorage.ClassicPath(save), files, input); }
             }
         }
         catch
         {
+            resources?.Dispose();
             runtime.Dispose();
             connection.Dispose();
             throw;
@@ -206,21 +222,26 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     public IDesktopAutomation? AttachAutomation(SessionPanel panel, Func<SinglePlayerGame, SessionPanel, IDesktopAutomation?>? fallback) =>
         attachTask?.Invoke(this, panel);
 
-    public IDesktopGame Play(SinglePlayerDesktopPresentation presentation)
+    private SinglePlayerGameplayContent GameplayContentForWorld()
     {
-        Setup.Dispose();
-        view = presentation;
         var pack = ClassicContent.Builtin.Load();
         string home = Environment.CurrentDirectory;
-        resources = new(ClassicGameplayResources.WithoutClassicFiles(home, new(home, home, home), "GAME", home, home));
-        var basic = resources.Load(runtime, new(), GameplayContent.Builtin, new(runtime.World.Map), false, nativeEvents: true);
+        resources ??= new(ClassicGameplayResources.WithoutClassicFiles(home, new(home, home, home), "GAME", home, home));
+        var basic = resources.Load(runtime, files.Starts, GameplayContent.Builtin, new(runtime.World.Map), false, nativeEvents: true);
         var definitions = NativeRules.Load(pack).Input.Definitions;
         basic.CityPreferences.Apply(NativeCityContent.LoadPreferences(pack, definitions, TextComparison.AsciiNameEqual).Update);
-        var gameplay = NativeGameplayText.Apply(basic, pack) with
+        return NativeGameplayText.Apply(basic, pack) with
         {
             Names = NativeCityContent.LoadNames(pack, definitions, TextComparison.AsciiNameEqual).Catalog,
             Ransom = new NativeRansomText(pack)
         };
+    }
+
+    public IDesktopGame Play(SinglePlayerDesktopPresentation presentation)
+    {
+        Setup.Dispose();
+        view = presentation;
+        var gameplay = GameplayContentForWorld();
         ParticipantId? seat = null;
         ParticipantId Recipient(int civilization) => civilization == Setup.LocalCivilization && seat.HasValue
             ? seat.Value : throw new InvalidOperationException("No local player for this decision.");
@@ -228,7 +249,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
         int historySize = chatFiles.Capacity();
         HallOfFame hall = Directory.Exists(directory) ? new(new ClassicStorage(directory)) : new(new BufferedHallStorage());
         turns = new(runtime, random, new(unchecked((ulong)DateTime.UtcNow.Ticks), "network/view"), gameplay,
-            new(new(false), 0, 0, "", "Diplomat", ""), gameplay.Ransom,
+            new(new(false), 0, 0, "", "Diplomat", ""), gameplay.Ransom!,
             current =>
             {
                 var original = presentation.Create(runtime, current, Recipient, () => turns!.Gameplay);
@@ -240,7 +261,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
             }, Recipient,
             hall, connection.Inbox, connection.Lobby, Setup.Image);
         turns.Chat.Configure(historySize, chatFiles.History, chatFiles.Write, chatFiles.Macro,
-            newGame: !Setup.Restored, firstSession: chatProfiles.Add(chatFiles.DirectoryPath));
+            newGame: !Setup.Restored || Setup.ScenarioSetup, firstSession: chatProfiles.Add(chatFiles.DirectoryPath));
         turns.Draw += presentation.DrawRemote;
         turns.BarracksSound += () => presentation.PlayBarracks(Setup.LocalCivilization);
         turns.MediumExplosion += () => presentation.PlayMediumExplosion(Setup.LocalCivilization);

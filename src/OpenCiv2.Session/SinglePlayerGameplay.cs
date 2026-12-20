@@ -101,7 +101,8 @@ public sealed class SinglePlayerGameplay
         var stackBudget = budget ?? new(5_000_000, 64);
         int sequence = 0;
         string Next(string operation) => FormattableString.Invariant($"{call}/{operation}/{sequence++}");
-        Action? sync = world.Globals.Multiplayer == GameMode.Tcp ? () => world.NetworkMovement!.Synchronize() : null;
+        Action? sync = world.Globals.Multiplayer != GameMode.Tcp ? null :
+            world.NetworkMovement == null && world.CanInitializeWorld ? world.FlushTileBatch : () => world.NetworkMovement!.Synchronize();
         Stacks = new(world, stackBudget, synchronization: sync);
         Cargo = new(world, rules, Stacks, sync);
         SinglePlayerLifecycle? lifecycle = null;
