@@ -136,6 +136,63 @@ public sealed class PeerTransport(bool host)
         };
     }
 
+    public bool InFlush { get; private set; }
+
+    public Flush BeginFlush(uint now, uint duration)
+    {
+        InFlush = true;
+        return new(this, now, duration);
+    }
+
+    /// <summary>N05 §7. One iteration per resume. Sample only after dispatch, retaining
+    /// the previous count across a timeout. Nested calls share the transport flag.</summary>
+    public sealed class Flush : IDisposable
+    {
+        private readonly PeerTransport owner;
+        private readonly uint start, timeout;
+        private int remaining = 1;
+        private bool done;
+
+        internal Flush(PeerTransport owner, uint start, uint timeout)
+        {
+            this.owner = owner;
+            this.start = start;
+            this.timeout = timeout;
+        }
+
+        public int? Poll(uint now, Action? dispatchOne = null)
+        {
+            if (done)
+            {
+                return remaining;
+            }
+            if (unchecked(now - start) < timeout)
+            {
+                dispatchOne?.Invoke();
+                remaining = 0;
+                foreach (var link in owner.links)
+                {
+                    remaining = unchecked(remaining + (link?.Queue.Count ?? 0));
+                }
+                if (remaining != 0)
+                {
+                    return null;
+                }
+            }
+            Dispose();
+            return remaining;
+        }
+
+        public void Dispose()
+        {
+            if (!done)
+            {
+                done = true;
+                owner.InFlush = false;
+            }
+        }
+    }
+
     public bool Pending(int id) => links[id]?.Queue.Count > 0;
 
     public void Writable(int id)

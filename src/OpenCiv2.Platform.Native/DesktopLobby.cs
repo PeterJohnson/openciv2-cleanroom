@@ -61,8 +61,18 @@ public sealed class DesktopLobby : IDisposable
                 lobby.Connected(id);
                 queryPending = true;
             };
-            network.Peers.Lost += id => error = $"Connection {id} was lost.";
-            services = new(() => false, () => false, () => false, () => { }, () => { }, () => { }, () => { }, () => { });
+            network.Peers.Lost += id =>
+            {
+                if (host && Phase == 0)
+                {
+                    lobby.Remove(id);
+                }
+                else
+                {
+                    error = $"Connection {id} was lost.";
+                }
+            };
+            services = new(() => false, () => network.Peers.InFlush, () => false, () => { }, () => { }, () => { }, () => { }, () => { });
             if (remote != null)
             {
                 network.Connect(IPAddress.Parse(remote), now, lan ? 15000u : 60000u, port);
@@ -72,6 +82,37 @@ public sealed class DesktopLobby : IDisposable
         {
             network.Dispose();
             throw;
+        }
+    }
+
+    private PeerTransport.Flush? reject;
+    private ushort rejected;
+    public bool Rejecting => reject != null;
+
+    public void Reject(ushort connection, uint now)
+    {
+        if (!host || Phase != 0 || Rejecting || network.Peers.AcceptPending || connection is < 1 or > 6 ||
+            !lobby.Players.Any(p => p.Connection == connection && p.Active == 1))
+        {
+            return;
+        }
+        rejected = connection;
+        inbox.Header(connection, 5);
+        reject = inbox.BeginFlush(now, 180000);
+    }
+
+    public void Leave()
+    {
+        if (!network.Peers.AcceptPending && error == null)
+        {
+            if (host)
+            {
+                inbox.Header(255, 11);
+            }
+            else if (network.Peers.LocalId > 0)
+            {
+                inbox.Header(0, 50);
+            }
         }
     }
 
@@ -94,6 +135,16 @@ public sealed class DesktopLobby : IDisposable
         {
             return null;
         }
+        if (reject != null)
+        {
+            if (reject.Poll(now) == null)
+            {
+                return "Waiting for the rejection message to be sent…";
+            }
+            network.Peers.Close(rejected);
+            lobby.Remove(rejected);
+            reject = null;
+        }
         if (queryPending)
         {
             queryPending = false;
@@ -105,9 +156,20 @@ public sealed class DesktopLobby : IDisposable
             }
         }
         inbox.Poll(1, false, services);
-        if (inbox.Received(5) != 0 || inbox.Received(11) != 0 || inbox.Received(17) != 0)
+        if (!host)
         {
-            error = "The host declined the connection, closed the lobby or has no free slots.";
+            if (inbox.Received(5) != 0)
+            {
+                error = "The host declined your connection.";
+            }
+            else if (inbox.Received(11) != 0)
+            {
+                error = "The host closed the lobby.";
+            }
+            else if (inbox.Received(17) != 0)
+            {
+                error = "The game has no free slots.";
+            }
         }
         if (error != null)
         {
@@ -133,5 +195,9 @@ public sealed class DesktopLobby : IDisposable
         return queried ? "Waiting for the host to answer…" : "Connecting…";
     }
 
-    public void Dispose() => network.Dispose();
+    public void Dispose()
+    {
+        reject?.Dispose();
+        network.Dispose();
+    }
 }

@@ -8,6 +8,10 @@ namespace OpenCiv2.App;
 
 public interface INetworkSetup : IDisposable
 {
+    IEnumerable<LobbyPlayer> Guests { get; }
+    bool Rejecting { get; }
+    void Reject(ushort id);
+    void Leave();
     NetworkChat? Chat { get; }
     string TimerText { get; }
     string? NetworkStatus { get; }
@@ -170,8 +174,20 @@ internal sealed partial class NewGameView
                 status.Text = "Opening connection…";
                 body.Children.Add(status);
                 var setup = connection.Setup;
+                LobbyPlayer[] guests = [];
+                var roster = new ComboBox();
                 if (host)
                 {
+                    controls.Add("network-guests", roster);
+                    body.Children.Add(roster);
+                    Button("network-reject", "Reject player", () =>
+                    {
+                        if (roster.SelectedIndex is int i && i >= 0 && i < guests.Length)
+                        {
+                            connection.Reject(checked((ushort)guests[i].Connection));
+                            controls["network-start"].IsEnabled = false;
+                        }
+                    });
                     var simultaneous = new CheckBox { Content = "Simultaneous movement", Foreground = DesktopTheme.Ink };
                     controls.Add("network-simultaneous", simultaneous);
                     body.Children.Add(simultaneous);
@@ -203,7 +219,7 @@ internal sealed partial class NewGameView
                     }
                 });
                 controls["network-confirm"].IsVisible = false;
-                Button("back", "Leave lobby", NetworkPage);
+                Button("back", "Leave lobby", () => { connection.Leave(); NetworkPage(); });
                 var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
                 lobbyTimer = timer;
                 timer.Tick += (_, _) =>
@@ -247,7 +263,17 @@ internal sealed partial class NewGameView
                                     opponents.SelectedIndex = selected;
                                 }
                                 controls["network-chat"].IsVisible = opponents.IsVisible = controls["network-time"].IsVisible = controls["network-simultaneous"].IsVisible = controls["network-start"].IsVisible = setup.Phase == 0;
-                                controls["network-start"].IsEnabled = setup.CanStart;
+                                var current = connection.Guests.ToArray();
+                                if (!guests.SequenceEqual(current))
+                                {
+                                    var previous = guests.ElementAtOrDefault(roster.SelectedIndex);
+                                    guests = current;
+                                    roster.ItemsSource = guests.Select(p => $"{p.Name} · {p.Address}").ToArray();
+                                    roster.SelectedIndex = guests.Length == 0 ? -1 : Math.Max(0, Array.IndexOf(guests, previous));
+                                }
+                                roster.IsVisible = controls["network-reject"].IsVisible = setup.Phase == 0 && guests.Length > 0;
+                                controls["network-reject"].IsEnabled = !connection.Rejecting;
+                                controls["network-start"].IsEnabled = setup.CanStart && !connection.Rejecting;
                             }
                             selection.IsVisible = controls["network-confirm"].IsVisible = setup.Choosing;
                             if (setup.Choosing)

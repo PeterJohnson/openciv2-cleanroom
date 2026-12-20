@@ -95,6 +95,25 @@ public sealed class NetworkLobby
         }
     }
 
+    // N01 §11. The first matching connection governs removal, even if inactive.
+    public bool Remove(int connection)
+    {
+        int slot = Array.FindIndex(players, p => p.Connection == connection);
+        if (slot < 0 || players[slot].Active == 0)
+        {
+            return false;
+        }
+        int civ = players[slot].Civilization;
+        if (civ is >= 1 and <= 7)
+        {
+            Humans = (byte)(Humans & ~(1 << civ));
+            mappings[civ] = -1;
+        }
+        players[slot] = players[slot] with { Connection = 0, Address = "", Active = 0, Host = 0, Civilization = -1 };
+        Count--;
+        return true;
+    }
+
     public bool Assign(ushort sender, int civilization)
     {
         int index = Array.FindIndex(players, p => p.Connection == sender);
@@ -197,6 +216,9 @@ public sealed class NetworkLobby
         {
             switch (message.Header.Kind)
             {
+                case 50 when host && sender is >= 1 and <= 6:
+                    Remove(sender);
+                    break;
                 case 47 when host && body.Length == 84:
                     Register(sender, LobbyPlayer.Read(body));
                     break;

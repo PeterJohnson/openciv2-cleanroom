@@ -4,6 +4,7 @@ using OpenCiv2.Base.Randomness;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Formats.Content;
+using OpenCiv2.Network;
 using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
 using OpenCiv2.ViewModels;
@@ -16,6 +17,10 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame
     private DesktopClassicGameplayContent? resources;
     private readonly DesktopLobby connection;
     private readonly SessionRuntime runtime;
+    public IEnumerable<LobbyPlayer> Guests => connection.Lobby.Players.Skip(1).Where(p => p.Active == 1);
+    public bool Rejecting => connection.Rejecting;
+    public void Reject(ushort id) => connection.Reject(id, unchecked((uint)Environment.TickCount));
+    public void Leave() => connection.Leave();
     public NetworkStart Setup { get; }
 
     public DesktopNetworkSession(string address, string name, string game, string? remote, uint now, bool lan)

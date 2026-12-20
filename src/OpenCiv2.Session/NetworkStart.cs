@@ -24,6 +24,9 @@ public sealed class NetworkStart : IDisposable
     private int selected = -1;
     private int localCivilization;
     private int opponents;
+    private enum Sent { World, Start, Ready }
+    private Sent sent;
+    private PeerTransport.Flush? flush;
     private string ruler = "";
     private bool waiting, choosing, mapReceived, fullReceived;
     public int Phase { get; private set; }
@@ -242,6 +245,11 @@ public sealed class NetworkStart : IDisposable
         {
             return;
         }
+        if (flush != null)
+        {
+            FinishLaunch(now);
+            return;
+        }
         if (Phase == 1 && localCivilization != 0 &&
             !lobby.Players.Skip(1).Any(p => p.Active == 1 && p.Civilization == -1))
         {
@@ -283,14 +291,40 @@ public sealed class NetworkStart : IDisposable
             image.Capture(runtime, events);
             inbox.Send(255, image.Packet(ImageKind.MapHeader));
             inbox.Send(255, image.Packet(ImageKind.Full));
-            Send(37, 0, 0);
-            inbox.Header(255, 22);
-            inbox.ResetCounts();
-            Phase = 3;
-            Send(40, Phase);
-            inbox.SetupComplete = true;
-            inbox.Header(255, 156);
-            Ready = true;
+            sent = Sent.World;
+            flush = inbox.BeginFlush(now, 5000);
+        }
+    }
+
+    // N01 §§7, 13. The desktop continues pumping the provider while ordinary
+    // application packets wait. The original caller ignores any remaining count.
+    private void FinishLaunch(uint now)
+    {
+        if (flush!.Poll(now) == null)
+        {
+            return;
+        }
+        switch (sent)
+        {
+            case Sent.World:
+                Send(37, 0, 0);
+                inbox.Header(255, 22);
+                sent = Sent.Start;
+                flush = inbox.BeginFlush(now, 180000);
+                break;
+            case Sent.Start:
+                inbox.ResetCounts();
+                Phase = 3;
+                Send(40, Phase);
+                inbox.SetupComplete = true;
+                inbox.Header(255, 156);
+                sent = Sent.Ready;
+                flush = inbox.BeginFlush(now, 5000);
+                break;
+            case Sent.Ready:
+                flush = null;
+                Ready = true;
+                break;
         }
     }
 
@@ -303,6 +337,7 @@ public sealed class NetworkStart : IDisposable
     public void Dispose()
     {
         inbox.Dispatch -= Dispatch;
+        flush?.Dispose();
         initialization?.Dispose();
     }
 }

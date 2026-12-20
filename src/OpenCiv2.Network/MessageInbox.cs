@@ -7,6 +7,7 @@ public sealed class MessageInbox(PeerTransport transport, MessageSendState seque
 {
     private readonly Queue<(ushort Sender, Message Packet)> priority = new(), ordinary = new();
     private readonly int[] counts = new int[169];
+    public PeerTransport.Flush BeginFlush(uint now, uint duration) => transport.BeginFlush(now, duration);
     public int Priority => priority.Count;
     public int Ordinary => ordinary.Count;
     public int PriorityPeak { get; private set; }

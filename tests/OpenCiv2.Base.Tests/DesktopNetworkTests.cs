@@ -158,6 +158,56 @@ public sealed class DesktopNetworkTests
         Assert.Empty(search.Poll(16300)!);
     }
 
+    [Fact]
+    public void LobbyRejectThenLeaveAndReuseSlot()
+    {
+        using var host = new DesktopLobby("127.0.0.1", "Ada", "Room", null, 0, 0, 0);
+        uint now = 0;
+        for (int attempt = 0; attempt < 3; attempt++)
+        {
+            using var client = new DesktopLobby("127.0.0.1", $"Guest {attempt}", "", "127.0.0.1", now, host.Port, 0);
+            var watch = Stopwatch.StartNew();
+            void Until(Func<bool> done)
+            {
+                while (!done())
+                {
+                    Assert.True(watch.ElapsedMilliseconds < 5000);
+                    host.Pump(now);
+                    client.Pump(now++);
+                    Assert.Null(host.Error);
+                    Thread.Yield();
+                }
+            }
+            Until(() => client.Answer != null);
+            Assert.Equal(2, host.PlayerCount);
+            Assert.Equal($"Guest {attempt}", host.Lobby.Players[1].Name);
+            if (attempt == 0)
+            {
+                host.Reject(1, now);
+                Assert.True(host.Rejecting);
+                Until(() => client.Error != null);
+                Assert.Contains("declined", client.Error!);
+                Assert.False(host.Rejecting);
+            }
+            else
+            {
+                if (attempt == 1)
+                {
+                    client.Leave();
+                }
+                client.Dispose();
+                while (host.PlayerCount == 2)
+                {
+                    Assert.True(watch.ElapsedMilliseconds < 5000);
+                    host.Pump(now++);
+                }
+            }
+            Assert.Null(host.Error);
+            Assert.Equal(1, host.PlayerCount);
+            Assert.Equal(-1, host.Lobby.Players[1].Civilization);
+        }
+    }
+
     // N01 §§3–7. The same direct IPv4 path as the title menu.
     [Fact]
     public void DirectLobbyExchangesPlayerNodeAndServerAnswer()
