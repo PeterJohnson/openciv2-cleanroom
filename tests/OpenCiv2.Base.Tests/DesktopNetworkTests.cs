@@ -493,6 +493,14 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 2, false, false, 47)]
     [InlineData(false, 2, false, false, 48)]
     [InlineData(true, 2, false, false, 48)]
+    [InlineData(true, 0, false, false, 70)]
+    [InlineData(false, 0, false, false, 70)]
+    [InlineData(true, 0, false, false, 71)]
+    [InlineData(false, 0, false, false, 71)]
+    [InlineData(true, 0, false, false, 68)]
+    [InlineData(false, 0, false, false, 68)]
+    [InlineData(true, 0, false, false, 69)]
+    [InlineData(false, 0, false, false, 69)]
     [InlineData(true, 0, false, false, 67)]
     [InlineData(false, 0, false, false, 67)]
     [InlineData(true, 0, false, false, 66)]
@@ -993,6 +1001,76 @@ public sealed partial class DesktopNetworkTests
                 !world.Map.Hut(p) && world.Map.UnitOwner(p) == null);
             Assert.True(direction >= 0);
             var target = tiles[direction];
+            if (attack is >= 68 and <= 71)
+            {
+                bool barbarians = attack >= 70;
+                int owner = barbarians ? 0 : attacker;
+                int count = barbarians ? 2 : 1;
+                int step = Enumerable.Range(0, 4).First(n => new[] { n, n + 4 }.All(j =>
+                {
+                    var p = new MapPoint(target.X + directions[j].x, target.Y + directions[j].y);
+                    return world.Map.Geometry.InBounds(p) && world.Map.UnitOwner(p) == null && p != from;
+                }));
+                var sites = barbarians ? new[] { step, step + 4 }.Select(j =>
+                    new MapPoint(target.X + directions[j].x, target.Y + directions[j].y)).ToArray() : [target];
+                for (ushort seed = 0; seed < 32; seed++)
+                {
+                    world.Map.PatternSeed = second.World.Map.PatternSeed = seed;
+                    if (world.Map.HutCandidate(target)) { break; }
+                }
+                foreach (var state in new[] { world, second.World })
+                {
+                    state.Map.TileAt(target).Owner = null;
+                    if (barbarians)
+                    {
+                        state.Globals.Turn = (short)(80 + step);
+                        foreach (var p in sites)
+                        { state.Map.TileAt(p).Terrain = Terrain.Grassland; }
+                    }
+                    Assert.True(state.Map.Hut(target));
+                }
+                var draws = byHost ? hostRandom : guestRandom;
+                var observer = byHost ? guestRandom : hostRandom;
+                ulong prior = observer.Draws;
+                for (int attempt = 0; ; attempt++)
+                {
+                    Assert.True(attempt < 100);
+                    var checkpoint = draws.Capture();
+                    if (draws.PrimaryModulo(new ChoiceKey("test.hut", "fixture", attempt), 5) == (barbarians ? 3 : 1))
+                    {
+                        draws.Restore(checkpoint, checkpoint.Position.Draws);
+                        break;
+                    }
+                }
+                draws.RecordChoices(512);
+                int start = world.UnitTotals[owner];
+                int requests = host.Inbox.Received(61);
+                uint redraw = barbarians ? 114u : 117u;
+                int areas = (byHost ? guest : host).Inbox.Received(redraw);
+                Run(machine, acting, PlayerMovementCommands.Move, new("unit", new CommandValue.Unit(unit)),
+                    new("direction", new CommandValue.Integer(direction)));
+                Assert.Equal(target, machine.World.Entities.Units.At(unit.Slot).Position);
+                Assert.Single(draws.Capture().Trace!.Events, c => c.Key.Site == "W06.hut-outcome");
+                Assert.Equal(prior, observer.Draws);
+                Assert.Equal(requests + (byHost ? 0 : count), host.Inbox.Received(61));
+                Until(() => (byHost ? guest : host).Inbox.Received(redraw) >= areas + count &&
+                    first.World.UnitTotals[owner] >= start + count && second.World.UnitTotals[owner] >= start + count);
+                foreach (var state in new[] { world, second.World })
+                {
+                    Assert.False(state.Map.Hut(target));
+                    Assert.Equal(start + count, state.UnitTotals[owner]);
+                    var pool = state.Entities.Units;
+                    foreach (var site in sites)
+                    {
+                        var reward = Enumerable.Range(0, pool.End).Single(i => i != unit.Slot.Value &&
+                            pool.Storage[i].Token.Occupied && pool.Storage[i].Position == site);
+                        Assert.Equal(owner, pool.Storage[reward].Owner.Value);
+                        Assert.Equal(world.Entities.Units.Storage[reward].Type, second.World.Entities.Units.Storage[reward].Type);
+                        Assert.Null(pool.Storage[reward].Home);
+                    }
+                }
+                return;
+            }
             if (loses)
             {
                 AddUnit(attacker, tiles.First(p => p != target && world.Map.Geometry.InBounds(p) &&
