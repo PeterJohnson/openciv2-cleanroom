@@ -13,7 +13,7 @@ public sealed partial class DiplomaticDemands
         private readonly List<Exception> failures = [];
         private DiplomaticDemandPhase phase;
         private int moved;
-        private IEnumerator<bool>? starting;
+        private IEnumerator<bool>? resolution;
         private DiplomaticTechnology.Operation? exchange;
         private ResearchGrants.Operation? grant;
         private bool disposed, faulted, advancing;
@@ -72,11 +72,11 @@ public sealed partial class DiplomaticDemands
                 switch (phase)
                 {
                     case DiplomaticDemandPhase.Initial:
-                        starting ??= parent.Start(this, a, b, proposal, call);
-                        if (starting.MoveNext())
+                        resolution ??= parent.Start(this, a, b, proposal, call);
+                        if (resolution.MoveNext())
                         { return null; }
-                        starting.Dispose();
-                        starting = null;
+                        resolution.Dispose();
+                        resolution = null;
                         break;
                     case DiplomaticDemandPhase.Exchange:
                         var exchanged = exchange!.Resume(reply);
@@ -90,7 +90,10 @@ public sealed partial class DiplomaticDemands
                         if (result != 0)
                         { Complete(); }
                         else
-                        { parent.FinishExchange(this, a, b, proposal, moved); }
+                        {
+                            resolution = parent.FinishExchange(this, a, b, proposal, moved);
+                            phase = DiplomaticDemandPhase.Initial;
+                        }
                         break;
                     case DiplomaticDemandPhase.Grant:
                         var granted = grant!.Resume(reply?.Selected);
@@ -111,7 +114,7 @@ public sealed partial class DiplomaticDemands
             return null;
         }
         internal void Complete() { phase = DiplomaticDemandPhase.Completed; moved = 0; }
-        private void DisposeChildren() { starting?.Dispose(); exchange?.Dispose(); grant?.Dispose(); }
+        private void DisposeChildren() { resolution?.Dispose(); exchange?.Dispose(); grant?.Dispose(); }
         public void Dispose() { disposed = true; DisposeChildren(); }
     }
 }

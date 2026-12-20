@@ -48,7 +48,7 @@ public sealed partial class DiplomaticDemands
     }
     public sealed partial class Operation
     {
-        public bool CanCapture => starting == null && !disposed && !faulted && !advancing
+        public bool CanCapture => resolution == null && !disposed && !faulted && !advancing
             && a is >= 0 and < EntityLimits.Civilizations && b is >= 0 and < EntityLimits.Civilizations
             && (exchange?.CanCapture ?? true) && (grant?.CanCapture ?? true);
         public DiplomaticDemandState Capture()

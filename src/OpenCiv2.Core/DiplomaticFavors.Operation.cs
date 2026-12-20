@@ -16,6 +16,7 @@ public sealed partial class DiplomaticFavors
         private readonly string call;
         private readonly List<Exception> failures = [];
         private FavorPhase phase;
+        private IEnumerator<bool>? declaration;
         private int iteration;
         private int? target;
         private DiplomaticTechnology.Operation? exchange;
@@ -65,6 +66,15 @@ public sealed partial class DiplomaticFavors
         {
             while (!Completed)
             {
+                if (declaration != null)
+                {
+                    if (declaration.MoveNext())
+                    { return null; }
+                    declaration.Dispose();
+                    declaration = null;
+                    Complete();
+                    break;
+                }
                 switch (phase)
                 {
                     case FavorPhase.Initial:
@@ -193,8 +203,8 @@ public sealed partial class DiplomaticFavors
             grant = parent.Grants.Begin(b, advance, a, false, Round + GrantSuffix(next));
             phase = next;
         }
-        private void Mercenary() { parent.Mercenary(this, a, b, target!.Value, Round); Complete(); }
-        private void DisposeChildren() { exchange?.Dispose(); grant?.Dispose(); }
+        private void Mercenary() => declaration = parent.Mercenary(this, a, b, target!.Value, Round);
+        private void DisposeChildren() { declaration?.Dispose(); exchange?.Dispose(); grant?.Dispose(); }
         public void Dispose() { disposed = true; DisposeChildren(); }
     }
 }

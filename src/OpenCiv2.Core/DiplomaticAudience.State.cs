@@ -166,7 +166,7 @@ public sealed partial class DiplomaticAudience
     }
     public sealed partial class Operation
     {
-        public bool CanCapture => !disposed && !faulted && !advancing && CheckpointPhase(phase)
+        public bool CanCapture => dismissal == null && !disposed && !faulted && !advancing && CheckpointPhase(phase)
             && a is >= 0 and < EntityLimits.Civilizations && b is >= 0 and < EntityLimits.Civilizations
             && (permission?.CanCapture ?? true) && (emissary?.CanCapture ?? true) && (grant?.CanCapture ?? true) && (exchange?.CanCapture ?? true)
             && (opening?.CanCapture ?? true) && (conversation?.CanCapture ?? true);

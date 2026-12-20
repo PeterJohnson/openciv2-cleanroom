@@ -106,7 +106,7 @@ public sealed partial class DiplomaticFavors(GameState world, RuleState rules, G
     private NegotiatedMaps Maps => maps;
     private IDiplomaticFavorEffects Effects => effects;
 
-    private void Mercenary(Operation op, int a, int b, int t, string call)
+    private IEnumerator<bool> Mercenary(Operation op, int a, int b, int t, string call)
     {
         op.Present(effects.RefreshStatus);
         DiplomaticRelations.Set(world, b, t, new() { Contact = true, RecentContact = true, War = true });
@@ -129,7 +129,8 @@ public sealed partial class DiplomaticFavors(GameState world, RuleState rules, G
             {
                 DiplomaticAttitudes.Adjust(world, t, a, 25);
                 Notice(DiplomaticFavorNoticeKind.BetrayAlly, a, b, t, 4);
-                war.CancelAlliance(a, t);
+                foreach (bool wait in war.CancelAllianceSteps(a, t))
+                { yield return wait; }
             }
         }
         else if (world.Civilizations[a].Treaties[t].Peace

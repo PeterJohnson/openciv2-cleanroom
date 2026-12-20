@@ -25,6 +25,7 @@ public sealed partial class DiplomaticAudience
         private OpeningTreaties.Operation? opening;
         private DiplomaticConversation.Operation? conversation;
         private AudiencePhase phase, resumePhase;
+        private IEnumerator<bool>? dismissal;
         private bool disposed, faulted, advancing;
         internal bool DeclaredWar, Paid, Propose, Hostile, TechGap, NoContact, EmissarySent, Ended, Stop, Accepted;
         public bool Completed => phase == AudiencePhase.Completed;
@@ -350,8 +351,15 @@ public sealed partial class DiplomaticAudience
                         PrepareThreats();
                         break;
                     case AudiencePhase.AfterDismiss:
-                        parent.Show(AudienceNoticeKind.Begone, a, b, variant: E.Demand == 999 ? 0 : 1);
-                        parent.War.CancelAlliance(b, a);
+                        if (dismissal == null)
+                        {
+                            parent.Show(AudienceNoticeKind.Begone, a, b, variant: E.Demand == 999 ? 0 : 1);
+                            dismissal = parent.War.CancelAllianceSteps(b, a).GetEnumerator();
+                        }
+                        if (dismissal.MoveNext())
+                        { return null; }
+                        dismissal.Dispose();
+                        dismissal = null;
                         World.Civilizations[a].LastContactTurn[b] = World.Globals.Turn;
                         if (E.RaceThreat && World.Globals.Difficulty > Difficulty.King)
                         {
@@ -635,7 +643,7 @@ public sealed partial class DiplomaticAudience
             phase = AudiencePhase.Treaties;
         }
         private void DisposeChildren()
-        { permission?.Dispose(); emissary?.Dispose(); exchange?.Dispose(); grant?.Dispose(); opening?.Dispose(); conversation?.Dispose(); }
+        { dismissal?.Dispose(); permission?.Dispose(); emissary?.Dispose(); exchange?.Dispose(); grant?.Dispose(); opening?.Dispose(); conversation?.Dispose(); }
         public void Dispose() { disposed = true; DisposeChildren(); }
     }
 }

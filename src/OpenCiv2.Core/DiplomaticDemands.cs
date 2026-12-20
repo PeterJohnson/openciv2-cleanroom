@@ -145,7 +145,7 @@ public sealed partial class DiplomaticDemands(GameState world, RuleState rules, 
         FinishPayment(a, b);
         op.Complete();
     }
-    private void FinishExchange(Operation op, int a, int b, int proposal, int moved)
+    private IEnumerator<bool> FinishExchange(Operation op, int a, int b, int proposal, int moved)
     {
         if (world.Civilizations[a].NumAdvances < world.Civilizations[b].NumAdvances && Rank(a) < Rank(b) || Rank(a) < 4)
         { Notice(DiplomaticDemandNoticeKind.Sympathy, a, b, proposal); }
@@ -154,7 +154,8 @@ public sealed partial class DiplomaticDemands(GameState world, RuleState rules, 
         else
         {
             Notice(DiplomaticDemandNoticeKind.TauntAlly, a, b, proposal, 4);
-            war.CancelAlliance(a, b);
+            foreach (bool wait in war.CancelAllianceSteps(a, b))
+            { yield return wait; }
             op.EndsAudience = true;
         }
         op.Complete();
