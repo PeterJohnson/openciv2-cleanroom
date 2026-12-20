@@ -2983,7 +2983,11 @@ public sealed partial class DesktopNetworkTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void ThirdPeerReconnectsToPromotedHost(bool promoteDecidingPlayer)
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    [InlineData(false, true, true)]
+    [InlineData(true, true, true)]
+    public void ThirdPeerReconnectsToPromotedHost(bool promoteDecidingPlayer, bool paidHelp = false, bool simultaneous = false)
     {
         uint now = 0;
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Room", null, now, 0, 0);
@@ -3018,7 +3022,7 @@ public sealed partial class DesktopNetworkTests
             }
         }
         Until(() => successor.Answer != null && other.Answer != null, "register");
-        a.Start(chatFromStart: true);
+        a.Start(simultaneous, computerPlayers: paidHelp ? 2 : 0, chatFromStart: true);
         Until(() => b.Choosing && c.Choosing, "profile");
         a.Choose(a.Choices().First().Leader, "Ada");
         Until(() => successor.Lobby.Claimed != 0, "claim one");
@@ -3106,37 +3110,105 @@ public sealed partial class DesktopNetworkTests
             }, name);
             Assert.Equal(CommandStatus.Completed, command.Status);
         }
-        Run(first, original, NetworkTurns.Advance);
+        void StartRound(SessionRuntime runtime, NetworkTurns leader, params (SessionRuntime Runtime, NetworkTurns Session)[] guests)
+        {
+            Run(runtime, leader, NetworkTurns.Advance);
+            if (!simultaneous) { return; }
+            void Advance(SessionRuntime machine, NetworkTurns side)
+            {
+                Until(() => side.Player!.ObserveSinglePlayer()!.CanAdvance, "phase grant");
+                Run(machine, side, NetworkTurns.Advance);
+            }
+            foreach (var guest in guests) { Advance(guest.Runtime, guest.Session); }
+            Advance(runtime, leader);
+            foreach (var guest in guests)
+            {
+                Advance(guest.Runtime, guest.Session);
+                Advance(guest.Runtime, guest.Session);
+                Assert.True(guest.Session.Player!.ObserveSinglePlayer()!.CanAct);
+            }
+        }
+        StartRound(first, original, (second, promoted), (third, remaining));
+        if (simultaneous)
+        {
+            Run(second, promoted, NetworkTurns.EndTurn);
+            Run(third, remaining, NetworkTurns.EndTurn);
+        }
         var deciding = promoteDecidingPlayer ? second : third;
         var participant = (promoteDecidingPlayer ? promoted : remaining).Player!;
         var destination = promoteDecidingPlayer ? successor : other;
         var bystander = promoteDecidingPlayer ? other : successor;
         int civ = deciding.World.Multiplayer.LocalHuman;
-        first.World.NetworkDecisions!.Government(civ, true);
-        Until(() => destination.Inbox.Received(159) == 1, "private decision");
-        var decision = participant.Submit(new(NetworkTurns.Advance, new([])));
-        Until(() =>
+        int ally = 0, enemy = a.LocalCivilization;
+        int treasury = deciding.World.Civilizations[civ].Gold;
+        uint kind = paidHelp ? 126u : 159u;
+        if (paidHelp)
         {
-            deciding.AdvanceOne();
-            decision = participant.Result(decision.Correlation.Command)!;
-            return decision.Interaction != null;
-        }, "government");
+            var rivals = Enumerable.Range(1, 7).Where(id => first.World.Globals.CivsAlive.Contains(id) && !first.World.Globals.HumanPlayers.Contains(id)).ToArray();
+            ally = rivals[0];
+            enemy = rivals[1];
+            foreach (var world in new[] { first.World, second.World, third.World })
+            {
+                world.Civilizations[ally].Treaties[civ].Alliance = true;
+                world.Civilizations[civ].Treaties[ally].Alliance = true;
+                world.Civilizations[ally].Gold = 100;
+                world.Civilizations[ally].ContinentCities[1] = 2;
+                world.Civilizations[ally].ContinentMilitary[1] = 0;
+                world.Civilizations[enemy].ContinentAttack[1] = 10;
+            }
+            first.World.NetworkDecisions!.AskAlly(civ, ally, enemy);
+        }
+        else
+        { first.World.NetworkDecisions!.Government(civ, true); }
+        Until(() => destination.Inbox.Received(kind) == 1, "private decision");
+        var decision = participant.Submit(new(NetworkTurns.Advance, new([])));
+        void AwaitPrompt(string label)
+        {
+            Until(() =>
+            {
+                deciding.AdvanceOne();
+                decision = participant.Result(decision.Correlation.Command)!;
+                Assert.False(decision.Status.Terminal(), decision.Code);
+                return decision.Interaction != null;
+            }, label);
+        }
+        AwaitPrompt("private request");
+        if (paidHelp)
+        {
+            Assert.Contains("emissary", decision.Interaction!.Spec.Prompt);
+            Assert.True(participant.Reply(decision.Interaction.Id, 0).Accepted);
+            AwaitPrompt("call to arms");
+            Assert.Contains("request help", decision.Interaction!.Spec.Prompt);
+            Assert.True(participant.Reply(decision.Interaction.Id, 0).Accepted);
+            AwaitPrompt("payment");
+            Assert.Contains("100 gold", decision.Interaction!.Spec.Prompt);
+            // Increase the treasury before migration. Recalculating would offer more.
+            first.World.Civilizations[ally].Gold = 300;
+            original.Synchronize();
+            Until(() => second.World.Civilizations[ally].Gold == 300 && third.World.Civilizations[ally].Gold == 300, "new treasury");
+        }
         var pending = decision.Interaction!.Id;
-        Assert.Equal(0, bystander.Inbox.Received(159));
+        Assert.Equal(0, bystander.Inbox.Received(kind));
         var priorGovernment = deciding.World.Civilizations[civ].Government;
         Assert.NotEqual(2, (int)priorGovernment);
         Assert.True(original.ScheduleTransfer());
         Assert.True(promoted.Parley.Invite(c.LocalCivilization));
         Until(() => remaining.Parley.Stage == Meeting.Invited, "unanswered invitation");
         Run(first, original, NetworkTurns.EndTurn);
+        if (simultaneous)
+        {
+            Until(() => original.Player!.ObserveSinglePlayer()!.CanAdvance, "finish simultaneous round");
+            Run(first, original, NetworkTurns.Advance);
+        }
         Until(() => promoted.Transferring && remaining.Transferring, "handoff started");
         Assert.False(remaining.Parley.Active);
         Assert.Equal("Player is busy.", remaining.Parley.Notice);
-        Assert.True(participant.Reply(pending, 2).Accepted);
-        Assert.False(participant.Reply(pending, 3).Accepted);
+        Assert.True(participant.Reply(pending, paidHelp ? 1 : 2).Accepted);
+        Assert.False(participant.Reply(pending, paidHelp ? 0 : 3).Accepted);
         for (int i = 0; i < 3; i++)
         {
             deciding.AdvanceOne();
+            Assert.Equal(treasury, deciding.World.Civilizations[civ].Gold);
             Assert.Equal(priorGovernment, deciding.World.Civilizations[civ].Government);
             Assert.Equal(CommandStatus.Pending, participant.Result(decision.Correlation.Command)!.Status);
         }
@@ -3161,17 +3233,31 @@ public sealed partial class DesktopNetworkTests
             return decision.Status.Terminal();
         }, "resume private decision");
         Assert.Equal(CommandStatus.Completed, decision.Status);
-        Assert.Equal(1, ratePrompts);
-        Until(() => (int)second.World.Civilizations[civ].Government == 2 &&
-            (int)third.World.Civilizations[civ].Government == 2, "government replicated");
-        Assert.Equal(priorGovernment, first.World.Civilizations[civ].Government);
-        Assert.False(participant.Reply(pending, 2).Accepted);
-        Assert.Equal(0, bystander.Inbox.Received(159));
-        Run(second, promoted, NetworkTurns.Advance);
+        Assert.Equal(paidHelp ? 0 : 1, ratePrompts);
+        if (paidHelp)
+        {
+            bool Settled(GameState world) => world.Civilizations[ally].Gold == 200 &&
+                world.Civilizations[civ].Gold == treasury + 100 && world.Civilizations[civ].Treaties[enemy].War;
+            Until(() => Settled(second.World) && Settled(third.World), "paid war replicated");
+            Assert.Equal(300, first.World.Civilizations[ally].Gold);
+            Assert.Equal(treasury, first.World.Civilizations[civ].Gold);
+        }
+        else
+        {
+            Until(() => (int)second.World.Civilizations[civ].Government == 2 &&
+                (int)third.World.Civilizations[civ].Government == 2, "government replicated");
+            Assert.Equal(priorGovernment, first.World.Civilizations[civ].Government);
+        }
+        Assert.False(participant.Reply(pending, paidHelp ? 1 : 2).Accepted);
+        Assert.Equal(0, bystander.Inbox.Received(kind));
+        StartRound(second, promoted, (third, remaining));
         Assert.True(promoted.Player!.ObserveSinglePlayer()!.CanAct);
         Run(second, promoted, NetworkTurns.EndTurn);
-        Until(() => remaining.Player!.ObserveSinglePlayer()!.CanAdvance, "grant to reconnected peer");
-        Run(third, remaining, NetworkTurns.Advance);
+        if (!simultaneous)
+        {
+            Until(() => remaining.Player!.ObserveSinglePlayer()!.CanAdvance, "grant to reconnected peer");
+            Run(third, remaining, NetworkTurns.Advance);
+        }
         Assert.True(remaining.Player!.ObserveSinglePlayer()!.CanAct);
         Assert.True(remaining.Chat.Send([b.LocalCivilization], "Reconnected"));
         Until(() => promoted.Chat.Unread == 1, "chat after transfer");
