@@ -249,6 +249,11 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 { SpyReport(popup); }
                 else if (popup.Arguments[0] == 5 && sender == 0 && !Host && ReadText(popup, 0, false, out _, out _))
                 { QueuePopup(() => new RemoteHistory(this)); }
+                else if (popup.Arguments[0] == 21 && ReadText(popup, 3, false, out var drop, out _))
+                {
+                    QueuePopup(() => new EventText(new(Local,
+                        new([$"A {drop[0]} {drop[1]} is paradropping near {drop[2]}."])), recipient));
+                }
                 else if (popup.Arguments[0] == 14 && sender == 0 && !Host)
                 { ReceiveDestruction(popup); }
                 else if (popup.Arguments[0] is 2 or 78 && sender == 0 && !Host)

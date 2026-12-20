@@ -63,7 +63,7 @@ public sealed partial class Paradrop
     }
     public sealed partial class Operation
     {
-        public bool CanCapture => !disposed && !faulted && !advancing && (attack?.CanCapture ?? true) && (capture?.CanCapture ?? true) && (revelation?.CanCapture ?? true);
+        public bool CanCapture => landing == null && !disposed && !faulted && !advancing && (attack?.CanCapture ?? true) && (capture?.CanCapture ?? true) && (revelation?.CanCapture ?? true);
         public ParadropState Capture()
         {
             if (!CanCapture)

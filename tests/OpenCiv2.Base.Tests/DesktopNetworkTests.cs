@@ -519,6 +519,24 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 2, false, false, 47)]
     [InlineData(false, 2, false, false, 48)]
     [InlineData(true, 2, false, false, 48)]
+    [InlineData(true, 0, false, false, 77)]
+    [InlineData(false, 0, false, false, 77)]
+    [InlineData(true, 0, false, false, 78)]
+    [InlineData(false, 0, false, false, 78)]
+    [InlineData(true, 0, false, false, 79)]
+    [InlineData(false, 0, false, false, 79)]
+    [InlineData(true, 0, false, false, 80)]
+    [InlineData(false, 0, false, false, 80)]
+    [InlineData(true, 0, false, false, 81)]
+    [InlineData(false, 0, false, false, 81)]
+    [InlineData(true, 0, false, false, 82)]
+    [InlineData(false, 0, false, false, 82)]
+    [InlineData(true, 0, false, false, 73)]
+    [InlineData(false, 0, false, false, 73)]
+    [InlineData(true, 0, false, false, 74)]
+    [InlineData(false, 0, false, false, 74)]
+    [InlineData(true, 0, false, false, 75)]
+    [InlineData(false, 0, false, false, 76)]
     [InlineData(true, 0, false, false, 72)]
     [InlineData(false, 0, false, false, 72)]
     [InlineData(true, 0, false, false, 70)]
@@ -941,12 +959,25 @@ public sealed partial class DesktopNetworkTests
                     drawings.Clear();
                     var record = ClassicRecords.Encode(StateConversion.ToStored(world.Entities.Units.At(target.Slot)));
                     peer.World.Globals.GameOptions.EnemyMoves = false;
+                    void FlipAfterReceipt(ushort _, Message packet)
+                    {
+                        if (packet.Header.Kind == 112)
+                        { peer.World.Globals.GameOptions.EnemyMoves = !peer.World.Globals.GameOptions.EnemyMoves; }
+                    }
+                    queue.Dispatch += FlipAfterReceipt;
                     Inject(112, [target.Slot.Value, from.X, from.Y, i, -1, 1], record);
                     Inject(124, [to.X, to.Y, 1, 0, 0, 0]);
                     int abort = queue.Received(163);
                     Assert.True(queue.Enqueue(sender, Messages.Encode(new(new(163), new([])))));
                     Until(() => queue.Received(163) == abort + 2);
                     Assert.Equal(new uint[] { 124, 163 }, drawings.Select(d => d.Kind));
+                    Assert.True(peer.World.Globals.GameOptions.EnemyMoves);
+                    drawings.Clear();
+                    Inject(112, [target.Slot.Value, from.X, from.Y, i, -1, 1], record);
+                    Until(() => drawings.Count != 0);
+                    Assert.Equal(112u, Assert.Single(drawings).Kind);
+                    Assert.False(peer.World.Globals.GameOptions.EnemyMoves);
+                    queue.Dispatch -= FlipAfterReceipt;
                     peer.World.Globals.GameOptions.EnemyMoves = true;
                     drawings.Clear();
                     var hidden = Enumerable.Range(0, peer.World.Map.Geometry.Area).Select(peer.World.Map.Geometry.Coordinates)
@@ -1037,6 +1068,127 @@ public sealed partial class DesktopNetworkTests
                 !world.Map.Hut(p) && world.Map.UnitOwner(p) == null);
             Assert.True(direction >= 0);
             var target = tiles[direction];
+            if (attack is >= 77 and <= 82)
+            {
+                bool risk = attack >= 79, down = attack is 79 or 80;
+                if (risk)
+                {
+                    var enemy = AddUnit(defender, tiles.First(p => p != target && world.Map.Geometry.InBounds(p)
+                        && world.Map.UnitOwner(p) == null));
+                    local.Synchronize();
+                    Until(() => second.World.Entities.Units.Live(enemy));
+                }
+                foreach (var side in new[] { first, second })
+                {
+                    var state = side.World;
+                    var definitions = side.Process.Rules.Definitions;
+                    definitions.Units[2] = definitions.Units[2] with { Role = RuleRole.AirSuperiority, Movement = 12 };
+                    state.Civilizations[attacker].Treaties[defender].War = true;
+                    state.Globals.CityEnd = 2;
+                    state.Entities.Cities.SetEnd(2);
+                    state.Civilizations[attacker].CityCount = 2;
+                    for (ushort index = 0; index < 2; index++)
+                    {
+                        ref var airport = ref state.Entities.Cities.Storage[index];
+                        airport.Token = new((uint)(100 + index));
+                        airport.Position = index == 0 ? from : target;
+                        airport.Owner = airport.Founder = new((byte)attacker);
+                        airport.Size = 3;
+                        airport.Name = index == 0 ? "Home" : "Haven";
+                        state.Map.TileAt(airport.Position).Features |= MapFeatures.CitySite;
+                        state.Map.TileAt(airport.Position).Owner = (byte)attacker;
+                        BuildingQueries.SetBuilding(state, new(index), BuildingIds.Airport, true);
+                    }
+                }
+                var observer = byHost ? guestRandom : hostRandom;
+                var draws = byHost ? hostRandom : guestRandom;
+                ulong prior = observer.Draws;
+                choices.Enqueue(1);
+                if (risk)
+                {
+                    choices.Enqueue(1);
+                    for (int attempt = 0; ; attempt++)
+                    {
+                        Assert.True(attempt < 100);
+                        var checkpoint = draws.Capture();
+                        if ((draws.PrimaryModulo(new ChoiceKey("test.airlift", "fixture", attempt), 6) == 0) == down)
+                        {
+                            draws.Restore(checkpoint, checkpoint.Position.Draws);
+                            break;
+                        }
+                    }
+                }
+                int relocations = host.Inbox.Received(69);
+                draws.RecordChoices(512);
+                Run(machine, acting, LocalGameplaySession.Airlift, new NamedValue("unit", new CommandValue.Unit(unit)));
+                Assert.Empty(choices);
+                Assert.Equal(relocations + (byHost ? 0 : 1), host.Inbox.Received(69));
+                Assert.Equal(prior, observer.Draws);
+                Assert.Equal(risk ? 1 : 0, draws.Capture().Trace!.Events.Count(c => c.Key.Site == "U05.player-airlift"));
+                var destination = byHost ? second : first;
+                Until(() => destination.World.Entities.Cities.Storage[1].Flags.Airlifted &&
+                    (down ? !destination.World.Entities.Units.Live(unit.Slot) : destination.World.Entities.Units.At(unit.Slot).Position == target));
+                foreach (var state in new[] { world, second.World })
+                {
+                    Assert.True(state.Entities.Cities.Storage[0].Flags.Airlifted);
+                    Assert.True(state.Entities.Cities.Storage[1].Flags.Airlifted);
+                    Assert.Equal(!down, state.Entities.Units.Live(unit.Slot));
+                    if (!down)
+                    { Assert.Equal(target, state.Entities.Units.At(unit.Slot).Position); }
+                }
+                return;
+            }
+            if (attack is >= 73 and <= 76)
+            {
+                bool show = attack <= 74;
+                foreach (var side in new[] { first, second })
+                {
+                    var state = side.World;
+                    var definitions = side.Process.Rules.Definitions;
+                    definitions.Cosmic = definitions.Cosmic with { ParadropRange = 6 };
+                    state.Entities.Units.At(unit.Slot).Type = new(UnitTypeIds.Paratroopers);
+                    state.Map.TileAt(from).Features |= MapFeatures.CitySite;
+                    state.Globals.RevealMap = 1;
+                    state.Globals.GameOptions.EnemyMoves = show;
+                }
+                var observer = byHost ? guestRandom : hostRandom;
+                var draws = byHost ? hostRandom : guestRandom;
+                var queue = (byHost ? guest : host).Inbox;
+                var viewer = byHost ? remote : local;
+                var destination = byHost ? second : first;
+                ulong prior = observer.Draws;
+                draws.RecordChoices(512);
+                var relay = new List<uint>();
+                var slides = new List<NetworkDrawing>();
+                viewer.Draw += drawing => { if (drawing.Kind == 112) { slides.Add(drawing); } };
+                queue.Dispatch += (_, packet) =>
+                {
+                    if (packet.Header.Kind is not (112 or 114 or 106)) { return; }
+                    relay.Add(packet.Header.Kind);
+                    if (packet.Header.Kind != 112) { return; }
+                    var slide = Messages.DecodeArguments(Messages.Encode(packet));
+                    Assert.Equal([unit.Slot.Value, target.X, target.Y, slide.Arguments[3], -1, 0], slide.Arguments);
+                    var moved = StateConversion.ToLive(ClassicRecords.DecodeStoredUnit(slide.Payload.ToArray()));
+                    Assert.Equal(target, moved.Position);
+                    Assert.False(moved.Flags.Paradropped);
+                };
+                int lifts = host.Inbox.Received(75), relocations = host.Inbox.Received(69);
+                Run(machine, acting, LocalGameplaySession.Paradrop, new("unit", new CommandValue.Unit(unit)),
+                    new("x", new CommandValue.Integer(target.X)), new("y", new CommandValue.Integer(target.Y)));
+                Assert.True(machine.World.Entities.Units.At(unit.Slot).Flags.Paradropped);
+                Assert.Equal(lifts + (byHost ? 0 : 1), host.Inbox.Received(75));
+                Assert.Equal(relocations + (byHost ? 0 : 1), host.Inbox.Received(69));
+                Until(() => destination.World.Entities.Units.At(unit.Slot).Flags.Paradropped && viewer.PendingDrawings == 0);
+                Assert.Equal(target, destination.World.Entities.Units.At(unit.Slot).Position);
+                Assert.Equal(prior, observer.Draws);
+                Assert.Contains(draws.Capture().Trace!.Events, c => c.Key.Site == "U05.paradrop-approach");
+                Assert.Equal(show ? new uint[] { 114, 112 } : [114u], relay);
+                if (show)
+                { Assert.Equal(target, Assert.Single(slides).Destination); }
+                else
+                { Assert.Empty(slides); }
+                return;
+            }
             if (attack is >= 68 and <= 71)
             {
                 bool barbarians = attack >= 70;

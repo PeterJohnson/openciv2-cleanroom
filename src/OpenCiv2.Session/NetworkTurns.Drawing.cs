@@ -11,6 +11,19 @@ public sealed record NetworkDrawing(uint Kind, MapPoint Point, MapPoint Destinat
 
 public sealed partial class NetworkTurns
 {
+    void INetworkMovement.AnnounceDrop(int viewer, ParadropAnnouncement announcement)
+    {
+        if (announcement.CityName is { } city)
+        {
+            SendText(viewer, 21, announcement.Unit.Value, 0,
+                [announcement.Adjective, announcement.UnitName, city]);
+        }
+    }
+
+    void INetworkMovement.SlideDrop(int viewer, UnitSlot actor, MapPoint target, int direction) =>
+        CombatPacket(viewer, 112, [actor.Value, target.X, target.Y, direction, -1, 0],
+            ClassicRecords.Encode(StateConversion.ToStored(World.Entities.Units.At(actor))));
+
     void INetworkMovement.ShowMove(int viewer, UnitSlot slot, MovementStep step, bool animate)
     {
         if (animate)
@@ -45,6 +58,27 @@ public sealed partial class NetworkTurns
             { Draw?.Invoke(new(122, default, Sound: sound)); }
             return;
         }
+        // N02 §9. Keep the original receipt counter but queue the action
+        // selected by the visibility and enemy-move settings at receipt.
+        if (packet.Header.Kind == 112 && !World.Globals.GameOptions.EnemyMoves)
+        {
+            var args = Messages.DecodeArguments(Messages.Encode(packet)).Arguments;
+            var source = new MapPoint(args[1], args[2]);
+            if (args[5] != 0 && args[3] is >= 0 and < 8 && World.Map.Geometry.InBounds(source))
+            {
+                var destination = MovementRelocation.Destination(World, source, args[3]);
+                if (!World.Map.Geometry.InBounds(destination) || World.Map.CityOwner(destination) == null)
+                {
+                    packet = Messages.Decode(Messages.EncodeArguments(114, [source.X, source.Y, 0, 0, 0, 0], [], 0));
+                }
+            }
+        }
+        if (packet.Header.Kind is 114 or 115 or 117 or 118)
+        {
+            var args = Messages.DecodeArguments(Messages.Encode(packet)).Arguments;
+            if (!Visible(new(args[0], args[1])) && (packet.Header.Kind != 115 || !Visible(new(args[2], args[3]))))
+            { return; }
+        }
         if (drawings.Count == 100)
         {
             ResetDrawings();
@@ -74,6 +108,9 @@ public sealed partial class NetworkTurns
         return Enum.TryParse<UnitSoundEffect>(((CombatSound)cue).ToString(), out var effect) ? effect : null;
     }
 
+    private bool Visible(MapPoint point) => World.Map.Geometry.InBounds(point) &&
+        (World.Map.IsRevealedTo(point, Local) || World.Globals.RevealMap != 0);
+
     private void DrawNext()
     {
         if (drawing || !drawings.TryPeek(out var packet))
@@ -88,8 +125,6 @@ public sealed partial class NetworkTurns
             { runtime.Publish(); return; }
             var request = Messages.DecodeArguments(Messages.Encode(packet));
             var a = request.Arguments;
-            var map = World.Map;
-            bool Visible(MapPoint point) => map.Geometry.InBounds(point) && (map.IsRevealedTo(point, Local) || World.Globals.RevealMap != 0);
             if (kind == 112)
             {
                 var from = new MapPoint(a[1], a[2]);
@@ -97,10 +132,16 @@ public sealed partial class NetworkTurns
                     (uint)a[0] >= World.Entities.Units.End)
                 { return; }
                 var to = MovementRelocation.Destination(World, from, a[3]);
+                if (a[4] == -1 && a[5] == 0)
+                {
+                    // U05 sends the landing tile and the inbound heading.
+                    to = from;
+                    from = MovementRelocation.Destination(World, to, a[3] ^ 4);
+                    if (!Visible(from))
+                    { return; }
+                }
                 if (!Visible(to))
                 { return; }
-                if (a[5] != 0 && map.CityOwner(to) == null && !World.Globals.GameOptions.EnemyMoves)
-                { runtime.Publish(); return; }
                 var unit = StateConversion.ToLive(ClassicRecords.DecodeStoredUnit(request.Payload.ToArray()));
                 if (!unit.Token.Occupied || unit.Owner.Value >= 8 || unit.Type.Value >= runtime.Process.Rules.Definitions.Units.Length ||
                     unit.Token != World.Entities.Units.Scanned[a[0]].Token)
@@ -116,8 +157,7 @@ public sealed partial class NetworkTurns
                 { Draw?.Invoke(new(kind, point)); }
                 return;
             }
-            if (Visible(point) || kind == 115 && Visible(new(a[2], a[3])))
-            { runtime.Publish(); }
+            runtime.Publish();
         }
         finally { drawings.Dequeue(); drawing = false; }
     }

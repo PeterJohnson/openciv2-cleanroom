@@ -39,9 +39,9 @@ public sealed partial class Paradrop
             revelation = parent.Revelation.Begin(actor.Value, true, call + "/revelation");
             phase = ParadropPhase.Revelation;
         }
-        private void Land()
+        private IEnumerator<bool>? landing;
+        private void AfterLanding()
         {
-            parent.Land(actor, target, entry!, call);
             Landed = true;
             if (entry!.City is not null && entry.TargetOwner != entry.Owner)
             { capture = parent.BeginCapture(actor, entry, call); phase = ParadropPhase.Capture; }
@@ -65,6 +65,14 @@ public sealed partial class Paradrop
                 Pending = null;
                 while (true)
                 {
+                    if (landing != null)
+                    {
+                        if (landing.MoveNext())
+                        { return null; }
+                        landing.Dispose();
+                        landing = null;
+                        AfterLanding();
+                    }
                     switch (phase)
                     {
                         case ParadropPhase.Initial:
@@ -74,7 +82,7 @@ public sealed partial class Paradrop
                             if (attack is not null)
                             { phase = ParadropPhase.Attack; }
                             else
-                            { Land(); }
+                            { landing = parent.Land(actor, target, entry, call); }
                             break;
                         case ParadropPhase.Attack:
                             var warning = attack!.Resume(response?.Selected);
@@ -86,7 +94,7 @@ public sealed partial class Paradrop
                             attack = null;
                             if (blocked)
                             { return Complete(); }
-                            Land();
+                            landing = parent.Land(actor, target, entry!, call);
                             break;
                         case ParadropPhase.Capture:
                             var captureDecision = capture!.Resume(response);
@@ -119,7 +127,7 @@ public sealed partial class Paradrop
         }
         private static ParadropDecision? CaptureDecision(CityCaptureDecision? decision) => decision is null ? null : new ParadropDecision.Capture(decision);
         private static ParadropDecision? ContactDecision(DiplomaticContactDecision? decision) => decision is null ? null : new ParadropDecision.Contact(decision);
-        private void DisposeChildren() { attack?.Dispose(); capture?.Dispose(); revelation?.Dispose(); }
+        private void DisposeChildren() { landing?.Dispose(); attack?.Dispose(); capture?.Dispose(); revelation?.Dispose(); }
         public void Dispose() { disposed = true; DisposeChildren(); }
     }
 }

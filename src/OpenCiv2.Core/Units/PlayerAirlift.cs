@@ -154,7 +154,15 @@ public sealed class PlayerAirlift(GameState world, RuleState ruleState, StackOpe
         world.Entities.Cities.At(destination).Flags.Airlifted = true;
         UnitMovement.Exhaust(world, rules, ref Unit(actor));
         Unit(actor).Orders = UnitOrder.None;
-        stacks.Relocate(actor.Value, world.Entities.Cities.At(destination).Position, true);
+        var target = world.Entities.Cities.At(destination).Position;
+        if (world.RemoteEntities is { } client)
+        {
+            world.NetworkMovement?.SynchronizeMovement();
+            while (!client.Relocate(actor, target))
+            { yield return null; }
+        }
+        else
+        { stacks.Relocate(actor.Value, target, true); }
         operation.Transferred = true;
         effects.CityUnitChanged(actor);
         for (int i = 0; i < risk; ++i)

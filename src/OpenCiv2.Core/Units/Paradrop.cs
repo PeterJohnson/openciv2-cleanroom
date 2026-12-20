@@ -67,7 +67,8 @@ public sealed partial class Paradrop(GameState world, RuleState ruleState, Stack
         bool[] seen = new bool[EntityLimits.Civilizations], animate = new bool[EntityLimits.Civilizations];
         for (int viewer = 1; viewer < EntityLimits.Civilizations; ++viewer)
         {
-            if (world.Multiplayer.LocalHuman != viewer || !world.Globals.CivsAlive.Contains(viewer) || !Human(viewer))
+            if (world.NetworkMovement == null && world.Multiplayer.LocalHuman != viewer ||
+                !world.Globals.CivsAlive.Contains(viewer) || !Human(viewer))
             { continue; }
             seen[viewer] = owner == viewer || world.Globals.RevealMap != 0;
             if (city is not null && targetOwner != owner && world.Map.TileAt(target).RevealedTo.Contains(viewer)
@@ -111,7 +112,7 @@ public sealed partial class Paradrop(GameState world, RuleState ruleState, Stack
         }
         return true;
     }
-    private void Land(UnitSlot actor, MapPoint target, ParadropEntry entry, string call)
+    private IEnumerator<bool> Land(UnitSlot actor, MapPoint target, ParadropEntry entry, string call)
     {
         int owner = entry.Owner, targetOwner = entry.TargetOwner ?? -1;
         var origin = entry.Origin;
@@ -125,6 +126,15 @@ public sealed partial class Paradrop(GameState world, RuleState ruleState, Stack
             effects.EnsureVisible(target, owner);
             if (!Human(owner) && !world.Multiplayer.Saved.AutoplayActive)
             { effects.Announce(announcement); }
+        }
+        if (world.NetworkMovement is { } network)
+        {
+            for (int v = 1; v < EntityLimits.Civilizations; v++)
+            {
+                if (v != world.Multiplayer.LocalHuman && world.Globals.CivsAlive.Contains(v) && Human(v) &&
+                    seen[v] && !Human(owner) && !world.Multiplayer.Saved.AutoplayActive)
+                { network.AnnounceDrop(v, announcement); }
+            }
         }
         int best = 0;
         int? direction = null;
@@ -144,7 +154,15 @@ public sealed partial class Paradrop(GameState world, RuleState ruleState, Stack
             { best = score; direction = i ^ 4; approach = point; }
         }
         Unit(actor).Orders = UnitOrder.None;
-        cargo.Lift(actor.Value, false);
+        var client = world.RemoteEntities;
+        if (client == null)
+        { cargo.Lift(actor.Value, false); }
+        else
+        {
+            world.NetworkMovement?.SynchronizeMovement();
+            while (!client.Lift(actor))
+            { yield return false; }
+        }
         int observer = world.Multiplayer.LocalHuman;
         if (observer == owner || world.Globals.RevealMap != 0 || Unit(actor).Visibility.Contains(observer)
             || Unit(actor).Owner.Value == unchecked((byte)observer))
@@ -155,7 +173,32 @@ public sealed partial class Paradrop(GameState world, RuleState ruleState, Stack
         stacks.ClearVisibility(actor.Value);
         if (world.Globals.ActiveUnit == actor && world.Multiplayer.LocalHuman == owner)
         { effects.MoveCursor(target); }
-        stacks.RelocateStack(actor.Value, target, false);
+        if (client == null)
+        { stacks.RelocateStack(actor.Value, target, false); }
+        else
+        {
+            world.NetworkMovement?.SynchronizeMovement();
+            for (int member = stacks.First(actor.Value); member >= 0;)
+            {
+                int next = stacks.Next(member);
+                while (!client.Relocate(new(checked((ushort)member)), target))
+                { yield return false; }
+                member = next;
+            }
+        }
+        if (world.NetworkMovement is { } relay)
+        {
+            relay.Synchronize();
+            for (int v = 1; v < EntityLimits.Civilizations; v++)
+            {
+                if (v == world.Multiplayer.LocalHuman || !world.Globals.CivsAlive.Contains(v) || !Human(v))
+                { continue; }
+                if (world.Globals.RevealMap != 0 || Unit(actor).Visibility.Contains(v) || Unit(actor).Owner.Value == v)
+                { world.NetworkDecisions?.DrawSquare(v, target); }
+                if (animate[v] && direction is { } slide)
+                { relay.SlideDrop(v, actor, target, slide); }
+            }
+        }
         Unit(actor).Flags.Paradropped = true;
     }
     private CityCapture.Operation BeginCapture(UnitSlot actor, ParadropEntry entry, string call)

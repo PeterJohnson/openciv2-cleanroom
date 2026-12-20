@@ -20,6 +20,8 @@ public interface INetworkMovement
 {
     void DrawArea(MapPoint point);
     void DrawSquare(MapPoint point);
+    void AnnounceDrop(int viewer, ParadropAnnouncement announcement);
+    void SlideDrop(int viewer, UnitSlot actor, MapPoint target, int direction);
     void ShowMove(int viewer, UnitSlot slot, MovementStep step, bool animate);
     void CombatFocus(int viewer, PreparedCombat combat);
     void CombatRedraw(int viewer, MapPoint origin, MapPoint target);
