@@ -204,6 +204,7 @@ public sealed partial class NetworkTurns
                         recipient, presentation.Visit, presentation.Intelligence, presentation.Capture, presentation.Hut);
                 }
                 Array.Clear(phaseDone);
+                Array.Clear(newPlayer);
                 completionIndex = 8;
                 Synchronize();
                 inbox.Header(255, 142);

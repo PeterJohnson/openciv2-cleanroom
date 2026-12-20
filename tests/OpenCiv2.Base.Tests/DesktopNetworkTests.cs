@@ -2157,6 +2157,8 @@ public sealed partial class DesktopNetworkTests
         using var b = new NetworkStart(second, successor.Inbox, successor.Lobby, false, next, new(rules));
         var peers = new List<(DesktopLobby Connection, NetworkStart Setup)> { (host, a), (successor, b) };
         var playing = new List<(SessionRuntime Runtime, NetworkTurns Turns)>();
+        var advancing = new Dictionary<NetworkTurns, CommandId>();
+        var welcomed = new HashSet<NetworkTurns>();
         void Until(Func<bool> done, string phase, bool play = false)
         {
             var watch = Stopwatch.StartNew();
@@ -2176,11 +2178,18 @@ public sealed partial class DesktopNetworkTests
                     if (runtime.HasPendingCommands)
                     {
                         runtime.AdvanceOne();
+                        if (advancing.TryGetValue(turns, out var id) &&
+                            turns.Player!.Result(id)?.Interaction is { } notice)
+                        {
+                            Assert.Contains((reconnect ? "Lee" : "Pat") + " has joined the game.", notice.Spec.Prompt);
+                            Assert.True(welcomed.Add(turns));
+                            Assert.True(turns.Player.Reply(notice.Id, 0).Accepted);
+                        }
                         if (!runtime.HasPendingCommands) { turns.Synchronize(); }
                     }
                     else if (turns.Player!.ObserveSinglePlayer()!.CanAdvance && !turns.NeedsInput)
                     {
-                        turns.Player.Submit(new(NetworkTurns.Advance, new([])));
+                        advancing[turns] = turns.Player.Submit(new(NetworkTurns.Advance, new([]))).Correlation.Command;
                     }
                 }
                 now++;
@@ -2382,7 +2391,12 @@ public sealed partial class DesktopNetworkTests
             Until(() => remote.CanSave, "second input", true);
             remote.Player!.Submit(new(NetworkTurns.EndTurn, new([])));
         }
-        Until(() => late.CanSave, "late input", true);
+        int expected = simultaneous ? 0 : reconnect ? 1 : 2;
+        Until(() => late.CanSave && welcomed.Count >= expected && !first.HasPendingCommands &&
+            (reconnect || !second.HasPendingCommands), "late input", true);
+        Assert.Equal(expected, welcomed.Count);
+        Assert.DoesNotContain(late, welcomed);
+        Assert.Equal(!simultaneous, welcomed.Contains(local));
         Assert.Equal(simultaneous ? 2 : 1, third.World.Globals.Turn);
         Assert.True(late.Player!.ObserveSinglePlayer()!.CanAct);
     }

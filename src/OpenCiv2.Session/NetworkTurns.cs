@@ -232,6 +232,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 { break; }
                 else if (popup.Arguments[0] is >= 7 and <= 10)
                 { ReceiveRetirement(popup.Arguments[0]); }
+                else if (popup.Arguments[0] == 63)
+                { ReceiveNewPlayer(popup); }
                 else if (popup.Arguments[0] == 83)
                 { LostNotice(popup); }
                 else
@@ -466,15 +468,21 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 Synchronize();
                 return Barrier(Stage.PublishActor, 5000, drain: true);
             case Stage.PublishActor:
-                Announce();
                 if (actor != Local && World.Globals.HumanPlayers.Contains(actor))
                 {
+                    // N03 §3 captures the slot before StartWhoseTurn, but the
+                    // new-player popup consults the live mapping afterwards.
+                    int slot = lobby.Mappings[actor];
                     inbox.ResetCount(22);
                     finished = false;
                     stage = Stage.Wait;
-                    inbox.Header(Destination, 22);
+                    Announce();
+                    inbox.Header(checked((ushort)lobby.Players[slot].Connection), 22);
+                    AnnounceNewPlayer();
                     return null;
                 }
+                newPlayer[actor] = false;
+                Announce();
                 stage = Stage.Notice;
                 goto case Stage.Notice;
             case Stage.Wait:

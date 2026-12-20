@@ -10,6 +10,7 @@ public sealed partial class NetworkTurns
     private JoinStage joinStage;
     private ushort joiningPlayer;
     private LobbyPlayer? joiningSeat;
+    private readonly bool[] newPlayer = new bool[8];
     private int joinStart;
     private PeerTransport.Flush? joinFlush;
     public bool Joining { get; private set; }
@@ -109,6 +110,27 @@ public sealed partial class NetworkTurns
         Continue();
     }
 
+    private void AnnounceNewPlayer()
+    {
+        if (!newPlayer[actor])
+        { return; }
+        newPlayer[actor] = false;
+        var player = lobby.Players[lobby.Mappings[actor]];
+        SendText(255, 63, player.Connection, 0, [player.Name]);
+        JoinedNotice(player.Name);
+    }
+
+    private void JoinedNotice(string name) =>
+        decisions.Enqueue(() => new EventText(new(Local, new([$"{name} has joined the game."])), recipient));
+
+    private void ReceiveNewPlayer(ArgumentMessage popup)
+    {
+        int slot = lobby.Mappings[Local];
+        if (slot >= 0 && slot < lobby.Players.Count && lobby.Players[slot].Connection != popup.Arguments[3] &&
+            ReadText(popup, 1, false, out var text, out _))
+        { JoinedNotice(text[0]); }
+    }
+
     private void AdvanceJoin()
     {
         if (!SeatPresent || lost[joiningPlayer] != 0)
@@ -174,9 +196,11 @@ public sealed partial class NetworkTurns
                 // The AI has already moved this round. Admit at the next production barrier.
                 var player = joiningSeat;
                 joiningSeat = null;
-                if (simultaneous && player?.Civilization is >= 1 and <= 7)
+                if (player?.Civilization is >= 1 and <= 7)
                 {
-                    phaseDone[player.Civilization] = 1;
+                    newPlayer[player.Civilization] = true;
+                    if (simultaneous)
+                    { phaseDone[player.Civilization] = 1; }
                 }
                 Continue();
                 return;
