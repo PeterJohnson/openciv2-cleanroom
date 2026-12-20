@@ -384,7 +384,21 @@ public sealed partial class DesktopNetworkTests
         };
         Assert.Throws<ArgumentException>(() => b.ChooseRuler(choice, ruler with { Style = 4 }));
         Assert.Throws<ArgumentException>(() => b.ChooseRuler(choice, ruler with { Plural = new string('x', 24) }));
+        a.OfferSimultaneousTutorial = b.OfferSimultaneousTutorial = true;
         b.ChooseRuler(choice, ruler);
+        if (simultaneous && !preset.HasValue)
+        {
+            Until(() => a.TutorialPending && b.TutorialPending);
+            Assert.False(host.Inbox.SetupComplete);
+            Assert.False(guest.Inbox.SetupComplete);
+            a.AcknowledgeTutorial();
+            Until(() => a.Ready);
+            for (int i = 0; i < 150; i++)
+            { Pump(); }
+            Assert.False(b.Ready);
+            Assert.Equal(0, guest.Inbox.Received(156));
+            b.AcknowledgeTutorial();
+        }
         Until(() => a.Ready && b.Ready);
         foreach (var peer in new[] { first, second })
         {

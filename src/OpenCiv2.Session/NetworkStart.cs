@@ -26,7 +26,7 @@ public sealed partial class NetworkStart : IDisposable
     private int selected = -1;
     private int localCivilization;
     private int opponents;
-    private enum Sent { World, Start, Rules, Ready }
+    private enum Sent { World, Start, Rules, Tutorial, Ready }
     private Sent sent;
     private PeerTransport.Flush? flush;
     private NetworkPlayerInfo? ruler;
@@ -40,6 +40,29 @@ public sealed partial class NetworkStart : IDisposable
     public bool AlreadyClaimed { get; private set; }
     public bool Canceling => cancellation != null;
     public int Phase { get; private set; }
+    public bool OfferSimultaneousTutorial { get; set; }
+    public bool TutorialPending { get; private set; }
+
+    private bool BeginTutorial()
+    {
+        var world = runtime.World;
+        TutorialPending = OfferSimultaneousTutorial && world.Globals.GameOptions.Tutorial
+            && world.Multiplayer.Saved.Simultaneous;
+        return TutorialPending;
+    }
+
+    public void AcknowledgeTutorial()
+    {
+        if (!TutorialPending)
+        { return; }
+        TutorialPending = OfferSimultaneousTutorial = false;
+        if (!host)
+        {
+            inbox.SetupComplete = true;
+            inbox.DispatchPaused = false;
+        }
+    }
+
     public bool Ready { get; private set; }
     public bool Choosing => choosing && !waiting && !CheckingPassword;
     public bool CanStart => host && Phase == 0 && lobby.Count >= 2 &&
@@ -568,7 +591,10 @@ public sealed partial class NetworkStart : IDisposable
                 runtime.World.Multiplayer.ResumeCiv = runtime.World.Multiplayer.Saved.ResumeCiv;
                 runtime.World.Multiplayer.ResumeEvent = runtime.World.Multiplayer.Saved.ResumeEvent;
                 inbox.ResetCounts();
-                inbox.SetupComplete = true;
+                if (!Restored)
+                { NewGameInitialization.ApplyPlayerPreferences(runtime); }
+                inbox.DispatchPaused = BeginTutorial();
+                inbox.SetupComplete = !TutorialPending;
                 break;
             case 156 when inbox.SetupComplete:
                 Ready = true;
@@ -664,7 +690,7 @@ public sealed partial class NetworkStart : IDisposable
     // application packets wait. The original caller ignores any remaining count.
     private void FinishLaunch(uint now)
     {
-        if (flush!.Poll(now) == null)
+        if (TutorialPending || (sent != Sent.Tutorial && flush!.Poll(now) == null))
         {
             return;
         }
@@ -688,6 +714,11 @@ public sealed partial class NetworkStart : IDisposable
                 flush = inbox.BeginFlush(now, 180000);
                 break;
             case Sent.Rules:
+                sent = Sent.Tutorial;
+                if (BeginTutorial())
+                { return; }
+                goto case Sent.Tutorial;
+            case Sent.Tutorial:
                 inbox.SetupComplete = true;
                 inbox.Header(255, 156);
                 sent = Sent.Ready;
@@ -709,6 +740,7 @@ public sealed partial class NetworkStart : IDisposable
     public void Dispose()
     {
         inbox.Dispatch -= Dispatch;
+        inbox.DispatchPaused = false;
         cancellation?.Dispose();
         flush?.Dispose();
         initialization?.Dispose();

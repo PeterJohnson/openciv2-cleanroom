@@ -58,10 +58,12 @@ public delegate INetworkSetup OpenDesktopLobby(
 
 public sealed partial class SeamApp
 {
+    internal static bool ExplainedSimultaneous { get; set; }
     internal static OpenDesktopLobby? OpenLobby { get; private set; }
     internal static Func<string, uint, IGameSearch>? Search { get; private set; }
     public static void ConfigureNetwork(OpenDesktopLobby? open, Func<string, uint, IGameSearch> search)
     {
+        ExplainedSimultaneous = false;
         OpenLobby = open;
         Search = search;
     }
@@ -258,6 +260,7 @@ internal sealed partial class NewGameView
                 status.Text = "Opening connection…";
                 body.Children.Add(status);
                 var setup = connection.Setup;
+                setup.OfferSimultaneousTutorial = !SeamApp.ExplainedSimultaneous;
                 LobbyPlayer[] guests = [];
                 var roster = new ComboBox();
                 if (host)
@@ -399,6 +402,21 @@ internal sealed partial class NewGameView
                     setup.ReplyPassword(null);
                 });
                 controls["network-cancel-password"].IsVisible = controls["network-confirm"].IsVisible = false;
+                var instructions = new TextBlock
+                {
+                    Text = "Simultaneous turns\nAfter production and computer moves, all human players can move at once. End your turn when you finish moving. The next turn begins when everyone has finished.",
+                    Foreground = DesktopTheme.Ink,
+                    TextWrapping = Avalonia.Media.TextWrapping.Wrap,
+                    IsVisible = false
+                };
+                body.Children.Add(instructions);
+                Button("network-continue", "Continue", () =>
+                {
+                    SeamApp.ExplainedSimultaneous = true;
+                    setup.AcknowledgeTutorial();
+                    instructions.IsVisible = controls["network-continue"].IsVisible = false;
+                });
+                controls["network-continue"].IsVisible = false;
                 bool leaving = false;
                 Button("back", "Leave lobby", () =>
                 {
@@ -438,6 +456,7 @@ internal sealed partial class NewGameView
                                     target.SelectAll();
                                 }
                             }
+                            instructions.IsVisible = controls["network-continue"].IsVisible = setup.TutorialPending;
                             if (setup.Ready)
                             {
                                 var presentation = new SinglePlayerDesktopPresentation();

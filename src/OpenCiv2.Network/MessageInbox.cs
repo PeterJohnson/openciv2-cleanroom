@@ -45,6 +45,9 @@ public sealed class MessageInbox(PeerTransport transport, MessageSendState seque
     public int Depth { get; private set; }
     public int PeakDepth { get; private set; }
     public ulong OrdinaryPolls { get; private set; }
+    // A local setup dialog can defer dispatch while the provider continues
+    // receiving frames. In particular, retain kind 156 until setup completes.
+    public bool DispatchPaused { get; set; }
     public bool SetupComplete { get; set; }
     public bool Congested => Priority >= 34 || Ordinary >= 301;
     public event Action<ushort, Message>? Dispatch;
@@ -140,7 +143,7 @@ public sealed class MessageInbox(PeerTransport transport, MessageSendState seque
         PeakDepth = Math.Max(PeakDepth, ++Depth);
         try
         {
-            while (budget > 0)
+            while (budget > 0 && !DispatchPaused)
             {
                 services.Draw();
                 DrawNext?.Invoke();

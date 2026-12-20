@@ -50,6 +50,22 @@ public static class NewGameInitialization
         }
     }
 
+    internal static void ApplyPlayerPreferences(SessionRuntime runtime)
+    {
+        var process = runtime.Process;
+        ref var globals = ref runtime.World.Globals;
+        globals.GameOptions = process.OrdinaryPreferences.GameOptions with { CheatMode = false };
+        if (globals.Difficulty == Difficulty.Chieftain)
+        {
+            globals.GameOptions.Tutorial = globals.GameOptions.Advice = true;
+        }
+        else
+        {
+            globals.GameOptions.Tutorial = false;
+        }
+        globals.MessageOptions = process.OrdinaryPreferences.DisabledMessages;
+    }
+
     internal static void Reset(SessionRuntime runtime, GameplayRandom random, string call)
     {
         var world = runtime.World;
@@ -69,19 +85,9 @@ public static class NewGameInitialization
         globals.Turn = 0;
         globals.Year = -4000;
         globals.FirstLaunchTurn = -1;
-        globals.GameOptions = process.OrdinaryPreferences.GameOptions with { CheatMode = false };
-        if (globals.Difficulty == Difficulty.Chieftain)
-        {
-            globals.GameOptions.Tutorial = globals.GameOptions.Advice = true;
-        }
-        else
-        {
-            globals.GameOptions.Tutorial = false;
-        }
-
+        ApplyPlayerPreferences(runtime);
         globals.TransientFlags = default;
         globals.ShownEventFlags = default;
-        globals.MessageOptions = process.OrdinaryPreferences.DisabledMessages;
         world.MovementMode = MovementMode.MoveUnits;
         world.Entities.Units.SetEnd(0);
         world.Entities.Cities.SetEnd(0);

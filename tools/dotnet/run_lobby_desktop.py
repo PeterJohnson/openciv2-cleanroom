@@ -329,6 +329,7 @@ def main():
             subprocess.run(['import', '-window', str(windows['join']), str(root / 'ruler.png')], check=True)
         click('join', 'network-confirm')
         for role in windows:
+            continued = False
             deadline = time.monotonic() + 45
             while True:
                 try:
@@ -337,6 +338,13 @@ def main():
                 except (FileNotFoundError, json.JSONDecodeError):
                     snapshot = {}
                     status = 'Observation unavailable'
+                intro = snapshot.get('controls', {}).get('network-continue')
+                if not continued and intro and intro['height'] > 0 and intro['enabled']:
+                    time.sleep(.5)
+                    subprocess.run(['import', '-window', str(windows[role]),
+                                    str(root / (role + '-tutorial.png'))], check=True)
+                    driver.click(windows[role], intro)
+                    continued = True
                 if snapshot.get('kind') == 'network':
                     break
                 if time.monotonic() >= deadline:
