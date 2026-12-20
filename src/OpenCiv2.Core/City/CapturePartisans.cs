@@ -188,8 +188,12 @@ public sealed partial class CapturePartisans(GameState world, RuleState ruleStat
     private void FinishCreation(Operation operation, UnitSlot slot, int newOwner, int oldOwner, MapPoint best,
         int threshold, string call, int attempt, ref int made)
     {
-        if (made == 0 && (world.Multiplayer.LocalHuman == newOwner || world.Multiplayer.LocalHuman == oldOwner))
-        { operation.Present(effects.InfantrySound); }
+        if (made == 0)
+        {
+            if (world.Multiplayer.LocalHuman == newOwner || world.Multiplayer.LocalHuman == oldOwner)
+            { operation.Present(effects.InfantrySound); }
+            world.NetworkDecisions?.PartisanSound(newOwner, oldOwner);
+        }
         ++made;
         ref var unit = ref world.Entities.Units.At(slot);
         unit.Orders = UnitOrder.Fortified;
@@ -200,8 +204,13 @@ public sealed partial class CapturePartisans(GameState world, RuleState ruleStat
     }
     private void Notice(int newOwner, int oldOwner, string originalName, UnitSlot? lastCreation, int made)
     {
-        if (made > 0 && (world.Globals.HumanPlayers.Contains(newOwner) || world.Globals.HumanPlayers.Contains(oldOwner))
-            && !world.Multiplayer.Saved.AutoplayActive && (world.Multiplayer.LocalHuman == newOwner || world.Multiplayer.LocalHuman == oldOwner))
-        { effects.Notice(new(newOwner, oldOwner, CivilizationText.Adjective(world, ruleState, oldOwner), originalName, lastCreation)); }
+        if (made == 0 || world.Multiplayer.Saved.AutoplayActive ||
+            !(world.Globals.HumanPlayers.Contains(newOwner) || world.Globals.HumanPlayers.Contains(oldOwner)))
+        { return; }
+        var notice = new CapturePartisansNotice(newOwner, oldOwner, CivilizationText.Adjective(world, ruleState, oldOwner), originalName, lastCreation);
+        if (world.Multiplayer.LocalHuman == newOwner || world.Multiplayer.LocalHuman == oldOwner)
+        { effects.Notice(notice); }
+        if (world.Multiplayer.LocalHuman != oldOwner && world.Globals.HumanPlayers.Contains(oldOwner))
+        { world.NetworkDecisions?.PartisanNotice(notice); }
     }
 }

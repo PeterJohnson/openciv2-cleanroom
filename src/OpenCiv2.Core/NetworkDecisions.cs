@@ -8,6 +8,8 @@ public enum CitySpyAction { Embassy, Investigation, Theft, Detected, Building, P
 public interface INetworkDecisions
 {
     void BarracksSound();
+    void PartisanSound(int newOwner, int oldOwner);
+    void PartisanNotice(City.CapturePartisansNotice notice);
     void DrawSquare(int viewer, MapPoint point);
     Func<bool> CaptureStatus();
     void CaptureNotice(City.CaptureNotice notice, MapPoint center);

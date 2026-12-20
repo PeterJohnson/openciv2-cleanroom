@@ -478,6 +478,10 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 0, false, false, 8)]
     [InlineData(false, 0, false, false, 9)]
     [InlineData(true, 0, false, false, 9)]
+    [InlineData(false, 0, false, false, 31)]
+    [InlineData(true, 0, false, false, 31)]
+    [InlineData(false, 0, false, false, 32)]
+    [InlineData(true, 0, false, false, 32)]
     [InlineData(false, 0, false, false, 10)]
     [InlineData(true, 0, false, false, 10)]
     [InlineData(false, 0, false, false, 11)]
@@ -1247,6 +1251,9 @@ public sealed partial class DesktopNetworkTests
                 Assert.Equal(before, hostRandom.Draws);
                 return;
             }
+            bool partisans = attack is 31 or 32;
+            if (partisans)
+            { attack = attack == 31 ? 7 : 9; }
             if (attack is >= 7 and <= 12 or >= 17)
             {
                 bool byHost = attack <= 8 || attack == 11 || attack >= 17 && attack % 2 == 1;
@@ -1306,6 +1313,15 @@ public sealed partial class DesktopNetworkTests
                     state.Civilizations[loser].TotalCitySize = 18;
                     state.Civilizations[loser].Gold = 2000;
                     BuildingQueries.SetBuilding(state, new(0), BuildingIds.Palace, true);
+                    if (partisans)
+                    {
+                        state.Globals.FirstDiscoverer[AdvanceIds.GuerrillaWarfare] = (byte)loser;
+                        state.Civilizations[winner].Reputation = 7;
+                        state.Globals.PowerRank[loser] = 6;
+                        state.Globals.PowerRank[winner] = 1;
+                        foreach (int side in new[] { winner, loser })
+                        { state.Civilizations[side].Advances = state.Civilizations[side].Advances.With(AdvanceIds.GuerrillaWarfare); }
+                    }
                     if (attack is 25 or 26)
                     {
                         BuildingQueries.SetBuilding(state, new(0), BuildingIds.Temple, true);
@@ -1423,13 +1439,26 @@ public sealed partial class DesktopNetworkTests
                 int winnerCues = 0, loserCues = 0;
                 acting.BarracksSound += () => ++winnerCues;
                 defending.BarracksSound += () => ++loserCues;
+                if (partisans)
+                {
+                    hostRandom.RecordChoices(512);
+                    guestRandom.RecordChoices(512);
+                }
+                int partisanSlot = -1, cues = 0;
                 List<uint> packets = [];
                 receiver.Dispatch += (_, packet) =>
                 {
+                    if (packet.Header.Kind == 122 && Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0] == (int)CombatSound.Infantry)
+                    { ++cues; }
                     if (packet.Header.Kind is 120 or 137 or 138 or 113 or 114)
                     { packets.Add(packet.Header.Kind); }
                     if (packet.Header.Kind == 106)
-                    { packets.Add((uint)Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0]); }
+                    {
+                        var fields = Messages.DecodeArguments(Messages.Encode(packet)).Arguments;
+                        packets.Add((uint)fields[0]);
+                        if (fields[0] == 31)
+                        { partisanSlot = fields[3]; }
+                    }
                 };
                 var move = acting.Player!.Submit(new(PlayerMovementCommands.Move, new([new("unit", new CommandValue.Unit(unit)),
                     new("direction", new CommandValue.Integer(direction))])));
@@ -1477,6 +1506,34 @@ public sealed partial class DesktopNetworkTests
                 Assert.Equal(timeout ? 1 : 0, packets.Count(k => k == 24));
                 int start = packets.IndexOf(137);
                 Assert.True(start > 0, string.Join(",", packets));
+                if (partisans)
+                {
+                    Assert.Equal(1, cues);
+                    Assert.Equal(1, packets.Count(k => k == 31));
+                    Assert.InRange(partisanSlot, 0, EntityLimits.Units - 1);
+                    static Choice[] VeteranRolls(GameplayRandom random) => random.Capture().Trace!.Events
+                        .Where(c => c.Key.Site == "C09.partisans.veteran").ToArray();
+                    var rolls = VeteranRolls(byHost ? hostRandom : guestRandom);
+                    Assert.NotEmpty(rolls);
+                    Assert.Empty(VeteranRolls(byHost ? guestRandom : hostRandom));
+                    foreach (var state in new[] { first.World, second.World })
+                    {
+                        int created = 0;
+                        for (int i = 0; i < state.Entities.Units.End; i++)
+                        {
+                            ref var soldier = ref state.Entities.Units.Storage[i];
+                            if (soldier.Token.Occupied && soldier.Type.Value == UnitTypeIds.Partisans)
+                            { Assert.Equal(rolls[created++].Result.AsInteger() != 0, soldier.Flags.Veteran); }
+                        }
+                        Assert.Equal(rolls.Length, created);
+                        ref var last = ref state.Entities.Units.Storage[partisanSlot];
+                        Assert.Equal(UnitTypeIds.Partisans, last.Type.Value);
+                        Assert.Equal(loser, last.Owner.Value);
+                        Assert.Equal(UnitOrder.Fortified, last.Orders);
+                    }
+                    Assert.Equal(2, defending.Player!.ObserveNotices()!.Items.Count(n => n.Text.Contains("Capital", StringComparison.Ordinal)));
+                    return;
+                }
                 Assert.Equal(new uint[] { 120, 137, 138, 113, 114, 27, 120 }, packets.Skip(start - 1).Take(7));
                 Assert.Single(defending.Player!.ObserveNotices()!.Items, n => n.Text.Contains("Capital", StringComparison.Ordinal));
                 return;

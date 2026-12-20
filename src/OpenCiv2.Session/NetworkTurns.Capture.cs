@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
+using OpenCiv2.Core.Units;
 using OpenCiv2.Formats;
 using OpenCiv2.Network;
 
@@ -10,6 +11,19 @@ namespace OpenCiv2.Session;
 public sealed partial class NetworkTurns
 {
     void INetworkDecisions.BarracksSound() => BarracksSound?.Invoke();
+
+    void INetworkDecisions.PartisanSound(int newOwner, int oldOwner)
+    {
+        const int cue = (int)CombatSound.Infantry;
+        if ((Local == newOwner || Local == oldOwner) && Effect(cue) is { } sound)
+        { Draw?.Invoke(new(122, default, Sound: sound)); }
+        if (oldOwner != Local && World.Globals.HumanPlayers.Contains(oldOwner))
+        { CombatPacket(oldOwner, 122, [cue, 1, 0, 0, 0, 0]); }
+    }
+
+    void INetworkDecisions.PartisanNotice(CapturePartisansNotice notice) =>
+        SendText(notice.OldOwner, 31, notice.LastCreation is { } slot ? slot.Value : -1, 0,
+            [notice.Adjective, notice.CityName]);
 
     Func<bool> INetworkDecisions.CaptureStatus()
     {
@@ -110,6 +124,22 @@ public sealed partial class NetworkTurns
     {
         var a = message.Arguments;
         int kind = a[0];
+        if (kind == 31)
+        {
+            // A later failed allocation leaves -1 even after successful placements.
+            // The slot is presentation data and can precede the final state diff.
+            if (a[3] < -1 || a[3] >= EntityLimits.Units || !ReadText(message, 2, false, out var names, out _))
+            { return; }
+            var saved = current;
+            current = runtime.NetworkContext();
+            try
+            {
+                presentation.Gameplay.Effects.Combat.Partisans.Notice(new(-1, Local, names[0], names[1],
+                    a[3] == -1 ? null : new UnitSlot((ushort)a[3])));
+            }
+            finally { current = saved; }
+            return;
+        }
         bool conquest = kind is >= 27 and <= 30;
         if (!ReadText(message, conquest ? kind == 28 ? 5 : 4 : 3, conquest, out var text, out int number))
         { return; }

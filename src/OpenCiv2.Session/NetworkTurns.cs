@@ -217,7 +217,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 { Parley.Request(sender, popup.Arguments[3]); }
                 else if (popup.Arguments[0] is 100 or 101)
                 { Parley.Disclosure(sender, popup); }
-                else if (popup.Arguments[0] is 20 or >= 25 and <= 30 or 75 or 94)
+                else if (popup.Arguments[0] is 20 or >= 25 and <= 31 or 75 or 94)
                 { ReceiveCapture(popup); }
                 else if (popup.Arguments[0] is 23 or 24)
                 { ReceivePalace(sender, popup); }
@@ -282,6 +282,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 ApplyTiles(Messages.DecodeArguments(Messages.Encode(packet)));
                 break;
             case 21 or 92:
+                // N02 differences patch live state. Re-encode pending local edits
+                // before publishing any received runs over the section backing.
+                image.Capture(runtime, events);
                 image.ReceiveDifferences(runtime, packet, () => RefreshCityWindow());
                 break;
             case 105 when !simultaneous && !Host && sender == 0 && packet.Body.Count == 4:
