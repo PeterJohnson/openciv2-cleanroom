@@ -224,6 +224,58 @@ public sealed partial class DesktopNetworkTests
     }
 
     [Fact]
+    public void InternetWaitForIdAllowsFourAddressAttempts()
+    {
+        using var silent = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
+        silent.Start();
+        int port = ((IPEndPoint)silent.LocalEndpoint).Port;
+        using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, port, 0);
+        for (uint attempt = 0; attempt < 4; attempt++)
+        {
+            uint now = attempt * 21000;
+            if (attempt != 0)
+            {
+                Assert.Throws<FormatException>(() => guest.RetryAddress("::1", now));
+                Assert.True(guest.CanRetryAddress);
+                guest.RetryAddress("127.0.0.1", now);
+            }
+            Assert.False(guest.CanRetryAddress);
+            guest.Pump(now + 20667);
+            Assert.Null(guest.Error);
+            guest.Pump(now + 20684);
+            Assert.Contains("connection ID", guest.Error);
+            Assert.Equal(attempt != 3, guest.CanRetryAddress);
+        }
+        guest.RetryAddress("127.0.0.1", 84000);
+        Assert.NotNull(guest.Error);
+        Assert.Null(guest.Answer);
+    }
+
+    [Fact]
+    public void RetryCanRegisterWithARespondingHost()
+    {
+        using var host = new DesktopLobby("127.0.0.1", "Ada", "Room", null, 0, 0, 0);
+        using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
+        guest.Pump(21000);
+        Assert.True(guest.CanRetryAddress);
+        guest.RetryAddress("127.0.0.1", 22000);
+        var watch = Stopwatch.StartNew();
+        uint now = 22000;
+        while (guest.Answer == null)
+        {
+            Assert.True(watch.ElapsedMilliseconds < 5000);
+            host.Pump(now);
+            guest.Pump(now);
+            Assert.Null(guest.Error);
+            now++;
+            Thread.Yield();
+        }
+        Assert.Equal("Room", guest.Answer.Game);
+        Assert.Equal(2, host.PlayerCount);
+        Assert.False(guest.CanRetryAddress);
+    }
+
+    [Fact]
     public void LobbyRejectThenLeaveAndReuseSlot()
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Room", null, 0, 0, 0);

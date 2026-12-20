@@ -1,4 +1,5 @@
 using System.Net;
+using OpenCiv2.Base;
 using OpenCiv2.Network;
 
 namespace OpenCiv2.Platform.Native;
@@ -16,11 +17,17 @@ public sealed class DesktopLobby : IDisposable
     private bool queryPending;
     private bool queried;
     private uint queryStart;
+    private readonly int serverPort;
+    private uint idStart;
+    private bool waitingId;
+    private int addressAttempts;
+    public bool CanRetryAddress { get; private set; }
 
     public DesktopLobby(string localAddress, string player, string game, string? remote, uint now,
         int port = 4993, int discoveryPort = 4994, string? captureDirectory = null, bool lan = false, IPEndPoint? destination = null)
     {
         address = DesktopDiscovery.LocalAddress(localAddress);
+        serverPort = port;
         host = remote == null;
         network = new(host, port, discoveryPort, captureDirectory);
         try
@@ -75,9 +82,13 @@ public sealed class DesktopLobby : IDisposable
             {
                 if (id < 0)
                 {
-                    error = "The host did not assign a connection ID.";
+                    if (waitingId)
+                    { MissingId(); }
+                    else
+                    { error = "The host did not assign a connection ID."; }
                     return;
                 }
+                waitingId = false;
                 lobby.Connected(id);
                 queryPending = !lobby.Handoff;
             };
@@ -91,6 +102,10 @@ public sealed class DesktopLobby : IDisposable
                 {
                     loss(id);
                 }
+                else if (waitingId)
+                {
+                    MissingId();
+                }
                 else if (host && Phase == 0)
                 {
                     lobby.Remove(id);
@@ -102,7 +117,10 @@ public sealed class DesktopLobby : IDisposable
             };
             if (remote != null)
             {
-                network.Connect(IPAddress.Parse(remote), now, lan ? 15000u : 60000u, port);
+                if (lan)
+                { network.Connect(ParseHost(remote), now, 15000, port); }
+                else
+                { OpenInternet(remote, now); }
             }
         }
         catch
@@ -110,6 +128,44 @@ public sealed class DesktopLobby : IDisposable
             network.Dispose();
             throw;
         }
+    }
+
+    private static IPAddress ParseHost(string value) =>
+        IPAddress.TryParse(value, out var ip) && ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork
+            && !ip.Equals(IPAddress.Any) && !ip.Equals(IPAddress.Broadcast)
+            ? ip : throw new FormatException("Enter a host IPv4 address.");
+
+    private void OpenInternet(string remote, uint now)
+    {
+        var ip = ParseHost(remote);
+        addressAttempts++;
+        try
+        {
+            network.Connect(ip, now, 60000, serverPort);
+            waitingId = true;
+            idStart = Arithmetic.GameTicksFromMilliseconds(now);
+            error = null;
+            CanRetryAddress = false;
+        }
+        catch (System.Net.Sockets.SocketException e)
+        {
+            // N01 §6. Open failures allow a new address even after four attempts.
+            error = e.Message;
+            CanRetryAddress = true;
+        }
+    }
+
+    public void RetryAddress(string remote, uint now)
+    {
+        if (CanRetryAddress)
+        { OpenInternet(remote, now); }
+    }
+
+    private void MissingId()
+    {
+        waitingId = false;
+        error = "The host did not assign a connection ID.";
+        CanRetryAddress = addressAttempts <= 3;
     }
 
     private PeerTransport.Flush? reject;
@@ -158,10 +214,19 @@ public sealed class DesktopLobby : IDisposable
         {
             return error;
         }
+        // N01 samples the signed game clock before polling and checks the ID afterwards.
+        int elapsed = unchecked((int)(Arithmetic.GameTicksFromMilliseconds(now) - idStart));
         if (!network.Pump(now))
         {
             return null;
         }
+        if (waitingId && elapsed > 1240)
+        {
+            network.Peers.Close(0);
+            MissingId();
+        }
+        if (error != null)
+        { return error; }
         if (reject != null)
         {
             if (reject.Poll(now) == null)
@@ -175,6 +240,7 @@ public sealed class DesktopLobby : IDisposable
         if (queryPending)
         {
             queryPending = false;
+            inbox.ResetCounts();
             queried = lobby.Query();
             queryStart = now;
             if (!queried)

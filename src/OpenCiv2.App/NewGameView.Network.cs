@@ -13,6 +13,8 @@ namespace OpenCiv2.App;
 public interface INetworkSetup : IDisposable
 {
     IEnumerable<LobbyPlayer> Guests { get; }
+    bool CanRetryAddress { get; }
+    void RetryAddress(string remote);
     bool Rejecting { get; }
     void Reject(ushort id);
     void Leave();
@@ -260,6 +262,24 @@ internal sealed partial class NewGameView
                             movement.IsChecked == true, production.IsChecked == true));
                     controls["network-start"].IsEnabled = false;
                 }
+                if (!host && !localNetwork)
+                {
+                    target.IsVisible = false;
+                    controls.Add("host-address", target);
+                    body.Children.Add(target);
+                    Button("network-retry", "Retry host address", () =>
+                    {
+                        try
+                        { connection.RetryAddress(target.Text?.Trim() ?? ""); }
+                        catch (FormatException failure)
+                        {
+                            target.Text = "";
+                            target.PlaceholderText = failure.Message;
+                            target.Focus();
+                        }
+                    });
+                    controls["network-retry"].IsVisible = false;
+                }
                 bool reviewed = host;
                 var profile = new TextBlock { IsVisible = false, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
                 body.Children.Add(profile);
@@ -305,6 +325,16 @@ internal sealed partial class NewGameView
                         if (connection.Pump(unchecked((uint)Environment.TickCount)) is { } text)
                         {
                             status.Text = message.Text = text;
+                            if (controls.TryGetValue("network-retry", out var retry))
+                            {
+                                bool focus = connection.CanRetryAddress && !target.IsVisible;
+                                target.IsVisible = retry.IsVisible = connection.CanRetryAddress;
+                                if (focus)
+                                {
+                                    target.Focus();
+                                    target.SelectAll();
+                                }
+                            }
                             if (setup.Ready)
                             {
                                 var presentation = new SinglePlayerDesktopPresentation();

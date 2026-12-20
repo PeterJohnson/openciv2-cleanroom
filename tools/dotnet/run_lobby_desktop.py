@@ -25,9 +25,12 @@ def main():
     parser.add_argument('--transfer', action='store_true')
     parser.add_argument('--parley', action='store_true')
     parser.add_argument('--chat', action='store_true')
+    parser.add_argument('--retry', action='store_true', help='Join before the host starts listening, then retry the address')
     parser.add_argument('--lan', action='store_true')
     parser.add_argument('--registration', action='store_true')
     args = parser.parse_args()
+    if args.retry and args.lan:
+        parser.error('--retry requires a direct Internet join')
     if args.lose_host:
         args.vote = True
     root = args.output.resolve()
@@ -68,6 +71,10 @@ def main():
         driver.x.XMoveWindow(driver.display, window, 10 if role == "host" else 1300, 100)
         driver.x.XFlush(driver.display)
         driver.wait_placement(window)
+        if args.retry and role == 'host':
+            driver.click(window, control('network'))
+            control('network-host')
+            return
         steps = ('network', 'network-' + role)
         if args.lan:
             steps = (('network', 'network-lan', 'network-host') if role == 'host'
@@ -87,6 +94,14 @@ def main():
             control(name)
             time.sleep(.4)
             driver.click(windows[role], control(name))
+
+        if args.retry:
+            controls['join']('network-retry')
+            subprocess.run(['import', '-window', str(windows['join']), str(root / 'retry.png')], check=True)
+            click('host', 'network-host')
+            controls['host']('back')
+            click('join', 'network-retry')
+            controls['host']('network-start')
 
         if args.registration:
             for role, window in windows.items():

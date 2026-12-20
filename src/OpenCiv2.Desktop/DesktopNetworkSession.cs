@@ -55,6 +55,8 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     private readonly DesktopLobby connection;
     private readonly SessionRuntime runtime;
     public IEnumerable<LobbyPlayer> Guests => connection.Lobby.Players.Skip(1).Where(p => p.Active == 1);
+    public bool CanRetryAddress => connection.CanRetryAddress;
+    public void RetryAddress(string remote) => connection.RetryAddress(remote, unchecked((uint)Environment.TickCount));
     public bool Rejecting => connection.Rejecting;
     public void Reject(ushort id) => connection.Reject(id, unchecked((uint)Environment.TickCount));
     public void Leave() => connection.Leave();
