@@ -54,7 +54,17 @@ public sealed partial class CityFounding
                 yield break;
             }
         }
-        if (creation.Create(new((byte)owner), position) is not { } city)
+        using var allocation = creation.Begin(new((byte)owner), position, call + "/create");
+        while (!allocation.Completed)
+        {
+            var decision = allocation.Resume(operation.TakeReply()?.Decision);
+            if (!allocation.Completed)
+            {
+                yield return decision is null ? null : new FoundingDecision.Lifecycle(new LifecycleContact(decision));
+            }
+        }
+        operation.Report(allocation.PresentationFailures);
+        if (allocation.Result is not { } city)
         { operation.Result = FoundingOutcome.Unavailable; yield break; }
         operation.City = city;
         string initial = City(city).Name;
@@ -62,17 +72,27 @@ public sealed partial class CityFounding
         var answer = operation.TakeReply()!.Value;
         if (answer.Choice != 0)
         {
-            using var child = lifecycle.BeginRemoveCity(removal, city.Value, call + "/cancel", incidents);
-            while (child.Result is null)
+            if (world.RemoteEntities is { } client)
             {
-                var pending = child.ResumeDecision(operation.TakeReply()?.Decision);
-                if (pending is not null)
-                {
-                    yield return new FoundingDecision.Lifecycle(pending);
-                }
-                else if (child.Result is null)
+                while (!client.DeleteCity(city))
                 {
                     yield return null;
+                }
+            }
+            else
+            {
+                using var child = lifecycle.BeginRemoveCity(removal, city.Value, call + "/cancel", incidents);
+                while (child.Result is null)
+                {
+                    var pending = child.ResumeDecision(operation.TakeReply()?.Decision);
+                    if (pending is not null)
+                    {
+                        yield return new FoundingDecision.Lifecycle(pending);
+                    }
+                    else if (child.Result is null)
+                    {
+                        yield return null;
+                    }
                 }
             }
             ref var leader = ref process.Rules.Leaders[world.Civilizations[owner].Tribe];

@@ -46,6 +46,15 @@ public sealed partial class CityCreation
             try
             {
                 MapKnowledge.RequireLocal(parent.World);
+                if (parent.World.RemoteEntities is { } client)
+                {
+                    if (client.CreateCity(position, owner.Value) is int result)
+                    {
+                        Result = result < 0 ? null : new CitySlot(checked((ushort)result));
+                        Completed = true;
+                    }
+                    return null;
+                }
                 if (Pending is not null && answer is null)
                 {
                     return Pending;
@@ -83,6 +92,7 @@ public sealed partial class CityCreation
                     child = null;
                 }
                 parent.Finish(allocated!.Value, position);
+                parent.World.NetworkMovement?.Synchronize();
                 Result = allocated;
                 Completed = true;
                 return null;

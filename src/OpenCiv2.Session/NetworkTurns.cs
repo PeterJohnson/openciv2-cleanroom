@@ -92,6 +92,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         }
         else
         {
+            World.RemoteEntities = this;
             Exhaust(Local, false);
             stage = simultaneous ? Stage.ProductionBegin : Stage.Wait;
         }
@@ -109,6 +110,18 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     {
         switch (packet.Header.Kind)
         {
+            case 55 or 57 or 59 or 61 or 63 or 65 or 67 or 69 or 73 or 75 or 77 or 79 when Host && AuthorizedSender(sender):
+                ExecuteEntity(sender, Messages.DecodeArguments(Messages.Encode(packet)));
+                break;
+            case 64 or 66 or 68 or 70 or 76 or 78 or 80 when !Host && sender == 0:
+                results[packet.Header.Kind] = 1;
+                break;
+            case 74 when !Host && sender == 0:
+                results[74] = Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0];
+                break;
+            case 56 or 58 or 60 or 62 when !Host && sender == 0:
+                ReceiveResult(Messages.DecodeArguments(Messages.Encode(packet)));
+                break;
             case 93 or 94 when sender == 0:
                 heartbeat.Held = packet.Header.Kind == 93;
                 break;
@@ -121,13 +134,13 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             case >= 139 and <= 143 when simultaneous:
                 ReceivePhase(sender, packet);
                 break;
-            case 90 when Host && (simultaneous || stage == Stage.Wait && sender == Destination):
+            case 90 when Host && AuthorizedSender(sender):
                 Stack(sender, Messages.DecodeArguments(Messages.Encode(packet)));
                 break;
             case 91 when !Host && sender == 0:
                 pendingStack = false;
                 break;
-            case 89 when Host && (simultaneous || stage == Stage.Wait && sender == Destination):
+            case 89 when Host && AuthorizedSender(sender):
                 ApplyTiles(Messages.DecodeArguments(Messages.Encode(packet)));
                 break;
             case 21 or 92:
@@ -148,6 +161,10 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         }
         runtime.Publish();
     }
+
+    private bool AuthorizedSender(ushort sender) => simultaneous ?
+        lobby.Players.Any(p => p.Connection == sender && p.Active == 1 && p.Civilization > 0) :
+        stage == Stage.Wait && sender == Destination;
 
     private ushort Destination => checked((ushort)lobby.Players[lobby.Mappings[actor]].Connection);
 
@@ -364,6 +381,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         inbox.Dispatch -= Receive;
         World.FlushTileBatch = null;
         World.NetworkMovement = null;
+        World.RemoteEntities = null;
         human?.Dispose();
     }
 }

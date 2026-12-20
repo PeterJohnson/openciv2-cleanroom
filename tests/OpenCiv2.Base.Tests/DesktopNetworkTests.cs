@@ -198,6 +198,7 @@ public sealed class DesktopNetworkTests
         using var remote = Play(second, guest, b, guestRandom, () => now);
         var one = local.Player!;
         var two = remote.Player!;
+        bool cancel = false;
         void Run(SessionRuntime runtime, NetworkTurns turns, string name, params NamedValue[] args)
         {
             var player = turns.Player!;
@@ -210,7 +211,16 @@ public sealed class DesktopNetworkTests
                 {
                     return true;
                 }
-                Assert.NotEqual(CommandStatus.AwaitingInteraction, command.Status);
+                if (command.Interaction is { } prompt && name == NetworkTurns.Found)
+                {
+                    var response = cancel ? player.Cancel(command.Correlation.Command) : prompt.Spec.TextInput == null ? player.Reply(prompt.Id, 0)
+                        : player.Reply(prompt.Id, 0, "New Town");
+                    Assert.True(response.Accepted, response.Code);
+                }
+                else
+                {
+                    Assert.NotEqual(CommandStatus.AwaitingInteraction, command.Status);
+                }
                 runtime.AdvanceOne();
                 return false;
             });
@@ -291,6 +301,23 @@ public sealed class DesktopNetworkTests
             {
                 Move(second, remote, first);
             }
+            if (turn == 3)
+            {
+                var builder = two.ObserveSinglePlayer()!.ActiveUnit!.Value;
+                cancel = true;
+                Run(second, remote, NetworkTurns.Found, new NamedValue("unit", new CommandValue.Unit(builder)));
+                Assert.Equal(0, first.World.Entities.Cities.End);
+                Assert.Equal(0, second.World.Entities.Cities.End);
+                Assert.True(first.World.Entities.Units.Live(builder.Slot));
+                Assert.True(second.World.Entities.Units.Live(builder.Slot));
+                cancel = false;
+                Run(second, remote, NetworkTurns.Found, new NamedValue("unit", new CommandValue.Unit(builder)));
+                Until(() => first.World.Entities.Cities.End == 1 && first.World.Entities.Cities.Storage[0].Name == "New Town");
+                Assert.False(second.World.Entities.Units.Live(builder.Slot));
+                Assert.False(first.World.Entities.Units.Live(builder.Slot));
+                Assert.Equal(first.World.Entities.Cities.Storage[0].Token, second.World.Entities.Cities.Storage[0].Token);
+                Assert.Equal(1, first.World.Civilizations[b.LocalCivilization].CityCount);
+            }
             Run(second, remote, NetworkTurns.EndTurn);
             Until(() => one.ObserveSinglePlayer()!.CanAdvance);
             Run(first, local, NetworkTurns.Advance);
@@ -317,11 +344,12 @@ public sealed class DesktopNetworkTests
                 view.Turns.Civilization((_, _) => null, (_, _) => { }),
                 view.Turns.Rounds(() => { }, _ => { }, _ => { }, () => { }, _ => { }, () => { }),
                 () => new(new(0, 0), null), _ => throw new InvalidOperationException(),
-                _ => throw new InvalidOperationException(), _ => throw new InvalidOperationException(),
+                _ => throw new InvalidOperationException(),
+                visit => new("City " + visit.Name, new(1), new CommandValue.City(visit.City), new([0])),
                 _ => throw new InvalidOperationException());
         }
         var owner = new NetworkTurns(runtime, random, new(42, "presentation"), content,
-            new(new(false), 0, 0, "", "Diplomat", ""), new NativeRansomText(pack), Present, c => new((ulong)c),
+            new(new(false), 0, 0, "", "Diplomat", ""), new NativeRansomText(pack), Present, _ => new(1),
             new(new BufferedHallStorage()), lobby.Inbox, lobby.Lobby, setup.Image, clock);
         owner.BindFrontend(runtime.AddParticipant(new((byte)setup.LocalCivilization)));
         return owner;

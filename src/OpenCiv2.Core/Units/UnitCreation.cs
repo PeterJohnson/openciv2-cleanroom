@@ -67,6 +67,20 @@ public sealed partial class UnitCreation(GameState world, ProcessContext process
             { return null; }
             try
             {
+                if (parent.World.RemoteEntities is { } client)
+                {
+                    if (client.CreateUnit(type, owner, position) is int result)
+                    {
+                        if (result >= 0)
+                        {
+                            var remoteSlot = new UnitSlot(checked((ushort)result));
+                            Result = remoteSlot;
+                            Created = new(remoteSlot, parent.World.Entities.Units.At(remoteSlot).Token);
+                        }
+                        Completed = true;
+                    }
+                    return null;
+                }
                 if (Pending is not null && answer is null)
                 { return Pending; }
                 if (Pending is null)

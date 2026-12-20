@@ -104,6 +104,14 @@ public sealed partial class CityFounding(GameState world, ProcessContext process
 
     private IEnumerable<FoundingDecision?> Delete(Operation operation, UnitSlot unit, string call)
     {
+        if (world.RemoteEntities is { } client)
+        {
+            while (!client.DeleteUnit(unit))
+            {
+                yield return null;
+            }
+            yield break;
+        }
         using var child = lifecycle.BeginDelete(unit.Value, true, call + "/delete", incidents);
         while (child.Result is null)
         {
