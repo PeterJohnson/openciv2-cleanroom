@@ -42,7 +42,7 @@ public sealed partial class UnitExpulsion
     }
     public sealed partial class Operation
     {
-        public bool CanCapture => !disposed && !faulted && !advancing && original.Value < EntityLimits.Units && target.Value < EntityLimits.Units
+        public bool CanCapture => !disposed && !faulted && !advancing && applying == null && original.Value < EntityLimits.Units && target.Value < EntityLimits.Units
             && movement.Unit.Value < EntityLimits.Units && movement.UnitBound is >= 0 and <= EntityLimits.Units
             && step.Owner is >= 0 and < EntityLimits.Civilizations && victim is >= 0 and < EntityLimits.Civilizations;
         public UnitExpulsionState Capture()

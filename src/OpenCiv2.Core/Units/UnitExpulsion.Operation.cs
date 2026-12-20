@@ -14,6 +14,7 @@ public sealed partial class UnitExpulsion
         private readonly string incomingCityName, genericDiplomatName, call;
         private readonly List<Exception> presentationFailures = [];
         private ExpulsionOffer? offer;
+        private IEnumerator<bool>? applying;
         private bool started, disposed, faulted, advancing;
         public bool Completed { get; private set; }
         public bool Stopped { get; internal set; }
@@ -77,13 +78,21 @@ public sealed partial class UnitExpulsion
                     Choice = answer;
                     Pending = null;
                 }
-                parent.Apply(this, original, target, movement, step, victim, incomingCityName, call, offer!, Choice!.Value);
+                applying ??= parent.Apply(this, original, target, movement, step, victim, incomingCityName, call, offer!, Choice!.Value);
+                if (applying.MoveNext())
+                { return null; }
+                applying.Dispose();
+                applying = null;
                 Completed = true;
                 return null;
             }
             catch { faulted = true; throw; }
             finally { advancing = false; }
         }
-        public void Dispose() => disposed = true;
+        public void Dispose()
+        {
+            disposed = true;
+            applying?.Dispose();
+        }
     }
 }

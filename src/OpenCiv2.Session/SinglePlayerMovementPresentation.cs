@@ -77,7 +77,13 @@ public sealed partial class SinglePlayerMovementPresentation(Func<OperationConte
         Publish();
         Movement?.Invoke(movement);
     }
-    public void Enter(ExpulsionEntry entry) => Publish();
+    public void Enter(ExpulsionEntry entry)
+    {
+        if (Current.World.NetworkMovement != null && entry.Actor == viewer())
+        { Slide(new(entry.Mover, entry.Origin, entry.Destination, entry.Direction)); }
+        else
+        { Publish(); }
+    }
 
     public void NotOnMap(int recipient, UnitTarget unit) => Tell(recipient, MovementText.Read(Current, MovementTextKind.NotOnMap, "This unit is not currently on the map."));
     public void TooManyCities() => Tell(viewer(), MovementText.Read(Current, MovementTextKind.TooManyCities, "No free city capacity remains. The new city could not be created."));
@@ -99,16 +105,20 @@ public sealed partial class SinglePlayerMovementPresentation(Func<OperationConte
         ForeignUnitNoticeKind.RequiresFighter => MovementText.Read(Current, MovementTextKind.ForeignRequiresFighter, $"Your {notice.UnitName} cannot make this attack. A fighter is required.", new(Unit: notice.UnitName)),
         _ => throw new ArgumentOutOfRangeException(nameof(notice))
     });
-    public void Notice(ExpulsionNotice notice)
+    public void Notice(ExpulsionNotice notice) => Tell(notice.Recipient, ExpulsionText(Current, notice.Kind,
+        notice.Offer.VictimAdjective, notice.Offer.TargetName, notice.Offer.ActorPlural, notice.CityName));
+
+    internal static string ExpulsionText(OperationContext context, ExpulsionNoticeKind kind, string adjective,
+        string unit, string actor, string city)
     {
-        string place = string.IsNullOrWhiteSpace(notice.CityName) ? "an undisclosed location" : notice.CityName;
-        Tell(notice.Recipient, notice.Kind switch
+        string place = string.IsNullOrWhiteSpace(city) ? "an undisclosed location" : city;
+        return kind switch
         {
-            ExpulsionNoticeKind.CannotExpel => MovementText.Read(Current, MovementTextKind.ExpulsionCannotExpel, $"The {notice.Offer.VictimAdjective} {notice.Offer.TargetName} cannot be expelled.", new(Adjective: notice.Offer.VictimAdjective, Unit: notice.Offer.TargetName)),
-            ExpulsionNoticeKind.VictimReturned => MovementText.Read(Current, MovementTextKind.ExpulsionVictimReturned, $"The {notice.Offer.ActorPlural} expelled the {notice.Offer.VictimAdjective} {notice.Offer.TargetName} to {place}.", new(Name: notice.Offer.ActorPlural, Adjective: notice.Offer.VictimAdjective, Unit: notice.Offer.TargetName, City: place)),
-            ExpulsionNoticeKind.AlliedReturn => MovementText.Read(Current, MovementTextKind.ExpulsionAlliedReturn, $"The allied {notice.Offer.VictimAdjective} {notice.Offer.TargetName} returned to {place}.", new(Adjective: notice.Offer.VictimAdjective, Unit: notice.Offer.TargetName, City: place)),
-            ExpulsionNoticeKind.Expelled => MovementText.Read(Current, MovementTextKind.ExpulsionExpelled, $"The {notice.Offer.VictimAdjective} {notice.Offer.TargetName} was expelled to {place}.", new(Adjective: notice.Offer.VictimAdjective, Unit: notice.Offer.TargetName, City: place)),
-            _ => throw new ArgumentOutOfRangeException(nameof(notice))
-        });
+            ExpulsionNoticeKind.CannotExpel => MovementText.Read(context, MovementTextKind.ExpulsionCannotExpel, $"The {adjective} {unit} cannot be expelled.", new(Adjective: adjective, Unit: unit)),
+            ExpulsionNoticeKind.VictimReturned => MovementText.Read(context, MovementTextKind.ExpulsionVictimReturned, $"The {actor} expelled the {adjective} {unit} to {place}.", new(Name: actor, Adjective: adjective, Unit: unit, City: place)),
+            ExpulsionNoticeKind.AlliedReturn => MovementText.Read(context, MovementTextKind.ExpulsionAlliedReturn, $"The allied {adjective} {unit} returned to {place}.", new(Adjective: adjective, Unit: unit, City: place)),
+            ExpulsionNoticeKind.Expelled => MovementText.Read(context, MovementTextKind.ExpulsionExpelled, $"The {adjective} {unit} was expelled to {place}.", new(Adjective: adjective, Unit: unit, City: place)),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
     }
 }

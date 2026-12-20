@@ -27,6 +27,7 @@ public sealed class SinglePlayerDesktopPresentation
     public void PlayLargeExplosion(int observer) => NetworkSound = (observer, "LARGEXPL.WAV");
     public void PlayMediumExplosion(int observer) => NetworkSound = (observer, "MEDEXPL.WAV");
     public void PlaySpy(int observer) => NetworkSound = (observer, "SPYSOUND.WAV");
+    public void PlayExpulsion(int observer) => NetworkSound = (observer, "FEEDBK03.WAV");
     public void PlayTrade(int observer, bool freight) => NetworkSound = (observer, freight ? "DIESEL.WAV" : "MRKTPLCE.WAV");
     public void PlayBarracks(int observer) => NetworkSound = (observer, "BARRACKS.WAV");
     public void AnnounceTurn(int observer) => NetworkSound = (observer, "NEWONDER.WAV");

@@ -554,6 +554,10 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 0, false, true, 89)]
     [InlineData(false, 0, false, true, 89)]
     [InlineData(true, 0, false, false, 108)]
+    [InlineData(true, 0, false, false, 109)]
+    [InlineData(false, 0, false, false, 109)]
+    [InlineData(true, 0, false, false, 110)]
+    [InlineData(false, 0, false, false, 110)]
     [InlineData(false, 0, false, false, 108)]
     [InlineData(true, 0, false, false, 107)]
     [InlineData(false, 0, false, false, 107)]
@@ -1336,6 +1340,75 @@ public sealed partial class DesktopNetworkTests
                 !world.Map.Hut(p) && world.Map.UnitOwner(p) == null);
             Assert.True(direction >= 0);
             var target = tiles[direction];
+            if (attack is 109 or 110)
+            {
+                var diplomat = AddUnit(defender, target);
+                world.Entities.Units.At(diplomat).Type = new(UnitTypeIds.Diplomat);
+                foreach (var side in new[] { first, second })
+                {
+                    var state = side.World;
+                    var rules = side.Process.Rules.Definitions.Units;
+                    int mover = state.Entities.Units.At(unit.Slot).Type.Value;
+                    rules[mover] = rules[mover] with { Attack = 2, Role = RuleRole.Attack };
+                    rules[UnitTypeIds.Diplomat] = rules[UnitTypeIds.Diplomat] with { Role = RuleRole.Diplomacy };
+                    DiplomaticRelations.Set(state, attacker, defender, new() { Contact = true, Peace = true });
+                    state.Globals.CityEnd = 2;
+                    state.Entities.Cities.SetEnd(2);
+                    for (int index = 0; index < 2; index++)
+                    {
+                        int owner = index == 0 ? attacker : defender;
+                        state.Civilizations[owner].CityCount = 1;
+                        ref var city = ref state.Entities.Cities.Storage[index];
+                        city.Token = new((uint)(100 + index));
+                        city.Position = index == 0 ? from : refuge;
+                        city.Owner = city.Founder = new((byte)owner);
+                        city.Size = 3;
+                        city.Name = index == 0 ? "Home" : "Haven";
+                        state.Map.TileAt(city.Position).Features |= MapFeatures.CitySite;
+                        state.Map.TileAt(city.Position).Owner = (byte)owner;
+                    }
+                }
+                local.Synchronize();
+                Until(() => second.World.Entities.Units.Live(diplomat));
+                int sounds = 0;
+                local.ExpulsionSound += () => sounds++;
+                remote.ExpulsionSound += () => sounds++;
+                var observing = byHost ? guestRandom : hostRandom;
+                ulong prior = observing.Draws;
+                int lifts = dispatched[75], placements = dispatched[69];
+                List<ArgumentMessage> sent = [];
+                List<ArgumentMessage> redraws = [];
+                (byHost ? guest : host).Inbox.Dispatch += (_, packet) =>
+                {
+                    if (packet.Header.Kind == 106)
+                    { sent.Add(Messages.DecodeArguments(Messages.Encode(packet))); }
+                    if (packet.Header.Kind is 117 or 114)
+                    { redraws.Add(Messages.DecodeArguments(Messages.Encode(packet))); }
+                };
+                choices.Enqueue(0);
+                Run(machine, acting, PlayerMovementCommands.Move, new("unit", new CommandValue.Unit(unit)),
+                    new("direction", new CommandValue.Integer(direction)));
+                Assert.Empty(choices);
+                Assert.Equal(refuge, machine.World.Entities.Units.At(diplomat).Position);
+                Until(() => sent.Count > 0);
+                var popup = Assert.Single(sent);
+                Assert.Equal(95, popup.Arguments[0]);
+                Assert.Equal(diplomat.Value, popup.Arguments[3]);
+                Assert.Equal(1, sounds);
+                CheckAlerts(byHost, "Haven");
+                Assert.Equal(2, sounds);
+                Assert.Equal(prior, observing.Draws);
+                Assert.Equal(byHost ? 0 : 1, dispatched[75] - lifts);
+                Assert.Equal(byHost ? 0 : 2, dispatched[69] - placements);
+                Assert.Contains(redraws, p => p.Header.Kind == 117 && p.Arguments[0] == from.X &&
+                    p.Arguments[1] == from.Y && p.Arguments[2] == attacker);
+                Assert.Contains(redraws, p => p.Header.Kind == 114 && p.Arguments[0] == target.X && p.Arguments[1] == target.Y);
+                Until(() => new[] { first, second }.All(side => side.World.Entities.Units.At(diplomat).Position == refuge &&
+                    side.World.Entities.Units.At(diplomat).Visibility.Count == 0));
+                foreach (var side in new[] { first, second })
+                { Assert.Equal(from, side.World.Entities.Units.At(unit.Slot).Position); }
+                return;
+            }
             if (attack is >= 83 and <= 86)
             {
                 bool food = attack >= 85;

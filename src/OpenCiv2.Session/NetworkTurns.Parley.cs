@@ -7,8 +7,8 @@ namespace OpenCiv2.Session;
 
 public sealed partial class NetworkTurns
 {
-    void INetworkMovement.DrawArea(MapPoint point) =>
-        inbox.Send(255, Messages.EncodeArguments(117, [point.X, point.Y, 0, 0, 0, 0], [], 0));
+    void INetworkMovement.DrawArea(MapPoint point, int civilization) =>
+        inbox.Send(255, Messages.EncodeArguments(117, [point.X, point.Y, civilization, 0, 0, 0], [], 0));
 
 
 

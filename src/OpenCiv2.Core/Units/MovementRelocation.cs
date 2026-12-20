@@ -18,7 +18,8 @@ public sealed record MovementRelocationResult(bool HasHut, bool LocalSeen, bool 
 }
 public interface INetworkMovement
 {
-    void DrawArea(MapPoint point);
+    void DrawArea(MapPoint point, int civilization = 0);
+    void Expulsion(ExpulsionNotice notice);
     void DrawSquare(MapPoint point);
     void AnnounceDrop(int viewer, ParadropAnnouncement announcement);
     void SlideDrop(int viewer, UnitSlot actor, MapPoint target, int direction);

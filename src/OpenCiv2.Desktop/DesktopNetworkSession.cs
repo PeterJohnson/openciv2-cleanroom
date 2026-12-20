@@ -337,6 +337,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
         turns.LargeExplosion += () => presentation.PlayLargeExplosion(Setup.LocalCivilization);
         turns.MediumExplosion += () => presentation.PlayMediumExplosion(Setup.LocalCivilization);
         turns.SpySound += () => presentation.PlaySpy(Setup.LocalCivilization);
+        turns.ExpulsionSound += () => presentation.PlayExpulsion(Setup.LocalCivilization);
         turns.TurnAnnounced += () => presentation.AnnounceTurn(Setup.LocalCivilization);
         turns.ShowServerTimeout = done => DismissServerTimeout = () =>
         {

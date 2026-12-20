@@ -11,6 +11,45 @@ public sealed record NetworkDrawing(uint Kind, MapPoint Point, MapPoint Destinat
 
 public sealed partial class NetworkTurns
 {
+    public event Action? ExpulsionSound;
+
+    void INetworkMovement.Expulsion(ExpulsionNotice notice)
+    {
+        if (notice.Recipient == Local)
+        {
+            ExpulsionSound?.Invoke();
+            return;
+        }
+        int kind = notice.Kind switch
+        {
+            ExpulsionNoticeKind.VictimReturned => 95,
+            ExpulsionNoticeKind.Expelled => 96,
+            ExpulsionNoticeKind.AlliedReturn => 97,
+            _ => throw new ArgumentOutOfRangeException(nameof(notice))
+        };
+        var offer = notice.Offer;
+        SendText(notice.Recipient, kind, offer.Target.Slot.Value, 0,
+            [offer.VictimAdjective, offer.TargetName, offer.ActorPlural, notice.CityName]);
+    }
+
+    private void ReceiveExpulsion(ArgumentMessage packet)
+    {
+        if (!ReadText(packet, 4, false, out var names, out _))
+        { return; }
+        var kind = packet.Arguments[0] switch
+        {
+            95 => ExpulsionNoticeKind.VictimReturned,
+            96 => ExpulsionNoticeKind.Expelled,
+            _ => ExpulsionNoticeKind.AlliedReturn
+        };
+        QueuePopup(() =>
+        {
+            ExpulsionSound?.Invoke();
+            return new EventText(new(Local, new([SinglePlayerMovementPresentation.ExpulsionText(
+                Current(), kind, names[0], names[1], names[2], names[3])])), recipient);
+        });
+    }
+
     void INetworkMovement.AnnounceDrop(int viewer, ParadropAnnouncement announcement)
     {
         if (announcement.CityName is { } city)
