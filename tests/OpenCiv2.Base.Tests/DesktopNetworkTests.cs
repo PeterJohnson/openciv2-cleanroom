@@ -519,6 +519,10 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 2, false, false, 47)]
     [InlineData(false, 2, false, false, 48)]
     [InlineData(true, 2, false, false, 48)]
+    [InlineData(true, 0, false, true, 88)]
+    [InlineData(false, 0, false, true, 88)]
+    [InlineData(true, 0, false, true, 89)]
+    [InlineData(false, 0, false, true, 89)]
     [InlineData(true, 0, false, false, 87)]
     [InlineData(false, 0, false, false, 87)]
     [InlineData(true, 0, false, false, 83)]
@@ -660,7 +664,8 @@ public sealed partial class DesktopNetworkTests
                 {
                     a.Poll(tick);
                 }
-                if (!disconnected && guest.Pump(tick) != null)
+                // Leave the request unread until the guest closes its socket in the pre-ack case.
+                if (!disconnected && !(attack == 89 && first.World.Multiplayer.Handoff) && guest.Pump(tick) != null)
                 {
                     b.Poll(tick);
                 }
@@ -2721,7 +2726,7 @@ public sealed partial class DesktopNetworkTests
                 Assert.Single(defending.Player!.ObserveNotices()!.Items, n => n.Text.Contains("Capital", StringComparison.Ordinal));
                 return;
             }
-            if (attack != 0)
+            if (attack != 0 && !transfer)
             {
                 if (attack % 2 == 0 && !simultaneous)
                 {
@@ -3020,6 +3025,32 @@ public sealed partial class DesktopNetworkTests
                     Run(first, local, NetworkTurns.Advance);
                 }
                 Assert.True(local.Transferring);
+                if (attack is 88 or 89)
+                {
+                    bool loseHost = attack == 88;
+                    if (loseHost)
+                    { Until(() => remote.Transferring); }
+                    var waiting = loseHost ? remote : local;
+                    var connection = loseHost ? guest : host;
+                    now += 120000;
+                    waiting.PumpClock();
+                    Assert.False(waiting.Stopped);
+                    Assert.True(waiting.Transferring);
+                    (loseHost ? host : guest).Dispose();
+                    var elapsed = Stopwatch.StartNew();
+                    while (!waiting.Stopped)
+                    {
+                        Assert.True(elapsed.ElapsedMilliseconds < 5000, waiting.TransferMessage);
+                        connection.Pump(tick++);
+                        waiting.PumpClock();
+                        Thread.Yield();
+                    }
+                    Assert.False(waiting.Transferring);
+                    Assert.Contains("disconnected", waiting.TransferMessage);
+                    Assert.False(second.World.Multiplayer.NetworkHost);
+                    Assert.Equal(0, guest.Inbox.Received(15));
+                    return;
+                }
                 if (interrupt)
                 {
                     // Retire the only remaining human during the acknowledgment

@@ -43,6 +43,24 @@ public sealed class NetworkFlushTests
     }
 
     [Fact]
+    public void QueuedTransferConfirmationSurvivesProviderClosure()
+    {
+        var guest = new PeerTransport(false);
+        guest.Connect(new Stream(), 0, 100);
+        guest.Receive(0, Wire.EncodeFrame(Wire.IdTag, [1, 0]), 1);
+        var inbox = new MessageInbox(guest, new()) { SetupComplete = true };
+        Assert.False(inbox.DisconnectedAndDrained);
+        Assert.True(inbox.Enqueue(0, Messages.Encode(new(new(15), new([])))));
+        guest.Close(0);
+        Assert.False(inbox.DisconnectedAndDrained);
+        var services = new PollServices(() => false, () => guest.InFlush, () => false,
+            () => { }, () => { }, () => { }, () => { }, () => { });
+        inbox.Poll(1, false, services);
+        Assert.Equal(1, inbox.Received(15));
+        Assert.True(inbox.DisconnectedAndDrained);
+    }
+
+    [Fact]
     public void WritableEventCompletesDrain()
     {
         var peers = new PeerTransport(false);

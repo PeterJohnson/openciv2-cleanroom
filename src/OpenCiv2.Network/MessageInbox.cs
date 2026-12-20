@@ -9,6 +9,7 @@ public sealed class MessageInbox(PeerTransport transport, MessageSendState seque
     private readonly int[] counts = new int[169];
     public PeerTransport.Flush BeginFlush(uint now, uint duration) => transport.BeginFlush(now, duration);
     private (PeerTransport.Flush Flush, Func<uint> Clock, Action? Resume)? pending;
+    public bool DisconnectedAndDrained => !transport.HasRemote && Priority == 0 && Ordinary == 0 && !WaitingForFlush;
     public bool WaitingForFlush => pending != null;
 
     // A synchronous N02 handler may have more packets to send after a drain.

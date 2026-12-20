@@ -125,6 +125,10 @@ public sealed partial class NetworkTurns
                 DropFlagged();
                 if (awaited != 0 && World.Globals.HumanPlayers.Count != 0 && lobby.Count > 1)
                 {
+                    // N01 has no deadline here. A closed provider with no queued
+                    // input can no longer supply an acknowledgment.
+                    if (inbox.DisconnectedAndDrained)
+                    { FailTransfer("All guests disconnected before acknowledging host transfer."); }
                     return;
                 }
                 // N01 §12. The last human can leave while ServerQuitRequest
@@ -163,6 +167,8 @@ public sealed partial class NetworkTurns
                     transferStart = GameTicks;
                     transfer = Transfer.Start;
                 }
+                else if (inbox.DisconnectedAndDrained)
+                { FailTransfer("The host disconnected before confirming host transfer."); }
                 return;
             case Transfer.Start:
                 if (inbox.Received(22) == 0)
