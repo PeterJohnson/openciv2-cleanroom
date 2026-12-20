@@ -590,6 +590,18 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 0, false, false, 8)]
     [InlineData(false, 0, false, false, 9)]
     [InlineData(true, 0, false, false, 9)]
+    [InlineData(true, 2, false, false, 143)]
+    [InlineData(false, 2, false, false, 143)]
+    [InlineData(true, 2, false, false, 144)]
+    [InlineData(false, 2, false, false, 144)]
+    [InlineData(true, 2, false, false, 145)]
+    [InlineData(false, 2, false, false, 145)]
+    [InlineData(true, 2, false, false, 146)]
+    [InlineData(false, 2, false, false, 146)]
+    [InlineData(true, 2, false, false, 147)]
+    [InlineData(false, 2, false, false, 147)]
+    [InlineData(true, 2, false, false, 148)]
+    [InlineData(false, 2, false, false, 148)]
     [InlineData(true, 2, false, false, 141)]
     [InlineData(false, 2, false, false, 141)]
     [InlineData(true, 2, false, false, 142)]
@@ -3057,7 +3069,7 @@ public sealed partial class DesktopNetworkTests
                 Assert.Equal(2, receiving.World.Civilizations[ai].TaxRate);
                 return;
             }
-            if (attack is 47 or 48 or >= 121 and <= 124 or >= 127 and <= 142)
+            if (attack is 47 or 48 or >= 121 and <= 124 or >= 127 and <= 148)
             {
                 bool byHost = attack % 2 == 1;
                 if (!simultaneous && (attack is 139 or 140 ? byHost : !byHost))
@@ -3082,7 +3094,7 @@ public sealed partial class DesktopNetworkTests
                 };
                 var gameplay = (byHost ? local : remote).Gameplay;
                 var war = gameplay.Diplomacy.War;
-                if (attack is >= 127 and <= 142)
+                if (attack is >= 127 and <= 148)
                 {
                     var acting = byHost ? local : remote;
                     var origin = new MapPoint(10, 10);
@@ -3140,6 +3152,18 @@ public sealed partial class DesktopNetworkTests
                                 gameplay.Research.Stance, gameplay.Research.Grants, gameplay.Diplomacy.Treaties, relations, allianceEffects);
                             var proposals = new DiplomaticProposals(world, machine.Process.Rules, gameplay.Research.Stance,
                                 treaties, demands, relations, allianceEffects);
+                            DiplomaticConversation Conversation(EmissaryReception emissaries, DiplomaticTechnology technology)
+                            {
+                                var random = byHost ? hostRandom : guestRandom;
+                                var research = gameplay.Research;
+                                var tables = machine.Process.Rules;
+                                var reports = new WarOfferEffects();
+                                return new(world, tables, research.Stance, emissaries, gameplay.Diplomacy.Attacks,
+                                    new(world, tables.Definitions, gameplay.Stacks), proposals,
+                                    new(world, tables, random, research.Stance, technology, research.Grants,
+                                        new(world, tables, reports), relations, reports),
+                                    new(world, tables, random, technology, research.Grants, gameplay.Stacks, new GiftEffects()), _ => { });
+                            }
                             world.Civilizations[actor].ContinentCities[world.Map.TileAt(border).Region] = 1;
                             world.Civilizations[actor].Treaties[ai] = new() { Peace = true, Alliance = true };
                             world.Civilizations[ai].Treaties[actor] = new() { Peace = true, Alliance = true };
@@ -3149,7 +3173,78 @@ public sealed partial class DesktopNetworkTests
                             int lifts = host.Inbox.Received(75), relocations = host.Inbox.Received(69);
                             bool betrayal = attack is 133 or 134;
                             int reputationCost = attack < 133 ? 1 : 0;
-                            if (attack >= 141)
+                            if (attack >= 143)
+                            {
+                                var random = byHost ? hostRandom : guestRandom;
+                                var research = gameplay.Research;
+                                var meetingRules = machine.Process.Rules;
+                                var emissaries = new EmissaryReception(world, meetingRules, random, research.Stance, allianceEffects);
+                                var signed = new List<NegotiatedTreatyKind>();
+                                var agreement = new NegotiatedTreaties(world, meetingRules, research.Stance, notice => signed.Add(notice.Kind));
+                                var opening = new OpeningTreaties(world, meetingRules, random, emissaries, gameplay.Diplomacy.Attacks,
+                                    research.Grants, relations, agreement, allianceEffects);
+                                var partner = new DiplomaticParty(other, "Partners", "Partner");
+                                var target = new DiplomaticParty(ai, "Targets", "Target");
+                                world.Diplomacy.WarTarget = ai;
+                                world.Civilizations[actor].Treaties[other] = new() { Contact = true, Peace = true };
+                                world.Civilizations[other].Treaties[actor] = new() { Contact = true, Peace = true };
+                                int credit = world.Civilizations[other].ReputationCredit[actor];
+                                if (attack <= 144)
+                                {
+                                    var bargaining = new TreatyNegotiation(world, meetingRules, random, research.Stance, research.Grants,
+                                        agreement, relations, allianceEffects);
+                                    using var deal = bargaining.Restore(new(actor, other, true, "network/solidarity",
+                                        TreatyNegotiationPhase.Solidarity, Core.Ai.AllianceReasons.ExistingAlliedTarget,
+                                        PeaceReasons.None, true, false, false, new([]))
+                                    { Offer = new TreatyNegotiationDecision.Solidarity(actor, partner, true, target) });
+                                    Assert.Null(deal.Resume(new(1)));
+                                    Assert.Equal(byHost, deal.Completed);
+                                    Until(() => { Assert.Null(deal.Resume()); return deal.Completed; });
+                                    Assert.True(deal.CanCapture);
+                                }
+                                else if (attack <= 146)
+                                {
+                                    using var deal = opening.Restore(new(actor, other, origin, new(false, false, false, false),
+                                        "network/opening", OpeningTreatyPhase.SolidarityReply, new(false, false, false, false), new([]))
+                                    { Offer = new(OpeningTreatyOfferKind.Solidarity, actor, partner, 3, target) });
+                                    Assert.Null(deal.Resume(new(1)));
+                                    Assert.Equal(byHost, deal.Completed);
+                                    Until(() => { Assert.Null(deal.Resume()); return deal.Completed; });
+                                    Assert.True(deal.CanCapture);
+                                }
+                                else
+                                {
+                                    world.Diplomacy.AskedEmissary = false;
+                                    world.Diplomacy.AiMeetingActive = world.Diplomacy.MeetingActive = false;
+                                    var service = new DiplomaticAudience(world, meetingRules, random, research.Stance, emissaries,
+                                        gameplay.Diplomacy.Technology, research.Grants, relations, opening, Conversation(emissaries, gameplay.Diplomacy.Technology),
+                                        _ => Assert.Fail(), allianceEffects);
+                                    using var audience = service.Begin(actor, other, false, origin, "network/war-reply");
+                                    Assert.IsType<DiplomaticAudienceDecision.Emissary>(audience.Resume());
+                                    world.Diplomacy.RequestMode = 1;
+                                    world.Diplomacy.WarTarget = ai;
+                                    world.Diplomacy.Demand = 50;
+                                    var proposal = Assert.IsType<DiplomaticAudienceDecision.Offer>(audience.Resume(new(0)));
+                                    Assert.Equal(AudienceOfferKind.JoinWar, proposal.Value.Kind);
+                                    var next = audience.Resume(new(1));
+                                    Until(() =>
+                                    {
+                                        if (next == null && !audience.Completed)
+                                        { next = audience.Resume(); }
+                                        return next != null || audience.Completed;
+                                    });
+                                    Assert.Null(world.Diplomacy.WarTarget);
+                                }
+                                if (attack <= 146)
+                                {
+                                    Assert.Equal([NegotiatedTreatyKind.Alliance], signed);
+                                    Assert.True(world.Civilizations[actor].Treaties[other].Alliance);
+                                }
+                                Assert.Equal(credit + 1, world.Civilizations[other].ReputationCredit[actor]);
+                                Assert.Equal(["maps", "AllianceCancelled"], allianceEffects.Events);
+                                reputationCost = world.Globals.Difficulty == Difficulty.Chieftain ? 0 : 1;
+                            }
+                            else if (attack >= 141)
                             {
                                 var random = byHost ? hostRandom : guestRandom;
                                 ulong startDraws = random.Draws;
@@ -3239,11 +3334,7 @@ public sealed partial class DesktopNetworkTests
                                 {
                                     var opening = new OpeningTreaties(world, meetingRules, random, emissaries, gameplay.Diplomacy.Attacks,
                                         research.Grants, relations, gameplay.Diplomacy.Treaties, allianceEffects);
-                                    var conversation = new DiplomaticConversation(world, meetingRules, research.Stance, emissaries,
-                                        gameplay.Diplomacy.Attacks, new(world, meetingRules.Definitions, gameplay.Stacks), proposals,
-                                        new(world, meetingRules, random, research.Stance, technology, research.Grants,
-                                            new(world, meetingRules, new WarOfferEffects()), relations, new WarOfferEffects()),
-                                        new(world, meetingRules, random, technology, research.Grants, gameplay.Stacks, new GiftEffects()), _ => { });
+                                    var conversation = Conversation(emissaries, technology);
                                     var service = new DiplomaticAudience(world, meetingRules, random, research.Stance, emissaries, technology,
                                         research.Grants, relations, opening, conversation, _ => Assert.Fail(), allianceEffects);
                                     world.Diplomacy.AskedEmissary = false;

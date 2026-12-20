@@ -65,7 +65,7 @@ public sealed partial class TreatyNegotiation
     }
     public sealed partial class Operation
     {
-        public bool CanCapture => !disposed && !faulted && !advancing && CheckpointPhase(phase)
+        public bool CanCapture => declaration == null && !disposed && !faulted && !advancing && CheckpointPhase(phase)
             && a is >= 0 and < EntityLimits.Civilizations && b is >= 0 and < EntityLimits.Civilizations && (grant?.CanCapture ?? true);
         public TreatyNegotiationState Capture()
         {

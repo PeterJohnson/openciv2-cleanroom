@@ -21,6 +21,7 @@ public sealed partial class OpeningTreaties
         private EmissaryReception.Operation? emissary;
         private ResearchGrants.Operation? grant;
         private int nextAdvance;
+        private IEnumerator<bool>? declaration;
         private bool disposed, faulted, advancing;
         private bool treatyMade, conceded, senateBlocked, endsAudience;
         private GameState World => parent.World;
@@ -110,9 +111,13 @@ public sealed partial class OpeningTreaties
                         answer = null;
                         break;
                     case OpeningTreatyPhase.SolidarityReply:
-                        if (answer!.Value.Selected == 1)
+                        if (declaration != null || answer!.Value.Selected == 1)
                         {
-                            parent.War.Declare(a, Required(E.WarTarget), b);
+                            declaration ??= parent.War.DeclareSteps(a, Required(E.WarTarget), b).GetEnumerator();
+                            if (declaration.MoveNext())
+                            { return null; }
+                            declaration.Dispose();
+                            declaration = null;
                             World.Civilizations[b].Treaties[Required(E.WarTarget)].Aggressor = true;
                             World.Civilizations[b].Treaties[Required(E.WarTarget)].ExtendedAggressor = true;
                             E.WarTarget = null;
@@ -350,7 +355,7 @@ public sealed partial class OpeningTreaties
             Present(parent.Effects.RefreshStatus);
             conceded = true;
         }
-        private void DisposeChildren() { emissary?.Dispose(); grant?.Dispose(); }
+        private void DisposeChildren() { declaration?.Dispose(); emissary?.Dispose(); grant?.Dispose(); }
         public void Dispose() { if (!disposed) { disposed = true; DisposeChildren(); } }
     }
 }

@@ -17,6 +17,7 @@ public sealed partial class TreatyNegotiation
         private TreatyNegotiationPhase phase;
         private AllianceReasons allianceReasons;
         private PeaceReasons peaceReasons;
+        private IEnumerator<bool>? declaration;
         private bool willing, paid, disposed, faulted, advancing;
         private ResearchGrants.Operation? grant;
         private GameState World => parent.World;
@@ -58,7 +59,7 @@ public sealed partial class TreatyNegotiation
                 advancing = true;
                 return Pending = Advance(reply, previous);
             }
-            catch { faulted = true; grant?.Dispose(); throw; }
+            catch { faulted = true; declaration?.Dispose(); grant?.Dispose(); throw; }
             finally { advancing = false; }
         }
         private TreatyNegotiationDecision? Advance(ResearchReply? reply, TreatyNegotiationDecision? previous)
@@ -144,7 +145,7 @@ public sealed partial class TreatyNegotiation
                         phase = TreatyNegotiationPhase.Agreement;
                         break;
                     case TreatyNegotiationPhase.Solidarity:
-                        if (reply!.Value.Selected == 0)
+                        if (declaration == null && reply!.Value.Selected == 0)
                         {
                             bool abandon = alliance ? allianceReasons != AllianceReasons.None || parent.Rank(a) == 7 || parent.Distrust(a, b) > 2 || E.DeclareWar
                                 : Dangerous || Allied || parent.Rank(a) == 7 || parent.Distrust(a, b) > 3;
@@ -159,7 +160,11 @@ public sealed partial class TreatyNegotiation
                         }
                         else
                         {
-                            parent.War.Declare(a, Required(E.WarTarget), b);
+                            declaration ??= parent.War.DeclareSteps(a, Required(E.WarTarget), b).GetEnumerator();
+                            if (declaration.MoveNext())
+                            { return null; }
+                            declaration.Dispose();
+                            declaration = null;
                             if (alliance)
                             {
                                 if (allianceReasons.HasFlag(AllianceReasons.NewCommonTarget))
@@ -196,6 +201,6 @@ public sealed partial class TreatyNegotiation
             { peaceReasons &= PeaceReasons.Wonder; willing = peaceReasons != PeaceReasons.None; }
         }
         private void Complete() => phase = TreatyNegotiationPhase.Completed;
-        public void Dispose() { disposed = true; grant?.Dispose(); }
+        public void Dispose() { disposed = true; declaration?.Dispose(); grant?.Dispose(); }
     }
 }

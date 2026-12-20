@@ -26,6 +26,7 @@ public sealed partial class DiplomaticAudience
         private DiplomaticConversation.Operation? conversation;
         private AudiencePhase phase, resumePhase;
         private IEnumerator<bool>? dismissal;
+        private IEnumerator<bool>? declaration;
         private bool disposed, faulted, advancing;
         internal bool DeclaredWar, Paid, Propose, Hostile, TechGap, NoContact, EmissarySent, Ended, Stop, Accepted;
         public bool Completed => phase == AudiencePhase.Completed;
@@ -218,7 +219,16 @@ public sealed partial class DiplomaticAudience
                         phase = AudiencePhase.WarReply;
                         return parent.Offer(AudienceOfferKind.JoinWar, a, b, relation.Alliance ? 0 : relation.Peace ? 1 : 2, target: targetCiv);
                     case AudiencePhase.WarReply:
-                        WarReply(answer!.Value.Selected);
+                        int warAnswer = declaration == null ? answer!.Value.Selected : 1;
+                        if (warAnswer != 0)
+                        {
+                            declaration ??= parent.War.DeclareSteps(a, Required(E.WarTarget), b).GetEnumerator();
+                            if (declaration.MoveNext())
+                            { return null; }
+                            declaration.Dispose();
+                            declaration = null;
+                        }
+                        WarReply(warAnswer);
                         answer = null;
                         phase = AudiencePhase.AllianceRequests;
                         break;
@@ -501,7 +511,6 @@ public sealed partial class DiplomaticAudience
             }
             else
             {
-                parent.War.Declare(a, Required(E.WarTarget), b);
                 DeclaredWar = true;
                 E.Aggressive = false;
                 E.StrongestEnemy = E.WarTarget = null;
@@ -643,7 +652,7 @@ public sealed partial class DiplomaticAudience
             phase = AudiencePhase.Treaties;
         }
         private void DisposeChildren()
-        { dismissal?.Dispose(); permission?.Dispose(); emissary?.Dispose(); exchange?.Dispose(); grant?.Dispose(); opening?.Dispose(); conversation?.Dispose(); }
+        { declaration?.Dispose(); dismissal?.Dispose(); permission?.Dispose(); emissary?.Dispose(); exchange?.Dispose(); grant?.Dispose(); opening?.Dispose(); conversation?.Dispose(); }
         public void Dispose() { disposed = true; DisposeChildren(); }
     }
 }
