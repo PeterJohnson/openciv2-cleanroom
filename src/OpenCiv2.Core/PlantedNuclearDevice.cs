@@ -185,6 +185,9 @@ public sealed class PlantedNuclearDevice(GameState world, RuleState ruleState, G
                 }
             }
         }
-        notice(new(Target(mission.City), cityName, mission.Actor, mission.Victim, adjective, plural, identified));
+        var result = new PlantedNuclearNotice(Target(mission.City), cityName, mission.Actor, mission.Victim, adjective, plural, identified);
+        notice(result);
+        if (world.Globals.HumanPlayers.Contains(mission.Victim))
+        { world.NetworkDecisions?.PlantedDevice(result); }
     }
 }

@@ -35,6 +35,7 @@ public interface INetworkDecisions
     void AllyNotice(DiplomaticWarNotice notice);
     void WarEnded(int viewer, int first, int second);
     void NuclearNotice(NuclearNotice notice);
+    void PlantedDevice(PlantedNuclearNotice notice);
     void BeginBlast();
     void BlastFeature(MapPoint point, MapFeatures feature, bool set);
     Func<bool>? EndBlast();

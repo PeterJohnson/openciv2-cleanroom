@@ -70,8 +70,9 @@ public sealed class SinglePlayerMissionPresentation(Func<OperationContext> curre
         $"Your {target.Name} deserted to the {newOwnerPlural}.");
     public void Sabotaged(UnitMissionSubject actor, UnitMissionSubject target) => Tell(actor.Owner,
         $"Your {actor.Name} is sabotaging the {target.Adjective} {target.Name}.");
-    public void Device(PlantedNuclearNotice notice) => Tell(viewer(),
-        $"A nuclear device exploded in {notice.CityName}. " + (notice.Identified
-            ? $"The {notice.ActorPlural} were identified as responsible."
-            : "Those responsible were not identified."));
+    public void Device(PlantedNuclearNotice notice) => Tell(viewer(), DeviceText(notice.CityName, notice.ActorPlural, notice.Identified));
+    internal static string DeviceText(string city, string plural, bool identified) =>
+        $"A nuclear device exploded in {city}. " + (identified
+            ? $"The {plural} were identified as responsible."
+            : "Those responsible were not identified.");
 }

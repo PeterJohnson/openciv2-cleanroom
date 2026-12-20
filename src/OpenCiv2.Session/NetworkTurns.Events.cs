@@ -84,12 +84,19 @@ public sealed partial class NetworkTurns
         QueuePopup(() => new EventText(new(Local, new(lines)), recipient));
     }
 
-    private sealed class EventText(ScenarioText text, Func<int, ParticipantId> recipient) : IContinuation
+    private sealed class EventText(ScenarioText text, Func<int, ParticipantId> recipient,
+        RuleIllustration? illustration = null) : IContinuation
     {
         private InteractionSpec? window;
-        public OperationStep Resume(OperationContext context, OperationInput input) =>
-            LifecycleInteraction.ResearchReply(text, input) != null ? new() : new(CommandStatus.AwaitingInteraction,
-                Interaction: LifecycleInteraction.Prompt(context, text, recipient, ref window));
+        public OperationStep Resume(OperationContext context, OperationInput input)
+        {
+            if (LifecycleInteraction.ResearchReply(text, input) != null)
+            { return new(); }
+            var prompt = LifecycleInteraction.Prompt(context, text, recipient, ref window);
+            if (illustration != null)
+            { prompt = prompt with { Options = new([prompt.Options[0] with { Illustration = illustration }]) }; }
+            return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
+        }
         public void Dispose() { }
     }
 

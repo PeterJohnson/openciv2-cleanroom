@@ -306,6 +306,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 { Deserted(popup); }
                 else if (popup.Arguments[0] is >= 85 and <= 91)
                 { CitySpyReport(popup); }
+                else if (popup.Arguments[0] is 92 or 93)
+                { ReceiveDevice(popup); }
                 else if (popup.Arguments[0] == 79)
                 { ReceiveLines(popup); }
                 else if (Host || sender != 0)

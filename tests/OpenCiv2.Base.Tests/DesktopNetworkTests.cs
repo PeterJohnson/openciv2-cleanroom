@@ -562,6 +562,14 @@ public sealed partial class DesktopNetworkTests
     [InlineData(false, 0, false, false, 114)]
     [InlineData(true, 0, false, false, 115)]
     [InlineData(false, 0, false, false, 115)]
+    [InlineData(true, 0, false, false, 117)]
+    [InlineData(false, 0, false, false, 117)]
+    [InlineData(true, 0, false, false, 118)]
+    [InlineData(false, 0, false, false, 118)]
+    [InlineData(true, 0, false, false, 119)]
+    [InlineData(false, 0, false, false, 119)]
+    [InlineData(true, 0, false, false, 120)]
+    [InlineData(false, 0, false, false, 120)]
     [InlineData(true, 0, false, false, 116)]
     [InlineData(false, 0, false, false, 116)]
     [InlineData(false, 0, false, false, 111)]
@@ -1317,6 +1325,8 @@ public sealed partial class DesktopNetworkTests
                     return command.Interaction != null;
                 });
                 Assert.Contains(phrase, command.Interaction!.Spec.Prompt);
+                if (phrase is "were identified" or "not identified")
+                { Assert.Equal(new RuleIllustration(RuleIllustrationKind.Building, 39 + WonderIds.Manhattan), command.Interaction.Spec.Options[0].Illustration); }
                 Assert.True(player.Reply(command.Interaction.Id, 0).Accepted);
                 Until(() =>
                 {
@@ -2980,10 +2990,11 @@ public sealed partial class DesktopNetworkTests
                 Assert.Equal(before, observer.Draws);
                 return;
             }
+            bool device = attack is >= 117 and <= 120;
             bool partisans = attack is 31 or 32;
             if (partisans)
             { attack = attack == 31 ? 7 : 9; }
-            if (attack is >= 7 and <= 12 or >= 17 and <= 32)
+            if (device || attack is >= 7 and <= 12 or >= 17 and <= 32)
             {
                 bool byHost = attack <= 8 || attack == 11 || attack >= 17 && attack % 2 == 1;
                 bool spy = attack >= 11;
@@ -3061,8 +3072,20 @@ public sealed partial class DesktopNetworkTests
                         state.Civilizations[winner].Advances = default;
                         state.Civilizations[loser].Advances = default(AdvanceSet).With(AdvanceIds.Writing);
                     }
+                    if (device)
+                    {
+                        state.Civilizations[winner].Advances = default(AdvanceSet).With(AdvanceIds.Rocketry).With(AdvanceIds.NuclearFission);
+                        state.Globals.WonderCity[WonderIds.Manhattan] = BuildingQueries.Destroyed;
+                        state.Civilizations[winner].Government = Government.Despotism;
+                        ref var home = ref state.Entities.Cities.Storage[1];
+                        home.Owner = home.Founder = new((byte)winner);
+                        state.Map.TileAt(home.Position).Owner = (byte)winner;
+                        state.Civilizations[winner].CityCount = state.Civilizations[loser].CityCount = 1;
+                        state.Civilizations[winner].TotalCitySize = state.Civilizations[loser].TotalCitySize = 9;
+                        state.Entities.Units.At(unit.Slot).Flags.Veteran = false;
+                    }
                 }
-                if (attack >= 29)
+                if (!device && attack >= 29)
                 {
                     var detector = AddUnit(loser, destinations[direction]);
                     ref var guard = ref first.World.Entities.Units.At(detector);
@@ -3084,6 +3107,51 @@ public sealed partial class DesktopNetworkTests
                     }
                 }
                 acting.Synchronize();
+                if (device)
+                {
+                    var draws = byHost ? hostRandom : guestRandom;
+                    var observer = byHost ? guestRandom : hostRandom;
+                    ulong prior = observer.Draws;
+                    bool identified = attack < 119;
+                    // Each ordinary land neighbor consumes four blast draws before identification.
+                    int land = Enumerable.Range(0, 8).Select(d => MovementRelocation.Destination(first.World, destinations[direction], d))
+                        .Count(p => first.World.Map.Geometry.InBounds(p) && !first.World.Map.TileAt(p).Ocean);
+                    for (int attempt = 0; ; attempt++)
+                    {
+                        Assert.True(attempt < 500);
+                        var checkpoint = draws.Capture();
+                        bool survived = true;
+                        for (int i = 0; i < 4; i++)
+                        { survived &= draws.PrimaryModulo(new ChoiceKey("test.device", "capture", i), 3) != 0; }
+                        for (int i = 0; i < 4 * land; i++)
+                        { draws.PrimaryModulo(new ChoiceKey("test.device", "blast", i), 2); }
+                        if (survived && (draws.PrimaryModulo(new ChoiceKey("test.device", "identify", attempt), 2) == 0) == identified)
+                        {
+                            draws.Restore(checkpoint, checkpoint.Position.Draws);
+                            break;
+                        }
+                    }
+                    draws.RecordChoices(512);
+                    List<int> sent = [];
+                    receiver.Dispatch += (_, packet) =>
+                    {
+                        if (packet.Header.Kind == 106)
+                        { sent.Add(Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0]); }
+                    };
+                    choices.Enqueue((int)CityMission.PlantNuclear);
+                    choices.Enqueue(1);
+                    Run(activeRuntime, acting, PlayerMovementCommands.Move, new("unit", new CommandValue.Unit(unit)),
+                        new("direction", new CommandValue.Integer(direction)));
+                    Assert.Empty(choices);
+                    Assert.Equal(4, draws.Capture().Trace!.Events.Count(c => c.Key.Site == "V06.escape.survive"));
+                    var attribution = Assert.Single(draws.Capture().Trace!.Events, c => c.Key.Site == "V06.device.identification");
+                    Assert.Equal(identified, attribution.Result.AsInteger() == 0);
+                    Until(() => sent.Count >= 2 && first.World.Entities.Cities.Storage[0].Size == 5 && second.World.Entities.Cities.Storage[0].Size == 5);
+                    Assert.Equal(new[] { 41, identified ? 93 : 92 }, sent);
+                    CheckAlerts(byHost, "nuclear weapons", identified ? "were identified" : "not identified");
+                    Assert.Equal(prior, observer.Draws);
+                    return;
+                }
                 if (attack >= 17)
                 {
                     var (action, text) = attack switch

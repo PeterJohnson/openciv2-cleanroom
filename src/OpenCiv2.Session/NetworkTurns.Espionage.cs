@@ -1,5 +1,6 @@
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.Units;
 using OpenCiv2.Network;
 
@@ -8,6 +9,19 @@ namespace OpenCiv2.Session;
 public sealed partial class NetworkTurns
 {
     private int bribeAnswer;
+
+    void INetworkDecisions.PlantedDevice(PlantedNuclearNotice notice) =>
+        SendText(notice.Victim, notice.Identified ? 93 : 92, 0, 0,
+            [notice.CityName, notice.ActorAdjective, notice.ActorPlural]);
+
+    private void ReceiveDevice(ArgumentMessage packet)
+    {
+        if (!ReadText(packet, 3, false, out var names, out _))
+        { return; }
+        string text = SinglePlayerMissionPresentation.DeviceText(names[0], names[2], packet.Arguments[0] == 93);
+        QueuePopup(() => new EventText(new(Local, new([text])), recipient,
+            ResearchIllustrations.For(runtime.Process.Rules.Definitions, ResearchTopic.Improvement, 39 + WonderIds.Manhattan)));
+    }
 
     void INetworkDecisions.SpyRelocated(MapPoint origin, MapPoint destination)
     {
