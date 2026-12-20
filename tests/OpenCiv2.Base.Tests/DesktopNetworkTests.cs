@@ -582,6 +582,125 @@ public sealed class DesktopNetworkTests
         Assert.Equal(5, first.World.Globals.Turn);
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void RunningJoinTakesControlAfterWorldTransfer(bool simultaneous, bool reconnect)
+    {
+        uint now = 0;
+        using var host = new DesktopLobby("127.0.0.1", "Ada", "Room", null, now, 0, 0);
+        using var successor = new DesktopLobby("127.0.0.2", "Lee", "", "127.0.0.1", now, host.Port, 0);
+        using var first = new SessionRuntime(new(), new(1));
+        using var second = new SessionRuntime(new(), new(2));
+        using var third = new SessionRuntime(new(), new(3));
+        var rules = NativeRules.Load(ClassicContent.Builtin.Load()).Input;
+        var random = new GameplayRandom(45, "first");
+        var next = new GameplayRandom(92, "second");
+        var last = new GameplayRandom(184, "third");
+        using var a = new NetworkStart(first, host.Inbox, host.Lobby, true, random, new(rules));
+        using var b = new NetworkStart(second, successor.Inbox, successor.Lobby, false, next, new(rules));
+        var peers = new List<(DesktopLobby Connection, NetworkStart Setup)> { (host, a), (successor, b) };
+        var playing = new List<(SessionRuntime Runtime, NetworkTurns Turns)>();
+        void Until(Func<bool> done, string phase, bool play = false)
+        {
+            var watch = Stopwatch.StartNew();
+            while (!done())
+            {
+                Assert.True(watch.ElapsedMilliseconds < 10000, $"{phase} at {now}, turn {first.World.Globals.Turn}");
+                foreach (var (connection, setup) in peers)
+                {
+                    if (connection.Pump(now) != null && !setup.Ready) { setup.Poll(now); }
+                    Assert.Null(connection.Error);
+                }
+                foreach (var (runtime, turns) in playing)
+                {
+                    turns.PumpClock();
+                    Assert.False(turns.Stopped);
+                    if (!play) { continue; }
+                    if (runtime.HasPendingCommands)
+                    {
+                        runtime.AdvanceOne();
+                        if (!runtime.HasPendingCommands) { turns.Synchronize(); }
+                    }
+                    else if (turns.Player!.ObserveSinglePlayer()!.CanAdvance && !turns.NeedsInput)
+                    {
+                        turns.Player.Submit(new(NetworkTurns.Advance, new([])));
+                    }
+                }
+                now++;
+                Thread.Yield();
+            }
+        }
+        Until(() => successor.Answer != null, "registration");
+        a.Start(simultaneous, computerPlayers: reconnect ? 0 : 1);
+        Until(() => b.Choosing, "lobby");
+        a.Choose(a.Choices().First().Leader, "Ada");
+        Until(() => successor.Lobby.Claimed != 0, "claim");
+        b.Choose(b.Choices().First().Leader, "Lee");
+        Until(() => a.Ready && b.Ready, "launch");
+        a.Dispose();
+        b.Dispose();
+        using var local = Play(first, host, a, random, () => now);
+        using var remote = Play(second, successor, b, next, () => now);
+        playing.Add((first, local));
+        playing.Add((second, remote));
+        Until(() => local.CanSave && (!simultaneous || remote.CanSave), "first input", true);
+        if (reconnect)
+        {
+            playing.RemoveAt(1);
+            peers.RemoveAt(1);
+            successor.Dispose();
+            Until(() => local.LostPlayer != null, "disconnect");
+            Assert.False(first.World.Globals.HumanPlayers.Contains(b.LocalCivilization));
+        }
+        if (!reconnect)
+        {
+            using var chooser = new DesktopLobby("127.0.0.4", "Chooser", "", "127.0.0.1", now, host.Port, 0);
+            using var setup = new NetworkStart(third, chooser.Inbox, chooser.Lobby, false, last, new(rules));
+            peers.Add((chooser, setup));
+            Until(() => setup.Choosing, "temporary profile");
+            int claim = Assert.Single(setup.Choices()).Leader;
+            chooser.Lobby.RequestNation(claim, 0);
+            Until(() => chooser.Inbox.Received(38) != 0, "temporary claim");
+            peers.RemoveAt(2);
+            chooser.Dispose();
+            Until(() => host.PlayerCount == 2, "abandoned chooser");
+            Assert.Equal(0, host.Lobby.Claimed & (1 << claim));
+        }
+        using var other = new DesktopLobby(reconnect ? "127.0.0.2" : "127.0.0.3", reconnect ? "Lee" : "Pat", "", "127.0.0.1", now, host.Port, 0);
+        using var c = new NetworkStart(third, other.Inbox, other.Lobby, false, last, new(rules));
+        peers.Add((other, c));
+        Until(() => c.Choosing && other.Answer != null, "running profile");
+        Assert.True(other.Answer!.Selectable());
+        Assert.Equal(3, other.Answer.Phase);
+        Assert.True(c.Restored);
+        var available = Assert.Single(c.Choices()).Leader;
+        if (reconnect) { Assert.Equal(b.LocalCivilization, available); }
+        c.Choose(available, reconnect ? "Lee" : "Pat");
+        Until(() => reconnect ? local.Joining : remote.Joining, "hold");
+        Assert.False(reconnect ? local.CanSave : remote.CanSave);
+        Until(() => c.Ready && !remote.Joining && !local.Joining, "transfer");
+        c.Dispose();
+        using var late = Play(third, other, c, last, () => now);
+        playing.Add((third, late));
+        Assert.Equal(first.World.Globals.Turn, third.World.Globals.Turn);
+        Assert.Equal(first.World.Entities.Units.End, third.World.Entities.Units.End);
+        Assert.Equal(reconnect ? 2 : 3, third.World.Globals.HumanPlayers.Count);
+        Assert.Equal(simultaneous, third.World.Multiplayer.Saved.Simultaneous);
+        Assert.False(host.Lobby.Describe().Selectable());
+        local.Player!.Submit(new(NetworkTurns.EndTurn, new([])));
+        if (!reconnect)
+        {
+            Until(() => remote.CanSave, "second input", true);
+            remote.Player!.Submit(new(NetworkTurns.EndTurn, new([])));
+        }
+        Until(() => late.CanSave, "late input", true);
+        Assert.Equal(simultaneous ? 2 : 1, third.World.Globals.Turn);
+        Assert.True(late.Player!.ObserveSinglePlayer()!.CanAct);
+    }
+
     [Fact]
     public void ThirdPeerReconnectsToPromotedHost()
     {

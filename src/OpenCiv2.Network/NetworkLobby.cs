@@ -34,13 +34,16 @@ public sealed record LobbyPlayer(int Connection, string Address, string Name, in
     };
 }
 
-/// <summary>N01 §§3, 6–8, 10. Initial TCP lobby, before running-game joins.</summary>
+/// <summary>N01 §§3, 6–8, 10. TCP player registration and civilization claims.</summary>
 public sealed partial class NetworkLobby
 {
     private readonly MessageInbox inbox;
     private readonly LobbyPlayer local;
     private bool host;
     private readonly LobbyPlayer[] players = new LobbyPlayer[7];
+    // A dropped chooser has no civilization mapping yet. Track the accepted
+    // claim separately so removal never indexes a table with civilization -1.
+    private readonly int[] choosing = new int[8];
     private readonly int[] mappings = new int[8];
     public IReadOnlyList<LobbyPlayer> Players => Array.AsReadOnly(players);
     public IReadOnlyList<int> Mappings => Array.AsReadOnly(mappings);
@@ -92,6 +95,7 @@ public sealed partial class NetworkLobby
             players[index] = new(node.Connection, node.Address, node.Name) { Active = 1 };
             Count++;
             Awaited--;
+            Registered?.Invoke(sender);
         }
     }
 
@@ -109,6 +113,10 @@ public sealed partial class NetworkLobby
             Humans = (byte)(Humans & ~(1 << civ));
             mappings[civ] = -1;
         }
+        if (connection is >= 1 and <= 7 && choosing[connection] != 0)
+        {
+            ClearClaim(choosing[connection], true);
+        }
         players[slot] = players[slot] with { Connection = 0, Address = "", Active = 0, Host = 0, Civilization = -1 };
         Count--;
         return true;
@@ -121,6 +129,7 @@ public sealed partial class NetworkLobby
         {
             return false;
         }
+        choosing[sender] = 0;
         mappings[civilization] = index;
         players[index] = players[index] with { Civilization = civilization, Active = 1, Host = (byte)(sender == 0 ? 1 : 0) };
         return true;
@@ -167,14 +176,33 @@ public sealed partial class NetworkLobby
         }
     }
 
+    public Action<int>? PollMessages { get; init; }
+    public Action<ushort>? Registered { get; set; }
+    public Func<GameAdvertisement, GameAdvertisement>? RunningGame { get; set; }
+    public GameAdvertisement Describe()
+    {
+        var basic = Information!();
+        return RunningGame?.Invoke(basic) ?? basic;
+    }
+
     public Action<int>? PlayingLoss { get; set; }
+
+    private void Release(int mask)
+    {
+        Claimed = (ushort)(Claimed & ~mask);
+        for (int i = 1; i < choosing.Length; i++)
+        {
+            if ((1 << choosing[i]) == mask)
+            { choosing[i] = 0; }
+        }
+    }
 
     public void ClearClaim(int civilization, bool publish)
     {
         int mask = 1 << civilization;
         if ((Claimed & mask) != 0)
         {
-            Claimed = (ushort)(Claimed & ~mask);
+            Release(mask);
             if (publish)
             {
                 PublishClaims();
@@ -218,7 +246,7 @@ public sealed partial class NetworkLobby
         Humans = (byte)(Humans & Claimed);
         if ((Claimed & mask) != 0)
         {
-            Claimed = (ushort)(Claimed & ~mask);
+            Release(mask);
             Humans = (byte)(Humans & Claimed);
             PublishClaims();
             inbox.Increment(localRequest ? 42u : 48u);
@@ -239,7 +267,7 @@ public sealed partial class NetworkLobby
                     Register(sender, LobbyPlayer.Read(body));
                     break;
                 case 18 when host && Information != null:
-                    inbox.Send(sender, Messages.Encode(new(new(19, 308), new(Information().Encode()))));
+                    inbox.Send(sender, Messages.Encode(new(new(19, 308), new(Describe().Encode()))));
                     break;
                 case 19 when !host && sender == 0 && body.Length == 292:
                     Answer = GameAdvertisement.Decode(body);
@@ -253,13 +281,16 @@ public sealed partial class NetworkLobby
                     inbox.Increment(48);
                     break;
                 case 48 when host && body.Length == 28:
-                    int mask = 1 << BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(4));
+                    int civilization = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(4));
+                    int mask = 1 << civilization;
                     if ((Claimed & mask) != 0)
                     {
                         inbox.Header(sender, 39);
                         break;
                     }
                     Claimed = unchecked((ushort)(Claimed | mask));
+                    if (civilization is >= 1 and <= 7)
+                    { choosing[sender] = civilization; }
                     inbox.Header(sender, 38);
                     PublishClaims();
                     inbox.Increment(48);

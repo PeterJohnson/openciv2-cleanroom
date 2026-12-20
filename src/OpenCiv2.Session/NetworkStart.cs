@@ -156,12 +156,18 @@ public sealed class NetworkStart : IDisposable
         Phase = 1;
         Send(40, 1);
         inbox.ResetCounts();
+        SendProfile(runtime, inbox, image, events, 255);
+        choosing = true;
+    }
+
+    internal static void SendProfile(SessionRuntime runtime, MessageInbox inbox, NetworkWorldImage image,
+        byte[] events, ushort destination)
+    {
         byte[] path = new byte[540];
         Messages.InitializeHeader(path, 6, 540);
-        inbox.Send(255, path);
+        inbox.Send(destination, path);
         image.CaptureJoin(runtime, events);
-        inbox.Send(255, image.Packet(ImageKind.Join));
-        choosing = true;
+        inbox.Send(destination, image.Packet(ImageKind.Join));
     }
 
     public void Choose(int leader, string name)
@@ -212,7 +218,7 @@ public sealed class NetworkStart : IDisposable
             Restored ? world.Names[selected].CityStyle : leader.CityStyle);
         world.Globals.PlayerCiv = (sbyte)localCivilization;
         world.Multiplayer.LocalHuman = localCivilization;
-        Apply(info);
+        Apply(runtime, info);
         if (host)
         {
             lobby.Assign(0, localCivilization);
@@ -248,7 +254,7 @@ public sealed class NetworkStart : IDisposable
         CheckingPassword = WrongPassword = false;
     }
 
-    private void Apply(NetworkPlayerInfo info)
+    internal static void Apply(SessionRuntime runtime, NetworkPlayerInfo info)
     {
         int civ = info.Civilization;
         var world = runtime.World;
@@ -269,7 +275,7 @@ public sealed class NetworkStart : IDisposable
             if (message.Header.Kind == 46 && Phase == 1)
             {
                 var info = NetworkPlayerInfo.Decode(message);
-                Apply(info);
+                Apply(runtime, info);
                 if (!lobby.Assign(sender, info.Civilization))
                 {
                     runtime.World.Globals.HumanPlayers = runtime.World.Globals.HumanPlayers.With(info.Civilization, false);
@@ -287,6 +293,13 @@ public sealed class NetworkStart : IDisposable
         }
         switch (message.Header.Kind)
         {
+            case 51:
+                var values = Messages.DecodeArguments(Messages.Encode(message)).Arguments;
+                ref var settings = ref runtime.World.Multiplayer.Saved;
+                settings.DoubleProduction = (short)values[0] != 0;
+                settings.DoubleMovement = (short)values[1] != 0;
+                settings.Simultaneous = (byte)values[2] != 0;
+                break;
             case 40:
                 Phase = BinaryPrimitives.ReadInt32LittleEndian(message.Body.ToArray());
                 break;

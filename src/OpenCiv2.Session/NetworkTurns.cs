@@ -38,7 +38,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     private GameState World => runtime.World;
     private bool Host => World.Multiplayer.NetworkHost;
     private int Local => World.Multiplayer.LocalHuman;
-    public string? WaitingFor => simultaneous ? stage switch
+    public string? WaitingFor => Joining ? "world transfer" : simultaneous ? stage switch
     {
         Stage.ProductionBegin or Stage.WaitProduction or Stage.WaitAI => "production",
         Stage.WaitMovement => "AI movement",
@@ -49,9 +49,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         : null;
     public override bool Stopped => stopped || failed;
     public override long CompletedRounds => rounds;
-    protected override bool HasInputBoundary => human?.NeedsInput == true;
+    protected override bool HasInputBoundary => !Joining && human?.NeedsInput == true;
     internal override bool CanAdvance(CommandActor command) => base.CanAdvance(command) &&
-        !Transferring && MayContinue;
+        !Joining && !Transferring && MayContinue;
     private string Call => $"network/{World.Globals.Turn}/{actor}";
 
     public NetworkTurns(SessionRuntime runtime, GameplayRandom random, PresentationRandom cosmetic,
@@ -109,6 +109,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             }
             stage = simultaneous ? Stage.ProductionBegin : Stage.Wait;
         }
+        lobby.Registered = SendRunningProfile;
+        lobby.RunningGame = DescribeGame;
         lobby.PlayingLoss = RecordLoss;
         inbox.Dispatch += Receive;
     }
@@ -124,6 +126,18 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     {
         switch (packet.Header.Kind)
         {
+            case 46 when Host:
+                QueueJoin(sender, NetworkPlayerInfo.Decode(packet));
+                break;
+            case 101 when !Host && sender == 0:
+                Hold();
+                break;
+            case 102 when !Host && sender == 0:
+                Continue();
+                break;
+            case 4 when !Host && sender == 0:
+                World.Multiplayer.PlayerCount = lobby.Count;
+                break;
             case 55 or 57 or 59 or 61 or 63 or 65 or 67 or 69 or 73 or 75 or 77 or 79 when Host && AuthorizedSender(sender):
                 ExecuteEntity(sender, Messages.DecodeArguments(Messages.Encode(packet)));
                 break;
@@ -429,6 +443,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     }
     protected override void DisposeRounds()
     {
+        joinFlush?.Dispose();
+        lobby.Registered = null;
+        lobby.RunningGame = null;
         transferFlush?.Dispose();
         timer.Dispose();
         lobby.PlayingLoss = null;

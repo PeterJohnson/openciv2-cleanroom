@@ -6,7 +6,7 @@ public sealed partial class NetworkTurns
 {
     // Keep manual replacement at a host input boundary. A simultaneous player
     // may still be editing its own records and the classic packet has no merge ID.
-    public bool CanResynchronize => Host && !simultaneous && !Stopped && !Transferring &&
+    public bool CanResynchronize => Host && !Joining && !simultaneous && !Stopped && !Transferring &&
         stage == Stage.Human && !runtime.HasPendingCommands && lobby.Count > 1;
 
     public bool Resynchronize()

@@ -27,8 +27,10 @@ public sealed class DesktopLobby : IDisposable
         {
             var sequence = new MessageSendState();
             inbox = new(network.Peers, sequence);
+            services = new(() => false, () => network.Peers.InFlush, () => false, () => { }, () => { }, () => { }, () => { }, () => { });
             lobby = new(inbox, host, address, player)
             {
+                PollMessages = count => inbox.Poll(count, false, services),
                 StopListening = network.StopListening,
                 TimeoutSeconds = lan ? 15 : 60,
                 Reopen = (server, tick) =>
@@ -63,7 +65,7 @@ public sealed class DesktopLobby : IDisposable
                 var discovery = new Discovery(address, sequence,
                     (bytes, _) => network.Broadcast(0, bytes.ToArray(), destination))
                 {
-                    Advertise = () => !host || lobby.Handoff ? null : lobby.Information()
+                    Advertise = () => !host || lobby.Handoff ? null : lobby.Describe()
                 };
                 network.BroadcastReceived += (_, packet) => discovery.Receive(packet.Payload.ToArray(), 0);
             }
@@ -98,7 +100,6 @@ public sealed class DesktopLobby : IDisposable
                     error = $"Connection {id} was lost.";
                 }
             };
-            services = new(() => false, () => network.Peers.InFlush, () => false, () => { }, () => { }, () => { }, () => { }, () => { });
             if (remote != null)
             {
                 network.Connect(IPAddress.Parse(remote), now, lan ? 15000u : 60000u, port);
@@ -184,7 +185,11 @@ public sealed class DesktopLobby : IDisposable
         inbox.Poll(1, false, services);
         if (!host)
         {
-            if (inbox.Received(5) != 0)
+            if (inbox.Received(12) != 0)
+            {
+                error = "Unable to join the running game.";
+            }
+            else if (inbox.Received(5) != 0)
             {
                 error = "The host declined your connection.";
             }
