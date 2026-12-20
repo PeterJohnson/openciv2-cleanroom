@@ -1,6 +1,6 @@
 # M5a — Desktop layout and playability
 
-**Linux desktop · single-player and hotseat · M5a-07 blocks M6 implementation**
+**Linux desktop · single-player and hotseat · M5a-07 remains open independently of M6**
 
 See the [desktop checks](m5a-progress.md) and [open play review](testing/m5a-review-record.md).
 
@@ -52,7 +52,7 @@ their common design to the remaining dialogs.
 | M5a-04 | Map, status and orders | Simplify the [turn screen](#turn-screen). Verify [mouse controls](#mouse-controls), [turn progression](#turn-progression) and [live effects and notices](#live-effects-and-notices) from map to city to next turn. |
 | M5a-05 | Complete dialog and report coverage | Apply the [shared theme](#shared-desktop-presentation) and close the [dialog inventory](m5a-dialogs.md) across all delivery rows. Require the graphical [spaceship](m5a-dialogs.md#spaceship) and other specialized views. Test automatic and nested choices with stock and custom content. |
 | M5a-06 | Complete menus and hotkeys | Separate [command availability](m5a-commands.md#command-availability) from buttons before removing them in M5a-04. Wire every [menu item, mnemonic and shortcut](m5a-commands.md) to its intended dialog or behavior. Reconcile all routes with real desktop input and outcome checks. |
-| M5a-07 | Desktop play review | Pass the [acceptance checks](#acceptance-checks) and [hands-on play review](testing/m5a-playability.md). Fix blocking defects and rerun affected cases before starting M6. |
+| M5a-07 | Desktop play review | Pass the [acceptance checks](#acceptance-checks) and [hands-on play review](testing/m5a-playability.md). Fix blocking defects and rerun affected cases before closing M5a. |
 
 ## Shared desktop presentation
 

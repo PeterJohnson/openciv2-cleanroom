@@ -23,7 +23,7 @@ transport bridge are outside the delivery plan.
 | M5a | Desktop layout and playability | [Desktop checks recorded for M5a-01 through M5a-06](m5a-progress.md). [Unassisted play and independent comparisons](testing/m5a-review-record.md) remain open. |
 | M5b | [Classic art on desktop](content/desktop-options.md#m5b--classic-art-on-desktop) | Implemented on Linux. [Corrective review](validation/m5b-artwork-review.md) covers the editor, launch paths and illustration bindings. Ready for independent hands-on review. |
 | M5c | [Sound and Civilopedia](content/desktop-options.md#m5c--sound-and-civilopedia) | Implemented on Linux. [Corrective verification](validation/m5c-corrections.md) covers both local modes. Device listening and personal installation review remain open. |
-| M6 | Desktop original-peer multiplayer | Depends on M5a. G16–G18 still require original-peer qualification in both host roles. |
+| M6 | Desktop original-peer multiplayer | [In progress](m6.md). G16–G18 still require original-peer qualification in both host roles. |
 | M7 | Complete conformance evidence and distributable releases | Planned |
 
 Platform checks grow with each slice. CI passes core/CLI, Lua/SQLite and package
@@ -1408,7 +1408,7 @@ arbitrary custom behavior is not a claim of original-peer compatibility.
 ## M5a — Desktop layout and playability
 
 **M5a implementation is ready for hands-on qualification.**
-M5a-07 remains open and blocks M6 implementation. The
+M5a-07 remains open independently of M6. The
 [Linux Release record](validation/m5a-corrective.json) identifies the
 build and retests for timed saving, pending decisions, movement following,
 scenario calendars and city replay. The [ledger](m5a-progress.md)
@@ -1475,14 +1475,14 @@ art, sound and article combinations plus game defaults. Check actual playback,
 visible articles, scenario restrictions, cancellation, offline recovery,
 supported replay and private handoff. Record device listening and independent
 review separately. Preserve the M5a-07 build, profile and evidence. Its
-hands-on qualification still gates M6. Music, movies, general interface
+hands-on qualification remains required for M5a. Music, movies, general interface
 translation and new platforms remain outside M5c.
 
 ## M6 — Complete desktop original-peer multiplayer
 
 Owners: N01–N05, with F04/F06, simulation, scenario, and P05 interaction joins.
 
-Begin after [M5a acceptance](m5a-desktop.md#acceptance-checks). Start with
+Track [M6 acceptance](m6.md) alongside M5a-07. Start with
 deterministic cleanroom peer tests for admission, identity and operation
 authority. Exercise the [network-only menu and shortcut cases](m5a-commands.md#implementation-and-evidence)
 in their eligible peer contexts. Keep live original-peer runs in both host
@@ -1592,6 +1592,7 @@ and does not replace, X02's operation-level coverage ledger.
 
 ## Immediate implementation backlog
 
+Implement [M6](m6.md) in parallel with the outstanding desktop review.
 Run [M5a-07](testing/m5a-review-record.md) on Linux. Record the six
 unassisted sessions, focused checks, physical audio review and independent
 classic comparisons. Reproduce defects from saved positions where possible
