@@ -10,11 +10,16 @@ public interface INetworkDecisions
     void TradeSound(City.CaravanSound sound);
     void Delivery(City.CaravanDeliveryNotice notice);
     void Reciprocal(City.CaravanReciprocalNotice notice);
+    void ProductionChange(City.ProductionWonderNotice notice);
+    void AlmostWonder(City.AlmostWonderNotice notice);
+    void Built(City.ImprovementCompletionNotice notice);
+    void CapitalMoved(string city, string adjective);
+    void Manhattan(int viewer, CitySlot city);
     void Historian();
     void Destroyed(CivilizationDestroyedNotice notice);
     void UnlockNation(int owner);
     void PublishMap();
-    IEnumerator<bool> FlushRemoval();
+    IEnumerator<bool> FlushPending();
     void Uprising(BarbarianUprisingNotice notice);
     void RaiderLanding(BarbarianLandingNotice notice);
     void Warming(WarmingNotice notice);

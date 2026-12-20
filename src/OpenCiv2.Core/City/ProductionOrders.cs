@@ -234,9 +234,11 @@ public sealed class ProductionOrders(GameState world, RuleState ruleState, Func<
     {
         if (!world.Multiplayer.Saved.AutoplayActive)
         {
-            notice(new(kind, city, owner, wonder, previous, CivilizationText.Plural(world, ruleState, owner),
+            var change = new ProductionWonderNotice(kind, city, owner, wonder, previous, CivilizationText.Plural(world, ruleState, owner),
                 rules.Improvements[39 + wonder].Identity.Name,
-                previous is { } old ? rules.Improvements[39 + old].Identity.Name : null));
+                previous is { } old ? rules.Improvements[39 + old].Identity.Name : null);
+            world.NetworkDecisions?.ProductionChange(change);
+            notice(change);
         }
     }
 

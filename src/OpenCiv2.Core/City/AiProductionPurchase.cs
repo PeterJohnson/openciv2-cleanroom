@@ -110,7 +110,9 @@ public sealed class AiProductionPurchase(GameState world, RuleTables rules,
                 <= city.ShieldBox + world.Calculation.Shields - world.Calculation.ShieldSupport
                 && world.Globals.WonderCity[current - 39] == BuildingQueries.Unbuilt && !world.Multiplayer.Saved.AutoplayActive)
             {
-                almostWonder(new(slot, owner, current - 39));
+                var notice = new AlmostWonderNotice(slot, owner, current - 39);
+                world.NetworkDecisions?.AlmostWonder(notice);
+                almostWonder(notice);
             }
         }
     }

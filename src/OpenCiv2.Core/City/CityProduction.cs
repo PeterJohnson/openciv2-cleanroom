@@ -96,7 +96,8 @@ public sealed class CityProduction
         CivilizationElimination? lifecycle = null, EspionageIncidents? incidents = null) : IDisposable
     {
         private bool acquired;
-        private enum Phase { Begin, Acquire, Unit, Part, FirstResearch, SecondResearch, AfterEffects, Finish, Done }
+        private IEnumerator<bool>? acquisitionFlush;
+        private enum Phase { Begin, Acquire, Flush, Unit, Part, FirstResearch, SecondResearch, AfterEffects, Finish, Done }
         private Phase phase;
         private bool faulted, disposed;
         private int owner, net, cost;
@@ -128,9 +129,9 @@ public sealed class CityProduction
 
             try
             { return ResumeCore(reply); }
-            catch { faulted = true; child?.Dispose(); unit?.Dispose(); part?.Dispose(); throw; }
+            catch { faulted = true; acquisitionFlush?.Dispose(); child?.Dispose(); unit?.Dispose(); part?.Dispose(); throw; }
         }
-        public void Dispose() { disposed = true; child?.Dispose(); unit?.Dispose(); part?.Dispose(); }
+        public void Dispose() { disposed = true; acquisitionFlush?.Dispose(); child?.Dispose(); unit?.Dispose(); part?.Dispose(); }
 
         private ResearchDecision? ResumeCore(ResearchReply? reply)
         {
@@ -171,11 +172,25 @@ public sealed class CityProduction
                         if (result == null)
                         { return null; }
                         acquired = result.Value != 0;
+                        if (!acquired)
+                        {
+                            phase = Phase.Finish;
+                            LoseWonder();
+                            break;
+                        }
+                        // The host published the winning claim. Drain it before
+                        // completing the building or running wonder effects.
+                        if (World.RemoteEntities == null)
+                        { acquisitionFlush = World.NetworkDecisions?.FlushPending(); }
+                        phase = Phase.Flush;
+                        goto case Phase.Flush;
+                    case Phase.Flush:
+                        if (acquisitionFlush?.MoveNext() == true)
+                        { return null; }
+                        acquisitionFlush?.Dispose();
+                        acquisitionFlush = null;
                         phase = Phase.Finish;
-                        if (acquired)
-                        { Complete(item); }
-                        else
-                        { LoseWonder(); }
+                        Complete(improvement!.Value);
                         break;
                     case Phase.Unit:
                         UnitDecision = unit!.ResumeDecision(reply);
@@ -362,10 +377,12 @@ public sealed class CityProduction
                 {
                     for (int c = 1; c < EntityLimits.Civilizations; ++c)
                     {
-                        if (World.Globals.CivsAlive.Contains(c) && production.Human(c) && (City.KnownTo.Contains(c) || City.Owner.Value == c)
-                            && c == World.Multiplayer.LocalHuman)
+                        if (World.Globals.CivsAlive.Contains(c) && production.Human(c) && (City.KnownTo.Contains(c) || City.Owner.Value == c))
                         {
-                            Effects.Manhattan(slot, c);
+                            if (c == World.Multiplayer.LocalHuman)
+                            { Effects.Manhattan(slot, c); }
+                            else
+                            { World.NetworkDecisions?.Manhattan(c, slot); }
                         }
                     }
                 }
@@ -424,7 +441,9 @@ public sealed class CityProduction
                 World.Civilizations[owner].CapitalX = unchecked((short)City.Position.X);
                 if (!World.Multiplayer.Saved.AutoplayActive)
                 {
-                    Effects.CapitalMoved(slot, owner, City.Name, CivilizationText.Adjective(World, production.ruleState, owner));
+                    string adjective = CivilizationText.Adjective(World, production.ruleState, owner);
+                    World.NetworkDecisions?.CapitalMoved(City.Name, adjective);
+                    Effects.CapitalMoved(slot, owner, City.Name, adjective);
                 }
             }
             outcome = CityProductionOutcome.Completed;
@@ -475,10 +494,11 @@ public sealed class CityProduction
             }
 
             bool local = owner == World.Multiplayer.LocalHuman && !World.Multiplayer.Saved.AutoplayActive;
+            var completion = new ImprovementCompletionNotice(new(slot, City.Token), owner, item, wonder, City.Name, adjective, name, wording, local);
+            if (announce && item > BuildingIds.Last)
+            { World.NetworkDecisions?.Built(completion); }
             if (local ? !World.Globals.MessageOptions.ImprovementBuilt : announce)
-            {
-                Effects.Built(new(new(slot, City.Token), owner, item, wonder, City.Name, adjective, name, wording, local));
-            }
+            { Effects.Built(completion); }
 
             if (announce && wonder is { } movie && owner == World.Multiplayer.LocalHuman && !World.Multiplayer.Saved.AutoplayActive
                 && World.Globals.GameOptions.WonderMovies)

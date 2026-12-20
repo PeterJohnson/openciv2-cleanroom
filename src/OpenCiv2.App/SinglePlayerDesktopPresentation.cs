@@ -24,6 +24,7 @@ public sealed class SinglePlayerDesktopPresentation
         { remote.Enqueue(draw); }
     }
     internal bool NextRemote(out NetworkDrawing? draw) => remote.TryDequeue(out draw);
+    public void PlayLargeExplosion(int observer) => NetworkSound = (observer, "LARGEXPL.WAV");
     public void PlayMediumExplosion(int observer) => NetworkSound = (observer, "MEDEXPL.WAV");
     public void PlaySpy(int observer) => NetworkSound = (observer, "SPYSOUND.WAV");
     public void PlayTrade(int observer, bool freight) => NetworkSound = (observer, freight ? "DIESEL.WAV" : "MRKTPLCE.WAV");

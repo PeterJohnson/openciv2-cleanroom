@@ -519,6 +519,8 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 2, false, false, 47)]
     [InlineData(false, 2, false, false, 48)]
     [InlineData(true, 2, false, false, 48)]
+    [InlineData(true, 0, false, false, 87)]
+    [InlineData(false, 0, false, false, 87)]
     [InlineData(true, 0, false, false, 83)]
     [InlineData(false, 0, false, false, 83)]
     [InlineData(true, 0, false, false, 84)]
@@ -2156,6 +2158,26 @@ public sealed partial class DesktopNetworkTests
                     Assert.False(state.Globals.CivsAlive.Contains(victim));
                 }
                 CheckAlerts(true, "civilization has been destroyed");
+                return;
+            }
+            if (attack == 87)
+            {
+                int explosions = 0;
+                remote.LargeExplosion += () => explosions++;
+                List<int> popups = [];
+                guest.Inbox.Dispatch += (_, packet) =>
+                {
+                    if (packet.Header.Kind == 106)
+                    { popups.Add(Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0]); }
+                };
+                ulong prior = guestRandom.Draws;
+                FoundationCases.FoundationSuite.ExerciseRemoteProduction(first.World.NetworkDecisions!, b.LocalCivilization);
+                Until(() => popups.Count >= 8);
+                Assert.Equal([18, 19, 20, 74, 71, 70, 71, 72], popups);
+                CheckAlerts(true, "started building", "switched from", "abandoned", "nearing completion",
+                    "West", "Nuclear weapons", "Haven", "North");
+                Assert.Equal(1, explosions);
+                Assert.Equal(prior, guestRandom.Draws);
                 return;
             }
             if (attack == 66)

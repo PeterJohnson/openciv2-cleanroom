@@ -225,7 +225,8 @@ public sealed partial class DesktopNetworkTests
     [InlineData(false, false, false, null, false, 3)]
     [InlineData(false, false, false, null, false, 0, true)]
     [InlineData(true, false, false, null, false, 0, true)]
-    public void FragmentedProviderHandlesClaimAndPlay(bool simultaneous, bool timeout = false, bool missingScenario = false, WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false)
+    [InlineData(false, false, false, null, false, 0, false, true)]
+    public void FragmentedProviderHandlesClaimAndPlay(bool simultaneous, bool timeout = false, bool missingScenario = false, WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false, bool wonder = false)
     {
         var host = new SimulatedPeer(true);
         var guest = new SimulatedPeer(false);
@@ -479,6 +480,19 @@ public sealed partial class DesktopNetworkTests
             Assert.Equal(shareStarts, world.Civilizations[a.LocalCivilization].Treaties[b.LocalCivilization].Contact);
             if (shareStarts)
             { Assert.True(world.Civilizations[b.LocalCivilization].Treaties[b.LocalCivilization].Contact); }
+        }
+        if (wonder)
+        {
+            host.Output.Held = true;
+            first.World.Civilizations[a.LocalCivilization].Gold += 10;
+            FoundationCases.FoundationSuite.ExerciseBlockedWonder(local, local, () =>
+            {
+                Assert.True(host.Transport.InFlush);
+                host.Output.Held = false;
+                Until(() => second.World.Civilizations[a.LocalCivilization].Gold == first.World.Civilizations[a.LocalCivilization].Gold);
+            });
+            Assert.False(host.Transport.InFlush);
+            return;
         }
         if (!autoplay && !heartbeatLoss)
         {

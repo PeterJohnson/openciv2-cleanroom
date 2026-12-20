@@ -51,9 +51,8 @@ public sealed partial class NetworkTurns
         inbox.Header(255, 116);
     }
 
-    IEnumerator<bool> INetworkDecisions.FlushRemoval()
+    IEnumerator<bool> INetworkDecisions.FlushPending()
     {
-        Synchronize();
         using var flush = inbox.BeginFlush(milliseconds(), 5000);
         while (flush.Poll(milliseconds()) == null)
         { yield return false; }

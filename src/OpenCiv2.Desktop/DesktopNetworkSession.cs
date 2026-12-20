@@ -327,6 +327,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
         turns.Draw += presentation.DrawRemote;
         turns.TradeSound += freight => presentation.PlayTrade(Setup.LocalCivilization, freight);
         turns.BarracksSound += () => presentation.PlayBarracks(Setup.LocalCivilization);
+        turns.LargeExplosion += () => presentation.PlayLargeExplosion(Setup.LocalCivilization);
         turns.MediumExplosion += () => presentation.PlayMediumExplosion(Setup.LocalCivilization);
         turns.SpySound += () => presentation.PlaySpy(Setup.LocalCivilization);
         turns.TurnAnnounced += () => presentation.AnnounceTurn(Setup.LocalCivilization);

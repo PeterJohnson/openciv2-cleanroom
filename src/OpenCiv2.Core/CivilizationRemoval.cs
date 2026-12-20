@@ -122,7 +122,8 @@ public sealed class CivilizationRemoval(GameState world, RuleTables rules, Stack
         var passwords = world.Multiplayer.Saved.Passwords.ToArray();
         passwords[owner] = string.Empty;
         world.Multiplayer.Saved.Passwords = new(passwords);
-        using var flush = world.NetworkDecisions?.FlushRemoval();
+        world.NetworkMovement?.Synchronize();
+        using var flush = world.NetworkDecisions?.FlushPending();
         while (flush?.MoveNext() == true)
         { yield return null; }
         if (world.Globals.HumanPlayers.With(owner, false).Count == 0)

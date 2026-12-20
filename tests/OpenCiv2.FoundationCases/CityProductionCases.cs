@@ -129,6 +129,62 @@ public static partial class FoundationSuite
         Throws<InvalidOperationException>(() => op.Resume()); Equal((short)14, f.City.ShieldBox);
     }
 
+    public static void ExerciseBlockedWonder(INetworkDecisions network, OpenCiv2.Core.Units.INetworkMovement movement, Action drain)
+    {
+        var f = new CityProductionFixture();
+        f.World.NetworkDecisions = network;
+        f.World.NetworkMovement = movement;
+        using var op = f.Start(39);
+        op.Resume();
+        Equal(false, op.Finished);
+        Equal((short)0, f.World.Globals.WonderCity[0]);
+        Equal((short)0, f.City.ShieldBox);
+        Equal(0, f.Notices.Count);
+        op.Resume();
+        Equal(false, op.Finished);
+        drain();
+        op.Resume();
+        Equal(true, op.Finished);
+        Equal(CityProductionOutcome.Completed, op.Result!.Outcome);
+        Equal(1, f.Notices.Count);
+    }
+
+    public static void ExerciseRemoteProduction(INetworkDecisions network, int guest)
+    {
+        var ai = new OrdersFixture(false);
+        ai.World.NetworkDecisions = network;
+        ai.Orders.Set(new(0), -39);
+        ai.Orders.Set(new(0), -40);
+        ai.Orders.Set(new(0), 4);
+
+        var purchase = new PurchaseFixture();
+        purchase.World.NetworkDecisions = network;
+        purchase.City.Production = -39;
+        purchase.City.ShieldBox = 18;
+        purchase.Rules.Improvements[39] = purchase.Rules.Improvements[39] with { CostRows = 2 };
+        purchase.World.Civilizations[1].Gold = 0;
+        purchase.City.Flags.Disorder = true;
+        purchase.World.Calculation.Shields = 3;
+        purchase.World.Calculation.ShieldSupport = 1;
+        purchase.Run(0);
+
+        foreach (bool known in new[] { false, true })
+        {
+            var f = new CityProductionFixture();
+            f.World.NetworkDecisions = network;
+            f.World.Globals.HumanPlayers = f.World.Globals.CivsAlive = CivilizationSet.Only(1).With(guest);
+            f.World.Globals.MessageOptions.ImprovementBuilt = true;
+            f.City.Name = known ? "Haven" : "West";
+            f.City.KnownTo = CivilizationSet.Only(1).With(guest, known);
+            f.Run(39 + WonderIds.Manhattan);
+            Equal(0, f.Notices.Count);
+        }
+        var palace = new CityProductionFixture();
+        palace.World.NetworkDecisions = network;
+        palace.City.Name = "North";
+        palace.Run(BuildingIds.Palace);
+    }
+
     private static void CityProductionManhattanAndWonderChildren()
     {
         var f = new CityProductionFixture(); for (int c = 0; c < 8; ++c) f.World.Civilizations[c].Reputation = 20;
