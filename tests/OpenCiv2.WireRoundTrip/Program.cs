@@ -5,10 +5,10 @@ using OpenCiv2.Network;
 
 try
 {
-    if (args.Length == 2 && args[0] is "--trace" or "--state-trace" or "--popup-trace")
-        return WireTrace.Write(NativeFiles.ReadFile(args[1]), args[0] != "--trace", args[0] == "--popup-trace");
+    if (args.Length == 2 && args[0] is "--trace" or "--state-trace" or "--popup-trace" or "--turn-trace")
+        return WireTrace.Write(NativeFiles.ReadFile(args[1]), args[0] != "--trace", args[0] is "--popup-trace" or "--turn-trace", args[0] == "--turn-trace");
     bool datagram = args.Length == 2 && args[0] == "--datagram";
-    if (args.Length != 1 && !datagram) throw new ArgumentException("Usage: oc2_wire_roundtrip [--datagram|--trace|--state-trace|--popup-trace] INPUT.bin");
+    if (args.Length != 1 && !datagram) throw new ArgumentException("Usage: oc2_wire_roundtrip [--datagram|--trace|--state-trace|--popup-trace|--turn-trace] INPUT.bin");
     byte[] bytes = NativeFiles.ReadFile(args[datagram ? 1 : 0]);
     if (bytes.Length == 0) throw new IOException("Empty wire input");
     int frames = 0, messages = 0; uint kind = 0;

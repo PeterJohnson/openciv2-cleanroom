@@ -89,7 +89,47 @@ def handshakes(timelines, streams):
     return list(links.values())
 
 
-def replay(directory, checker, trace=False, expected=None, state_trace=False, popup_trace=False):
+TURN_SIGNALS = {
+    13: "clientQuit", 14: "requestTransfer", 15: "hostQuit", 16: "ackTransfer",
+    22: "startCivilization", 93: "dragOn", 94: "dragOff", 101: "holdForJoin",
+    102: "continueAfterJoin", 105: "whoseTurn", 108: "timerChange",
+    109: "timerStart", 110: "timerStop", 111: "timerRestart", 139: "productionBegin",
+    140: "productionComplete", 141: "aiMovement", 142: "humanMovement",
+    143: "humanMoveComplete", 156: "ready", 162: "turnFinished",
+}
+
+
+def turn_signals(timelines, streams, grants):
+    """Preserve I/O completion order per link. Never infer dispatch or cross-clock order."""
+    frames = {row["file"]: row.get("trace", {}).get("frames", []) for row in streams}
+    directions = {row["link"]: row.get("grantDirection") for row in grants}
+    links = {}
+    for timeline in timelines:
+        for event in timeline["events"]:
+            name = event["file"]
+            if not name.startswith("tcp-"):
+                continue
+            link, direction = Path(name).stem.rsplit("-", 1)
+            for index in event["completed"]:
+                frame = frames[name][index]
+                kind = frame.get("kind")
+                if kind not in TURN_SIGNALS:
+                    continue
+                state = links.setdefault(link, dict(link=link, timeline=timeline["file"], signals=[]))
+                signal = dict(elapsedMs=event["elapsedMs"], direction=direction, index=index,
+                              kind=kind, signal=TURN_SIGNALS[kind], sequence=frame["sequence"])
+                if directions.get(link):
+                    signal["fromHost"] = direction == directions[link]
+                for key in ("civilizationWord", "civilization", "timerLimitMs"):
+                    if key in frame:
+                        signal[key] = frame[key]
+                state["signals"].append(signal)
+    return list(links.values())
+
+
+def replay(directory, checker, trace=False, expected=None, state_trace=False, popup_trace=False, turn_trace=False):
+    turn_trace |= bool(expected and expected.get("turnTrace"))
+    popup_trace |= turn_trace
     popup_trace |= bool(expected and expected.get("popupTrace"))
     state_trace |= popup_trace
     state_trace |= bool(expected and expected.get("stateTrace"))
@@ -108,7 +148,9 @@ def replay(directory, checker, trace=False, expected=None, state_trace=False, po
                             output=result.stdout.strip(), error=result.stderr.strip()))
         failed |= result.returncode != 0
         if trace and path.name.startswith("tcp-"):
-            mode = "--popup-trace" if popup_trace else "--state-trace" if state_trace else "--trace"
+            mode = "--state-trace" if state_trace else "--trace"
+            if popup_trace:
+                mode = "--turn-trace" if turn_trace else "--popup-trace"
             report = subprocess.run([str(checker), mode, str(path)], capture_output=True, text=True)
             results[-1]["traceStatus"] = report.returncode
             results[-1]["trace"] = json.loads(report.stdout) if report.stdout else {"error": report.stderr.strip()}
@@ -122,6 +164,8 @@ def replay(directory, checker, trace=False, expected=None, state_trace=False, po
             if other not in names:
                 missing.append(other)
     report = dict(streams=results, missing=missing)
+    if turn_trace:
+        report["turnTrace"] = True
     if popup_trace:
         report["popupTrace"] = True
     if state_trace:
@@ -132,6 +176,8 @@ def replay(directory, checker, trace=False, expected=None, state_trace=False, po
             if timelines:
                 report["timelines"] = timelines
                 report["handshakes"] = handshakes(timelines, results)
+                if turn_trace:
+                    report["turnSignals"] = turn_signals(timelines, results, report["handshakes"])
         except (ValueError, OSError) as error:
             report["timelineError"] = str(error)
             failed = True
@@ -145,6 +191,8 @@ def replay(directory, checker, trace=False, expected=None, state_trace=False, po
             changes.append("timelines")
         if "handshakes" in expected and report.get("handshakes") != expected["handshakes"]:
             changes.append("handshakes")
+        if report.get("turnSignals") != expected.get("turnSignals"):
+            changes.append("turnSignals")
         report["changed"] = changes
         failed |= bool(changes)
     print(json.dumps(report, indent=2))
@@ -163,6 +211,7 @@ def main():
     parser.add_argument("--trace", action="store_true", help="Include TCP frames, image checksums and local I/O timing")
     parser.add_argument("--state-trace", action="store_true", help="Also trace difference ranges and signed multiplayer settings")
     parser.add_argument("--popup-trace", action="store_true", help="Add popup kinds, counts and extents to the state trace")
+    parser.add_argument("--turn-trace", action="store_true", help="Add turn actors and per-link timing to the popup trace")
     parser.add_argument("--expect", type=Path, help="Compare a private capture to its previous replay JSON")
     args = parser.parse_args()
     if args.script and (not args.desktop or not args.script.is_file()):
@@ -201,7 +250,7 @@ def main():
         metadata["exit"] = subprocess.call(
             command, env=dict(os.environ, OPENCIV2_NETWORK_CAPTURE=str(directory)))
         (directory / "run.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
-    status = replay(directory, args.checker.resolve(), args.trace, expected, args.state_trace, args.popup_trace)
+    status = replay(directory, args.checker.resolve(), args.trace, expected, args.state_trace, args.popup_trace, args.turn_trace)
     return status or int(bool(args.desktop and metadata["exit"]))
 
 

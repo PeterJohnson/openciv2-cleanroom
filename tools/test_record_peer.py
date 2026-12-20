@@ -146,6 +146,52 @@ class PopupTraceTests(unittest.TestCase):
         self.assertNotIn("123456789", out.getvalue())
         return json.loads(out.getvalue())
 
+    def test_turn_signals(self):
+        def frame(tag, payload):
+            return (struct.pack("<III", 64, tag, len(payload)) + payload).ljust(64, b"\0")
+
+        def message(kind, sequence, body=b"", host=True):
+            return frame(0x10000 if host else 0x1000000,
+                         struct.pack("<4I", 0x66606660, kind, 16 + len(body), sequence) + body)
+
+        def argument(value):
+            return struct.pack("<i", value) + bytes(24)
+
+        host = frame(0xfa000000, b"\1\0") + message(105, 1, struct.pack("<i", 511)) + message(22, 2)
+        host += message(108, 3, argument(180000)) + message(139, 4) + message(141, 5) + message(142, 6)
+        guest = message(162, 1, argument(3), False) + message(140, 2, argument(3), False)
+        guest += message(143, 3, argument(3), False)
+        for server, client in (("rx", "tx"), ("tx", "rx")):
+            with tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                a, b = f"tcp-test-{server}.bin", f"tcp-test-{client}.bin"
+                (root / a).write_bytes(host)
+                (root / b).write_bytes(guest)
+                (root / "timeline-a.tsv").write_text(
+                    f"10\t{a}\t100\n12\t{a}\t92\n14\t{b}\t64\n14\t{a}\t128\n"
+                    f"15\t{b}\t64\n16\t{a}\t128\n18\t{b}\t64\n", encoding="utf-8")
+
+                def check(status, expected=None):
+                    with contextlib.redirect_stdout(io.StringIO()) as out:
+                        result = record_peer.replay(root, os.environ["OC2_WIRE_CHECKER"],
+                                                    expected=expected, turn_trace=expected is None)
+                    self.assertEqual(result, status, out.getvalue())
+                    return json.loads(out.getvalue())
+
+                report = check(0)
+                self.assertTrue(report["turnTrace"] and report["popupTrace"])
+                signals = report["turnSignals"][0]["signals"]
+                self.assertEqual([e["kind"] for e in signals], [105, 22, 162, 108, 139, 140, 141, 142, 143])
+                self.assertEqual([e["elapsedMs"] for e in signals], [2, 2, 4, 4, 4, 5, 6, 6, 8])
+                self.assertEqual([e["civilization"] for e in signals if not e["fromHost"]], [3, 3, 3])
+                self.assertEqual((signals[0]["civilizationWord"], signals[0]["civilization"]), (511, -1))
+                self.assertEqual(signals[3]["timerLimitMs"], 180000)
+                self.assertEqual(check(0, report)["changed"], [])
+                signals[0]["civilization"] = 1
+                self.assertEqual(check(1, report)["changed"], ["turnSignals"])
+                (root / a).write_bytes(host[:64] + message(105, 1) + host[128:])
+                self.assertEqual(check(1)["streams"][0 if server == "rx" else 1]["traceStatus"], 1)
+
     def test_private_arguments_and_unconsumed_tail(self):
         data = b"private\0\0" + struct.pack("<i", 123456789) + b"xx"
         frames = self.popup(2, 1, data) + self.popup(0, 0, b"")

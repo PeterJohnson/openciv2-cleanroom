@@ -7,7 +7,7 @@ using OpenCiv2.Network;
 // One direction only. Counters, queue order and gameplay state belong to the live peer.
 internal static class WireTrace
 {
-    public static int Write(byte[] bytes, bool state, bool popups)
+    public static int Write(byte[] bytes, bool state, bool popups, bool turns)
     {
         using var stream = StandardOutput.Open();
         using var writer = new Utf8JsonWriter(stream);
@@ -40,6 +40,19 @@ internal static class WireTrace
                     { Changes(writer, message); }
                     if (popups && header.Kind == 106)
                     { Popup(writer, Messages.DecodeArguments(frame.Payload)); }
+                    if (turns && header.Kind == 105)
+                    {
+                        if (header.Size != 20)
+                        { throw new DecodeException(8, "Invalid StartWhoseTurn size"); }
+                        int actor = BinaryPrimitives.ReadInt32LittleEndian(frame.Payload[Messages.HeaderSize..]);
+                        writer.WriteNumber("civilizationWord", actor);
+                        writer.WriteNumber("civilization", unchecked((sbyte)actor));
+                    }
+                    if (turns && header.Kind is 108 or 140 or 143 or 162)
+                    {
+                        int value = Messages.DecodeArguments(frame.Payload).Arguments[0];
+                        writer.WriteNumber(header.Kind == 108 ? "timerLimitMs" : "civilization", value);
+                    }
                     if (state && header.Kind == 51)
                     {
                         var args = Messages.DecodeArguments(frame.Payload).Arguments;
