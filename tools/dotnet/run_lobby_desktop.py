@@ -19,6 +19,7 @@ def main():
     parser.add_argument('--simultaneous', action='store_true')
     parser.add_argument('--drag', action='store_true', help='Hold each map drag past the N03 watchdog deadline and check capture release')
     parser.add_argument('--turn-notice', action='store_true', help='Let the first local turn announcement expire on each desktop')
+    parser.add_argument('--decision-expiry', action='store_true', help='Leave the host city name prompt open until the turn clock expires')
     parser.add_argument('--autoplay', action='store_true', help='Enable one turn of autoplay via the custom timer')
     parser.add_argument('--scenario-from', type=Path, help='Generate an authored scenario from a cleanroom save with FoundationProbe')
     parser.add_argument('--scenario-reward', action='store_true', help='Exercise an every-turn JustOnce gift to the second civilization')
@@ -51,6 +52,7 @@ def main():
     negotiation.add_argument('--treaty', action='store_true', help='Agree to a ceasefire, cancel it and check the retained treaty editor')
     negotiation.add_argument('--embassy', action='store_true', help='Found a city and visit peer cities and help in an embassy scenario from --scenario-from')
     negotiation.add_argument('--intelligence', action='store_true', help='Open the Civilopedia and check a denied peer intelligence visit during negotiations')
+    negotiation.add_argument('--intelligence-expiry', action='store_true', help='Expire the turn timer in peer intelligence and finish the draft gift')
     negotiation.add_argument('--gold-edit', action='store_true', help='Type 5x9 with a 50-gold treasury and settle the corrected five-gold offer')
     negotiation.add_argument('--city-offer', action='store_true', help='Found a city, retain its selection during disclosure, decline it and accept gold')
     negotiation.add_argument('--unit-offer', action='store_true', help='Retain a checked unit across sorting and disclosure, decline it and then accept gold')
@@ -74,6 +76,12 @@ def main():
     parser.add_argument('--claim-conflict', action='store_true', help='Claim the highlighted civilization from the host, then reselect as guest')
     parser.add_argument('--registration', action='store_true')
     args = parser.parse_args()
+    if args.intelligence_expiry:
+        args.intelligence = True
+        if args.autoplay or args.decision_expiry:
+            parser.error('--intelligence-expiry needs its own custom turn clock')
+    if args.decision_expiry and args.autoplay:
+        parser.error('--decision-expiry needs an interactive first turn')
     if args.cross_claims and (args.claim_timeout or args.claim_conflict):
         parser.error('--cross-claims requires both guests to make their first request together')
     if args.test_password and not (args.save or args.resume_from or args.reconnect):
@@ -486,17 +494,18 @@ def main():
         if args.double:
             click('host', 'network-movement')
             click('host', 'network-production')
-        if args.autoplay:
+        if args.autoplay or args.decision_expiry or args.intelligence_expiry:
             driver.activate(windows['host'])
             click('host', 'network-time')
             driver.key('End')
             driver.key('Return')
             click('host', 'network-custom-time')
-            driver.key('minus')
-            driver.key('1')
-            click('host', 'network-start')
-            click('host', 'network-custom-time')
-            for key in ('1', '8', '0'):
+            if args.autoplay:
+                driver.key('minus')
+                driver.key('1')
+                click('host', 'network-start')
+                click('host', 'network-custom-time')
+            for key in ('180' if args.autoplay else '35' if args.intelligence_expiry else '15'):
                 driver.key(key)
         click('host', 'network-start')
         if not args.claim_conflict:
@@ -963,6 +972,34 @@ def main():
                         (root / 'encyclopedia.json').write_text(json.dumps(book['encyclopediaSelection']))
                         driver.key('Escape')
                         wait(lambda s: not s.get('encyclopediaOpen'))
+                    if args.decision_expiry and role == 'host':
+                        driver.activate(window)
+                        driver.key('b')
+                        naming = wait(lambda s: s.get('textInput') and s.get('founding'))
+                        (root / 'naming.json').write_text(json.dumps(naming))
+                        assert naming['turnTimer']
+                        deadline = time.monotonic() + 25
+                        while time.monotonic() < deadline:
+                            time.sleep(.2)
+                            expired = read(role)
+                            if expired['turnTimer'].endswith('0:00'):
+                                break
+                        (root / 'expired.json').write_text(json.dumps(expired))
+                        assert expired['command']['Interaction']['Id'] == naming['command']['Interaction']['Id']
+                        assert expired['textInput']
+                        assert expired['turnTimer'].endswith('0:00'), expired['turnTimer']
+                        driver.key('Escape')
+                        wait(lambda s: not s.get('founding') and not s['play']['CommandPending'])
+                        if not args.simultaneous:
+                            ready('join', 1)
+                            click('join', 'end')
+                        continued = ready('host', 2)
+                        assert not continued['cities']['Records']
+                        assert continued['play']['ActiveUnit'] == naming['play']['ActiveUnit']
+                        assert not continued['play']['CommandPending']
+                        assert not continued.get('founding')
+                        (root / 'continued.json').write_text(json.dumps(continued))
+                        return
                     if (args.city_offer or args.embassy) and role == 'host':
                         driver.activate(window)
                         driver.key('b')
@@ -1159,13 +1196,30 @@ def main():
                                     time.sleep(.4)
                                     assert read(first)['meeting']['stage'] == 'Compose'
                                 if args.intelligence:
+                                    if args.intelligence_expiry:
+                                        deadline = time.monotonic() + 40
+                                        while read(first)['turnTimer'][-4:] > '0:10':
+                                            if time.monotonic() >= deadline:
+                                                raise TimeoutError('No turn clock progress during Parley')
+                                            time.sleep(.2)
+                                        assert read(first)['turnTimer'][-4:] >= '0:05'
                                     driver.click(panel, dict(enabled=True, x=330, y=116, width=4, height=4))
                                     time.sleep(.6)
                                     visit = child_window(first)
                                     assert visit != panel, 'Intelligence window not found'
                                     driver.activate(visit)
                                     subprocess.run(['import', '-window', str(visit), str(root / 'no-intelligence.png')], check=True)
-                                    driver.key('Escape')
+                                    if args.intelligence_expiry:
+                                        deadline = time.monotonic() + 14
+                                        while not read(first)['turnTimer'].endswith('0:00'):
+                                            if time.monotonic() >= deadline:
+                                                raise TimeoutError('No turn expiry during intelligence visit')
+                                            time.sleep(.2)
+                                        time.sleep(.5)
+                                        (root / 'expired.json').write_text(json.dumps(read(first)))
+                                        assert child_window(first) == panel, 'Intelligence still open at zero'
+                                    else:
+                                        driver.key('Escape')
                                     time.sleep(.4)
                                     assert read(first)['meeting']['stage'] == 'Compose'
                                 action(first, 'Compose')
@@ -1184,6 +1238,13 @@ def main():
                                 assert read(first)['meeting']['Balance'] == before[first] - gift
                                 assert read(second)['meeting']['Balance'] == before[second] + gift
                                 assert all(read(peer)['meeting']['stage'] == 'Closed' for peer in windows)
+                                if args.intelligence_expiry:
+                                    if not args.simultaneous:
+                                        ready('join', 1)
+                                        click('join', 'end')
+                                    continued = ready('host', 2)
+                                    (root / 'continued.json').write_text(json.dumps(continued))
+                                    return
                                 if args.embassy:
                                     return
                                 if args.city_offer:

@@ -767,10 +767,16 @@ internal sealed partial class SinglePlayerView : UserControl
         panel.Refresh();
         if (network.TimerClosedWindows(panel.View.Command?.Interaction?.Spec, out bool acknowledge))
         {
-            CloseCityForTimer();
-            suppressDialogMovies = false;
+            // N03 §10 closes the city, intelligence, throne and encyclopedia in
+            // order. Keep unrelated private choices and the Parley editor alive.
+            CloseTimerCity();
+            parleyIntelligence?.Close();
             if (acknowledge)
-            { panel.Reply(0); RefreshTimerDecision(); }
+            { panel.Reply(0); }
+            ConcealThrone();
+            ConcealEncyclopedia();
+            if (acknowledge)
+            { RefreshTimerDecision(); }
         }
         if (panel.View.SinglePlayer?.CanAct == true && network.TakeCasualtyReview())
         { OpenAdvisor(AdvisorKind.Casualties); }
@@ -784,8 +790,14 @@ internal sealed partial class SinglePlayerView : UserControl
             OpenAdvisor(advisors.Kind);
         }
     }
+    private void CloseTimerCity()
+    {
+        cityOpen = false;
+        presentation.ZoomCity = presentation.PendingCity = null;
+        cityManagement.Close();
+    }
     internal void CloseCityForTimer()
-    { ConcealGameMenu(); suppressDialogMovies = true; dialog.StopMovies(); cityOpen = false; presentation.ZoomCity = presentation.PendingCity = null; cityManagement.Close(); ConcealEncyclopedia(); ConcealThrone(); ConcealCredits(); ConcealAdvisors(); ConcealWonderMovies(); }
+    { ConcealGameMenu(); suppressDialogMovies = true; dialog.StopMovies(); CloseTimerCity(); ConcealEncyclopedia(); ConcealThrone(); ConcealCredits(); ConcealAdvisors(); ConcealWonderMovies(); }
     internal void RefreshTimerDecision()
     { panel.Refresh(); dialog.Refresh(map); }
     internal void Activate()
