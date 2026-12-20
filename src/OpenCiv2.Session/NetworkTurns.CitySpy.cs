@@ -64,7 +64,7 @@ public sealed partial class NetworkTurns
             _ => throw new ArgumentOutOfRangeException(nameof(message))
         };
         int actor = message.Arguments[kind == 89 ? 4 : 3];
-        decisions.Enqueue(() =>
+        QueuePopup(() =>
         {
             if (kind is 87 or 89 or 90 && actor is >= 1 and <= 7 &&
                 CivilizationKnowledge.KnowsAdvance(World.Civilizations, actor, AdvanceIds.Gunpowder))

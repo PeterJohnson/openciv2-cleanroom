@@ -35,12 +35,12 @@ public sealed partial class NetworkTurns
         { return; }
         if (!question)
         {
-            decisions.Enqueue(() => new EventText(new(Local, new([$"The {text[2]} government has escaped to {text[1]}."])), recipient));
+            QueuePopup(() => new EventText(new(Local, new([$"The {text[2]} government has escaped to {text[1]}."])), recipient));
             return;
         }
         // No destination slot travels with the question. The private prompt only reads its name.
         var choice = new CityCaptureDecision.Palace(new(Local, default, text[1], text[2], cost));
-        decisions.Enqueue(() => new PalaceQuestion(this, argument, choice));
+        QueuePopup(() => new PalaceQuestion(this, argument, choice));
     }
 
     private sealed class PalaceQuestion(NetworkTurns session, int requester, CityCaptureDecision.Palace offer) : IContinuation

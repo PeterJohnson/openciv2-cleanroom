@@ -65,7 +65,7 @@ public sealed partial class NetworkTurns
             if (values.Length == 1)
             { line += $" Destination: {values[0]}."; }
         }
-        decisions.Enqueue(() => new EventText(new(Local, new([line])), recipient));
+        QueuePopup(() => new EventText(new(Local, new([line])), recipient));
     }
 
     void INetworkDecisions.ChatSpySound() => SpySound?.Invoke();
@@ -86,7 +86,7 @@ public sealed partial class NetworkTurns
         if (!Owns(sender, requester) || !ReadText(message, 0, true, out _, out int price) ||
             (uint)target >= World.Entities.Units.End || !World.Entities.Units.Scanned[target].Token.Occupied)
         { return; }
-        decisions.Enqueue(() => new BribeQuestion(this, requester,
+        QueuePopup(() => new BribeQuestion(this, requester,
             Gameplay.Missions.Units.BribePrompt(target, Local, price, args[0] == 36)));
     }
 
@@ -170,6 +170,6 @@ public sealed partial class NetworkTurns
         { return; }
         string name = runtime.Process.Rules.Definitions.Units[unit.Type.Value].Identity.Name;
         string owner = text[0];
-        decisions.Enqueue(() => new EventText(new(Local, new([$"Your {name} deserted to the {owner}."])), recipient));
+        QueuePopup(() => new EventText(new(Local, new([$"Your {name} deserted to the {owner}."])), recipient));
     }
 }

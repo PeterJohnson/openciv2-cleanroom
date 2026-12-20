@@ -12,6 +12,43 @@ public sealed partial class NetworkTurns
     public bool ShowTurnPrompts { get; set; } = true;
     public bool ReviewCasualties { get; private set; }
     public void ReviewedCasualties() => ReviewCasualties = false;
+    // N02 §10. A queued popup's 1200-tick wait begins only when the
+    // participant sees it. Ordinary gameplay decisions have no such timer.
+    private TimedPopup? popup;
+    private void QueuePopup(Func<IContinuation> create) =>
+        decisions.Enqueue(() => new TimedPopup(this, create()));
+
+    private sealed class TimedPopup(NetworkTurns session, IContinuation operation) : IContinuation
+    {
+        private InteractionSpec? window;
+        private int opened;
+        public OperationStep Resume(OperationContext context, OperationInput input)
+        {
+            var step = operation.Resume(context, input);
+            if (step.Interaction != null)
+            {
+                opened = session.GameTicks;
+                window = step.Interaction;
+                session.popup = this;
+            }
+            return step;
+        }
+        public void Poll()
+        {
+            if (window != null && unchecked(session.GameTicks - opened) > 1200)
+            {
+                session.runtime.ExpireTurnPrompt(window);
+                window = null;
+            }
+        }
+        public void Dispose()
+        {
+            if (session.popup == this)
+            { session.popup = null; }
+            operation.Dispose();
+        }
+    }
+
     private InteractionSpec? turnWindow;
     private int openedAt;
     private IContinuation? TurnPrompt() => ShowTurnPrompts && !World.Multiplayer.Saved.AutoplayActive ? new TurnNotice(this) : null;
@@ -133,6 +170,7 @@ public sealed partial class NetworkTurns
             return;
         }
         Drag.Poll();
+        popup?.Poll();
         if (turnWindow != null && unchecked(GameTicks - openedAt) > 1200)
         { runtime.ExpireTurnPrompt(turnWindow); }
         Parley.Poll();

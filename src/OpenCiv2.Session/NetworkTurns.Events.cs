@@ -38,7 +38,7 @@ public sealed partial class NetworkTurns
             lines[i] = ClassicText.DecodeField(text[..length]);
             text = text[(length + 1)..];
         }
-        decisions.Enqueue(() => new EventText(new(Local, new(lines)), recipient));
+        QueuePopup(() => new EventText(new(Local, new(lines)), recipient));
     }
 
     private sealed class EventText(ScenarioText text, Func<int, ParticipantId> recipient) : IContinuation

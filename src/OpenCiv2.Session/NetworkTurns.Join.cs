@@ -140,7 +140,7 @@ public sealed partial class NetworkTurns
     }
 
     private void JoinedNotice(string name) =>
-        decisions.Enqueue(() => new EventText(new(Local, new([$"{name} has joined the game."])), recipient));
+        QueuePopup(() => new EventText(new(Local, new([$"{name} has joined the game."])), recipient));
 
     private void ReceiveNewPlayer(ArgumentMessage popup)
     {

@@ -34,7 +34,7 @@ public sealed partial class NetworkTurns
 
     private void ReceiveRetirement(int kind)
     {
-        decisions.Enqueue(() => new RetirementNotice(kind, Reports.Calendar));
+        QueuePopup(() => new RetirementNotice(kind, Reports.Calendar));
     }
 
     private sealed class RetirementNotice(int kind, CalendarValues calendar) : IContinuation

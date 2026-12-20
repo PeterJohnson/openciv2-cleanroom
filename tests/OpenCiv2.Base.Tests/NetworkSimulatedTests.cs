@@ -426,6 +426,53 @@ public sealed partial class DesktopNetworkTests
         using var local = Play(first, host.Inbox, host.Lobby, a, hostRandom, () => tick);
         using var remote = Play(second, guest.Inbox, guest.Lobby, b, guestRandom, () => tick);
 
+        if (!autoplay && !heartbeatLoss)
+        {
+            // N02 §10. Both prompts arrive before either is shown. Only the
+            // head ages, and a queued reply wins even if the next pump is late.
+            var replies = new List<int>();
+            host.Inbox.Dispatch += (_, packet) =>
+            {
+                if (packet.Header.Kind == 119)
+                { replies.Add(Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0]); }
+            };
+            foreach (string city in new[] { "Alpha", "Beta" })
+            {
+                byte[] payload = System.Text.Encoding.ASCII.GetBytes($"Capital\0{city}\0Coastal\0d\0\0\0");
+                Assert.True(host.Inbox.Send(1, Messages.EncodeArguments(106,
+                    [23, 3, 1, a.LocalCivilization, 0, 0], payload, 0)));
+            }
+            Until(() => guest.Inbox.Received(106) == 2);
+            var client = remote.Player!;
+            for (int i = 0; i < 2; i++)
+            {
+                var id = client.Submit(new(NetworkTurns.Advance, new([]))).Correlation.Command;
+                Until(() =>
+                {
+                    second.AdvanceOne();
+                    return client.Result(id)!.Interaction != null;
+                });
+                var prompt = client.Result(id)!.Interaction!;
+                Assert.Contains(i == 0 ? "Alpha" : "Beta", prompt.Spec.Prompt);
+                tick += 20000;
+                remote.PumpClock();
+                Assert.Equal(prompt.Id, client.Result(id)!.Interaction!.Id);
+                if (i == 1)
+                { Assert.True(client.Reply(prompt.Id, 1).Accepted); }
+                tick += 17;
+                remote.PumpClock();
+                remote.PumpClock();
+                Assert.False(client.Reply(prompt.Id, 1).Accepted);
+                Until(() =>
+                {
+                    second.AdvanceOne();
+                    return client.Result(id)!.Status.Terminal() && replies.Count > i;
+                });
+                Assert.Equal(CommandStatus.Completed, client.Result(id)!.Status);
+            }
+            Assert.Equal([0, 1], replies);
+        }
+
         if (heartbeatLoss)
         {
             // N03 §9. Keep both transports connected but withhold delivery
