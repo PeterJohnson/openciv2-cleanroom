@@ -70,7 +70,40 @@ internal static class NetworkEvents
         return descriptor is { Id: 23, Size: Size } ? raw[Sections.PrefixSize..] : null;
     }
 
-    // Compare the complete canonical pool before changing anything. Keep
+    // F06 §8 and S02 compact strings in field order. Compare presence and
+    // content through the NUL, never sender addresses, list links or unused
+    // allocation bytes. The locally captured pool supplies all bounds.
+    private static bool SameDefinitions(ReadOnlySpan<byte> expected, ReadOnlySpan<byte> received, int count)
+    {
+        int cursor = Start(count);
+        for (int i = 0; i < count; i++)
+        {
+            var local = expected.Slice(i * Node, Record);
+            var remote = received.Slice(i * Node, Record);
+            int start = 0;
+            for (int j = 0; j < fields.Length; j++)
+            {
+                int field = fields[j];
+                if (!local[start..field].SequenceEqual(remote[start..field]))
+                { return false; }
+                start = field + sizeof(int);
+                bool present = BinaryPrimitives.ReadInt32LittleEndian(local[field..]) != 0;
+                if (present != (BinaryPrimitives.ReadInt32LittleEndian(remote[field..]) != 0))
+                { return false; }
+                if (!present)
+                { continue; }
+                int length = expected[cursor..].IndexOf((byte)0);
+                if (!expected.Slice(cursor, length + 1).SequenceEqual(received.Slice(cursor, length + 1)))
+                { return false; }
+                cursor += Capacity(j, length);
+            }
+            if (!local[start..].SequenceEqual(remote[start..]))
+            { return false; }
+        }
+        return true;
+    }
+
+    // Compare the complete event definitions before changing anything. Keep
     // local identities, active continuations and all previously consumed bits.
     internal static bool TryMergeReactive(EventState state, byte[] received)
     {
@@ -94,7 +127,7 @@ internal static class NetworkEvents
             { return false; }
             updates.Add((i, who, whom, consumed));
             // Normalize only allowed S02 transitions. The following byte
-            // comparison includes every other operand, string and link.
+            // comparison includes every other operand and string.
             var normalized = record with
             {
                 Actions = local.Actions.JustOnce ? (record.Actions & ~mask) | (StateConversion.EncodeEventActions(local.Actions) & mask) : record.Actions,
@@ -103,7 +136,7 @@ internal static class NetworkEvents
             };
             ClassicRecords.Encode(normalized).CopyTo(received, offset);
         }
-        if (!received.AsSpan().SequenceEqual(expected))
+        if (!SameDefinitions(expected, received, state.Collection.Count))
         { return false; }
         foreach (var update in updates)
         {

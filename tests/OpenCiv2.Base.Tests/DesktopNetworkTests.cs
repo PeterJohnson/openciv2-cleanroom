@@ -4159,13 +4159,61 @@ public sealed partial class DesktopNetworkTests
                     // including an otherwise valid consumption and wildcard binding.
                     var changed = second.World.Events.Collection.At(2);
                     int prior = host.Inbox.Received(37);
+                    byte[]? receivedPool = null;
+                    void CapturePool(ushort sender, Message message)
+                    {
+                        if (message.Header.Kind == 7)
+                        { receivedPool = Messages.DecodeArguments(Messages.Encode(message)).Payload.ToArray(); }
+                    }
+                    host.Inbox.Dispatch += CapturePool;
                     changed.Values.MoneyAmount++;
                     remote.Synchronize();
                     Until(() => host.Inbox.Received(37) > prior);
+                    host.Inbox.Dispatch -= CapturePool;
                     Assert.Equal(17, first.World.Events.Collection.At(2).Values.MoneyAmount);
                     Assert.False(entry.Values.Actions.Consumed);
                     Assert.Equal(-2, entry.Values.WhoCiv);
                     changed.Values.MoneyAmount--;
+                    var raw = Assert.IsType<byte[]>(receivedPool);
+                    Assert.True(Compression.ExpandSharedImage(ref raw, 1, true).Complete);
+                    const int node = 452, start = Sections.PrefixSize;
+                    int operand = start + 2 * node;
+                    var record = ClassicRecords.DecodeEventRecord(raw.AsSpan(operand, 444));
+                    ClassicRecords.Encode(record with { MoneyAmount = 17 }).CopyTo(raw, operand);
+                    // A different process can relocate all present strings and
+                    // links and leave unrelated bytes beyond each terminator.
+                    int strings = start + 4 * node;
+                    for (int i = 0; i < 4; i++)
+                    {
+                        int offset = start + i * node;
+                        foreach (int field in new[] { 8, 16, 56, 60, 0x174, 444, 448 })
+                        {
+                            if (raw.AsSpan(offset + field, 4).IndexOfAnyExcept((byte)0) >= 0)
+                            { raw[offset + field + 3] = 0x73; }
+                        }
+                    }
+                    raw[strings + 10] = 0x75;
+                    raw[^1] = 0x32;
+                    void Relink()
+                    {
+                        int previous = host.Inbox.Received(37);
+                        var bytes = new byte[raw.Length];
+                        int length = 0;
+                        Assert.True(Compression.EncodeRuns(RunCode.Word, raw, bytes, ref length).Complete);
+                        Assert.True(guest.Inbox.Send(0, Messages.EncodeArguments(7, [1, 0, 0, 0, 0, 0], bytes[..length], 0)));
+                        Assert.True(guest.Inbox.Send(0, Messages.EncodeArguments(37, [1, 4, 0, 0, 0, 0], [], 0)));
+                        Until(() => host.Inbox.Received(37) > previous);
+                    }
+                    raw[strings]++;
+                    Relink();
+                    Assert.False(entry.Values.Actions.Consumed);
+                    raw[strings]--;
+                    raw.AsSpan(start + 60, 4).Clear();
+                    Relink();
+                    Assert.False(entry.Values.Actions.Consumed);
+                    raw[start + 63] = 0x73;
+                    Relink();
+                    Assert.True(entry.Values.Actions.Consumed);
                     ((INetworkDecisions)remote).ScenarioStateChanged();
                 }
                 remote.Synchronize();
