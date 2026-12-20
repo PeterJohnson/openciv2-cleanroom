@@ -56,7 +56,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         : null;
     public override bool Stopped => stopped || failed;
     public override long CompletedRounds => rounds;
-    protected override bool HasInputBoundary => !Finishing && !PendingDecision && !ExecutingCallback && !Parley.Active && !Joining && !ChoosingTimer && !Voting && human?.NeedsInput == true;
+    protected override bool HasInputBoundary => !Finishing && !PendingDecision && !ExecutingCallback && !Parley.Active && !Joining && !Transferring && !ChoosingTimer && !Voting && human?.NeedsInput == true;
     internal override bool CanAdvance(CommandActor command) => base.CanAdvance(command) &&
         !ChoosingTimer && !Voting && !Joining && !Transferring && (callbackPrompt != null || !ExecutingCallback && !Parley.Active && (PendingDecision || EndSequence || MayContinue));
     private string Call => $"network/{World.Globals.Turn}/{actor}";

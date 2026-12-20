@@ -8,7 +8,8 @@ using OpenCiv2.ViewModels;
 
 internal sealed class DesktopScript(Func<IPlayerClient> player, Func<bool> busy,
     Func<IPlayerClient> bind, Action<ClientIdentity> revoke, Func<CommandId, bool> retire,
-    SessionPanel panel, string source, string name, Func<bool>? available = null) : IDesktopAutomation
+    SessionPanel panel, string source, string name, Func<bool>? available = null,
+    INetworkPlayerTasks? network = null, uint? stateVersion = null) : IDesktopAutomation
 {
     public DesktopScript(LocalGame game, SessionPanel panel, string source, string name)
         : this(() => game.Player, () => game.Busy, () => game.Bind(ControllerKind.Automation), game.Revoke,
@@ -19,7 +20,12 @@ internal sealed class DesktopScript(Func<IPlayerClient> player, Func<bool> busy,
             () => game.Bind(ControllerKind.Automation), game.Revoke, game.RetireCommand, panel, source, name, () => game.Ready && !game.Stopped)
     { }
 
-    private ScriptTask? task;
+    public DesktopScript(INetworkPlayerTasks game, SessionPanel panel, string source, string name, uint? version = null)
+        : this(() => game.Frontend, () => game.Busy, game.BindTask, game.ReleaseTask,
+            game.RetireCommand, panel, source, name, () => game.CanStartTask, game, version)
+    { }
+
+    private DesktopPlayerTask? task;
     private ClientIdentity? binding;
     private CommandId? followed;
     private string status = "Ready";
@@ -45,7 +51,7 @@ internal sealed class DesktopScript(Func<IPlayerClient> player, Func<bool> busy,
         binding = client.Identity;
         try
         {
-            task = new(client, source, new(Ticks: 10000), (script, limits) => new IsolatedLuaMachine(script, limits));
+            task = new(client, source, stateVersion);
             status = "Running";
             detail = name;
         }
@@ -89,7 +95,17 @@ internal sealed class DesktopScript(Func<IPlayerClient> player, Func<bool> busy,
             detail = "Game reloaded";
             return;
         }
-        task.Tick();
+        if (network?.Stopped == true)
+        {
+            Release();
+            status = "Stopped";
+            detail = "Network session ended";
+            return;
+        }
+        // A surviving player retains the same controller and command receipts.
+        // Steps consume the preceding result only at the next local input.
+        if (network?.TaskSuspended != true && (stateVersion is null || network?.CanStartTask == true))
+        { task.Tick(); }
         var commands = task.SubmittedCommands;
         if (commands.Count > 0 && followed != commands[^1])
         {
@@ -117,7 +133,8 @@ internal sealed class DesktopScript(Func<IPlayerClient> player, Func<bool> busy,
         if (task is not null)
         {
             status = task.Status.ToString();
-            detail = task.Error.Length > 0 ? task.Error : task.Output.Length > 0 ? task.Output.TrimEnd() : name;
+            detail = task.Error.Length > 0 ? task.Error : task.Output.Length > 0 ? task.Output.TrimEnd() :
+                stateVersion is null ? name : $"{name} ({task.SubmittedCommands.Count} submitted)";
         }
     }
 

@@ -109,11 +109,17 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("--checker", type=Path, required=True)
     parser.add_argument("--desktop", type=Path)
+    parser.add_argument("--script", type=Path, help="Local player script for the automation desktop")
+    parser.add_argument("--steps", type=int, help="Player step state version")
     parser.add_argument("--content", type=Path, default=Path("build/desktop/content"))
     parser.add_argument("--host", choices=["original", "cleanroom"])
     parser.add_argument("--trace", action="store_true", help="Include TCP frames, image checksums and local I/O timing")
     parser.add_argument("--expect", type=Path, help="Compare a private capture to its previous replay JSON")
     args = parser.parse_args()
+    if args.script and (not args.desktop or not args.script.is_file()):
+        parser.error("--script requires --desktop and a readable player script")
+    if args.steps is not None and (not args.script or not 1 <= args.steps <= 0xffffffff):
+        parser.error("--steps requires --script and a positive uint32 version")
     expected = None
     if args.expect:
         if args.desktop:
@@ -132,7 +138,15 @@ def main():
         metadata = dict(host=args.host, system=platform.platform())
         with args.desktop.open("rb") as desktop:
             metadata["launcherSHA256"] = hashlib.file_digest(desktop, "sha256").hexdigest()
-        command = [str(args.desktop.resolve()), "--checkout-content", str(args.content.resolve()),
+        player = []
+        if args.script:
+            player = ["--script", str(args.script.resolve())]
+            with args.script.open("rb") as source:
+                metadata["scriptSHA256"] = hashlib.file_digest(source, "sha256").hexdigest()
+            if args.steps:
+                player.extend(["--steps", str(args.steps)])
+                metadata["stateVersion"] = args.steps
+        command = [str(args.desktop.resolve()), *player, "--checkout-content", str(args.content.resolve()),
                    "--game", "new", "--storage-directory", str(directory / "storage"),
                    "--observe", str(directory / "observation.json")]
         metadata["exit"] = subprocess.call(

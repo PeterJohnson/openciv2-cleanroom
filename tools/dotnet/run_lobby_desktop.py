@@ -29,6 +29,7 @@ def main():
     ballot.add_argument('--vote-timeout', action='store_true', help='Let both visible timer ballot windows expire')
     parser.add_argument('--double', action='store_true')
     parser.add_argument('--script', action='store_true', help='Use the automation desktop and end turn two from the local player script')
+    parser.add_argument('--step-transfer', action='store_true', help='Check step state and receipts across a planned host change')
     parser.add_argument('--script-transfer', action='store_true', help='Pause guest automation across a planned host change')
     parser.add_argument('--save', action='store_true')
     parser.add_argument('--transfer', action='store_true')
@@ -84,9 +85,11 @@ def main():
 
     def launch(role):
         observation = root / (role + '.json')
-        script = ['--script', 'examples/automation/network-turn.lua'] if args.script or args.script_transfer else []
+        script = ['--script', 'examples/automation/network-turn.lua'] if args.script or args.script_transfer or args.step_transfer else []
         if args.script_transfer and role == 'join':
             script = ['--script', 'examples/automation/network-handoff.lua']
+        if args.step_transfer and role == 'join':
+            script = ['--script', 'examples/automation/network-steps.lua', '--steps', '1']
         process = subprocess.Popen([str(args.desktop), *script, '--checkout-content', str(args.content.resolve()),
                                     '--storage-directory', str(root / role), '--game', 'new',
                                     '--map-renderer', 'cpu', '--observe', str(observation)])
@@ -342,10 +345,11 @@ def main():
                     choices = observed.get('choices') or {}
                     if key not in answered and len(choices) == 1 and next(iter(choices.values())):
                         answered.add(key)
+                        driver.activate(windows[peer])
                         driver.click(windows[peer], next(iter(choices.values())))
             raise TimeoutError(f"{role} turn {turn}: {state['message']}")
 
-        if args.script_transfer:
+        if args.script_transfer or args.step_transfer:
             def wait_for(role, predicate):
                 deadline = time.monotonic() + 20
                 while time.monotonic() < deadline:
@@ -367,7 +371,8 @@ def main():
                 click('host', 'end')
             original = ready('join', 1)
             action('join', 'script.start')
-            wait_for('join', lambda s: 'Submitted turn 1' in s['automation']['Detail'])
+            submission = '(1 submitted)' if args.step_transfer else 'Submitted turn 1'
+            wait_for('join', lambda s: submission in s['automation']['Detail'])
             action('join', 'script.pause')
             paused = wait_for('join', lambda s: s['automation']['Paused'])
             (root / 'paused.json').write_text(json.dumps(paused))
@@ -378,8 +383,13 @@ def main():
             assert promoted['play']['Civilization'] == original['play']['Civilization']
             (root / 'promoted.json').write_text(json.dumps(promoted))
             action('join', 'script.pause')
+            if args.step_transfer:
+                ready('join', 3)
             finished = wait_for('join', lambda s: s['automation']['Status'] == 'Completed')
-            assert finished['automation']['Detail'].splitlines() == ['Submitted turn 1', 'Submitted turn 2']
+            if args.step_transfer:
+                assert finished['automation']['Detail'].endswith('(2 submitted)')
+            else:
+                assert finished['automation']['Detail'].splitlines() == ['Submitted turn 1', 'Submitted turn 2']
             continued = ready('join', 3)
             (root / 'continued.json').write_text(json.dumps(continued))
             return

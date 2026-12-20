@@ -114,8 +114,7 @@ internal static class Program
             (game, panel) => new DesktopScenarioScripts(game, panel), new DesktopScenarioPersistence(),
             (game, panel) => new DesktopHotseatScripts(game, panel, source, Path.GetFileName(path)),
             new DesktopHotseatTaskPersistence(coroutine: source, coroutineName: Path.GetFileName(path)),
-            record ? null : (game, panel) => new DesktopScript(() => game.Frontend, () => game.Busy, game.BindTask, game.ReleaseTask,
-                game.RetireCommand, panel, source, Path.GetFileName(path), () => game.CanStartTask),
+            record ? null : (game, panel) => new DesktopScript(game, panel, source, Path.GetFileName(path)),
             typeof(Program).Assembly, typeof(ScriptTask).Assembly);
         if (result == 0 && recordPath is not null)
         {
@@ -140,6 +139,7 @@ internal static class Program
         return DesktopHost.Run(options, singlePlayerAutomation: Attach, ruleHooks: new LuaRuleHookCompiler(),
             scenarioAutomation: Attach, scenarioPersistence: new DesktopScenarioPersistence(definition),
             hotseatPersistence: new DesktopHotseatTaskPersistence(definition),
+            networkAutomation: (game, panel) => new DesktopScript(game, panel, definition.Source, definition.Name, definition.StateVersion),
             optionalAssemblies: [typeof(Program).Assembly, typeof(ScriptTask).Assembly]);
     }
 

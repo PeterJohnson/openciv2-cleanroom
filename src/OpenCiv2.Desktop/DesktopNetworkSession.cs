@@ -17,6 +17,8 @@ public interface INetworkPlayerTasks
 {
     IPlayerClient Frontend { get; }
     bool Busy { get; }
+    bool Stopped { get; }
+    bool TaskSuspended { get; }
     bool CanStartTask { get; }
     IPlayerClient BindTask();
     void ReleaseTask(ClientIdentity identity);
@@ -260,7 +262,8 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     public void MarkInstalled() { }
     private IPlayerClient Frontend => Player ?? throw new InvalidOperationException("Network seat is unavailable.");
     IPlayerClient INetworkPlayerTasks.Frontend => Frontend;
-    public bool CanStartTask => !Stopped && !Busy && Player?.ObserveSinglePlayer()?.CanAct == true;
+    public bool TaskSuspended => turns?.Joining == true || turns?.Transferring == true;
+    public bool CanStartTask => !Stopped && !TaskSuspended && !Busy && Player?.ObserveSinglePlayer()?.CanAct == true;
     public IPlayerClient BindTask()
     {
         if (!CanStartTask)

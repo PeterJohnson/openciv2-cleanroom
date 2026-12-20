@@ -1,5 +1,6 @@
 """Regression checks for private mixed-peer evidence."""
 import contextlib
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -30,6 +31,24 @@ class TimelineTests(unittest.TestCase):
 
     def read(self):
         return record_peer.read_timelines(self.root, self.streams)
+
+    @patch("record_peer.replay", return_value=0)
+    @patch("record_peer.subprocess.call", return_value=0)
+    def test_player_capture(self, launch, replay):
+        script = self.root / "private.lua"
+        script.write_bytes(b"return function(s) end")
+        for version in ([], ["--steps", "17"]):
+            folder = self.root / ("steps" if version else "coroutine")
+            command = ["record_peer", str(folder), "--desktop", __file__, "--checker", __file__,
+                       "--host", "original", "--script", str(script), *version]
+            with patch("sys.argv", command):
+                self.assertEqual(record_peer.main(), 0)
+            arguments = launch.call_args.args[0]
+            self.assertEqual(arguments[1:arguments.index("--checkout-content")], ["--script", str(script), *version])
+            metadata = json.loads((folder / "run.json").read_text())
+            self.assertEqual(metadata.get("stateVersion"), 17 if version else None)
+            self.assertEqual(metadata["scriptSHA256"], hashlib.sha256(script.read_bytes()).hexdigest())
+            self.assertNotIn(script.name, str(metadata))
 
     def test_cross_direction(self):
         first, second = self.read()
