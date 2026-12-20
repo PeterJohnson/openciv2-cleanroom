@@ -7,7 +7,7 @@ using OpenCiv2.Network;
 // One direction only. Counters, queue order and gameplay state belong to the live peer.
 internal static class WireTrace
 {
-    public static int Write(byte[] bytes)
+    public static int Write(byte[] bytes, bool state)
     {
         using var stream = StandardOutput.Open();
         using var writer = new Utf8JsonWriter(stream);
@@ -28,13 +28,24 @@ internal static class WireTrace
             {
                 try
                 {
-                    var header = Messages.Decode(frame.Payload).Header;
+                    var message = Messages.Decode(frame.Payload);
+                    var header = message.Header;
                     writer.WriteNumber("kind", header.Kind);
                     writer.WriteNumber("sequence", header.Sequence);
                     if (header.Kind is >= 7 and <= 10)
                     { Image(writer, Messages.DecodeArguments(frame.Payload)); }
                     if (header.Kind == 6)
-                    { writer.WriteNumber("fileKind", NetworkGamePath.Decode(Messages.Decode(frame.Payload)).Kind); }
+                    { writer.WriteNumber("fileKind", NetworkGamePath.Decode(message).Kind); }
+                    if (state && header.Kind is 21 or 92)
+                    { Changes(writer, message); }
+                    if (state && header.Kind == 51)
+                    {
+                        var args = Messages.DecodeArguments(frame.Payload).Arguments;
+                        writer.WriteNumber("productionWord", unchecked((short)args[0]));
+                        writer.WriteNumber("movementWord", unchecked((short)args[1]));
+                        writer.WriteNumber("simultaneousWord", unchecked((short)args[2]));
+                        writer.WriteNumber("simultaneousReceived", unchecked((sbyte)args[2]));
+                    }
                 }
                 catch (DecodeException error)
                 {
@@ -50,6 +61,29 @@ internal static class WireTrace
         writer.WriteEndObject();
         writer.Flush();
         return valid && position > 0 && result.Stop == ReceiveStop.Exhausted && position == bytes.Length ? 0 : 1;
+    }
+
+    private static void Changes(Utf8JsonWriter writer, Message message)
+    {
+        var reader = Differences.Open(message, out int count);
+        writer.WriteNumber("recordCount", count);
+        writer.WriteStartArray("changes");
+        try
+        {
+            for (int i = 0; i < count; i++)
+            {
+                var encoded = Differences.ReadRecord(ref reader, out int id, out int offset, out bool compressed, out uint size);
+                writer.WriteStartObject();
+                writer.WriteNumber("id", id);
+                writer.WriteNumber("offset", offset);
+                writer.WriteString("codec", compressed ? "word" : "raw");
+                writer.WriteNumber("encoded", encoded.Length);
+                writer.WriteNumber("size", size);
+                writer.WriteEndObject();
+            }
+        }
+        finally { writer.WriteEndArray(); }
+        writer.WriteNumber("trailing", reader.Remaining.Length);
     }
 
     private static void Image(Utf8JsonWriter writer, ArgumentMessage packet)

@@ -122,17 +122,45 @@ public sealed class Differences(StateSections data, StateMirror mirror)
         return changed;
     }
 
-    /// <summary>Caller supplies live unit counts and publishes accepted data before refreshing windows.</summary>
-    public void Receive(Message message, bool host, Func<int> unitCount, Action<int> publish,
-        Action refreshCities, Action resume)
+    /// <summary>N02 §7. Open the envelope without touching the receiver's mirror.</summary>
+    public static ByteReader Open(Message message, out int records)
     {
         if (message.Header.Kind is not (21 or 92))
         {
             throw new ArgumentException("Expected a difference packet", nameof(message));
         }
         var reader = new ByteReader(message.Body.ToArray());
-        int records = reader.I32();
+        records = reader.I32();
         reader.Take(24);
+        return reader;
+    }
+
+    /// <summary>Consume one record. Bounds against live sections belong to the receiving process.</summary>
+    public static ReadOnlySpan<byte> ReadRecord(ref ByteReader reader, out int id, out int offset, out bool compressed, out uint size)
+    {
+        int tag = reader.I32();
+        offset = reader.I32();
+        int encodedSize = reader.I32();
+        compressed = (tag & 0x8000) != 0;
+        id = compressed ? tag & 0x7fff : tag;
+        if (id is < 0 or >= 23 || offset < 0 || encodedSize < 0)
+        {
+            throw new DecodeException(reader.Position, "Difference outside mirrored sections");
+        }
+        var input = reader.Take(encodedSize);
+        size = (uint)encodedSize;
+        if (compressed && !Compression.MeasureWordRuns(input, ref size).Complete)
+        {
+            throw new DecodeException(reader.Position, "Invalid compressed difference");
+        }
+        return input;
+    }
+
+    /// <summary>Caller supplies live unit counts and publishes accepted data before refreshing windows.</summary>
+    public void Receive(Message message, bool host, Func<int> unitCount, Action<int> publish,
+        Action refreshCities, Action resume)
+    {
+        var reader = Open(message, out int records);
         if (mirror.Bytes.Length == 0)
         {
             return;
@@ -142,13 +170,7 @@ public sealed class Differences(StateSections data, StateMirror mirror)
         Span<byte> local = stackalloc byte[30];
         for (int record = 0; record < records; record++)
         {
-            int tag = reader.I32(), offset = reader.I32(), encodedSize = reader.I32();
-            bool compressed = (tag & 0x8000) != 0;
-            int id = compressed ? tag & 0x7fff : tag;
-            if (id is < 0 or >= 23 || offset < 0 || encodedSize < 0)
-            {
-                throw new DecodeException(reader.Position, "Difference outside mirrored sections");
-            }
+            var input = ReadRecord(ref reader, out int id, out int offset, out bool compressed, out uint size);
             var section = data[id];
             var bytes = section.Backing.AsSpan();
             if (id == 1)
@@ -165,12 +187,6 @@ public sealed class Differences(StateSections data, StateMirror mirror)
                 saved = bytes[..(units * 32)].ToArray();
             }
             views |= id == 11;
-            var input = reader.Take(encodedSize);
-            uint size = (uint)encodedSize;
-            if (compressed && !Compression.MeasureWordRuns(input, ref size).Complete)
-            {
-                throw new DecodeException(reader.Position, "Invalid compressed difference");
-            }
             if (offset > bytes.Length || size > bytes.Length - offset)
             {
                 throw new DecodeException(reader.Position, "Difference exceeds section");

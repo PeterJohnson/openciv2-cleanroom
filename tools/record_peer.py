@@ -89,7 +89,9 @@ def handshakes(timelines, streams):
     return list(links.values())
 
 
-def replay(directory, checker, trace=False, expected=None):
+def replay(directory, checker, trace=False, expected=None, state_trace=False):
+    state_trace |= bool(expected and expected.get("stateTrace"))
+    trace |= state_trace
     streams = sorted(directory.glob("*.bin"))
     results = []
     failed = not streams
@@ -104,7 +106,8 @@ def replay(directory, checker, trace=False, expected=None):
                             output=result.stdout.strip(), error=result.stderr.strip()))
         failed |= result.returncode != 0
         if trace and path.name.startswith("tcp-"):
-            report = subprocess.run([str(checker), "--trace", str(path)], capture_output=True, text=True)
+            mode = "--state-trace" if state_trace else "--trace"
+            report = subprocess.run([str(checker), mode, str(path)], capture_output=True, text=True)
             results[-1]["traceStatus"] = report.returncode
             results[-1]["trace"] = json.loads(report.stdout) if report.stdout else {"error": report.stderr.strip()}
             failed |= report.returncode != 0
@@ -117,6 +120,8 @@ def replay(directory, checker, trace=False, expected=None):
             if other not in names:
                 missing.append(other)
     report = dict(streams=results, missing=missing)
+    if state_trace:
+        report["stateTrace"] = True
     if trace:
         try:
             timelines = read_timelines(directory, results)
@@ -152,6 +157,7 @@ def main():
     parser.add_argument("--content", type=Path, default=Path("build/desktop/content"))
     parser.add_argument("--host", choices=["original", "cleanroom"])
     parser.add_argument("--trace", action="store_true", help="Include TCP frames, image checksums and local I/O timing")
+    parser.add_argument("--state-trace", action="store_true", help="Also trace difference ranges and signed multiplayer settings")
     parser.add_argument("--expect", type=Path, help="Compare a private capture to its previous replay JSON")
     args = parser.parse_args()
     if args.script and (not args.desktop or not args.script.is_file()):
@@ -190,7 +196,7 @@ def main():
         metadata["exit"] = subprocess.call(
             command, env=dict(os.environ, OPENCIV2_NETWORK_CAPTURE=str(directory)))
         (directory / "run.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
-    status = replay(directory, args.checker.resolve(), args.trace, expected)
+    status = replay(directory, args.checker.resolve(), args.trace, expected, args.state_trace)
     return status or int(bool(args.desktop and metadata["exit"]))
 
 

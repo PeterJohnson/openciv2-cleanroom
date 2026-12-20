@@ -1,4 +1,5 @@
 using OpenCiv2.Formats;
+using OpenCiv2.IO;
 using OpenCiv2.Network;
 using OpenCiv2.Session;
 
@@ -81,6 +82,20 @@ public static partial class FoundationSuite
         Equal(44, Send());
         Equal(0, Send());
         Equal(2, packets.Count);
+        var reader = Differences.Open(Messages.Decode(packets[1]), out int records);
+        Equal(4, records);
+        var encoded = Differences.ReadRecord(ref reader, out int section, out int offset, out bool compressed, out uint size);
+        Equal(5, section);
+        Equal(0, offset);
+        Equal(true, compressed);
+        Equal(32u, size);
+        Equal(true, encoded.Length < size);
+        var first = Messages.Decode(packets[0]);
+        Throws<DecodeException>(() =>
+        {
+            var truncated = Differences.Open(first with { Body = new(first.Body.ToArray()[..^1]) }, out _);
+            Differences.ReadRecord(ref truncated, out _, out _, out _, out _);
+        });
         target.Data[1].Backing[2] = 22;
         target.Data[1].Backing[26] = 5;
         List<int> trace = [];

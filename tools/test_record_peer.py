@@ -100,6 +100,18 @@ class TimelineTests(unittest.TestCase):
             self.read()
 
     @patch("record_peer.subprocess.run")
+    def test_state_trace_replay(self, run):
+        run.return_value = record_peer.subprocess.CompletedProcess([], 0, '{"frames":[]}', '')
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(record_peer.replay(self.root, "checker", state_trace=True), 0)
+        baseline = json.loads(out.getvalue())
+        self.assertTrue(baseline["stateTrace"])
+        run.reset_mock()
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(record_peer.replay(self.root, "checker", expected=baseline), 0)
+        self.assertEqual(sum("--state-trace" in call.args[0] for call in run.call_args_list), 2)
+
+    @patch("record_peer.subprocess.run")
     def test_replay_comparison(self, run):
         run.return_value = record_peer.subprocess.CompletedProcess([], 0, '{"frames":[]}', '')
         with contextlib.redirect_stdout(io.StringIO()) as out:
