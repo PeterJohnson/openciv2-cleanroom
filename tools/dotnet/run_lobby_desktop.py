@@ -44,6 +44,7 @@ def main():
     negotiation = parser.add_mutually_exclusive_group()
     negotiation.add_argument('--parley-timeout', action='store_true', help='Leave a negotiation invitation unanswered until both dialogs close')
     negotiation.add_argument('--withdraw', action='store_true', help='Withdraw an unanswered parley request')
+    negotiation.add_argument('--gold-edit', action='store_true', help='Type 5x9 with a 50-gold treasury and settle the corrected five-gold offer')
     negotiation.add_argument('--city-offer', action='store_true', help='Found a city, retain its selection during disclosure, decline it and accept gold')
     negotiation.add_argument('--unit-offer', action='store_true', help='Retain a checked unit across sorting and disclosure, decline it and then accept gold')
     negotiation.add_argument('--disclosure', action='store_true', help='Share and hide details with an offer and chat draft open')
@@ -68,7 +69,7 @@ def main():
         parser.error('--test-password requires --save, --resume-from or --reconnect')
     if args.unit_offer or args.city_offer:
         args.disclosure = True
-    if args.withdraw or args.disclosure or args.parley_timeout:
+    if args.withdraw or args.disclosure or args.parley_timeout or args.gold_edit:
         args.parley = True
     if args.chat_files:
         args.chat = True
@@ -875,6 +876,12 @@ def main():
                                     if args.unit_offer:
                                         driver.click(panel, dict(enabled=True, x=54, y=287, width=4, height=4))
                                     subprocess.run(['import', '-window', str(panel), str(root / ('selected-city.png' if args.city_offer else 'sorted.png'))], check=True)
+                                elif args.gold_edit:
+                                    assert before[first] == 50
+                                    for key in ('5', 'x', '9'):
+                                        driver.key(key)
+                                        time.sleep(.3)
+                                    subprocess.run(['import', '-window', str(panel), str(root / 'gold.png')], check=True)
                                 else:
                                     driver.key('1')
                                 if args.disclosure:
@@ -906,7 +913,7 @@ def main():
                                 action(second, 'Review')
                                 action(first, 'AwaitOffer')
                                 time.sleep(.8)
-                                gift = min(1, before[first])
+                                gift = min(5 if args.gold_edit else 1, before[first])
                                 assert read(first)['meeting']['Balance'] == before[first] - gift
                                 assert read(second)['meeting']['Balance'] == before[second] + gift
                                 assert all(read(peer)['meeting']['stage'] == 'Closed' for peer in windows)

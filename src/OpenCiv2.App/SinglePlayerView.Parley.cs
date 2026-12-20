@@ -127,14 +127,20 @@ internal sealed partial class SinglePlayerView
                 var error = new TextBlock();
                 body.Children.Add(error);
                 Func<OfferItem?>? left = null, right = null;
+                Button? sendOffer = null;
+                void UpdateSend()
+                {
+                    if (sendOffer != null)
+                    { sendOffer.IsEnabled = right?.Invoke() != null && (left == null || left() != null); }
+                }
                 void Rebuild()
                 {
                     error.Text = "";
                     panes.Children.Clear();
                     refreshers.Clear();
-                    var giving = mode.SelectedIndex == 2 ? ItemPane(meeting, panes, false, null, false, refreshers) : null;
+                    var giving = mode.SelectedIndex == 2 ? ItemPane(meeting, panes, false, null, false, refreshers, UpdateSend) : null;
                     var requested = ItemPane(meeting, panes, mode.SelectedIndex is 1 or 2,
-                        mode.SelectedIndex switch { 3 => OfferKind.Maps, 4 => OfferKind.War, 5 => OfferKind.Treaty, _ => null }, mode.SelectedIndex == 0, refreshers);
+                        mode.SelectedIndex switch { 3 => OfferKind.Maps, 4 => OfferKind.War, 5 => OfferKind.Treaty, _ => null }, mode.SelectedIndex == 0, refreshers, UpdateSend);
                     left = giving?.Read;
                     right = requested.Read;
                     if (giving != null)
@@ -143,10 +149,10 @@ internal sealed partial class SinglePlayerView
                         requested.Selector.SelectionChanged += (_, _) => giving.Exclude(requested.Selected);
                         requested.Exclude(giving.Selected);
                     }
+                    UpdateSend();
                 }
                 mode.SelectionChanged += (_, _) => Rebuild();
-                Rebuild();
-                Choice("Send", () =>
+                sendOffer = Choice("Send", () =>
                 {
                     var first = right?.Invoke();
                     var second = left?.Invoke();
@@ -164,6 +170,7 @@ internal sealed partial class SinglePlayerView
                     if (!meeting.Offer(action, first, second))
                     { error.Text = "Could not send this offer."; }
                 });
+                Rebuild();
                 break;
             case Meeting.AwaitOffer:
                 Label("Waiting for an offer…");
@@ -227,7 +234,7 @@ internal sealed partial class SinglePlayerView
         }
     }
 
-    private static OfferPane ItemPane(NetworkParley meeting, StackPanel panes, bool receiving, OfferKind? only, bool gift, List<Action> refreshers)
+    private static OfferPane ItemPane(NetworkParley meeting, StackPanel panes, bool receiving, OfferKind? only, bool gift, List<Action> refreshers, Action updateSend)
     {
         if (only == null)
         { panes.Children.Add(new TextBlock { Text = receiving ? "You request" : "You offer" }); }
@@ -249,9 +256,23 @@ internal sealed partial class SinglePlayerView
             OfferKind selected = kinds[selector.SelectedIndex];
             if (selected == OfferKind.Gold)
             {
-                var entry = new TextBox { PlaceholderText = "Gold amount", MaxLength = 10 };
+                var entry = new TextBox { PlaceholderText = "Gold amount", MaxLength = ParleyGoldEdit.Limit };
                 host.Content = entry;
-                read = () => int.TryParse(entry.Text, out int value) && value > 0 ? new(selected, value) : null;
+                var edit = new ParleyGoldEdit("", 0, 0);
+                entry.TextChanged += (_, _) =>
+                {
+                    var text = entry.Text ?? "";
+                    if (text == edit.Text)
+                    { return; }
+                    edit = ParleyGoldEdit.Apply(text, entry.SelectionEnd, receiving ? null : meeting.Balance) ?? edit;
+                    if (text != edit.Text)
+                    {
+                        entry.Text = edit.Text;
+                        entry.SelectionStart = entry.SelectionEnd = entry.CaretIndex = edit.Caret;
+                    }
+                    updateSend();
+                };
+                read = () => edit.Amount > 0 ? new(selected, edit.Amount) : null;
             }
             else if (selected is OfferKind.Maps or OfferKind.Treaty)
             {
@@ -305,7 +326,10 @@ internal sealed partial class SinglePlayerView
                     (row.Id, row.Count, Box: new CheckBox { Content = row.Name, IsChecked = selectedIds.Contains(row.Id) })).ToList();
                 selection = () => choices.Where(row => row.Box.IsChecked == true).Select(row => row.Id).ToHashSet();
                 foreach (var row in choices)
-                { list.Children.Add(row.Box); }
+                {
+                    row.Box.IsCheckedChanged += (_, _) => updateSend();
+                    list.Children.Add(row.Box);
+                }
                 if (choices.Count == 0)
                 { list.Children.Add(new TextBlock { Text = "No available choices" }); }
                 host.Content = new ScrollViewer { Content = list, MaxHeight = 110 };
@@ -315,6 +339,7 @@ internal sealed partial class SinglePlayerView
                     return ids.Length == 0 ? null : new(selected, ids.Length, new(ids.SelectMany(row => selected == OfferKind.Cities ? new[] { row.Id, row.Count } : new[] { row.Id })));
                 };
             }
+            updateSend();
         }
         refreshers.Add(() =>
         {

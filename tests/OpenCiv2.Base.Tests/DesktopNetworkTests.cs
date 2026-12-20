@@ -21,6 +21,26 @@ namespace OpenCiv2.Base.Tests;
 
 public sealed partial class DesktopNetworkTests
 {
+    [Theory]
+    [InlineData("51", 2, 50, "5", 1, 5)]
+    [InlineData("51", 1, 50, "1", 0, 1)]
+    [InlineData("001", 3, 50, "00", 2, 0)]
+    [InlineData("51", 2, null, "51", 2, 51)]
+    [InlineData("999999", 6, null, "999999", 6, 999999)]
+    [InlineData("1xx2", 4, null, "1x2", 3, 1)]
+    [InlineData("x-7", 3, null, "-7", 2, -7)]
+    [InlineData("0", 1, 0, "0", 1, 0)]
+    public void ParleyGoldEditUsesSelectionEndAndDecimalPrefix(string text, int caret, int? treasury,
+        string expected, int position, int amount) =>
+        Assert.Equal(new ParleyGoldEdit(expected, position, amount), ParleyGoldEdit.Apply(text, caret, treasury));
+
+    [Fact]
+    public void ParleyGoldRejectsExcludedCaretAndExcessInput()
+    {
+        Assert.Null(ParleyGoldEdit.Apply("51", 0, 50));
+        Assert.Null(ParleyGoldEdit.Apply("1234567", 7, null));
+    }
+
     private sealed class StaleContactEffects : IDiplomacyTurnEffects
     {
         public void ExchangeAdvances(int from, int to) => Assert.Fail();
