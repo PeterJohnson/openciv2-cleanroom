@@ -44,6 +44,24 @@ public sealed partial class DesktopNetworkTests
 
     private sealed record DiplomacyPeer(SessionRuntime Runtime, DesktopLobby Lobby, NetworkTurns Turns, GameplayRandom Random, int Civilization);
 
+    private static void PlaceDiplomaticCities(GameState state, int actor, int ai, MapPoint origin, MapPoint destination)
+    {
+        state.Entities.Cities.SetEnd(2);
+        state.Globals.CityEnd = 2;
+        for (int i = 0; i < 2; ++i)
+        {
+            ref var city = ref state.Entities.Cities.Storage[i];
+            city.Token = new((ushort)(100 + i));
+            city.Position = i == 0 ? origin : destination;
+            city.Owner = city.Founder = new((byte)(i == 0 ? actor : ai));
+            state.Map.TileAt(city.Position).Features |= MapFeatures.CitySite;
+            state.Map.TileAt(city.Position).Owner = city.Owner.Value;
+            city.Size = 3;
+            city.Name = i == 0 ? "Source" : "Recipient";
+            state.Civilizations[city.Owner.Value].CityCount = 1;
+        }
+    }
+
     private static void ExercisePlacement(DiplomacyCase action, bool simultaneous, bool byHost,
         DiplomacyPeer server, DiplomacyPeer client, Action<Func<bool>> until, Func<int, MapPoint, UnitSlot> addUnit)
     {
@@ -63,20 +81,7 @@ public sealed partial class DesktopNetworkTests
         var destination = new MapPoint(20, 20);
         foreach (var state in new[] { first.World, second.World })
         {
-            state.Entities.Cities.SetEnd(2);
-            state.Globals.CityEnd = 2;
-            for (int i = 0; i < 2; ++i)
-            {
-                ref var city = ref state.Entities.Cities.Storage[i];
-                city.Token = new((ushort)(100 + i));
-                city.Position = i == 0 ? origin : destination;
-                city.Owner = city.Founder = new((byte)(i == 0 ? actor : ai));
-                state.Map.TileAt(city.Position).Features |= MapFeatures.CitySite;
-                state.Map.TileAt(city.Position).Owner = city.Owner.Value;
-                city.Size = 3;
-                city.Name = i == 0 ? "Source" : "Recipient";
-                state.Civilizations[city.Owner.Value].CityCount = 1;
-            }
+            PlaceDiplomaticCities(state, actor, ai, origin, destination);
             state.Civilizations[ai].Advances = default;
             state.Civilizations[ai].NumAdvances = 0;
             state.Civilizations[ai].MilitaryStrength = 0;

@@ -28,8 +28,25 @@ public sealed partial class NetworkTurns : INetworkEntities
     bool INetworkEntities.Attach(UnitSlot unit, MapPoint position) => Request(65, unit.Value, position.X, position.Y) != null;
     bool INetworkEntities.Bottom(UnitSlot unit) => Request(67, unit.Value) != null;
     int? INetworkEntities.Gather(UnitSlot unit, bool lift) => Request(73, unit.Value, lift ? 1 : 0);
-    bool INetworkEntities.Lift(UnitSlot unit) => Request(75, unit.Value) != null;
-    bool INetworkEntities.Relocate(UnitSlot unit, MapPoint position) => Request(69, unit.Value, position.X, position.Y) != null;
+
+    // A retained placement loop can hold this interface across promotion.
+    // Drain the old host's reply once, then execute new steps as the host.
+    bool INetworkEntities.Lift(UnitSlot unit)
+    {
+        if (!Host || requested != 0)
+        { return Request(75, unit.Value) != null; }
+        Gameplay.Cargo.Lift(unit.Value, true);
+        return true;
+    }
+
+    bool INetworkEntities.Relocate(UnitSlot unit, MapPoint position)
+    {
+        if (!Host || requested != 0)
+        { return Request(69, unit.Value, position.X, position.Y) != null; }
+        Gameplay.Stacks.Relocate(unit.Value, position, true);
+        return true;
+    }
+
     bool INetworkEntities.EraseCargo(UnitSlot unit) => Request(77, unit.Value) != null;
     bool INetworkEntities.Destroy(UnitSlot unit) => Request(79, unit.Value) != null;
     int? INetworkEntities.AcquireWonder(int owner, CitySlot city, int wonder, int cost, int improvement) =>
