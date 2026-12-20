@@ -88,8 +88,11 @@ public sealed partial class CityCapture(GameState world, RuleState ruleState, St
         {
             if (world.Globals.RevealMap != 0 || City(city).KnownTo.Contains(Local) || City(city).Owner.Value == Local)
             { effects.EnsureVisible(City(city).Position, unchecked((sbyte)City(city).Owner.Value)); }
-            effects.Notice(Notice(op, CaptureNoticeKind.Incited, city, n, o, Local) with
-            { CityName = City(city).Name, WinnerName = CivilizationText.Adjective(world, ruleState, n), LoserName = CivilizationText.Plural(world, ruleState, o) });
+            var notice = Notice(op, CaptureNoticeKind.Incited, city, n, o, Local) with
+            { CityName = City(city).Name, WinnerName = CivilizationText.Adjective(world, ruleState, n), LoserName = CivilizationText.Plural(world, ruleState, o) };
+            effects.Notice(notice);
+            if (Human(o))
+            { world.NetworkDecisions?.CaptureNotice(notice with { Viewer = o }, center); }
         }
         for (int i = world.Entities.Units.End - 1; i >= 0; --i)
         {
@@ -171,14 +174,13 @@ public sealed partial class CityCapture(GameState world, RuleState ruleState, St
         return plunder;
     }
     private bool ReducePopulation(Operation op, CitySlot city, int mode) => mode == 0 && !op.Restored || City(city).Size > 1;
-    private void Announcement(Operation op, int n, int o, MapPoint center, int plunder)
+    private void PrepareAnnouncement(int n, int o, MapPoint center)
     {
         world.Map.TileAt(center).Owner = (byte)n;
         if (Local == n || Local == o)
-        { effects.BarracksSound(); }
+        { effects.BarracksSound(); world.NetworkDecisions?.BarracksSound(); }
         MapKnowledge.Remember(world, n, center);
         MapKnowledge.Remember(world, o, center);
-        Announce(op, n, o, center, plunder);
     }
     private bool ConquestTechnology => !(world.Globals.Status.HasScenario && world.Scenario.Flags.NoConquestTechnology);
     private bool SpawnPartisans(Operation op, int o) => op.RemainingCity is not null && !op.Restored

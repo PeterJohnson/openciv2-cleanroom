@@ -26,6 +26,7 @@ public sealed partial class NetworkTurns
     private bool drawing;
     private int slideSound = -1;
     public event Action? SpySound;
+    public event Action? BarracksSound;
     public event Action<NetworkDrawing>? Draw;
     public int PendingDrawings => drawings.Count;
 
@@ -36,6 +37,8 @@ public sealed partial class NetworkTurns
             var cue = Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0];
             if (packet.Header.Kind == 154)
             { slideSound = cue; }
+            else if (cue == 5)
+            { BarracksSound?.Invoke(); }
             else if (cue == 68)
             { SpySound?.Invoke(); }
             else if (Effect(cue) is { } sound)

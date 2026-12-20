@@ -110,7 +110,7 @@ public sealed partial class CityCapture
     }
     public sealed partial class Operation
     {
-        public bool CanCapture => !disposed && !faulted && !advancing && city.Value < EntityLimits.Cities
+        public bool CanCapture => !disposed && !faulted && !advancing && palaceReply == null && publishing == null && city.Value < EntityLimits.Cities
             && newOwner < EntityLimits.Civilizations && (newOwner >= 0 || incited) && oldOwner is >= 0 and < EntityLimits.Civilizations
             && (schism?.CanCapture ?? true) && (population?.CanCapture ?? true) && (trigger?.CanCapture ?? true)
             && (technology?.CanCapture ?? true) && (production?.CanCapture ?? true) && (check?.CanCapture ?? true) && (partisans?.CanCapture ?? true);

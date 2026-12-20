@@ -187,6 +187,16 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             case >= 112 and <= 118 or 122 or 124 or 125 or 154 or 163:
                 ReceiveDrawing(packet);
                 return;
+            case 137:
+                int deleted = Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0];
+                if ((uint)deleted < EntityLimits.Cities)
+                { presentation.Units.CloseCity(new((ushort)deleted)); }
+                break;
+            case 135 or 136 or 138:
+                break;
+            case 119:
+                palaceAnswer = Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0];
+                break;
             case 120 or 121 or 127:
                 break;
             case 107 when !Host && sender == 0:
@@ -198,6 +208,10 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 { Parley.Request(sender, popup.Arguments[3]); }
                 else if (popup.Arguments[0] is 100 or 101)
                 { Parley.Disclosure(sender, popup); }
+                else if (popup.Arguments[0] is 20 or >= 25 and <= 30 or 75 or 94)
+                { ReceiveCapture(popup); }
+                else if (popup.Arguments[0] is 23 or 24)
+                { ReceivePalace(sender, popup); }
                 else if (popup.Arguments[0] is 35 or 36)
                 { ReceiveBribeQuestion(sender, popup); }
                 else if (popup.Arguments[0] == 34)

@@ -41,23 +41,28 @@ public sealed partial class CityCapture
         if (world.Civilizations[o].Gold >= 1000 && best is { Value: > 0 } destination && replacement is null)
         {
             op.Number = 1000;
-            if (Human(o) && Local == o && !Autoplay)
+            if (Human(o) && (Local == o || world.NetworkDecisions != null) && !Autoplay)
             {
                 return new(o, destination, City(destination).Name, CivilizationText.Adjective(world, ruleState, o), 1000);
             }
-            else if (world.Globals.Difficulty > Difficulty.Prince && (world.Civilizations[o].SpaceshipFlags.Exists
-                || world.Civilizations[o].CityCount > 11 || world.Civilizations[o].Gold > 1999))
+            else if (world.Globals.Difficulty > Difficulty.Prince && WouldMovePalace(o))
             { decision = 1; }
         }
         return null;
     }
+    private bool WouldMovePalace(int o) => world.Civilizations[o].SpaceshipFlags.Exists
+        || world.Civilizations[o].CityCount > 11 || world.Civilizations[o].Gold > 1999;
+
     private void FinishPalace(Operation op, int n, int o, CitySlot? best, CitySlot? replacement, int decision)
     {
         if (decision == 1)
         {
             world.Civilizations[o].Gold = unchecked(world.Civilizations[o].Gold - 1000);
             BuildingQueries.SetBuilding(world, best!.Value, BuildingIds.Palace, true);
-            effects.Notice(Notice(op, CaptureNoticeKind.PalaceEscape, best, n, o, Local) with { CityName = City(best.Value).Name });
+            if (Human(o) && Local != o && world.NetworkDecisions is { } network)
+            { network.PalaceMoved(op.Name, new(o, best.Value, City(best.Value).Name, CivilizationText.Adjective(world, ruleState, o), 1000)); }
+            else
+            { effects.Notice(Notice(op, CaptureNoticeKind.PalaceEscape, best, n, o, Local) with { CityName = City(best.Value).Name }); }
             if (!Human(o))
             { services.Orders.Set(best.Value, 99); }
         }
@@ -79,8 +84,11 @@ public sealed partial class CityCapture
             { ++count; }
         }
         op.Number = count;
-        effects.Notice(Notice(op, count == 0 ? CaptureNoticeKind.AbandonedWonder : count == 1 ? CaptureNoticeKind.StillOneWonder : CaptureNoticeKind.StillWonders,
-            city, n, o, Local, item));
+        var notice = Notice(op, count == 0 ? CaptureNoticeKind.AbandonedWonder : count == 1 ? CaptureNoticeKind.StillOneWonder : CaptureNoticeKind.StillWonders,
+            city, n, o, Local, item);
+        if (count < 2)
+        { world.NetworkDecisions?.CaptureNotice(notice, City(city).Position); }
+        effects.Notice(notice);
     }
     private void BuiltWonders(Operation op, CitySlot city, int n, int o)
     {
@@ -89,6 +97,8 @@ public sealed partial class CityCapture
             if (BuildingQueries.ActiveCity(world, rules, wonder) != city.Value)
             { continue; }
             bool scoped = wonder <= WonderIds.GreatWall || wonder is WonderIds.StatueOfLiberty or WonderIds.EiffelTower || wonder >= WonderIds.Manhattan;
+            if (world.NetworkDecisions is { } network && Human(o) && Local != o)
+            { network.CaptureNotice(Notice(op, CaptureNoticeKind.LostWonder, city, n, o, o, 39 + wonder, scoped), City(city).Position); }
             if (Local == n && !Autoplay)
             { effects.Notice(Notice(op, CaptureNoticeKind.CapturedWonder, city, n, o, Local, 39 + wonder, scoped)); }
             else if (Local == o && !Autoplay)
@@ -108,6 +118,13 @@ public sealed partial class CityCapture
                 effects.Redraw(center);
                 effects.Notice(Notice(op, CaptureNoticeKind.Capture, op.RemainingCity, n, o, Local));
             }
+            if (world.NetworkDecisions is { } network)
+            {
+                if (Human(o) && Local != o)
+                { network.CaptureNotice(Notice(op, CaptureNoticeKind.Capture, op.RemainingCity, n, o, o), center); }
+                if (Human(n) && Local != n)
+                { network.CaptureNotice(Notice(op, CaptureNoticeKind.Capture, op.RemainingCity, n, o, n), center); }
+            }
             return;
         }
         if (Autoplay)
@@ -118,6 +135,8 @@ public sealed partial class CityCapture
             { continue; }
             if (Local == viewer)
             { effects.Redraw(center); }
+            else
+            { world.NetworkDecisions?.DrawSquare(viewer, center); }
             CaptureNoticeKind? kind = null;
             if (world.Civilizations[viewer].Treaties[n].Alliance || world.Civilizations[n].Treaties[viewer].Mercenary && world.Civilizations[n].Treaties[o].Aggressor)
             { kind = CaptureNoticeKind.WinnerAlly; }
@@ -126,8 +145,13 @@ public sealed partial class CityCapture
             else if (world.Civilizations[viewer].Treaties[n].Embassy || Wonder(viewer, WonderIds.UnitedNations) || Wonder(viewer, WonderIds.MarcoPolo)
                 || world.Civilizations[viewer].Treaties[o].Embassy || Wonder(viewer, WonderIds.UnitedNations) || Wonder(viewer, WonderIds.MarcoPolo))
             { kind = CaptureNoticeKind.General; }
-            if (kind is { } notice && Local == viewer)
-            { effects.Notice(Notice(op, notice, op.RemainingCity, n, o, viewer)); }
+            if (kind is not { } notice)
+            { continue; }
+            var message = Notice(op, notice, op.RemainingCity, n, o, viewer);
+            if (Local == viewer)
+            { effects.Notice(message); }
+            else
+            { world.NetworkDecisions?.CaptureNotice(message, center); }
         }
     }
 }

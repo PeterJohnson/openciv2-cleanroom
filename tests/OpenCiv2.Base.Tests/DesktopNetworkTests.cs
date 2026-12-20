@@ -4,6 +4,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Base.Randomness;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.City;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
@@ -317,6 +318,14 @@ public sealed class DesktopNetworkTests
     [InlineData(false, 0, false, false, 6)]
     [InlineData(true, 0, false, false, 5)]
     [InlineData(true, 0, false, false, 6)]
+    [InlineData(false, 0, false, false, 7)]
+    [InlineData(true, 0, false, false, 7)]
+    [InlineData(false, 0, false, false, 8)]
+    [InlineData(true, 0, false, false, 8)]
+    [InlineData(false, 0, false, false, 9)]
+    [InlineData(true, 0, false, false, 9)]
+    [InlineData(false, 0, false, false, 10)]
+    [InlineData(true, 0, false, false, 10)]
     [InlineData(false, 0, false, false, 0, true)]
     [InlineData(true, 0, false, false, 0, true)]
     [InlineData(false, 1, false, false, 0, false, true)]
@@ -989,6 +998,123 @@ public sealed class DesktopNetworkTests
                 Until(() => world.Civilizations[guestCiv].Treaties[ai].Contact);
                 Assert.True(second.World.Civilizations[guestCiv].Treaties[ai].Contact);
                 Assert.Equal(before, hostRandom.Draws);
+                return;
+            }
+            if (attack is >= 7 and <= 10)
+            {
+                bool byHost = attack <= 8;
+                if (!byHost && !simultaneous)
+                {
+                    Run(first, local, NetworkTurns.EndTurn);
+                    Until(() => two.ObserveSinglePlayer()!.CanAdvance);
+                    Run(second, remote, NetworkTurns.Advance);
+                }
+                var acting = byHost ? local : remote;
+                var defending = byHost ? remote : local;
+                var activeRuntime = byHost ? first : second;
+                var passiveRuntime = byHost ? second : first;
+                var sender = byHost ? host.Inbox : guest.Inbox;
+                var receiver = byHost ? guest.Inbox : host.Inbox;
+                int loser = byHost ? b.LocalCivilization : a.LocalCivilization;
+                bool timeout = attack is 8 or 10;
+                int winner = byHost ? a.LocalCivilization : b.LocalCivilization;
+                var unit = acting.Player!.ObserveSinglePlayer()!.ActiveUnit!.Value;
+                var from = first.World.Entities.Units.At(unit.Slot).Position;
+                var destinations = Enumerable.Range(0, 8).Select(d => MovementRelocation.Destination(first.World, from, d)).ToArray();
+                int direction = Array.FindIndex(destinations, p => first.World.Map.Geometry.InBounds(p) &&
+                    first.World.Map.TileAt(p).Terrain != Terrain.Ocean && !first.World.Map.Hut(p) && first.World.Map.UnitOwner(p) == null);
+                Assert.True(direction >= 0);
+                foreach (var machine in new[] { first, second })
+                {
+                    var units = machine.Process.Rules.Definitions.Units;
+                    int type = machine.World.Entities.Units.At(unit.Slot).Type.Value;
+                    units[type] = units[type] with { Attack = 9, Role = RuleRole.Attack };
+                }
+                foreach (var state in new[] { first.World, second.World })
+                {
+                    state.Globals.CityEnd = 2;
+                    state.Entities.Cities.SetEnd(2);
+                    for (int i = 0; i < 2; ++i)
+                    {
+                        ref var city = ref state.Entities.Cities.Storage[i];
+                        city.Token = new((ushort)(100 + i));
+                        city.Position = i == 0 ? destinations[direction] : new(20, 20);
+                        state.Map.TileAt(city.Position).Features |= MapFeatures.CitySite;
+                        state.Map.TileAt(city.Position).Owner = (byte)loser;
+                        city.Owner = city.Founder = new((byte)loser);
+                        city.Size = 9;
+                        city.Name = i == 0 ? "Capital" : "Refuge";
+                        city.KnownTo = state.Globals.HumanPlayers;
+                    }
+                    state.Civilizations[winner].Treaties[loser].War = true;
+                    state.Civilizations[loser].Treaties[winner].War = true;
+                    state.Civilizations[winner].LastContactTurn[loser] = state.Globals.Turn;
+                    state.Civilizations[loser].LastContactTurn[winner] = state.Globals.Turn;
+                    state.Civilizations[loser].CityCount = 2;
+                    state.Civilizations[loser].TotalCitySize = 18;
+                    state.Civilizations[loser].Gold = 2000;
+                    BuildingQueries.SetBuilding(state, new(0), BuildingIds.Palace, true);
+                }
+                acting.Synchronize();
+                int winnerCues = 0, loserCues = 0;
+                acting.BarracksSound += () => ++winnerCues;
+                defending.BarracksSound += () => ++loserCues;
+                List<uint> packets = [];
+                receiver.Dispatch += (_, packet) =>
+                {
+                    if (packet.Header.Kind is 120 or 137 or 138 or 113 or 114)
+                    { packets.Add(packet.Header.Kind); }
+                    if (packet.Header.Kind == 106)
+                    { packets.Add((uint)Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0]); }
+                };
+                var move = acting.Player!.Submit(new(PlayerMovementCommands.Move, new([new("unit", new CommandValue.Unit(unit)),
+                    new("direction", new CommandValue.Integer(direction))])));
+                Assert.NotEqual(CommandStatus.Rejected, move.Status);
+                void Step()
+                {
+                    activeRuntime.AdvanceOne();
+                    move = acting.Player!.Result(move.Correlation.Command)!;
+                    Assert.False(move.Status is CommandStatus.Failed or CommandStatus.Rejected, move.Code);
+                    if (move.Interaction is { } prompt)
+                    { Assert.True(acting.Player!.Reply(prompt.Id, prompt.Spec.Choices[0]).Accepted); }
+                }
+                int popups = receiver.Received(106);
+                Until(() =>
+                {
+                    Step();
+                    Assert.False(move.Status.Terminal());
+                    return receiver.Received(106) > popups;
+                });
+                if (timeout)
+                {
+                    now += 59999;
+                    Step();
+                    Assert.Equal(2000, first.World.Civilizations[loser].Gold);
+                    now++;
+                }
+                else
+                {
+                    choices.Enqueue(1);
+                    Run(passiveRuntime, defending, NetworkTurns.Advance);
+                    Until(() => sender.Received(119) == 1);
+                    Assert.Empty(choices);
+                }
+                Until(() => { Step(); return move.Status.Terminal(); });
+                Assert.Equal(CommandStatus.Completed, move.Status);
+                acting.Synchronize();
+                Until(() => passiveRuntime.World.Entities.Cities.Storage[0].Owner.Value == winner && packets.Count(k => k == 120) >= 2);
+                foreach (var state in new[] { first.World, second.World })
+                { Assert.Equal(timeout, BuildingQueries.HasBuilding(state, new(1), BuildingIds.Palace)); }
+                if (timeout)
+                { Until(() => receiver.Received(106) > popups + 1); }
+                Assert.Equal(first.World.Civilizations[loser].Gold, second.World.Civilizations[loser].Gold);
+                Assert.Equal(1, winnerCues);
+                Assert.Equal(1, loserCues);
+                Assert.Equal(timeout ? 1 : 0, packets.Count(k => k == 24));
+                int start = packets.IndexOf(137);
+                Assert.True(start > 0, string.Join(",", packets));
+                Assert.Equal(new uint[] { 120, 137, 138, 113, 114, 27, 120 }, packets.Skip(start - 1).Take(7));
+                Assert.Single(defending.Player!.ObserveNotices()!.Items, n => n.Text.Contains("Capital", StringComparison.Ordinal));
                 return;
             }
             if (attack != 0)

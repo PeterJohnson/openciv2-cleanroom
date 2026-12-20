@@ -24,10 +24,10 @@ public sealed class SinglePlayerDesktopPresentation
         { remote.Enqueue(draw); }
     }
     internal bool NextRemote(out NetworkDrawing? draw) => remote.TryDequeue(out draw);
-    public void PlaySpy(int observer) => SpySound = observer;
-    internal int? SpySound { get; set; }
-    public void AnnounceTurn(int observer) => TurnSound = observer;
-    internal int? TurnSound { get; set; }
+    public void PlaySpy(int observer) => NetworkSound = (observer, "SPYSOUND.WAV");
+    public void PlayBarracks(int observer) => NetworkSound = (observer, "BARRACKS.WAV");
+    public void AnnounceTurn(int observer) => NetworkSound = (observer, "NEWONDER.WAV");
+    internal (int Observer, string File)? NetworkSound { get; set; }
     internal (int Observer, UnitSoundEffect Effect)? Sound { get; set; }
     internal Func<string, OwnedList<byte>?>? Wave { get; private set; }
     internal sealed record Incident(int Observer, MapPoint Target, BattleDisplay? Battle);
@@ -84,8 +84,7 @@ public sealed class SinglePlayerDesktopPresentation
         ClearSlide();
         Interruption = null;
         Sound = null;
-        SpySound = null;
-        TurnSound = null;
+        NetworkSound = null;
         battles.Clear();
         pendingPause = activePause = null;
     }

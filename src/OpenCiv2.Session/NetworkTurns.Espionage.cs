@@ -1,7 +1,5 @@
-using System.Buffers.Binary;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
-using OpenCiv2.Formats;
 using OpenCiv2.Network;
 
 namespace OpenCiv2.Session;
@@ -12,9 +10,7 @@ public sealed partial class NetworkTurns
 
     Func<int?> INetworkDecisions.AskBribe(int actor, int target, int price, bool affordable)
     {
-        byte[] gold = new byte[4];
-        BinaryPrimitives.WriteInt32LittleEndian(gold, price);
-        CombatPacket(actor, 106, [affordable ? 36 : 35, 0, 1, Local, target, 0], gold);
+        SendText(actor, affordable ? 36 : 35, Local, target, [], price);
         bribeAnswer = -1;
         int start = GameTicks;
         return () => bribeAnswer == -1 && unchecked(GameTicks - start) < lobby.TimeoutSeconds * 60
@@ -25,10 +21,9 @@ public sealed partial class NetworkTurns
     {
         var args = message.Arguments;
         int requester = args[3], target = args[4];
-        if (!Owns(sender, requester) || args[1] != 0 || args[2] != 1 || message.Payload.Count != 4 ||
+        if (!Owns(sender, requester) || !ReadText(message, 0, true, out _, out int price) ||
             (uint)target >= World.Entities.Units.End || !World.Entities.Units.Scanned[target].Token.Occupied)
         { return; }
-        int price = BinaryPrimitives.ReadInt32LittleEndian(message.Payload.ToArray());
         decisions.Enqueue(() => new BribeQuestion(this, requester,
             Gameplay.Missions.Units.BribePrompt(target, Local, price, args[0] == 36)));
     }
@@ -97,8 +92,7 @@ public sealed partial class NetworkTurns
         {
             Synchronize();
             CombatPacket(victim, 113, [point.X, point.Y, victim, 0, 0, 0]);
-            var name = ClassicText.EncodeField(CivilizationText.Plural(World, runtime.Process.Rules, actor));
-            CombatPacket(victim, 106, [34, 1, 0, target, 0, 0], [.. name, 0]);
+            SendText(victim, 34, target, 0, [CivilizationText.Plural(World, runtime.Process.Rules, actor)]);
         }
         Synchronize();
         inbox.Send(255, Messages.EncodeArguments(114, [point.X, point.Y, 0, 0, 0, 0], [], 0));
@@ -110,12 +104,10 @@ public sealed partial class NetworkTurns
         if ((uint)slot >= World.Entities.Units.End || message.Arguments[1] != 1 || message.Arguments[2] != 0)
         { return; }
         var unit = World.Entities.Units.Scanned[slot];
-        var text = message.Payload.ToArray();
-        int length = Array.IndexOf(text, (byte)0);
-        if (!unit.Token.Occupied || length is < 0 or >= 260)
+        if (!unit.Token.Occupied || !ReadText(message, 1, false, out var text, out _))
         { return; }
         string name = runtime.Process.Rules.Definitions.Units[unit.Type.Value].Identity.Name;
-        string owner = ClassicText.DecodeField(text.AsSpan(0, length));
+        string owner = text[0];
         decisions.Enqueue(() => new EventText(new(Local, new([$"Your {name} deserted to the {owner}."])), recipient));
     }
 }

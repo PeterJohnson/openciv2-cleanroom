@@ -225,6 +225,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
             hall, connection.Inbox, connection.Lobby, Setup.Image);
         turns.Chat.Configure(historySize, chatFiles.History, chatFiles.Write, chatFiles.Macro);
         turns.Draw += presentation.DrawRemote;
+        turns.BarracksSound += () => presentation.PlayBarracks(Setup.LocalCivilization);
         turns.SpySound += () => presentation.PlaySpy(Setup.LocalCivilization);
         turns.TurnAnnounced += () => presentation.AnnounceTurn(Setup.LocalCivilization);
         turns.CloseTimerWindows += () => closeRequested = true;

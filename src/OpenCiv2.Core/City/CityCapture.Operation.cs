@@ -23,6 +23,8 @@ public sealed partial class CityCapture
         private MapPoint center;
         private CitySlot? replacement;
         private PalaceEscapeChoice? palace;
+        private Func<int?>? palaceReply;
+        private Func<bool>? publishing;
         private CivilWar.Operation? schism;
         private CapturePopulationLoss.Operation? population;
         private ScenarioTriggers.Operation? trigger;
@@ -111,13 +113,30 @@ public sealed partial class CityCapture
                             {
                                 palace = parent.PreparePalace(this, city, oldOwner, center, replacement, out var best, out int decision);
                                 if (palace is not null)
-                                { stage = Stage.Palace; return Hold(new CityCaptureDecision.Palace(palace)); }
+                                {
+                                    stage = Stage.Palace;
+                                    if (parent.Local == oldOwner)
+                                    { return Hold(new CityCaptureDecision.Palace(palace)); }
+                                    palaceReply = parent.World.NetworkDecisions!.AskPalace(Name, palace);
+                                    break;
+                                }
                                 parent.FinishPalace(this, newOwner, oldOwner, best, replacement, decision);
                             }
                             stage = Stage.Reset;
                             break;
                         case Stage.Palace:
-                            parent.FinishPalace(this, newOwner, oldOwner, palace!.Destination, replacement, response!.Value.Selected);
+                            int payment;
+                            if (palaceReply != null)
+                            {
+                                // C09: an actual reply only ends polling. Only timeout can buy a remote Palace.
+                                if (palaceReply() is not { } answer)
+                                { return null; }
+                                payment = answer == -1 && parent.WouldMovePalace(oldOwner) ? 1 : 0;
+                                palaceReply = null;
+                            }
+                            else
+                            { payment = response!.Value.Selected; }
+                            parent.FinishPalace(this, newOwner, oldOwner, palace!.Destination, replacement, payment);
                             response = null;
                             palace = null;
                             stage = Stage.Reset;
@@ -175,7 +194,15 @@ public sealed partial class CityCapture
                             stage = Stage.Announcement;
                             break;
                         case Stage.Announcement:
-                            parent.Announcement(this, newOwner, oldOwner, center, plunder);
+                            if (publishing == null)
+                            {
+                                parent.PrepareAnnouncement(newOwner, oldOwner, center);
+                                publishing = parent.World.NetworkDecisions?.CaptureStatus();
+                            }
+                            if (publishing?.Invoke() == false)
+                            { return null; }
+                            publishing = null;
+                            parent.Announce(this, newOwner, oldOwner, center, plunder);
                             if (parent.ConquestTechnology)
                             { technology = parent.Services.Technology.Begin(newOwner, oldOwner, call + "/technology"); stage = Stage.Technology; }
                             else
@@ -254,7 +281,14 @@ public sealed partial class CityCapture
                             stage = Stage.Finish;
                             break;
                         case Stage.Finish:
-                            parent.Finish(this, newOwner, oldOwner);
+                            if (publishing == null)
+                            {
+                                parent.Finish(this, newOwner, oldOwner);
+                                publishing = parent.World.NetworkDecisions?.CaptureStatus();
+                            }
+                            if (publishing?.Invoke() == false)
+                            { return null; }
+                            publishing = null;
                             stage = Stage.Completed;
                             return null;
                         default:

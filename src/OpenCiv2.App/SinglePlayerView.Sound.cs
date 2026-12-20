@@ -22,13 +22,11 @@ internal sealed partial class SinglePlayerView
     // while restoring, behind a handoff or for a new observer.
     private void RefreshSound(bool rebound)
     {
-        var spy = presentation.SpySound;
-        presentation.SpySound = null;
-        var turn = presentation.TurnSound;
-        presentation.TurnSound = null;
+        var network = presentation.NetworkSound;
+        presentation.NetworkSound = null;
         var pending = presentation.Sound;
         presentation.Sound = null;
-        if (spy is null && turn is null && pending is null && sound is null)
+        if (network is null && pending is null && sound is null)
         {
             return;
         }
@@ -39,11 +37,11 @@ internal sealed partial class SinglePlayerView
             StopSound();
             return;
         }
-        if (spy == player.Identity.Observer.Value || turn == player.Identity.Observer.Value)
+        if (network is { } effect && effect.Observer == player.Identity.Observer.Value)
         {
             StopSound();
             sound = new();
-            _ = PlayEffect(spy == player.Identity.Observer.Value ? "SPYSOUND.WAV" : "NEWONDER.WAV", sound);
+            _ = PlayEffect(effect.File, sound);
             return;
         }
         if (pending is not { } cue || cue.Observer != player.Identity.Observer.Value)

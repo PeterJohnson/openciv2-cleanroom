@@ -5,6 +5,12 @@ namespace OpenCiv2.Core;
 /// <summary>Remote human decisions and one-way notifications. The session owns peer mapping.</summary>
 public interface INetworkDecisions
 {
+    void BarracksSound();
+    void DrawSquare(int viewer, MapPoint point);
+    Func<bool> CaptureStatus();
+    void CaptureNotice(City.CaptureNotice notice, MapPoint center);
+    Func<int?> AskPalace(string capital, City.PalaceEscapeChoice offer);
+    void PalaceMoved(string capital, City.PalaceEscapeChoice offer);
     Func<int?> AskBribe(int actor, int target, int price, bool affordable);
     Func<bool> RequestBribe(int target, int actor, int price);
     void PublishBribe();
