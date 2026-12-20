@@ -29,8 +29,18 @@ public static class MapKnowledge
         }
     }
 
+    // W04 work and pillage use direct W01 setters outside revelation batches.
+    internal static void ChangeFeatures(GameState world, MapPoint point, MapFeatures features, bool set)
+    {
+        var change = new TileChange.Features(point, features, set);
+        if (world.NetworkMovement is { } network)
+        { network.ChangeFeatures(change); }
+        else
+        { world.Map.Mutate(change, true); }
+    }
+
     /// <summary>Remembers features without exploring or revealing occupants. Barbarian memory is skipped.</summary>
-    public static bool Remember(GameState world, int observer, MapPoint point)
+    public static bool Remember(GameState world, int observer, MapPoint point, bool immediate = false)
     {
         RequireLocal(world);
         if (observer == 0)
@@ -43,7 +53,7 @@ public static class MapKnowledge
         memory = features;
         if (changed)
         {
-            world.NetworkMovement?.Remember(point, observer, features);
+            world.NetworkMovement?.Remember(point, observer, features, immediate);
         }
         return changed;
     }

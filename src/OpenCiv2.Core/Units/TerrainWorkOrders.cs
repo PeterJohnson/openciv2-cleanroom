@@ -252,7 +252,7 @@ public sealed class TerrainWorkOrders(GameState world, RuleState installed, Stac
             { other.Counter = 0; other.Orders = UnitOrder.None; }
         }
         Complete(job, point, terrain, owner);
-        MapKnowledge.Remember(world, actor.Owner.Value, point);
+        MapKnowledge.Remember(world, actor.Owner.Value, point, immediate: true);
         effects.Redraw(point, 1);
         if (actor.Owner.Value == world.Multiplayer.LocalHuman)
         {
@@ -272,7 +272,7 @@ public sealed class TerrainWorkOrders(GameState world, RuleState installed, Stac
         return true;
     }
 
-    private void Features(MapPoint point, MapFeatures features, bool set = true) => world.Map.Mutate(new TileChange.Features(point, features, set), true);
+    private void Features(MapPoint point, MapFeatures features, bool set = true) => MapKnowledge.ChangeFeatures(world, point, features, set);
     private void Complete(UnitOrder job, MapPoint point, int terrain, int owner)
     {
         switch (job)
@@ -336,6 +336,11 @@ public sealed class TerrainWorkOrders(GameState world, RuleState installed, Stac
     // preserved terrain flags; retain those effects before an unsupported rule read.
     private void SetTerrain(MapPoint point, TerrainResult result)
     {
+        if (world.NetworkMovement is { } network)
+        {
+            network.ChangeTerrain(point, result);
+            return;
+        }
         byte value = unchecked((byte)result);
         world.Map.Mutate(new TileChange.Terrain(point, (Terrain)(value % 16),
             AddRiver: value >= 128, SuppressResource: value % 128 >= 64), true);

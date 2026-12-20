@@ -3893,6 +3893,38 @@ public sealed partial class DesktopNetworkTests
                     Assert.Equal(1, tile.Claimant);
                     Assert.Equal(MapFeatures.Road | MapFeatures.Mine, world.Map.Remembered(1, point));
                 }
+
+                // W04 emits immediate operations for completed work. Changing
+                // only the terrain leaves remembered feature bits unchanged.
+                replies.Clear();
+                var builder = two.ObserveSinglePlayer()!.ActiveUnit!.Value;
+                var worker = builder.Slot;
+                var site = second.World.Entities.Units.At(worker).Position;
+                foreach (var state in new[] { first.World, second.World })
+                {
+                    state.Entities.Units.At(worker).Type = new(UnitTypeIds.Engineers);
+                    state.Entities.Units.At(worker).Counter = 60;
+                    state.Map.TileAt(site).Terrain = Terrain.Forest;
+                    state.Map.TileAt(site).River = false;
+                    state.Map.TileAt(site).Features = MapFeatures.Unit;
+                    state.Map.Remembered(b.LocalCivilization, site) = MapFeatures.None;
+                }
+                void Finish(UnitOrder job) => Run(second, remote, LocalGameplaySession.Work,
+                    new("unit", new CommandValue.Unit(builder)), new("job", new CommandValue.Integer((int)job)));
+                Finish(UnitOrder.Road);
+                second.World.Entities.Units.At(worker).Counter = 60;
+                second.World.Entities.Units.At(worker).MovesUsed = 0;
+                Finish(UnitOrder.Irrigate);
+                Assert.Equal(Terrain.Plains, second.World.Map.TileAt(site).Terrain);
+                Until(() => replies.Count >= 3);
+                Assert.Equal(new uint[] { 144, 151, 145 }, replies.Select(packet => packet.Header.Kind));
+                Assert.Equal([site.X, site.Y, (int)Terrain.Plains, 0, 0, 0], replies[2].Arguments);
+                foreach (var state in new[] { first.World, second.World })
+                {
+                    Assert.Equal(Terrain.Plains, state.Map.TileAt(site).Terrain);
+                    Assert.Equal(MapFeatures.Unit | MapFeatures.Road, state.Map.TileAt(site).Features);
+                    Assert.Equal(state.Map.TileAt(site).Features, state.Map.Remembered(b.LocalCivilization, site));
+                }
                 return;
             }
             if (apollo)

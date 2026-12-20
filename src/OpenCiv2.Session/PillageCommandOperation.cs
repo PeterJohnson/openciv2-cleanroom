@@ -38,6 +38,8 @@ public sealed class PillageCommandOperation(PillageCommand.Operation operation, 
                 };
                 return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
             }
+            if (!operation.Completed)
+            { context.Publish(); return new(CommandStatus.Pending) { ReadyToContinue = true }; }
             var result = new OwnedList<NamedValue>([new("outcome", new CommandValue.Text(operation.Result!.Value.ToString()))]);
             context.Effect("unit.pillage-command-completed", result);
             return completed = operation.PresentationFailures.Count == 0 ? new(Result: result)

@@ -84,12 +84,12 @@ public sealed class Pillage(GameState world, RuleTables rules, AttackConfirmatio
                     : features.HasFlag(MapFeatures.Fortification) ? MapFeatures.Fortification | MapFeatures.CitySite
                     : features.HasFlag(MapFeatures.Railroad) ? MapFeatures.Railroad : MapFeatures.Road;
         }
-        world.Map.Mutate(new TileChange.Features(point, selection, false), true);
+        MapKnowledge.ChangeFeatures(world, point, selection, false);
         nearest = CityQueries.Nearest(world, point).Slot;
         if (nearest is { } selected)
         {
-            MapKnowledge.Remember(world, Unit(unit).Owner.Value, point);
-            MapKnowledge.Remember(world, world.Entities.Cities.At(selected).Owner.Value, point);
+            MapKnowledge.Remember(world, Unit(unit).Owner.Value, point, immediate: true);
+            MapKnowledge.Remember(world, world.Entities.Cities.At(selected).Owner.Value, point, immediate: true);
             DiplomaticRelations.Set(world, Unit(unit).Owner.Value, world.Entities.Cities.At(selected).Owner.Value, new() { War = true });
             if (Unit(unit).Owner != world.Entities.Cities.At(selected).Owner)
             { goals.AddCurrent(Unit(unit).Owner.Value, point, (int)RuleRole.Attack, 4); }

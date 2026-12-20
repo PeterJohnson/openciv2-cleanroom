@@ -5,6 +5,7 @@ using OpenCiv2.Core.Ai;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
+using OpenCiv2.Formats;
 using OpenCiv2.Network;
 using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
@@ -18,7 +19,7 @@ public sealed partial class DesktopNetworkTests
     {
         MilitaryGift, Withdrawal, CancelAlliance, OceanExpulsion, MercenaryBetrayal, AidRefused, EmissaryDismissed,
         CallDeclined, LateAlliance, EspionageIncident, ProposalSolidarity, OpeningSolidarity, JoinWar,
-        PaidWarAlliance, UnpaidWarAlliance, BorderWithdrawal, BorderFight
+        PaidWarAlliance, UnpaidWarAlliance, BorderWithdrawal, BorderFight, PillageAlliance
     }
 
     private static bool PoliticalRequest(DiplomacyCase action) =>
@@ -97,6 +98,85 @@ public sealed partial class DesktopNetworkTests
             state.Civilizations[ai].MilitaryStrength = 0;
             state.Globals.PowerRank[actor] = 7;
             state.Diplomacy.Attitude = 0;
+        }
+
+        if (action == DiplomacyCase.PillageAlliance)
+        {
+            var target = new MapPoint(18, 20);
+            foreach (var state in new[] { first.World, second.World })
+            {
+                foreach (var tile in new[] { origin, target, destination })
+                {
+                    state.Map.TileAt(tile).Terrain = Terrain.Grassland;
+                    state.Map.TileAt(tile).Region = 61;
+                }
+                state.Map.TileAt(target).Features = MapFeatures.Road;
+                state.Map.TileAt(origin).Features = MapFeatures.CitySite | MapFeatures.Road;
+                state.Civilizations[ai].ContinentCities[61] = 1;
+                state.Civilizations[actor].Treaties[ai] = new() { Peace = true };
+                state.Civilizations[ai].Treaties[actor] = new() { Peace = true };
+            }
+            var raider = addUnit(actor, target);
+            var token = first.World.Entities.Units.At(raider).Token;
+            local.Synchronize();
+            until(() => second.World.Entities.Units.Live(raider) && second.World.Entities.Units.At(raider).Token == token);
+            var player = acting.Player!;
+            var command = player.Submit(new(LocalGameplaySession.Pillage,
+                new([new("unit", new CommandValue.Unit(new(raider, token)))])));
+            until(() =>
+            {
+                machine.AdvanceOne();
+                command = player.Result(command.Correlation.Command)!;
+                Assert.False(command.Status.Terminal(), command.Code);
+                return command.Interaction != null;
+            });
+            var warning = command.Interaction!;
+            var peer = byHost ? second : first;
+            peer.World.Civilizations[actor].Treaties[ai].Alliance = true;
+            peer.World.Civilizations[ai].Treaties[actor].Alliance = true;
+            (byHost ? remote : local).Synchronize();
+            until(() => world.Civilizations[actor].Treaties[ai].Alliance && world.Civilizations[ai].Treaties[actor].Alliance);
+            foreach (var state in new[] { first.World, second.World })
+            { state.Map.Remembered(actor, origin) = MapFeatures.Road; }
+            var writes = new List<ArgumentMessage>();
+            (byHost ? guest : host).Inbox.Dispatch += (_, packet) =>
+            {
+                if (packet.Header.Kind is 144 or 151)
+                { writes.Add(Messages.DecodeArguments(Messages.Encode(packet))); }
+            };
+            int pickups = host.Inbox.Received(75), moves = host.Inbox.Received(69);
+            Assert.True(player.Reply(warning.Id, 1).Accepted);
+            Assert.False(player.Reply(warning.Id, 1).Accepted);
+            until(() =>
+            {
+                machine.AdvanceOne();
+                command = player.Result(command.Correlation.Command)!;
+                Assert.Null(command.Interaction);
+                return command.Status.Terminal();
+            });
+            Assert.True(command.Status == CommandStatus.Completed, command.Code);
+            acting.Synchronize();
+            until(() => writes.Count >= 2 && !peer.World.Map.TileAt(origin).Features.HasFlag(MapFeatures.Road)
+                && peer.World.Civilizations[ai].Treaties[actor].Vendetta);
+            Assert.Equal(2, writes.Count);
+            Assert.Equal(144u, writes[0].Header.Kind);
+            Assert.Equal([origin.X, origin.Y, StateConversion.EncodeMapFeatures(MapFeatures.Road), 0, byHost ? 0 : 1, 0],
+                writes[0].Arguments);
+            Assert.Equal(151u, writes[1].Header.Kind);
+            Assert.Equal([origin.X, origin.Y, StateConversion.EncodeMapFeatures(world.Map.TileAt(origin).Features),
+                actor, 0, byHost ? 0 : 1], writes[1].Arguments);
+            Assert.Equal(pickups + (byHost ? 0 : 1), host.Inbox.Received(75));
+            Assert.Equal(moves + (byHost ? 0 : 1), host.Inbox.Received(69));
+            foreach (var state in new[] { first.World, second.World })
+            {
+                Assert.Equal(origin, state.Entities.Units.At(raider).Position);
+                Assert.Equal(state.Map.TileAt(origin).Features, state.Map.Remembered(actor, origin));
+                Assert.False(state.Map.TileAt(origin).Features.HasFlag(MapFeatures.Road));
+                Assert.True(state.Map.TileAt(target).Features.HasFlag(MapFeatures.Road));
+                Assert.False(state.Civilizations[actor].Treaties[ai].Alliance);
+                Assert.True(state.Civilizations[ai].Treaties[actor].Vendetta);
+            }
+            return;
         }
 
         if (action == DiplomacyCase.MilitaryGift)

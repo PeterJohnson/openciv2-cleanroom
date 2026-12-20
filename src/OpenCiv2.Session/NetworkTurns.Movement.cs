@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.Units;
 using OpenCiv2.Formats;
 using OpenCiv2.Network;
@@ -102,8 +103,45 @@ public sealed partial class NetworkTurns
         }
     }
 
-    void INetworkMovement.Remember(MapPoint point, int observer, MapFeatures features) =>
-        Append([7, point.X, point.Y, StateConversion.EncodeMapFeatures(features), observer, 0]);
+    // N03 suppresses individual setters during host AI upkeep and movement.
+    private bool DirectTilesEnabled => !Host || (simultaneous
+        ? stage is not (Stage.AIProduction or Stage.AIMovement)
+        : actor == Local || stage == Stage.Wait);
+
+    void INetworkMovement.ChangeFeatures(TileChange.Features change) =>
+        ApplyWork(new(ClassicTileField.Features, change.Position,
+            StateConversion.EncodeMapFeatures(change.Components), change.Set ? 1 : 0, true));
+
+    void INetworkMovement.ChangeTerrain(MapPoint point, TerrainResult result) =>
+        ApplyWork(new(ClassicTileField.Terrain, point, (int)result, Synchronize: true));
+
+    // Compare the complete stored field, including opaque terrain flags.
+    // Send only changed operands and preserve the caller's original value.
+    private void ApplyWork(ClassicTileMutation change)
+    {
+        World.Map.ApplyClassic(change, new((int)World.Globals.Multiplayer, !Host, false, DirectTilesEnabled), effect =>
+        {
+            var mutation = effect.Mutation;
+            var point = mutation.Position;
+            int request = effect.Route == TileSyncRoute.RequestHost ? 1 : 0;
+            bool feature = mutation.Field == ClassicTileField.Features;
+            inbox.Send(request == 1 ? (ushort)0 : (ushort)255, Messages.EncodeArguments(feature ? 144u : 145u,
+                [point.X, point.Y, mutation.Operand, feature ? mutation.Set : request, feature ? request : 0, 0], [], 0));
+        }, NetworkWorldImage.TileBytes(runtime));
+    }
+
+    void INetworkMovement.Remember(MapPoint point, int observer, MapFeatures features, bool immediate)
+    {
+        int value = StateConversion.EncodeMapFeatures(features);
+        if (!immediate)
+        { Append([7, point.X, point.Y, value, observer, 0]); }
+        else if (DirectTilesEnabled)
+        {
+            inbox.Send(Host ? (ushort)255 : (ushort)0, Messages.EncodeArguments(151,
+                [point.X, point.Y, value, observer, 0, Host ? 0 : 1], [], 0));
+        }
+    }
+
     void INetworkMovement.Explore(MapPoint point, int observer) =>
         Append([2, point.X, point.Y, 1 << observer, 1]);
 

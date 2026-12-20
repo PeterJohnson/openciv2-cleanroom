@@ -34,7 +34,7 @@ public sealed class PillageCommand(GameState world, RuleTables rules, AttackConf
     public sealed class Operation : IDisposable
     {
         private readonly PillageCommand parent;
-        private readonly IEnumerator<PillageDecision> steps;
+        private readonly IEnumerator<PillageDecision?> steps;
         private readonly List<Exception> failures = [];
         private int? reply;
         private bool disposed, faulted;
@@ -70,7 +70,7 @@ public sealed class PillageCommand(GameState world, RuleTables rules, AttackConf
         public void Dispose() { disposed = true; steps.Dispose(); }
     }
 
-    private IEnumerable<PillageDecision> Execute(Operation operation, UnitSlot unit)
+    private IEnumerable<PillageDecision?> Execute(Operation operation, UnitSlot unit)
     {
         int owner = Unit(unit).Owner.Value;
         var point = Unit(unit).Position;
@@ -119,7 +119,12 @@ public sealed class PillageCommand(GameState world, RuleTables rules, AttackConf
             if (permission.Blocked)
             { operation.Result = PillageOutcome.Cancelled; yield break; }
             if (!world.Civilizations[owner].Treaties[other].War)
-            { war.Declare(owner, other); }
+            {
+                // The relationship may have changed during confirmation.
+                // Finish any V04 expulsions before the core rereads the unit.
+                foreach (bool _ in war.DeclareSteps(owner, other))
+                { yield return null; }
+            }
         }
         using var child = pillage.Begin(unit, selection);
         while (!child.Completed)
