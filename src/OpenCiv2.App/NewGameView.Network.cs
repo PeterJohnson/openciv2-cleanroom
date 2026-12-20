@@ -177,8 +177,12 @@ internal sealed partial class NewGameView
                     var time = new ComboBox { ItemsSource = new[] { "No time limit", "30 seconds", "1 minute", "2 minutes", "3 minutes", "5 minutes" }, SelectedIndex = 0 };
                     controls.Add("network-time", time);
                     body.Children.Add(time);
+                    var opponents = new ComboBox();
+                    controls.Add("network-opponents", opponents);
+                    body.Children.Add(opponents);
                     Button("network-start", "Choose civilizations", () =>
-                        setup.Start(simultaneous.IsChecked == true, new[] { 0, 30, 60, 120, 180, 300 }[time.SelectedIndex]));
+                        setup.Start(simultaneous.IsChecked == true, new[] { 0, 30, 60, 120, 180, 300 }[time.SelectedIndex],
+                            Math.Clamp(opponents.SelectedIndex, 0, setup.MaximumOpponents)));
                     controls["network-start"].IsEnabled = false;
                 }
                 var selection = new ListBox { Height = 195 };
@@ -230,7 +234,15 @@ internal sealed partial class NewGameView
                             }
                             if (host)
                             {
-                                controls["network-time"].IsVisible = controls["network-simultaneous"].IsVisible = controls["network-start"].IsVisible = setup.Phase == 0;
+                                var opponents = (ComboBox)controls["network-opponents"];
+                                if (setup.Phase == 0 && opponents.ItemCount != setup.MaximumOpponents + 1)
+                                {
+                                    int selected = Math.Clamp(opponents.SelectedIndex, 0, setup.MaximumOpponents);
+                                    opponents.ItemsSource = Enumerable.Range(0, setup.MaximumOpponents + 1)
+                                        .Select(n => n == 1 ? "1 computer player" : $"{n} computer players").ToArray();
+                                    opponents.SelectedIndex = selected;
+                                }
+                                opponents.IsVisible = controls["network-time"].IsVisible = controls["network-simultaneous"].IsVisible = controls["network-start"].IsVisible = setup.Phase == 0;
                                 controls["network-start"].IsEnabled = setup.CanStart;
                             }
                             selection.IsVisible = controls["network-confirm"].IsVisible = setup.Choosing;

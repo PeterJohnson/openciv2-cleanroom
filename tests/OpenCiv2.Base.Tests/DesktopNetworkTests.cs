@@ -183,9 +183,11 @@ public sealed class DesktopNetworkTests
 
     // N01 §§6–8. Two independent runtimes with different local generators.
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void GeneratedWorldAndTurnsWithMovement(bool simultaneous)
+    [InlineData(false, 0)]
+    [InlineData(true, 0)]
+    [InlineData(false, 1)]
+    [InlineData(true, 1)]
+    public void GeneratedWorldAndTurnsWithMovement(bool simultaneous, int opponents)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
@@ -218,7 +220,9 @@ public sealed class DesktopNetworkTests
             }
         }
         Until(() => guest.Answer != null);
-        a.Start(simultaneous, 30);
+        Assert.Equal(5, a.MaximumOpponents);
+        Assert.Throws<ArgumentOutOfRangeException>(() => a.Start(simultaneous, 30, 6));
+        a.Start(simultaneous, 30, opponents);
         Until(() => b.Choosing);
         a.Choose(a.Choices().First().Leader, "Ada");
         Until(() => guest.Lobby.Claimed != 0);
@@ -230,6 +234,8 @@ public sealed class DesktopNetworkTests
         Assert.Equal(0, guest.Inbox.Received(22));
         Assert.NotEqual(a.LocalCivilization, b.LocalCivilization);
         Assert.Equal(2, first.World.Globals.HumanPlayers.Count);
+        Assert.Equal(3 + opponents, first.World.Globals.CivsAlive.Count);
+        Assert.Equal(first.World.Globals.CivsAlive, second.World.Globals.CivsAlive);
         Assert.Equal(first.World.Globals.HumanPlayers, second.World.Globals.HumanPlayers);
         Assert.True(first.World.Entities.Units.End >= 2);
         Assert.Equal(first.World.Entities.Units.End, second.World.Entities.Units.End);
@@ -347,7 +353,7 @@ public sealed class DesktopNetworkTests
             {
                 Move(second, remote, first);
             }
-            if (turn == 3)
+            if (turn == 3 && opponents == 0)
             {
                 var builder = two.ObserveSinglePlayer()!.ActiveUnit!.Value;
                 cancel = true;
@@ -369,6 +375,15 @@ public sealed class DesktopNetworkTests
             Run(first, local, NetworkTurns.Advance);
             Assert.Equal(turn, local.CompletedRounds);
             Assert.Equal(turn, remote.CompletedRounds);
+        }
+        if (opponents > 0)
+        {
+            int ai = Enumerable.Range(1, 7).Single(c => first.World.Globals.CivsAlive.Contains(c) &&
+                !first.World.Globals.HumanPlayers.Contains(c));
+            Assert.True(first.World.Civilizations[ai].CityCount > 0, "The AI should have founded its capital");
+            Until(() => second.World.Civilizations[ai].CityCount == first.World.Civilizations[ai].CityCount);
+            Assert.Equal(first.World.Entities.Cities.Storage[0].Position, second.World.Entities.Cities.Storage[0].Position);
+            Assert.Equal(first.World.Entities.Cities.Storage[0].Name, second.World.Entities.Cities.Storage[0].Name);
         }
     }
 

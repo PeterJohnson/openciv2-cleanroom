@@ -23,6 +23,7 @@ public sealed class NetworkStart : IDisposable
     private GeneratedGameInitialization? initialization;
     private int selected = -1;
     private int localCivilization;
+    private int opponents;
     private string ruler = "";
     private bool waiting, choosing, mapReceived, fullReceived;
     public int Phase { get; private set; }
@@ -76,7 +77,9 @@ public sealed class NetworkStart : IDisposable
     private void Send(uint kind, int a, int b = 0) =>
         inbox.Send(255, Messages.EncodeArguments(kind, [a, b, 0, 0, 0, 0], [], 0));
 
-    public void Start(bool simultaneous = false, int seconds = 0)
+    public int MaximumOpponents => 7 - lobby.Count;
+
+    public void Start(bool simultaneous = false, int seconds = 0, int computerPlayers = 0)
     {
         if (!CanStart)
         {
@@ -86,6 +89,11 @@ public sealed class NetworkStart : IDisposable
         {
             throw new ArgumentOutOfRangeException(nameof(seconds));
         }
+        if (computerPlayers < 0 || computerPlayers > MaximumOpponents)
+        {
+            throw new ArgumentOutOfRangeException(nameof(computerPlayers));
+        }
+        opponents = computerPlayers;
         runtime.World.Multiplayer.Saved.TurnTimeLimit = seconds * 1000;
         runtime.World.Multiplayer.Saved.Simultaneous = simultaneous;
         lobby.PublishList();
@@ -241,8 +249,10 @@ public sealed class NetworkStart : IDisposable
             lobby.PublishList();
             var world = runtime.World;
             world.Multiplayer.PlayerCount = lobby.Count;
-            world.Globals.NumEnemies = (byte)(lobby.Count - 1);
-            world.Globals.CivsAlive = world.Globals.HumanPlayers.With(0);
+            world.Globals.NumEnemies = (byte)Math.Min(6, lobby.Count + opponents - 1);
+            HotseatRosterSetup.SelectMultiplayerOpponents(runtime, random, "network/roster",
+                HotseatRosterSetup.ChoosePlayerCount(runtime, 7, (_, _) => throw new InvalidOperationException()),
+                false, (_, _, _) => throw new InvalidOperationException());
             installer.Advances(true);
             installer.Units(true);
             installer.Improvements(true);

@@ -70,6 +70,12 @@ public static class HotseatRosterSetup
         bool pickOpponents, Func<CivilizationSlot, int, OwnedList<SetupTribeOption>, int> choose)
     {
         RequireCandidate(runtime);
+        SelectMultiplayerOpponents(runtime, random, call, humanCount, pickOpponents, choose);
+    }
+
+    internal static void SelectMultiplayerOpponents(SessionRuntime runtime, GameplayRandom random, string call, int humanCount,
+        bool pickOpponents, Func<CivilizationSlot, int, OwnedList<SetupTribeOption>, int> choose)
+    {
         ArgumentException.ThrowIfNullOrEmpty(call);
         using var pin = runtime.PinWorld();
         var world = runtime.World;
