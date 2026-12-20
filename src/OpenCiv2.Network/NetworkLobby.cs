@@ -167,7 +167,23 @@ public sealed class NetworkLobby
         }
     }
 
-    private void PublishClaims()
+    public Action<int>? PlayingLoss { get; set; }
+
+    public void ClearClaim(int civilization, bool publish)
+    {
+        int mask = 1 << civilization;
+        if ((Claimed & mask) != 0)
+        {
+            Claimed = (ushort)(Claimed & ~mask);
+            if (publish)
+            {
+                PublishClaims();
+            }
+            inbox.Increment(48);
+        }
+    }
+
+    public void PublishClaims()
     {
         var bytes = Messages.EncodeArguments(42, [unchecked((short)Claimed), 0, 0, 0, 0, 0], [], 0);
         inbox.Increment(42);

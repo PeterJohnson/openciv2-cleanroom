@@ -84,6 +84,11 @@ public sealed partial class NetworkTurns
         {
             return;
         }
+        CheckPlayers();
+        if (Stopped || Host && stage == Stage.Wait && finished)
+        {
+            return;
+        }
         bool moving = World.PlayerPhaseActive;
         pending?.Run(milliseconds());
         if (moving && !World.PlayerPhaseActive)

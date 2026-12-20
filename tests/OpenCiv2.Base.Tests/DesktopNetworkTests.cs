@@ -237,7 +237,9 @@ public sealed class DesktopNetworkTests
     [InlineData(true, 0)]
     [InlineData(false, 1)]
     [InlineData(true, 1)]
-    public void GeneratedWorldAndTurnsWithMovement(bool simultaneous, int opponents)
+    [InlineData(false, 1, true)]
+    [InlineData(true, 1, true)]
+    public void GeneratedWorldAndTurnsWithMovement(bool simultaneous, int opponents, bool interrupt = false)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
@@ -249,6 +251,7 @@ public sealed class DesktopNetworkTests
         using var a = new NetworkStart(first, host.Inbox, host.Lobby, true, hostRandom, new(rules));
         using var b = new NetworkStart(second, guest.Inbox, guest.Lobby, false, guestRandom, new(rules));
         uint tick = 0;
+        bool disconnected = false;
         void Until(Func<bool> condition)
         {
             var timer = Stopwatch.StartNew();
@@ -259,7 +262,7 @@ public sealed class DesktopNetworkTests
                 {
                     a.Poll(tick);
                 }
-                if (guest.Pump(tick) != null)
+                if (!disconnected && guest.Pump(tick) != null)
                 {
                     b.Poll(tick);
                 }
@@ -452,6 +455,11 @@ public sealed class DesktopNetworkTests
                 Assert.Equal(first.World.Entities.Cities.Storage[0].Token, second.World.Entities.Cities.Storage[0].Token);
                 Assert.Equal(1, first.World.Civilizations[b.LocalCivilization].CityCount);
             }
+            if (interrupt && turn == 3)
+            {
+                Assert.False(one.ObserveSinglePlayer()!.CanAdvance);
+                break;
+            }
             Run(second, remote, NetworkTurns.EndTurn);
             Until(() => one.ObserveSinglePlayer()!.CanAdvance);
             Run(first, local, NetworkTurns.Advance);
@@ -467,6 +475,32 @@ public sealed class DesktopNetworkTests
             Assert.Equal(first.World.Entities.Cities.Storage[0].Position, second.World.Entities.Cities.Storage[0].Position);
             Assert.Equal(first.World.Entities.Cities.Storage[0].Name, second.World.Entities.Cities.Storage[0].Name);
         }
+        disconnected = true;
+        guest.Dispose();
+        Until(() =>
+        {
+            local.PumpClock();
+            return local.LostPlayer != null;
+        });
+        Assert.Equal("Lee", local.LostPlayer);
+        Assert.Equal(1, host.PlayerCount);
+        Assert.Equal(-1, host.Lobby.Mappings[b.LocalCivilization]);
+        Assert.False(first.World.Globals.HumanPlayers.Contains(b.LocalCivilization));
+        Assert.True(first.World.Globals.CivsAlive.Contains(b.LocalCivilization));
+        Assert.Equal(0, host.Lobby.Claimed & (1 << b.LocalCivilization));
+        for (int step = 0; step < 8 && !one.ObserveSinglePlayer()!.CanAct; step++)
+        {
+            Run(first, local, NetworkTurns.Advance);
+        }
+        Assert.True(one.ObserveSinglePlayer()!.CanAct);
+        Assert.Equal(4, first.World.Globals.Turn);
+        Run(first, local, NetworkTurns.EndTurn);
+        for (int step = 0; step < 8 && !one.ObserveSinglePlayer()!.CanAct; step++)
+        {
+            Run(first, local, NetworkTurns.Advance);
+        }
+        Assert.True(one.ObserveSinglePlayer()!.CanAct);
+        Assert.Equal(5, first.World.Globals.Turn);
     }
 
     private static NetworkTurns Play(SessionRuntime runtime, DesktopLobby lobby, NetworkStart setup, GameplayRandom random, Func<uint> clock)

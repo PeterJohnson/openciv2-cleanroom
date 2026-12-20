@@ -63,7 +63,11 @@ public sealed class DesktopLobby : IDisposable
             };
             network.Peers.Lost += id =>
             {
-                if (host && Phase == 0)
+                if (host && lobby.PlayingLoss is { } loss)
+                {
+                    loss(id);
+                }
+                else if (host && Phase == 0)
                 {
                     lobby.Remove(id);
                 }

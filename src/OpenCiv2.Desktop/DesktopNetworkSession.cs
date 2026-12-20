@@ -71,7 +71,8 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame
 
     public NetworkChat? Chat => turns?.Chat;
     public string TimerText => turns?.TimerText ?? "";
-    public string? NetworkStatus => connection.Error ?? (turns?.WaitingFor is { } name ? $"Waiting for {name}…" : null);
+    public string? NetworkStatus => connection.Error ?? (turns?.WaitingFor is { } name ? $"Waiting for {name}…" :
+        turns?.LostPlayer is { } player ? $"{player} disconnected." : null);
     public ILocalOptions? Options => turns;
     public IPlayerClient? Player => turns?.Player;
     public bool Ready => turns != null;

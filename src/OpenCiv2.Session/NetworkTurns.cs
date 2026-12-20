@@ -98,6 +98,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             Exhaust(Local, false);
             stage = simultaneous ? Stage.ProductionBegin : Stage.Wait;
         }
+        lobby.PlayingLoss = RecordLoss;
         inbox.Dispatch += Receive;
     }
 
@@ -123,6 +124,12 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 break;
             case 56 or 58 or 60 or 62 when !Host && sender == 0:
                 ReceiveResult(Messages.DecodeArguments(Messages.Encode(packet)));
+                break;
+            case 45 when Host:
+                QuitPlayer(Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0]);
+                break;
+            case 106 when !Host && sender == 0:
+                LostNotice(Messages.DecodeArguments(Messages.Encode(packet)));
                 break;
             case 104:
                 Chat.Receive(Messages.DecodeArguments(Messages.Encode(packet)));
@@ -158,7 +165,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             case 22 when !Host && sender == 0 && stage == Stage.Wait && World.Multiplayer.NetworkTurnCiv == Local:
                 granted = true;
                 break;
-            case 162 when Host && stage == Stage.Wait && sender == Destination:
+            case 162 when Host && stage == Stage.Wait && !finished && sender == Destination:
                 finished |= Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0] == actor;
                 break;
             default:
@@ -169,7 +176,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
 
     private bool AuthorizedSender(ushort sender) => simultaneous ?
         lobby.Players.Any(p => p.Connection == sender && p.Active == 1 && p.Civilization > 0) :
-        stage == Stage.Wait && sender == Destination;
+        stage == Stage.Wait && !finished && sender == Destination;
 
     private ushort Destination => checked((ushort)lobby.Players[lobby.Mappings[actor]].Connection);
 
@@ -383,6 +390,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     protected override void DisposeRounds()
     {
         timer.Dispose();
+        lobby.PlayingLoss = null;
         inbox.Dispatch -= Receive;
         World.FlushTileBatch = null;
         World.NetworkMovement = null;
