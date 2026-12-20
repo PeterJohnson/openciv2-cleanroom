@@ -20,6 +20,7 @@ public interface INetworkMovement
 {
     void DrawArea(MapPoint point, int civilization = 0);
     void Expulsion(ExpulsionNotice notice);
+    void LossSound(MovementLossSound sound);
     void DrawSquare(MapPoint point);
     void AnnounceDrop(int viewer, ParadropAnnouncement announcement);
     void SlideDrop(int viewer, UnitSlot actor, MapPoint target, int direction);

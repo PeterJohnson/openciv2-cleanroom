@@ -555,6 +555,18 @@ public sealed partial class DesktopNetworkTests
     [InlineData(false, 0, false, true, 89)]
     [InlineData(true, 0, false, false, 108)]
     [InlineData(true, 0, false, false, 109)]
+    [InlineData(true, 0, false, false, 111)]
+    [InlineData(true, 0, false, false, 113)]
+    [InlineData(false, 0, false, false, 113)]
+    [InlineData(true, 0, false, false, 114)]
+    [InlineData(false, 0, false, false, 114)]
+    [InlineData(true, 0, false, false, 115)]
+    [InlineData(false, 0, false, false, 115)]
+    [InlineData(true, 0, false, false, 116)]
+    [InlineData(false, 0, false, false, 116)]
+    [InlineData(false, 0, false, false, 111)]
+    [InlineData(true, 0, false, false, 112)]
+    [InlineData(false, 0, false, false, 112)]
     [InlineData(false, 0, false, false, 109)]
     [InlineData(true, 0, false, false, 110)]
     [InlineData(false, 0, false, false, 110)]
@@ -1340,6 +1352,122 @@ public sealed partial class DesktopNetworkTests
                 !world.Map.Hut(p) && world.Map.UnitOwner(p) == null);
             Assert.True(direction >= 0);
             var target = tiles[direction];
+            if (attack is >= 113 and <= 116)
+            {
+                bool sea = attack >= 115;
+                int craft = sea ? UnitTypeIds.Trireme : simultaneous ? UnitTypeIds.StealthBomber : UnitTypeIds.Bomber;
+                AddUnit(attacker, refuge);
+                foreach (var side in new[] { first, second })
+                {
+                    var state = side.World;
+                    ref var mover = ref state.Entities.Units.At(unit.Slot);
+                    mover.Type = new((byte)craft);
+                    mover.Counter = 1;
+                    var rules = side.Process.Rules.Definitions;
+                    rules.Units[craft] = rules.Units[craft] with
+                    {
+                        Movement = 3,
+                        Range = 2,
+                        Domain = sea ? RuleDomain.Sea : RuleDomain.Air,
+                        Abilities = new() { CoastBound = sea }
+                    };
+                    if (sea)
+                    {
+                        rules.Cosmic = rules.Cosmic with { TriremeLossDenominator = 2 };
+                        foreach (var point in directions.Select(d => new MapPoint(
+                            state.Map.Geometry.WrapX(target.X + d.x, state.Globals.Rules.FlatWorld), target.Y + d.y))
+                            .Append(target).Where(state.Map.Geometry.InBounds))
+                        { state.Map.TileAt(point).Terrain = Terrain.Ocean; }
+                    }
+                    mover.MovesUsed = checked((byte)(UnitMovement.Allowance(state, rules, mover) - 1));
+                }
+                local.Synchronize();
+                Until(() => second.World.Globals.UnitEnd == world.Globals.UnitEnd);
+                var observing = byHost ? guestRandom : hostRandom;
+                var rolling = byHost ? hostRandom : guestRandom;
+                if (sea)
+                {
+                    for (int attempt = 0; ; attempt++)
+                    {
+                        Assert.True(attempt < 100);
+                        var checkpoint = rolling.Capture();
+                        if (rolling.PrimaryModulo(new ChoiceKey("test.coast", "fixture", attempt), 2) == 0)
+                        {
+                            rolling.Restore(checkpoint, checkpoint.Position.Draws);
+                            break;
+                        }
+                    }
+                }
+                rolling.RecordChoices(512);
+                ulong prior = observing.Draws;
+                int request = sea ? 77 : 55, count = dispatched[request];
+                List<MovementLossSound> cues = [], foreignCues = [];
+                acting.LossSound += cues.Add;
+                (byHost ? remote : local).LossSound += foreignCues.Add;
+                int areas = 0;
+                (byHost ? guest : host).Inbox.Dispatch += (_, packet) =>
+                {
+                    if (packet.Header.Kind != 117)
+                    { return; }
+                    var fields = Messages.DecodeArguments(Messages.Encode(packet)).Arguments;
+                    if (fields[0] == target.X && fields[1] == target.Y)
+                    { areas++; }
+                };
+                Run(machine, acting, PlayerMovementCommands.Move, new("unit", new CommandValue.Unit(unit)),
+                    new("direction", new CommandValue.Integer(direction)));
+                Assert.False(machine.World.Entities.Units.Live(unit.Slot));
+                Until(() => areas > 0 && !first.World.Entities.Units.Live(unit.Slot) && !second.World.Entities.Units.Live(unit.Slot));
+                Assert.Equal(byHost ? 0 : 1, dispatched[request] - count);
+                Assert.Equal(sea ? 1 : 0, rolling.Capture().Trace!.Events.Count(c => c.Key.Site == "U05.coast-loss"));
+                Assert.Empty(foreignCues);
+                Assert.Equal(sea ? MovementLossSound.Sinking : simultaneous ? MovementLossSound.JetSputter :
+                    MovementLossSound.EngineSputter, Assert.Single(cues));
+                Assert.Equal(prior, observing.Draws);
+                return;
+            }
+            if (attack is 111 or 112)
+            {
+                var guard = AddUnit(attacker, target);
+                foreach (var side in new[] { first, second })
+                {
+                    var state = side.World;
+                    ref var tile = ref state.Map.TileAt(target);
+                    tile.Features |= MapFeatures.CitySite | MapFeatures.Fortification;
+                    tile.Owner = (byte)attacker;
+                    ref var plane = ref state.Entities.Units.At(unit.Slot);
+                    plane.Type = new(UnitTypeIds.Bomber);
+                    plane.Counter = 1;
+                    var rules = side.Process.Rules.Definitions.Units;
+                    rules[plane.Type.Value] = rules[plane.Type.Value] with { Attack = 3, Domain = RuleDomain.Air, Range = 2 };
+                }
+                local.Synchronize();
+                Until(() => second.World.Entities.Units.Live(guard));
+                int beforeBottom = dispatched[67], beforeReply = dispatched[68];
+                int redraws = 0;
+                (byHost ? guest : host).Inbox.Dispatch += (_, packet) =>
+                {
+                    if (packet.Header.Kind != 114)
+                    { return; }
+                    var fields = Messages.DecodeArguments(Messages.Encode(packet)).Arguments;
+                    if (fields[0] == target.X && fields[1] == target.Y)
+                    { redraws++; }
+                };
+                Run(machine, acting, PlayerMovementCommands.Move, new("unit", new CommandValue.Unit(unit)),
+                    new("direction", new CommandValue.Integer(direction)));
+                Assert.Equal(byHost ? 0 : 1, dispatched[67] - beforeBottom);
+                Assert.Equal(byHost ? 0 : 1, dispatched[68] - beforeReply);
+                Until(() => redraws > 0 && new[] { first, second }.All(side =>
+                    side.World.Entities.Units.At(guard).Next == unit.Slot && side.World.Entities.Units.At(unit.Slot).Counter == 0));
+                foreach (var side in new[] { first, second })
+                {
+                    ref var landed = ref side.World.Entities.Units.At(unit.Slot);
+                    Assert.Equal(target, landed.Position);
+                    Assert.Equal(guard, landed.Previous);
+                    Assert.Null(landed.Next);
+                    Assert.Equal(0, UnitMovement.Left(side.World, side.Process.Rules.Definitions, landed));
+                }
+                return;
+            }
             if (attack is 109 or 110)
             {
                 var diplomat = AddUnit(defender, target);

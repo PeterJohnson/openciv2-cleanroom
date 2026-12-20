@@ -12,6 +12,9 @@ public sealed record NetworkDrawing(uint Kind, MapPoint Point, MapPoint Destinat
 public sealed partial class NetworkTurns
 {
     public event Action? ExpulsionSound;
+    public event Action<MovementLossSound>? LossSound;
+
+    void INetworkMovement.LossSound(MovementLossSound sound) => LossSound?.Invoke(sound);
 
     void INetworkMovement.Expulsion(ExpulsionNotice notice)
     {

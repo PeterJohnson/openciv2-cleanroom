@@ -69,7 +69,7 @@ public sealed partial class SinglePlayerMovementPresentation(Func<OperationConte
     public void Sound(LandEntrySound sound) { }
     public void Sound(CaravanSound sound) =>
         Current.World.NetworkDecisions?.TradeSound(sound);
-    public void Sound(MovementLossSound sound) { }
+    public void Sound(MovementLossSound sound) => Current.World.NetworkMovement?.LossSound(sound);
     public void PrepareEntry(LandEntryAnimation animation) => Publish();
     public void AnimateEntry(LandEntryAnimation animation) => Publish();
     public void Slide(MovementSlide movement)

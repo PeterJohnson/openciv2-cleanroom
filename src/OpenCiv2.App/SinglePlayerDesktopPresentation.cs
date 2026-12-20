@@ -28,6 +28,14 @@ public sealed class SinglePlayerDesktopPresentation
     public void PlayMediumExplosion(int observer) => NetworkSound = (observer, "MEDEXPL.WAV");
     public void PlaySpy(int observer) => NetworkSound = (observer, "SPYSOUND.WAV");
     public void PlayExpulsion(int observer) => NetworkSound = (observer, "FEEDBK03.WAV");
+    public void PlayLoss(int observer, OpenCiv2.Core.Units.MovementLossSound sound) =>
+        NetworkSound = (observer, sound switch
+        {
+            OpenCiv2.Core.Units.MovementLossSound.Sinking => "BOATSINK.WAV",
+            OpenCiv2.Core.Units.MovementLossSound.EngineSputter => "ENGNSPUT.WAV",
+            OpenCiv2.Core.Units.MovementLossSound.JetSputter => "JETSPUTR.WAV",
+            _ => throw new ArgumentOutOfRangeException(nameof(sound))
+        });
     public void PlayTrade(int observer, bool freight) => NetworkSound = (observer, freight ? "DIESEL.WAV" : "MRKTPLCE.WAV");
     public void PlayBarracks(int observer) => NetworkSound = (observer, "BARRACKS.WAV");
     public void AnnounceTurn(int observer) => NetworkSound = (observer, "NEWONDER.WAV");

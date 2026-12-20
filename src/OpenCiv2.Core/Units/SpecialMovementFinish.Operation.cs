@@ -17,6 +17,7 @@ public sealed partial class SpecialMovementFinish
         private int lossSlot = -1;
         private UnitType? type;
         private bool started, disposed, faulted, advancing;
+        private bool awaitingBottom;
         public IReadOnlyList<Exception> PresentationFailures => presentationFailures.AsReadOnly();
         public bool Completed { get; private set; }
         public bool Stopped { get; private set; }
@@ -56,10 +57,20 @@ public sealed partial class SpecialMovementFinish
                 }
 
                 reply = Pending is null ? null : reply;
+                if (awaitingBottom)
+                { return FinishBasing(); }
                 if (!started)
                 {
                     started = true;
-                    bool lost = coast ? parent.Coast(movement, owner, destination, call) : parent.Aircraft(this, movement, destination);
+                    bool lost = coast ? parent.Coast(movement, owner, destination, call) : parent.Aircraft(movement, destination);
+                    if (!coast && movement.WorkFlag)
+                    {
+                        // U01 skips the authority boundary for a unit already at the tail.
+                        awaitingBottom = parent.World.RemoteEntities != null && parent.Unit(movement.Unit.Value).Next != null;
+                        if (awaitingBottom)
+                        { parent.World.NetworkMovement?.SynchronizeMovement(); }
+                        return FinishBasing();
+                    }
                     if (!lost)
                     { Completed = true; return null; }
                     lossSlot = movement.Unit.Value;
@@ -89,6 +100,16 @@ public sealed partial class SpecialMovementFinish
             catch { faulted = true; child?.Dispose(); throw; }
             finally { advancing = false; }
         }
+        private LifecycleDecision? FinishBasing()
+        {
+            if (awaitingBottom && !parent.World.RemoteEntities!.Bottom(movement.Unit))
+            { return null; }
+            awaitingBottom = false;
+            parent.RedrawBase(this, destination);
+            Completed = true;
+            return null;
+        }
+
         public void Dispose() { disposed = true; child?.Dispose(); }
     }
 }

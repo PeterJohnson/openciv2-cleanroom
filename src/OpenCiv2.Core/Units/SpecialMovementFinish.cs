@@ -24,7 +24,7 @@ public sealed partial class SpecialMovementFinish(GameState world, RuleTables ru
     private ref Unit Unit(int slot) => ref world.Entities.Units.Storage[slot];
     public Operation BeginAircraft(MovementContinuation movement, MapPoint destination, string call) => new(this, movement, destination, 0, false, call);
     public Operation BeginCoastBound(MovementContinuation movement, int owner, MapPoint destination, string call) => new(this, movement, destination, owner, true, call);
-    private bool Aircraft(Operation operation, MovementContinuation movement, MapPoint destination)
+    private bool Aircraft(MovementContinuation movement, MapPoint destination)
     {
         int slot = movement.Unit.Value;
         movement.WorkFlag = world.Map.CityOwner(destination) is not null || world.Map.AirbaseOwner(destination) is not null;
@@ -44,8 +44,8 @@ public sealed partial class SpecialMovementFinish(GameState world, RuleTables ru
         {
             Unit(slot).Counter = 0;
             UnitMovement.Exhaust(world, rules, ref Unit(slot));
-            stacks.MoveToBottom(slot, true);
-            operation.Present(() => effects.Redraw(destination));
+            if (world.RemoteEntities == null)
+            { stacks.MoveToBottom(slot, true); }
             return false;
         }
         if (rules.Units[Unit(slot).Type.Value].Range == 0 || UnitMovement.Left(world, rules, Unit(slot)) != 0)
@@ -53,6 +53,12 @@ public sealed partial class SpecialMovementFinish(GameState world, RuleTables ru
         Unit(slot).Counter = unchecked((byte)(Unit(slot).Counter + 1));
         return unchecked((sbyte)Unit(slot).Counter) >= unchecked((sbyte)rules.Units[Unit(slot).Type.Value].Range);
     }
+    private void RedrawBase(Operation operation, MapPoint destination)
+    {
+        operation.Present(() => effects.Redraw(destination));
+        world.NetworkMovement?.DrawSquare(destination);
+    }
+
     private bool Coast(MovementContinuation movement, int owner, MapPoint destination, string call)
     {
         int slot = movement.Unit.Value;
@@ -85,6 +91,7 @@ public sealed partial class SpecialMovementFinish(GameState world, RuleTables ru
     private void CompleteLoss(Operation operation, MovementContinuation movement, UnitType type, bool coast)
     {
         operation.Present(() => effects.Redraw(movement.Origin));
+        world.NetworkMovement?.DrawArea(movement.Origin);
         if (movement.LocalHuman)
         { effects.Lost(new(type, rules.Units[type.Value].Identity.Name, coast, world.Multiplayer.LocalHuman)); }
     }

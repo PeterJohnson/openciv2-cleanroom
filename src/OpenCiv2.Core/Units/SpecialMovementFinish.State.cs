@@ -56,7 +56,7 @@ public sealed partial class SpecialMovementFinish
 
     public sealed partial class Operation
     {
-        public bool CanCapture => !disposed && !faulted && !advancing && movement.Unit.Value < EntityLimits.Units
+        public bool CanCapture => !disposed && !faulted && !advancing && !awaitingBottom && movement.Unit.Value < EntityLimits.Units
             && movement.UnitBound is >= 0 and <= EntityLimits.Units && owner is >= 0 and < EntityLimits.Civilizations
             && (child?.CanCapture ?? true);
         public SpecialMovementState Capture()
