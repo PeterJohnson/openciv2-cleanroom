@@ -370,6 +370,12 @@ public sealed class DesktopNetworkTests
         Assert.Throws<ArgumentOutOfRangeException>(() => a.Start(simultaneous, 30, 6));
         a.Start(simultaneous, 30, opponents, chatFromStart: opponents == 0);
         Until(() => b.Choosing);
+        Assert.Null(a.JoiningProfile());
+        var summary = b.JoiningProfile();
+        Assert.Contains("Test game · Hosted by Ada", summary);
+        Assert.Contains("1 human ·", summary);
+        Assert.Contains("Timer 30 seconds", summary);
+        Assert.Contains("Map 40 × 50", summary);
         a.Choose(a.Choices().First().Leader, "Ada");
         Until(() => guest.Lobby.Claimed != 0);
         b.Choose(b.Choices().First().Leader, "Lee");
@@ -1328,6 +1334,11 @@ public sealed class DesktopNetworkTests
             }
             if (turn == 2 && !transfer && opponents == 0 && !assets)
             {
+                var profile = remote.Profile();
+                Assert.Contains("Test game", profile);
+                Assert.Contains("Turn 2", profile);
+                Assert.Contains("2 humans", profile);
+                Assert.Contains("Map 40 × 50", profile);
                 Assert.True(remote.CanEditOptions);
                 Assert.False(remote.CanPropose);
                 var optionsFolder = Directory.CreateTempSubdirectory("m6-chat-options-");

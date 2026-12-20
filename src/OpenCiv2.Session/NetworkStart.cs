@@ -97,7 +97,25 @@ public sealed class NetworkStart : IDisposable
         world.Globals.HumanPlayers = default;
         world.Multiplayer.NetworkHost = true;
         image = new(world.Map.Geometry, true) { Rules = image.Rules };
+        lobby.RunningGame = basic => basic with
+        {
+            Width = (short)world.Map.Geometry.Width,
+            Height = (short)world.Map.Geometry.Height,
+            Turn = world.Globals.Turn
+        };
         Restored = true;
+    }
+
+    public string? JoiningProfile()
+    {
+        if (host || !Choosing || lobby.Answer is not { } answer)
+        { return null; }
+        var world = runtime.World;
+        int year = world.Globals.Year;
+        bool monthly = world.Globals.Status.Scenario && world.Scenario.YearIncrement < 0;
+        string date = CalendarText.Format(year, monthly, runtime.Process.Rules.Labels)
+            ?? (monthly ? $"Month {year}" : $"{Math.Abs((long)year)} {(year < 0 ? "BC" : "AD")}");
+        return MultiplayerProfile.Format(world, null, date, answer.Game, MultiplayerProfile.Humans(lobby.Count) - 1, answer);
     }
 
     public IEnumerable<(int Leader, string Name)> Choices()

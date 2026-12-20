@@ -15,6 +15,7 @@ def main():
     parser.add_argument('--desktop', type=Path, default=Path('src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop'))
     parser.add_argument('--content', type=Path, default=Path('build/desktop/content'))
     parser.add_argument('--simultaneous', action='store_true')
+    parser.add_argument('--profile', action='store_true')
     parser.add_argument('--options', action='store_true')
     parser.add_argument('--vote', action='store_true')
     parser.add_argument('--double', action='store_true')
@@ -98,6 +99,10 @@ def main():
         click('host', 'network-start')
         click('host', 'network-confirm')
         time.sleep(1)
+        if args.profile:
+            controls['join']('network-profile')
+            subprocess.run(['import', '-window', str(windows['join']), str(root / 'joining.png')], check=True)
+        click('join', 'network-profile')
         click('join', 'network-confirm')
         for role in windows:
             deadline = time.monotonic() + 45
@@ -228,6 +233,13 @@ def main():
                         driver.x.XSetInputFocus(driver.display, window, 1, 0)
                     original = state['play']['Units']
                     positions = [u['Unit']['Position'] for u in original]
+                    if args.profile:
+                        driver.activate(window)
+                        driver.play_command(window, wait, 'profile')
+                        opened = wait(lambda snapshot: (snapshot.get('optionFields') or {}).get('network.profile.close'))
+                        subprocess.run(['import', '-window', str(window), str(root / f'{role}-profile.png')], check=True)
+                        driver.click(window, opened['optionFields']['network.profile.close']['box'])
+                        wait(lambda snapshot: not snapshot['optionsOpen'])
                     if args.options and role == 'join':
                         flag = 'ClearChatOnNewGame'
                         initial = state['networkVote']['CurrentOptions'][flag]

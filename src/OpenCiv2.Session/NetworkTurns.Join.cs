@@ -28,6 +28,7 @@ public sealed partial class NetworkTurns
         var settings = World.Multiplayer.Saved;
         return basic with
         {
+            Game = lobby.Answer?.Game ?? basic.Game,
             Phase = 3,
             Turn = World.Globals.Turn,
             Open = (short)(settings.OpenGame && !Transferring ? 1 : 0),

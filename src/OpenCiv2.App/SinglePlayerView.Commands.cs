@@ -125,38 +125,47 @@ internal sealed partial class SinglePlayerView
         Register(CommandGroup.Session, "save", "Quick save", Save);
         if (owner.NativeSavePath is not null && owner.NativeSavePath != owner.SavePath)
         { Register(CommandGroup.Session, "save-native", "Save native game", () => SaveNative(owner)); }
-        if (owner is HotseatDesktopGame passwords)
+        if (owner is HotseatDesktopGame or INetworkSetup)
         {
-            Register(CommandGroup.Session, "exit-hotseat", "Quit hotseat game…", () => ConfirmHotseat(passwords, true));
-            Register(CommandGroup.Session, "toggle-mode", "Toggle cheat mode…", () => ConfirmHotseat(passwords, false));
             Register(CommandGroup.Session, "profile", "Game profile", () =>
             {
-                if (passwords.Profile() is not { } text)
+                var hotseat = owner as HotseatDesktopGame;
+                var prefix = hotseat != null ? "hotseat" : "network";
+                var text = hotseat?.Profile() ?? (owner as INetworkSetup)?.Profile();
+                if (text == null)
                 { return; }
                 CloseOptions();
                 deskHeading.Text = "Game profile";
                 var profile = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap };
-                AutomationProperties.SetAutomationId(profile, "hotseat.profile");
+                AutomationProperties.SetAutomationId(profile, prefix + ".profile");
                 optionPanel.Children.Add(profile);
-                var roster = new StackPanel();
-                AutomationProperties.SetAutomationId(roster, "hotseat.roster");
-                foreach (var seat in passwords.ProfileRoster())
+                if (hotseat != null)
                 {
-                    var row = new Grid { ColumnDefinitions = new("*,90"), Background = seat.Current ? DesktopTheme.Highlight : DesktopTheme.Cream };
-                    var ink = seat.Current ? DesktopTheme.Cream : DesktopTheme.Ink;
-                    CityOverview.Place(row, new TextBlock { Text = seat.Name, TextWrapping = TextWrapping.Wrap, Foreground = ink, Margin = new(6, 3) }, 0, 0);
-                    CityOverview.Place(row, new TextBlock { Text = seat.Current ? "Your turn" : seat.Control, Foreground = ink, Margin = new(6, 3) }, 1, 0);
-                    roster.Children.Add(row);
+                    var roster = new StackPanel();
+                    AutomationProperties.SetAutomationId(roster, "hotseat.roster");
+                    foreach (var seat in hotseat.ProfileRoster())
+                    {
+                        var row = new Grid { ColumnDefinitions = new("*,90"), Background = seat.Current ? DesktopTheme.Highlight : DesktopTheme.Cream };
+                        var ink = seat.Current ? DesktopTheme.Cream : DesktopTheme.Ink;
+                        CityOverview.Place(row, new TextBlock { Text = seat.Name, TextWrapping = TextWrapping.Wrap, Foreground = ink, Margin = new(6, 3) }, 0, 0);
+                        CityOverview.Place(row, new TextBlock { Text = seat.Current ? "Your turn" : seat.Control, Foreground = ink, Margin = new(6, 3) }, 1, 0);
+                        roster.Children.Add(row);
+                    }
+                    optionPanel.Children.Add(CityOverview.Panel("Civilizations", roster));
                 }
-                optionPanel.Children.Add(CityOverview.Panel("Civilizations", roster));
                 var close = new Button { Content = "Close profile" };
-                AutomationProperties.SetAutomationId(close, "hotseat.profile.close");
+                AutomationProperties.SetAutomationId(close, prefix + ".profile.close");
                 close.Click += (_, _) => { if (optionPanel.Children.Contains(close)) { CloseOptions(); } };
                 optionPanel.Children.Add(close);
                 optionPanel.IsVisible = true;
                 UpdateDesk();
                 optionPanel.BringIntoView();
             });
+        }
+        if (owner is HotseatDesktopGame passwords)
+        {
+            Register(CommandGroup.Session, "exit-hotseat", "Quit hotseat game…", () => ConfirmHotseat(passwords, true));
+            Register(CommandGroup.Session, "toggle-mode", "Toggle cheat mode…", () => ConfirmHotseat(passwords, false));
             Register(CommandGroup.Session, "timer", "Change timer…", () =>
             {
                 if (passwords.Game.CanChangeTimer)
@@ -252,6 +261,7 @@ internal sealed partial class SinglePlayerView
                     "save" => owner.CanSave && editor?.ContentSessionOpen != true,
                     "save-native" => owner.CanSaveNative && editor?.ContentSessionOpen != true,
                     "new-game" or "load-game" => owner.Ready && (!owner.Busy || owner.CanSave) && editor?.ContentSessionOpen != true,
+                    "profile" when owner is INetworkSetup => ready,
                     "exit-hotseat" or "profile" => local,
                     "toggle-mode" => local && seats!.Game.ModeStatus(boundPlayer!) is not null,
                     "password" => owner is INetworkSetup ? ready && owner.CanSave : local && seats!.CanSave,

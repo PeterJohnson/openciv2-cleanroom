@@ -200,24 +200,9 @@ public sealed class HotseatDesktopGame : IDesktopGame
     public Func<bool>? MenuModeOverride { private get; set; }
     internal string? Profile()
     {
-        if (concealed || stopped || !Game.CanSave || Player?.ObserveSinglePlayer() is not { } play)
+        if (concealed || stopped || !Game.CanSave)
         { return null; }
-        var world = runtime.World;
-        var map = world.Map.Geometry;
-        var saved = world.Multiplayer.Saved;
-        int alive = Enumerable.Range(1, EntityLimits.PlayerCivilizations).Count(c => world.Globals.CivsAlive.Contains(c));
-        string limit = saved.TurnTimeLimit == 0 ? "Unlimited" : $"{saved.TurnTimeLimit / 1000} seconds";
-        var date = ((ILocalOptions)Game).ReadSaveDetails(Player)?.Date;
-        var rules = world.Globals.Rules;
-        var scenario = world.Globals.Status.HasScenario ? world.Scenario.Name : "Standard game";
-        string gameName = runtime.Process.MultiplayerPreferences.GameName;
-        string prefix = string.IsNullOrWhiteSpace(gameName) ? "" : gameName + " · ";
-        return $"{prefix}{play.Ruler} of the {play.Civilization}\n" +
-            $"Turn {play.Turn} · {date} · {world.Globals.Difficulty} · {scenario}\n" +
-            $"Map {map.Width / 2} × {map.Height} · {(rules.FlatWorld ? "Flat" : "Round")} · Barbarian activity {world.Globals.BarbarianActivity}\n" +
-            $"{alive} civilizations · {world.Multiplayer.HotseatParticipants.Count} humans · {(saved.OpenGame ? "Joining allowed" : "Closed game")}\n" +
-            $"Timer {limit} · Production ×{(saved.DoubleProduction ? 2 : 1)} · Movement ×{(saved.DoubleMovement ? 2 : 1)}\n" +
-            $"{(rules.Bloodlust ? "Conquest only" : "Conquest or spaceflight")} · {(rules.NoRestart ? "No restarts" : "Restarts allowed")}";
+        return Game.Profile();
     }
     internal IEnumerable<(string Name, string Control, bool Current)> ProfileRoster()
     {

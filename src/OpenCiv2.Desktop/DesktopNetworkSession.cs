@@ -132,6 +132,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     public bool Resynchronize() => turns?.Resynchronize() == true;
     public bool CanTransfer => turns?.CanTransfer == true;
     public bool ScheduleTransfer() => turns?.ScheduleTransfer() == true;
+    public string? Profile() => turns?.Profile();
     public bool CanEditOptions => turns?.CanEditOptions == true;
     public bool CanPropose => turns?.CanPropose == true;
     public bool Voting => turns?.Voting == true;

@@ -24,6 +24,7 @@ public interface INetworkSetup : IDisposable
     bool ScheduleTransfer();
     bool CanPropose { get; }
     bool CanEditOptions { get; }
+    string? Profile();
     bool Voting { get; }
     int TimerSeconds { get; }
     MultiplayerOptionChoices CurrentOptions { get; }
@@ -259,6 +260,11 @@ internal sealed partial class NewGameView
                             movement.IsChecked == true, production.IsChecked == true));
                     controls["network-start"].IsEnabled = false;
                 }
+                bool reviewed = host;
+                var profile = new TextBlock { IsVisible = false, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+                body.Children.Add(profile);
+                Button("network-profile", "Continue to civilization selection", () => reviewed = true);
+                controls["network-profile"].IsVisible = false;
                 var selection = new ListBox { Height = 195 };
                 controls.Add("network-tribes", selection);
                 AutomationProperties.SetAutomationId(selection, "setup.network-tribes");
@@ -342,6 +348,14 @@ internal sealed partial class NewGameView
                                 controls["network-reject"].IsEnabled = !connection.Rejecting;
                                 controls["network-start"].IsEnabled = setup.CanStart && !connection.Rejecting;
                             }
+                            if (!reviewed && setup.JoiningProfile() is { } summary)
+                            {
+                                status.Text = message.Text = "Game profile";
+                                profile.Text = summary;
+                                controls["network-profile"].IsVisible = profile.IsVisible = true;
+                                return;
+                            }
+                            controls["network-profile"].IsVisible = profile.IsVisible = false;
                             selection.IsVisible = setup.Choosing;
                             controls["network-confirm"].IsVisible = setup.Choosing || setup.CheckingPassword;
                             password.IsVisible = controls["network-cancel-password"].IsVisible = setup.CheckingPassword;

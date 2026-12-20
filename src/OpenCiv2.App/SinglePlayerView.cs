@@ -2311,7 +2311,7 @@ internal sealed partial class SinglePlayerView : UserControl
         playlist = refreshPlaylist is not null && optionPanel.IsEffectivelyVisible && boundPlayer is not null && owner.Music is { } playerMusic ?
             new { focus = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement()?.GetType().Name, selected = playerMusic.SelectedTrack, enabled = playerMusic.Enabled, status = playerMusic.Status, tracks = playerMusic.Tracks.Select(t => t.Number).ToArray() } : null,
         optionFields = boundPlayer is not null && optionPanel.IsEffectivelyVisible ?
-            optionPanel.GetLogicalDescendants().OfType<Control>().Where(c => AutomationProperties.GetAutomationId(c)?.StartsWith("options.", StringComparison.Ordinal) == true || AutomationProperties.GetAutomationId(c) is "hotseat.confirm" or "hotseat.decline")
+            optionPanel.GetLogicalDescendants().OfType<Control>().Where(c => AutomationProperties.GetAutomationId(c)?.StartsWith("options.", StringComparison.Ordinal) == true || AutomationProperties.GetAutomationId(c) is "hotseat.confirm" or "hotseat.decline" or "network.profile.close")
                 .ToDictionary(c => AutomationProperties.GetAutomationId(c)!, c => new { box = Box(c), value = (c as CheckBox)?.IsChecked }) : null,
         market = boundPlayer is not null && optionPanel.IsEffectivelyVisible &&
             optionPanel.Children.OfType<TextBlock>().FirstOrDefault(t => AutomationProperties.GetAutomationId(t) == "city.demand") is { } marketDemand
