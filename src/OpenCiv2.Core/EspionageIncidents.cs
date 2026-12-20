@@ -40,6 +40,19 @@ public sealed partial class EspionageIncidents
     }
 
     public Operation Begin(int actor, int victim, string call) => new(this, actor, victim, call);
+    public EspionagePretext Pretext(int actor, int victim) => new(Party(actor), Party(victim), world.Civilizations[victim].Treaties[actor].Alliance);
+    public static void ApplyPretext(GameState world, EspionagePretext pretext, int reply)
+    {
+        if (reply != 1)
+        { return; }
+        int actor = pretext.Actor.Civilization, victim = pretext.Victim.Civilization;
+        if (pretext.Allied)
+        { DiplomaticRelations.Clear(world, actor, victim, new() { Alliance = true }); }
+        else
+        { DiplomaticRelations.Set(world, actor, victim, new() { War = true }); }
+        world.Civilizations[victim].LastContactTurn[actor] = world.Globals.Turn;
+    }
+
     private bool Human(int owner) => world.Globals.HumanPlayers.Contains(owner);
     private DiplomaticParty Party(int owner) => new(owner, CivilizationText.Plural(world, rules, owner), CivilizationText.Adjective(world, rules, owner));
     private void Show(EspionageIncidentKind kind, int actor, int victim, int? category = null) => notice(new(kind, Party(actor), Party(victim), category));
@@ -100,22 +113,20 @@ public sealed partial class EspionageIncidents
                 {
                     if (world.Multiplayer.Saved.AutoplayActive || world.Civilizations[actor].Government == Government.Fundamentalism)
                     { Completed = true; return null; }
-                    decision = new(parent.Party(actor), parent.Party(victim), relation.Alliance);
-                    return decision;
+                    if (world.NetworkDecisions is { } network && victim != world.Multiplayer.LocalHuman)
+                    { network.Pretext(actor, victim); }
+                    else
+                    {
+                        decision = parent.Pretext(actor, victim);
+                        return decision;
+                    }
                 }
             }
             else if (decision is { } pretext)
             {
                 if (reply is null)
                 { return decision; }
-                if (reply == 1)
-                {
-                    if (pretext.Allied)
-                    { DiplomaticRelations.Clear(world, actor, victim, new() { Alliance = true }); }
-                    else
-                    { DiplomaticRelations.Set(world, actor, victim, new() { War = true }); }
-                    world.Civilizations[victim].LastContactTurn[actor] = world.Globals.Turn;
-                }
+                ApplyPretext(world, pretext, reply.Value);
                 decision = null;
             }
 

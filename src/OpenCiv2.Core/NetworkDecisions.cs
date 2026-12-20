@@ -1,0 +1,17 @@
+using OpenCiv2.Contracts;
+
+namespace OpenCiv2.Core;
+
+/// <summary>Remote human decisions and one-way notifications. The session owns peer mapping.</summary>
+public interface INetworkDecisions
+{
+    void Politics(int ai, int human, bool seekAlly);
+    void Advance(int owner, int advance, int source, bool skipPedia);
+    void Rates(int owner, bool check);
+    void Government(int owner, bool all);
+    bool Meet(int first, int second);
+    bool Invite(int target);
+    void Audience(int human, int ai, MapPoint focus);
+    void Attitude(int actor, int target, int value);
+    void Pretext(int actor, int victim);
+}

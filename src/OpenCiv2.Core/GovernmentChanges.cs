@@ -81,7 +81,10 @@ public sealed class GovernmentChanges(GameState world, RuleState rules, StackOpe
         }
         if (Human(owner) && government > 0 && !world.Multiplayer.Saved.AutoplayActive)
         {
-            showRates(owner);
+            if (world.NetworkDecisions is { } network && owner != world.Multiplayer.LocalHuman)
+            { network.Rates(owner, false); }
+            else
+            { showRates(owner); }
         }
     }
 
@@ -98,7 +101,10 @@ public sealed class GovernmentChanges(GameState world, RuleState rules, StackOpe
         {
             if (government != 0)
             {
-                selectGovernment(owner);
+                if (world.NetworkDecisions is { } network && owner != world.Multiplayer.LocalHuman)
+                { network.Government(owner, false); }
+                else
+                { selectGovernment(owner); }
                 return;
             }
         }

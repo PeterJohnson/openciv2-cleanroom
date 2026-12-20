@@ -85,7 +85,7 @@ public sealed partial class NetworkTurns
             return;
         }
         Parley.Poll();
-        PollOffers();
+        PollCallbacks();
         if (Transferring)
         {
             TransferStep();
@@ -103,7 +103,7 @@ public sealed partial class NetworkTurns
             return;
         }
         CheckPlayers();
-        if (!ExecutingOffer && !Parley.Active && Host && !scheduled && admissions.Count != 0 && !runtime.HasPendingCommands &&
+        if (!PendingDecision && !ExecutingCallback && !Parley.Active && Host && !scheduled && admissions.Count != 0 && !runtime.HasPendingCommands &&
             stage is Stage.Human or Stage.Wait or Stage.WaitHuman or Stage.Round)
         {
             BeginJoin();

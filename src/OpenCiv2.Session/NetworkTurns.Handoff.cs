@@ -11,7 +11,7 @@ public sealed partial class NetworkTurns
     private PeerTransport.Flush? transferFlush;
     private int awaited, transferStart;
     private bool scheduled;
-    public bool CanTransfer => Host && !ExecutingOffer && !Parley.Active && !Joining && lobby.Count > 1 && !scheduled && transfer == Transfer.None && stage == Stage.Human;
+    public bool CanTransfer => Host && !PendingDecision && !ExecutingCallback && !Parley.Active && !Joining && lobby.Count > 1 && !scheduled && transfer == Transfer.None && stage == Stage.Human;
     public bool Transferring => transfer != Transfer.None;
     public string? TransferMessage { get; private set; }
 

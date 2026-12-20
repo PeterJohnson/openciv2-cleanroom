@@ -314,7 +314,9 @@ public sealed class DesktopNetworkTests
     [InlineData(true, 0, false, false, 4)]
     [InlineData(false, 0, false, false, 0, true)]
     [InlineData(true, 0, false, false, 0, true)]
-    public void GeneratedWorldAndTurnsWithMovement(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false, int attack = 0, bool assets = false)
+    [InlineData(false, 1, false, false, 0, false, true)]
+    [InlineData(true, 1, false, false, 0, false, true)]
+    public void GeneratedWorldAndTurnsWithMovement(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false, int attack = 0, bool assets = false, bool diplomacy = false)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
@@ -411,6 +413,7 @@ public sealed class DesktopNetworkTests
         var one = local.Player!;
         var two = remote.Player!;
         bool cancel = false;
+        Queue<int> choices = new();
         void Run(SessionRuntime runtime, NetworkTurns turns, string name, params NamedValue[] args)
         {
             var player = turns.Player!;
@@ -423,7 +426,12 @@ public sealed class DesktopNetworkTests
                 {
                     return true;
                 }
-                if (command.Interaction is { } prompt && name == NetworkTurns.Found)
+                if (command.Interaction is { } question && choices.TryDequeue(out int answer))
+                {
+                    Assert.Contains(answer, question.Spec.Choices);
+                    Assert.True(player.Reply(question.Id, answer).Accepted);
+                }
+                else if (command.Interaction is { } prompt && name == NetworkTurns.Found)
                 {
                     var response = cancel ? player.Cancel(command.Correlation.Command) : prompt.Spec.TextInput == null ? player.Reply(prompt.Id, 0)
                         : player.Reply(prompt.Id, 0, "New Town");
@@ -575,6 +583,108 @@ public sealed class DesktopNetworkTests
             Assert.NotNull(one.ObserveSinglePlayer()!.ActiveUnit);
             Assert.Equal(simultaneous, two.ObserveSinglePlayer()!.CanAct);
             Assert.Equal(turn, first.World.Globals.Turn);
+            if (diplomacy)
+            {
+                int hostCiv = a.LocalCivilization, guestCiv = b.LocalCivilization;
+                var world = first.World;
+                DiplomaticRelations.Set(world, hostCiv, guestCiv, new() { Contact = true, Alliance = true });
+                local.Synchronize();
+                Until(() => second.World.Civilizations[guestCiv].Treaties[hostCiv].Alliance);
+                choices = new([8 + guestCiv, 6, 16 + guestCiv]);
+                Run(first, local, NetworkTurns.Foreign);
+                Assert.Empty(choices);
+                Until(() => remote.Parley.Stage == Meeting.Invited);
+                Assert.Equal(1, guest.Inbox.Received(152));
+                Assert.Equal(82, second.World.Civilizations[hostCiv].Attitude[guestCiv]);
+                remote.Parley.Answer(false);
+                Until(() => !local.Parley.Active);
+                Assert.False(remote.Parley.Active);
+                Assert.Equal("Audience declined.", local.Parley.Notice);
+                var incident = local.Gameplay.Lifecycle.Incidents.Begin(hostCiv, guestCiv, "network/incident");
+                Assert.Null(incident.Resume());
+                Assert.True(incident.Completed);
+                Until(() => guest.Inbox.Received(164) == 1);
+                Assert.True(world.Civilizations[hostCiv].Treaties[guestCiv].Alliance);
+                Assert.True(two.ObserveSinglePlayer()!.CanAdvance);
+                choices.Enqueue(1);
+                Run(second, remote, NetworkTurns.Advance);
+                Assert.Empty(choices);
+                Until(() => !world.Civilizations[hostCiv].Treaties[guestCiv].Alliance);
+                Assert.False(world.Civilizations[guestCiv].Treaties[hostCiv].War);
+                const int advance = AdvanceIds.AdvancedFlight;
+                int count = world.Civilizations[guestCiv].NumAdvances;
+                Assert.False(world.Civilizations[guestCiv].Advances.Contains(advance));
+                using var grant = local.Gameplay.Research.Grants.Begin(guestCiv, advance, 0, true, "network/transfer");
+                Assert.Null(grant.Resume());
+                Assert.True(grant.Completed);
+                Until(() => guest.Inbox.Received(155) == 1);
+                Assert.Equal(count, world.Civilizations[guestCiv].NumAdvances);
+                Assert.False(world.Civilizations[guestCiv].Advances.Contains(advance));
+                Run(second, remote, NetworkTurns.Advance);
+                Until(() => world.Civilizations[guestCiv].Advances.Contains(advance));
+                Assert.Equal(count + 1, world.Civilizations[guestCiv].NumAdvances);
+                Assert.Equal(count + 1, second.World.Civilizations[guestCiv].NumAdvances);
+                Assert.Equal(0, host.Inbox.Received(155));
+
+                world.NetworkDecisions!.Government(guestCiv, true);
+                Until(() => guest.Inbox.Received(159) == 1);
+                choices = new([2, 1]);
+                Run(second, remote, NetworkTurns.Advance);
+                Assert.Empty(choices);
+                Until(() => (int)world.Civilizations[guestCiv].Government == 2);
+                world.Civilizations[guestCiv].TaxRate = 9;
+                world.Civilizations[guestCiv].ScienceRate = 1;
+                local.Synchronize();
+                new CivilizationRates(world, first.Process, local.Gameplay.Stacks).EnforceMaximum(guestCiv, _ => throw new InvalidOperationException("Wrong rate authority"));
+                Until(() => guest.Inbox.Received(158) == 1);
+                Assert.Equal(9, world.Civilizations[guestCiv].TaxRate);
+                choices.Enqueue(1);
+                Run(second, remote, NetworkTurns.Advance);
+                Assert.Empty(choices);
+                Until(() => world.Civilizations[guestCiv].TaxRate <= 7);
+                world.NetworkDecisions.Rates(guestCiv, false);
+                Until(() => guest.Inbox.Received(157) == 1);
+                choices.Enqueue(1);
+                Run(second, remote, NetworkTurns.Advance);
+                Assert.Empty(choices);
+                int ai = Enumerable.Range(1, 7).Single(c => world.Globals.CivsAlive.Contains(c) && !world.Globals.HumanPlayers.Contains(c));
+                int reviews = guest.Inbox.Received(160), requests = guest.Inbox.Received(161);
+                world.NetworkDecisions.Politics(ai, guestCiv, false);
+                world.NetworkDecisions.Politics(ai, guestCiv, true);
+                Until(() => guest.Inbox.Received(160) > reviews && guest.Inbox.Received(161) > requests);
+                var focus = world.Entities.Units.Storage[0].Position;
+                foreach (var state in new[] { world, second.World })
+                {
+                    state.Civilizations[guestCiv].LastContactTurn[ai] = -1;
+                    state.Civilizations[guestCiv].Treaties[ai].Contact = false;
+                }
+                using var contact = local.Gameplay.Diplomacy.Contact.Begin(ai, guestCiv, focus, "network/forward");
+                ulong before = hostRandom.Draws;
+                Assert.Null(contact.Resume());
+                Assert.True(contact.Completed);
+                Assert.False(world.Civilizations[guestCiv].Treaties[ai].Contact);
+                Assert.Equal(before, hostRandom.Draws);
+                Until(() => guest.Inbox.Received(153) == 1);
+                Assert.True(two.ObserveSinglePlayer()!.CanAdvance);
+                var meeting = two.Submit(new(NetworkTurns.Advance, new([])));
+                Until(() =>
+                {
+                    second.AdvanceOne();
+                    meeting = two.Result(meeting.Correlation.Command)!;
+                    if (meeting.Interaction is { } question)
+                    {
+                        var options = question.Spec.Choices;
+                        int choice = options.Contains(-1) ? -1 : options.Contains(0) ? 0 : options[0];
+                        Assert.True(two.Reply(question.Id, choice).Accepted);
+                    }
+                    return meeting.Status.Terminal();
+                });
+                Assert.True(meeting.Status == CommandStatus.Completed, meeting.Code);
+                Until(() => world.Civilizations[guestCiv].Treaties[ai].Contact);
+                Assert.True(second.World.Civilizations[guestCiv].Treaties[ai].Contact);
+                Assert.Equal(before, hostRandom.Draws);
+                return;
+            }
             if (attack != 0)
             {
                 if (attack % 2 == 0 && !simultaneous)

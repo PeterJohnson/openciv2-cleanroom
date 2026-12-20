@@ -188,6 +188,11 @@ public sealed class CivilizationRates(GameState world, ProcessContext process, S
         {
             return;
         }
+        if (world.NetworkDecisions is { } network && owner != world.Multiplayer.LocalHuman)
+        {
+            network.Rates(owner, true);
+            return;
+        }
         int cap = Maximum(world, owner);
         if (world.Civilizations[owner].TaxRate > cap)
         {

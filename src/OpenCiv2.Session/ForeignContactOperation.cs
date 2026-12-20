@@ -55,7 +55,7 @@ public sealed partial class ForeignContactOperation(int actor, int target, Scena
                     return completed = new(CommandStatus.Cancelled, Code: "cancelled");
                 }
 
-                if (context.World.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
+                if (context.World.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat) && context.World.NetworkDecisions == null)
                 {
                     throw new InvalidOperationException("Foreign contact requires a local game owner");
                 }
@@ -118,6 +118,13 @@ public sealed partial class ForeignContactOperation(int actor, int target, Scena
                 return completed = Finish(new());
             }
 
+            if (context.World.NetworkDecisions is { } network && context.World.Globals.HumanPlayers.Contains(target))
+            {
+                if (!network.Invite(target))
+                { return completed = new(CommandStatus.Failed, Code: "civilization_not_available"); }
+                context.Effect("diplomacy.contact.established", new([new("civilization", new CommandValue.Integer(target))]));
+                return completed = Finish(new());
+            }
             DiplomaticRelations.Set(context.World, actor, target, new() { Contact = true });
             context.Effect("diplomacy.contact.established", new([new("civilization", new CommandValue.Integer(target))]));
             audience = new(audiences.Begin(actor, target, true, new(-1, -1), call + "/audience"), recipient, intelligence);

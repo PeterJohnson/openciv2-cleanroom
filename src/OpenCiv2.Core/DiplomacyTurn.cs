@@ -69,6 +69,8 @@ public sealed class DiplomacyTurn(GameState world, RuleTables rules, GameplayRan
 
     public Operation Begin(int owner, string call) => new(this, owner, call);
 
+    public Operation BeginPolitical(int owner, int human, bool seekAlly, string call) => new(this, owner, call, human, seekAlly);
+
     public sealed class Operation : IDisposable
     {
         private readonly DiplomacyTurn parent;
@@ -79,11 +81,11 @@ public sealed class DiplomacyTurn(GameState world, RuleTables rules, GameplayRan
         public bool Completed { get; private set; }
         public DiplomacyTurnDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
-        internal Operation(DiplomacyTurn parent, int owner, string call)
+        internal Operation(DiplomacyTurn parent, int owner, string call, int? human = null, bool seekAlly = false)
         {
             this.parent = parent;
             ArgumentException.ThrowIfNullOrEmpty(call);
-            steps = parent.Execute(this, owner, call).GetEnumerator();
+            steps = (human is { } target ? parent.Political(this, owner, target, seekAlly, call) : parent.Execute(this, owner, call)).GetEnumerator();
         }
         internal ResearchReply? TakeReply() { var result = answer; answer = null; return result; }
         internal int? TakeAnswer() => TakeReply()?.Selected;
@@ -194,44 +196,54 @@ public sealed class DiplomacyTurn(GameState world, RuleTables rules, GameplayRan
             {
                 if (Human(other) && !world.Multiplayer.Saved.AutoplayActive && world.Civilizations[owner].Treaties[other].Contact)
                 {
-                    if (other == world.Multiplayer.LocalHuman)
-                    {
-                        if (review is null)
-                        { effects.ReviewRelation(owner, other); }
-                        else
-                        {
-                            using var child = review.Begin(owner, other, $"{call}/review/{other}");
-                            while (!child.Completed)
-                            {
-                                var decision = child.Resume(operation.TakeAnswer());
-                                if (!child.Completed && decision is not null)
-                                { yield return new DiplomacyTurnDecision.Review(decision); }
-                            }
-                            operation.Report(child.PresentationFailures);
-                        }
-                    }
+                    foreach (var decision in Political(operation, owner, other, false, call))
+                    { yield return decision; }
                 }
             }
             MilitaryAid.Run(world, rules, owner);
             for (int other = 1; other < 8; ++other)
             {
-                if (Human(other) && other == world.Multiplayer.LocalHuman)
+                if (Human(other))
                 {
-                    if (warAllies is null)
-                    { effects.SeekWarAlly(owner, other); }
-                    else
-                    {
-                        using var child = warAllies.Begin(owner, other, $"{call}/ally/{other}");
-                        while (!child.Completed)
-                        {
-                            var decision = child.Resume(operation.TakeAnswer());
-                            if (!child.Completed)
-                            { yield return decision is null ? null : new DiplomacyTurnDecision.WarAlly(decision); }
-                        }
-                        operation.Report(child.PresentationFailures);
-                    }
+                    foreach (var decision in Political(operation, owner, other, true, call))
+                    { yield return decision; }
                 }
             }
+        }
+    }
+
+    private IEnumerable<DiplomacyTurnDecision?> Political(Operation operation, int owner, int other, bool seekAlly, string call)
+    {
+        if (other != world.Multiplayer.LocalHuman)
+        {
+            world.NetworkDecisions?.Politics(owner, other, seekAlly);
+            yield break;
+        }
+        if (seekAlly)
+        {
+            if (warAllies is null)
+            { effects.SeekWarAlly(owner, other); yield break; }
+            using var child = warAllies.Begin(owner, other, $"{call}/ally/{other}");
+            while (!child.Completed)
+            {
+                var decision = child.Resume(operation.TakeAnswer());
+                if (!child.Completed)
+                { yield return decision is null ? null : new DiplomacyTurnDecision.WarAlly(decision); }
+            }
+            operation.Report(child.PresentationFailures);
+        }
+        else
+        {
+            if (review is null)
+            { effects.ReviewRelation(owner, other); yield break; }
+            using var child = review.Begin(owner, other, $"{call}/review/{other}");
+            while (!child.Completed)
+            {
+                var decision = child.Resume(operation.TakeAnswer());
+                if (!child.Completed && decision is not null)
+                { yield return new DiplomacyTurnDecision.Review(decision); }
+            }
+            operation.Report(child.PresentationFailures);
         }
     }
 

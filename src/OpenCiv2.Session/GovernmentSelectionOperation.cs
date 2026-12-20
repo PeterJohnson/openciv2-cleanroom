@@ -28,7 +28,8 @@ public sealed partial class GovernmentSelectionOperation(int owner, ParticipantI
         {
             if (owner < 0 || owner >= EntityLimits.Civilizations)
             { throw new ArgumentOutOfRangeException(nameof(owner)); }
-            if (context.World.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
+            if (context.World.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat) &&
+                !(context.World.NetworkDecisions != null && context.World.Multiplayer.LocalHuman == owner))
             { throw new InvalidOperationException("Government selection requires a supported local game"); }
             var result = ResumeStep(context, input);
             if (result.Status.Terminal())

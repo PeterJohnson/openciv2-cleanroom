@@ -69,6 +69,7 @@ public sealed class GameState
     /// <summary>Scoped N02 synchronization during W03 revelation. No callback is persisted.</summary>
     public Action? FlushTileBatch { get; set; }
     public INetworkEntities? RemoteEntities { get; set; }
+    public INetworkDecisions? NetworkDecisions { get; set; }
     public Units.INetworkMovement? NetworkMovement { get; set; }
     public bool CanRunUpkeep(int owner) => Globals.Multiplayer is GameMode.SinglePlayer or GameMode.Hotseat ||
         (Globals.Multiplayer == GameMode.Tcp && NetworkMovement != null && Multiplayer.NetworkTurnCiv == owner &&

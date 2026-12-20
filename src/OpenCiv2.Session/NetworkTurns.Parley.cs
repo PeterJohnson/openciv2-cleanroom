@@ -10,74 +10,9 @@ public sealed partial class NetworkTurns
     void INetworkMovement.DrawArea(MapPoint point) =>
         inbox.Send(255, Messages.EncodeArguments(117, [point.X, point.Y, 0, 0, 0, 0], [], 0));
 
-    bool INetworkMovement.Meet(int first, int second) => Parley.Meet(first, second);
+
 
     private readonly ParleyTransfers transfers;
-    private readonly Queue<ParleyOffer> offers = new();
-    private IEnumerator<IContinuation?>? offerSteps;
-    private IContinuation? offerChild;
-    private OperationStep? offerPrompt;
-    private PeerTransport.Flush? offerFlush;
-    private bool ExecutingOffer => offerSteps != null || offers.Count != 0;
-
-    private void ExecuteOffer(ParleyOffer offer)
-    {
-        offers.Enqueue(offer);
-        PollOffers();
-    }
-
-    private void PollOffers()
-    {
-        if (!ExecutingOffer || offerPrompt != null || offerFlush != null && offerFlush.Poll(milliseconds()) == null)
-        { return; }
-        offerFlush?.Dispose();
-        offerFlush = null;
-        var previous = current;
-        current = runtime.NetworkContext();
-        try
-        { ResumeOffer(current, new()); }
-        finally { current = previous; }
-    }
-
-    private OperationStep? ResumeOffer(OperationContext context, OperationInput input)
-    {
-        // A network callback can run before a player command exists. Present its retained
-        // decision on the next session segment, without re-entering the child.
-        if (offerPrompt != null && input.Kind == OperationInputKind.Begin)
-        { return offerPrompt; }
-        offerPrompt = null;
-        while (ExecutingOffer)
-        {
-            offerSteps ??= OfferSteps(offers.Dequeue()).GetEnumerator();
-            if (offerChild == null)
-            {
-                if (!offerSteps.MoveNext())
-                {
-                    offerSteps.Dispose();
-                    offerSteps = null;
-                    continue;
-                }
-                offerChild = offerSteps.Current;
-                if (offerChild == null)
-                {
-                    offerFlush = inbox.BeginFlush(milliseconds(), 5000);
-                    return null;
-                }
-            }
-            var step = offerChild.Resume(context, input);
-            if (step.Status == CommandStatus.AwaitingInteraction)
-            { return offerPrompt = step; }
-            if (step.Status == CommandStatus.Pending && step.ReadyToContinue)
-            { input = new(OperationInputKind.Proceed); continue; }
-            offerChild.Dispose();
-            offerChild = null;
-            if (step.Status != CommandStatus.Completed)
-            { RequestStop(); return step; }
-            input = new();
-        }
-        return null;
-    }
-
     private IEnumerable<IContinuation?> OfferSteps(ParleyOffer offer)
     {
         int a = offer.Proposer, b = offer.Counterpart;
@@ -85,8 +20,9 @@ public sealed partial class NetworkTurns
         {
             if (civilization == Local)
             { runtime.Publish(); }
-            else
-            { inbox.Header(checked((ushort)lobby.Players[lobby.Mappings[civilization]].Connection), kind); }
+            else if (lobby.Mappings[civilization] is var slot && slot >= 0 && slot < lobby.Players.Count &&
+                lobby.Players[slot] is { Active: 1 } player && player.Civilization == civilization)
+            { inbox.Header(checked((ushort)player.Connection), kind); }
         }
         var life = Gameplay.Lifecycle;
         IEnumerable<IContinuation?> Give(int from, int to, OfferItem item)

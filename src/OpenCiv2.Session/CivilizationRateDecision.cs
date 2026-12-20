@@ -54,7 +54,8 @@ public sealed partial class CivilizationRateDecision(IPreferenceWriter preferenc
             return new(CommandStatus.Cancelled, Code: "cancelled");
         }
         string? error = civilization is null ? LocalPlayCommands.ValidatePhase(context.Actor, context.World, !duringTurn)
-            : !context.World.CanRunUpkeep(civilization.Value) ? "local_game_required" : null;
+            : !context.World.CanRunUpkeep(civilization.Value) &&
+                !(context.World.NetworkDecisions != null && context.World.Multiplayer.LocalHuman == civilization.Value) ? "local_game_required" : null;
         if (error is not null)
         {
             return new(CommandStatus.Failed, Code: error);

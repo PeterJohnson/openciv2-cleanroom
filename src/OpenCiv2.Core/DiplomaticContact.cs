@@ -269,7 +269,18 @@ public sealed class DiplomaticContact(GameState world, RuleState rules, Diplomat
                         break;
                     case Stage.FirstAudience:
                     case Stage.SecondAudience:
-                        if (world.NetworkMovement is { } network && parent.Human(first) && parent.Human(second))
+                        if (stage == Stage.FirstAudience && world.NetworkDecisions is { } remote && (!parent.Human(first) || !parent.Human(second)))
+                        {
+                            int human = parent.Human(first) ? first : second;
+                            int ai = human == first ? second : first;
+                            if (parent.Human(human) && human != world.Multiplayer.LocalHuman && parent.NeedsAudience(human, ai))
+                            {
+                                remote.Audience(human, ai, focus);
+                                stage = Stage.Completed;
+                                break;
+                            }
+                        }
+                        if (world.NetworkDecisions is { } network && parent.Human(first) && parent.Human(second))
                         {
                             stage = Stage.Relations;
                             int last = world.Civilizations[first].LastContactTurn[second];

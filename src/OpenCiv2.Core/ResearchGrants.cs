@@ -124,7 +124,7 @@ public sealed class ResearchGrants(GameState world, RuleState ruleState, Gamepla
         private readonly string call;
         private readonly List<Exception> failures = [];
         private ResearchGrantPhase phase;
-        private bool first, faulted, disposed, advancing;
+        private bool first, faulted, disposed, advancing, forwarded;
         private EmissaryReception.Operation? reception;
         private ResearchGovernmentPrompts.Operation? government;
         private Operation? library;
@@ -188,7 +188,10 @@ public sealed class ResearchGrants(GameState world, RuleState ruleState, Gamepla
                 if (Pending is null)
                 { answer = null; }
                 Pending = null;
-                return Pending = Advance(answer);
+                var result = Pending = Advance(answer);
+                if (Completed && !forwarded)
+                { parent.World.NetworkMovement?.Synchronize(); }
+                return result;
             }
             catch { faulted = true; DisposeChildren(); throw; }
             finally { advancing = false; }
@@ -200,6 +203,15 @@ public sealed class ResearchGrants(GameState world, RuleState ruleState, Gamepla
                 switch (phase)
                 {
                     case ResearchGrantPhase.Initial:
+                        var world = parent.World;
+                        if (world.NetworkDecisions is { } remote && world.Globals.CivsAlive.Contains(civilization) &&
+                            parent.Human(civilization) && civilization != world.Multiplayer.LocalHuman)
+                        {
+                            forwarded = true;
+                            remote.Advance(civilization, advance, source, skipPedia);
+                            phase = ResearchGrantPhase.Completed;
+                            return null;
+                        }
                         first = Research.StoreAdvance(parent.World, civilization, advance, source);
                         if (parent.World.Globals.Turn == 0)
                         { phase = ResearchGrantPhase.Completed; return null; }

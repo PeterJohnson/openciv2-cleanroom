@@ -38,9 +38,9 @@ public sealed partial class ForeignMinisterOperation
         { Unavailable(context); return; }
         int value = AttitudeValues[category];
         DiplomaticAttitudes.Set(context.World, foreign!.Actor, civilization, value);
+        context.World.NetworkDecisions?.Attitude(foreign.Actor, civilization, value);
         context.Effect("diplomacy.attitude.set", new([new("civilization", new CommandValue.Integer(civilization)),
             new("attitude", new CommandValue.Integer(value))]));
-        // This owner supports local games only; there is no network peer to notify.
         PrepareForeign(context);
     }
 

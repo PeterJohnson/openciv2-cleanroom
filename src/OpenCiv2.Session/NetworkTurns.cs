@@ -50,9 +50,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         : null;
     public override bool Stopped => stopped || failed;
     public override long CompletedRounds => rounds;
-    protected override bool HasInputBoundary => !ExecutingOffer && !Parley.Active && !Joining && !Voting && human?.NeedsInput == true;
+    protected override bool HasInputBoundary => !PendingDecision && !ExecutingCallback && !Parley.Active && !Joining && !Voting && human?.NeedsInput == true;
     internal override bool CanAdvance(CommandActor command) => base.CanAdvance(command) &&
-        !Voting && !Joining && !Transferring && (offerPrompt != null || !ExecutingOffer && !Parley.Active && MayContinue);
+        !Voting && !Joining && !Transferring && (callbackPrompt != null || !ExecutingCallback && !Parley.Active && (PendingDecision || MayContinue));
     private string Call => $"network/{World.Globals.Turn}/{actor}";
 
     public NetworkTurns(SessionRuntime runtime, GameplayRandom random, PresentationRandom cosmetic,
@@ -87,6 +87,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         World.MovementMode = MovementMode.MoveUnits;
         World.PlayerPhaseActive = false;
         World.NetworkMovement = this;
+        World.NetworkDecisions = this;
         World.FlushTileBatch = FlushTiles;
         World.Globals.PlayerCiv = (sbyte)Local;
         World.Globals.TurnCiv = (sbyte)Local;
@@ -188,6 +189,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 break;
             case 86 or 87 when Host:
                 CountVote(Messages.DecodeArguments(Messages.Encode(packet)));
+                break;
+            case 152 or 153 or 155 or 157 or 158 or 159 or 160 or 161 or 164:
+                ReceiveDecision(sender, packet);
                 break;
             case 100:
                 ReceiveCasualty(Messages.DecodeArguments(Messages.Encode(packet)));
@@ -416,16 +420,22 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     private sealed class Segment(NetworkTurns owner) : IContinuation
     {
         private IContinuation? child;
+        private bool remote;
         public OperationStep Resume(OperationContext context, OperationInput input)
         {
             while (!owner.Stopped)
             {
-                if (owner.offerPrompt != null)
+                if (child == null && owner.callbackPrompt != null)
                 {
-                    var pending = owner.ResumeOffer(context, input);
+                    var pending = owner.ResumeCallback(context, input);
                     if (pending != null)
                     { return pending; }
                     break;
+                }
+                if (child == null && owner.decisions.TryDequeue(out var next))
+                {
+                    remote = true;
+                    child = next();
                 }
                 child ??= owner.Step();
                 if (child == null)
@@ -440,10 +450,15 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 child.Dispose();
                 child = null;
                 input = new();
-                if (result.Status != CommandStatus.Completed)
+                if (result.Status != CommandStatus.Completed && !(remote && result.Status == CommandStatus.Cancelled))
                 {
                     owner.RequestStop();
                     return result;
+                }
+                if (remote)
+                {
+                    owner.Synchronize();
+                    break;
                 }
                 if (owner.human is { } movement)
                 {
@@ -477,9 +492,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     }
     protected override void DisposeRounds()
     {
-        offerFlush?.Dispose();
-        offerChild?.Dispose();
-        offerSteps?.Dispose();
+        callbackFlush?.Dispose();
+        callbackChild?.Dispose();
+        callbackSteps?.Dispose();
         joinFlush?.Dispose();
         lobby.Registered = null;
         lobby.RunningGame = null;
@@ -491,6 +506,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         inbox.Relayed -= Parley.Observe;
         World.FlushTileBatch = null;
         World.NetworkMovement = null;
+        World.NetworkDecisions = null;
         World.RemoteEntities = null;
         human?.Dispose();
     }

@@ -33,6 +33,8 @@ public sealed class SinglePlayerCivilizationTurns
     private readonly RateDecisionPreferences choices;
     private readonly CivilizationRecovery recovery;
     private readonly DiplomacyTurn diplomacy;
+    internal DiplomacyTurn.Operation Political(int ai, int human, bool seekAlly, string call) =>
+        diplomacy.BeginPolitical(ai, human, seekAlly, call);
     private readonly CivilizationAssessment assessment;
 
     public SinglePlayerCivilizationTurns(GameState world, ProcessContext process, GameplayRandom random,

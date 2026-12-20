@@ -69,8 +69,8 @@ public abstract partial class LocalGameplaySession : IDisposable
     internal Func<ResearchInformationKind, ResearchInformationValues, string>? ResearchInformationText { get; }
     internal RateHolds RateHolds { get => editorRateChoices.Holds; set => editorRateChoices.Holds = value; }
     private readonly HallOfFame hall;
-    private readonly IPreferenceWriter editorPreferences;
-    private readonly RateDecisionPreferences editorRateChoices;
+    protected readonly IPreferenceWriter editorPreferences;
+    protected readonly RateDecisionPreferences editorRateChoices;
     protected abstract bool HasInputBoundary { get; }
     public bool NeedsInput => runtime.World.TurnLoopActive && HasInputBoundary;
     public abstract bool Stopped { get; }
