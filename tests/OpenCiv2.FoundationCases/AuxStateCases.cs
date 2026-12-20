@@ -40,18 +40,25 @@ public static partial class FoundationSuite
             OpenGame = 1,
             KillOnRetirement = 1,
             ChatFromStart = 1,
-            Simultaneous = 1,
             AutoplayActive = 1,
-            DoubleProduction = 1,
-            DoubleMovement = 1,
             Retained142 = new(new byte[290]),
             Retained465 = 0,
             Retained472 = new(new byte[34]),
             PlayerSetup = new(Enumerable.Range(0, 8).Select(_ => new OwnedList<byte>(new byte[32]))),
         };
         Equal(expected, StateConversion.ToStored(live)); var retained = StateConversion.PreserveOpaque(expected, stored);
-        Equal(stored with { Introduced = expected.Introduced, OpenGame = 1, KillOnRetirement = 1, ChatFromStart = 1, Simultaneous = 1, AutoplayActive = 1, DoubleProduction = 1, DoubleMovement = 1 }, retained);
+        Equal(stored with { Introduced = expected.Introduced, OpenGame = 1, KillOnRetirement = 1, ChatFromStart = 1, AutoplayActive = 1 }, retained);
         Equal(live, StateConversion.ToLive(ClassicRecords.DecodeMultiplayerRecord(ClassicRecords.Encode(retained))));
+        // N01 sends signed words from the F06 payload, including after a
+        // load. An explicit option edit still produces ordinary 0/1 values.
+        var mixed = StateConversion.ToLive(stored with { Simultaneous = 256, DoubleMovement = 256, DoubleProduction = -1 });
+        Equal(false, mixed.Simultaneous);
+        Equal(true, mixed.DoubleMovement);
+        Equal(true, mixed.DoubleProduction);
+        mixed.Simultaneous = true;
+        mixed.DoubleMovement = false;
+        mixed.DoubleProduction = true;
+        Equal(expected with { Simultaneous = 1, DoubleMovement = 0, DoubleProduction = 1 }, StateConversion.ToStored(mixed));
         var snapshot = StateConversion.ToStored(live); live.Passwords = new(Enumerable.Repeat("changed", 8)); Equal((byte)0xa5, snapshot.EncodedPasswords[255]); live.Introduced[7] = 0; Equal((short)0, StateConversion.ToStored(live).Introduced[7]);
         Throws<ArgumentException>(() => StateConversion.ToLive(stored with { Introduced = new(new short[7]) }));
         Throws<ArgumentException>(() => StateConversion.ToLive(stored with { EncodedPasswords = new(new byte[255]) }));
