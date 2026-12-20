@@ -403,6 +403,46 @@ public sealed class DesktopNetworkTests
             Assert.True(remote.Chat.Send([a.LocalCivilization], "Named reply"));
             Until(() => local.Chat.History.EndsWith("Named reply", StringComparison.Ordinal));
             Assert.DoesNotContain("Suppressed", local.Chat.History);
+            var folder = Directory.CreateTempSubdirectory("m6-chat-");
+            try
+            {
+                var files = new DesktopChatFiles(folder.FullName, "Ada", a.LocalCivilization);
+                var peerFiles = new DesktopChatFiles(folder.FullName, "Ada", b.LocalCivilization);
+                Assert.Equal(8192, files.Capacity());
+                var profile = Path.Combine(files.DirectoryPath, "CIV.INI");
+                File.WriteAllText(profile, "[Civilization Gold]\nChatShowSize=58000\nOther=1");
+                Assert.Equal(57344, files.Capacity());
+                Assert.Contains("Other=1", File.ReadAllText(profile));
+                files.Write(new string('A', 8192) + "é");
+                local.Chat.Configure(8192, files.History, files.Write, files.Macro);
+                Assert.Equal(8192, local.Chat.History.Length);
+                Assert.EndsWith("é", local.Chat.History);
+                Assert.Empty(peerFiles.History(8192));
+                Assert.Empty(new DesktopChatFiles(folder.FullName, "Lee", a.LocalCivilization).History(8192));
+                Assert.Null(local.Chat.Macro(690));
+                File.WriteAllText(Path.Combine(files.DirectoryPath, "chatmac1.txt"), "First\r\nSecond\r\n");
+                File.WriteAllText(Path.Combine(files.DirectoryPath, "chatmac2.txt"), "One\nTwo");
+                Assert.Equal("First", local.Chat.Macro(690));
+                Assert.Equal("One", local.Chat.Macro(691));
+                Assert.Equal("Second", local.Chat.Macro(690));
+                Assert.Equal("wo", local.Chat.Macro(691));
+                Assert.Equal("First", local.Chat.Macro(690));
+                Assert.Null(local.Chat.Macro(692));
+                var firstAdjective = local.Chat.Macro(688);
+                var secondAdjective = local.Chat.Macro(688);
+                Assert.Equal(firstAdjective, local.Chat.Macro(688));
+                Assert.NotEqual(firstAdjective, secondAdjective);
+                Assert.EndsWith("Ada ", local.Chat.Macro(689));
+                Assert.EndsWith("Lee ", local.Chat.Macro(689));
+                local.Chat.LogSession();
+                Assert.Equal(local.Chat.History, files.History(8192));
+                local.Chat.SaveOnClose = true;
+                local.Chat.Close();
+                Assert.Empty(files.History(8192));
+                Assert.Empty(local.Chat.History);
+                Assert.True(local.Chat.Show());
+            }
+            finally { folder.Delete(true); }
         }
         else
         {

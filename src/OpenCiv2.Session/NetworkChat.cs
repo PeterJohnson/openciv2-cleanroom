@@ -31,12 +31,14 @@ public sealed class NetworkChat
         CivilizationText.Title(runtime.World, runtime.Process.Rules, player) + " " +
         CivilizationText.Leader(runtime.World, runtime.Process.Rules, player);
 
+    private bool AllCivilizations => runtime.World.Globals.WonderCity[WonderIds.UnitedNations] != BuildingQueries.Unbuilt
+            || BuildingQueries.HasWonder(runtime.World, runtime.Process.Rules.Definitions, Local, WonderIds.MarcoPolo)
+            || runtime.World.Globals.Status.Scored;
+
     public IEnumerable<(int Civilization, string Name)> Contacts()
     {
         var world = runtime.World;
-        bool all = world.Globals.WonderCity[WonderIds.UnitedNations] != BuildingQueries.Unbuilt
-            || BuildingQueries.HasWonder(world, runtime.Process.Rules.Definitions, Local, WonderIds.MarcoPolo)
-            || world.Globals.Status.Scored || world.Multiplayer.Saved.ChatFromStart;
+        bool all = AllCivilizations || world.Multiplayer.Saved.ChatFromStart;
         for (int i = 1; i <= 7; i++)
         {
             if (i != Local && world.Globals.CivsAlive.Contains(i) && world.Globals.HumanPlayers.Contains(i)
@@ -58,14 +60,72 @@ public sealed class NetworkChat
         return true;
     }
 
-    public void Close() => Open = false;
+    private int capacity = 8192, adjective = 1, ruler = 1;
+    private readonly int[] offsets = new int[3];
+    private Func<int, int, (string Text, int Next)?>? readMacro;
+    private Action<string>? log;
+    public bool SaveOnClose { get; set; }
+
+    public void Configure(int size, Func<int, string>? read, Action<string> write,
+        Func<int, int, (string Text, int Next)?> macro)
+    {
+        capacity = Math.Clamp(size, 8192, 57344);
+        History = read?.Invoke(capacity) ?? "";
+        log = write;
+        readMacro = macro;
+    }
+
+    public void LogSession() => log?.Invoke(History);
+
+    public void Close()
+    {
+        if (Open && SaveOnClose)
+        {
+            Clear();
+            LogSession();
+        }
+        Open = false;
+    }
+
+    public string? Macro(int command)
+    {
+        var world = runtime.World;
+        bool all = AllCivilizations;
+        if (command is >= 690 and <= 692)
+        {
+            ref int offset = ref offsets[command - 690];
+            var line = readMacro?.Invoke(command - 689, offset);
+            offset = line?.Next ?? 0;
+            return offset == 0 ? null : line?.Text;
+        }
+        if (command is not (688 or 689))
+        { return ""; }
+        ref int selector = ref (command == 688 ? ref adjective : ref ruler);
+        int attempts = 0;
+        while (attempts < 8 && selector != Local && !all &&
+            !(world.Multiplayer.Saved.ChatFromStart && world.Globals.HumanPlayers.Contains(selector)) &&
+            !world.Civilizations[selector].Treaties[Local].Contact)
+        {
+            attempts++;
+            selector = selector == 7 ? 1 : selector + 1;
+        }
+        if (attempts == 8)
+        { return null; }
+        string prefix = command == 689 ? CivilizationText.Title(world, runtime.Process.Rules, selector) + " " : "";
+        int id = selector++;
+        string text = command == 688 ? CivilizationText.Adjective(world, runtime.Process.Rules, id)
+            : CivilizationText.Leader(world, runtime.Process.Rules, id);
+        if (selector == 8)
+        { selector = 1; }
+        return prefix + text + " ";
+    }
+
     public void Clear() => History = "";
     public void Mute(int player, bool value) => muted[player] = value;
     public bool Muted(int player) => muted[player];
 
     private void Append(string label, string text)
     {
-        const int capacity = 8192;
         string line = (History.Length == 0 ? "" : "\r\n") + $"{label} ({runtime.World.Globals.Year}): {text}";
         if (capacity - History.Length - 1 < line.Length + 1)
         {

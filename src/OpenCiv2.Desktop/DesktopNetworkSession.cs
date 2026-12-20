@@ -26,6 +26,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
 {
     private readonly GameplayRandom random = new(unchecked((ulong)DateTime.UtcNow.Ticks), "network");
     private readonly string directory;
+    private readonly string profileName;
     private readonly Func<INetworkPlayerTasks, SessionPanel, IDesktopAutomation>? attachTask;
     private readonly ClassicFileState files = new();
     private SinglePlayerDesktopPresentation? view;
@@ -62,6 +63,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     {
         this.attachTask = attachTask;
         this.directory = directory;
+        profileName = name;
         var rules = NativeRules.Load(ClassicContent.Builtin.Load()).Input;
         var content = SinglePlayerRules.Bind(GameplayContent.Builtin, new(rules));
         connection = new(address, name, game, remote, now,
@@ -218,6 +220,8 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
                 };
             }, Recipient,
             new(new BufferedHallStorage()), connection.Inbox, connection.Lobby, Setup.Image);
+        var chatFiles = new DesktopChatFiles(directory, profileName, Setup.LocalCivilization);
+        turns.Chat.Configure(chatFiles.Capacity(), chatFiles.History, chatFiles.Write, chatFiles.Macro);
         turns.Draw += presentation.DrawRemote;
         turns.TurnAnnounced += () => presentation.AnnounceTurn(Setup.LocalCivilization);
         turns.CloseTimerWindows += () => closeRequested = true;
@@ -257,6 +261,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
 
     public void Dispose()
     {
+        turns?.Chat.LogSession();
         turns?.Dispose();
         resources?.Dispose();
         Setup.Dispose();

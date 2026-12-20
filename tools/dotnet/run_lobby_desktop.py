@@ -214,7 +214,7 @@ def main():
                         else:
                             for y in (28, 510):
                                 driver.click(sender, dict(enabled=True, x=20, y=y, width=8, height=8))
-                            for key in ('h', 'i', 'Return'):
+                            for key in ('F1', 'F2', 'Right', 'h', 'i', 'Return'):
                                 driver.key(key)
                             subprocess.run(['import', '-window', str(sender), str(root / 'sent.png')], check=True)
                             receiver = child_window(int(second == 'join'), second)

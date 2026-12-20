@@ -105,9 +105,34 @@ internal sealed partial class SinglePlayerView
         var send = new Button { Content = "Send" };
         var clear = new Button { Content = "Clear history" };
         var hint = new TextBlock();
+        void InsertMacro(int command)
+        {
+            if (chat.Macro(command) is not { } text)
+            { hint.Text = $"No text available in chatmac{command - 689}.txt."; return; }
+            int start = Math.Min(input.SelectionStart, input.SelectionEnd);
+            int length = Math.Abs(input.SelectionEnd - input.SelectionStart);
+            string current = input.Text ?? "";
+            if (current.Length - length + text.Length > input.MaxLength)
+            { hint.Text = "The message would exceed 256 characters."; return; }
+            input.Text = current.Remove(start, length).Insert(start, text);
+            input.Focus();
+            input.SelectionStart = start;
+            input.SelectionEnd = start + text.Length;
+            hint.Text = "";
+        }
+        var macros = new WrapPanel();
+        foreach (string label in new[] { "F1 Adjective", "F2 Ruler", "F3 File 1", "F4 File 2", "F5 File 3" })
+        {
+            int command = 688 + macros.Children.Count;
+            var button = new Button { Content = label };
+            button.Click += (_, _) => InsertMacro(command);
+            macros.Children.Add(button);
+        }
+        var erase = new CheckBox { Content = "Clear saved history when closing Chat", IsChecked = chat.SaveOnClose };
+        erase.IsCheckedChanged += (_, _) => chat.SaveOnClose = erase.IsChecked == true;
         DockPanel.SetDock(send, Dock.Right);
         DockPanel.SetDock(clear, Dock.Right);
-        var bottom = new StackPanel { Spacing = 5, Children = { hint, new DockPanel { Children = { send, clear, input } } } };
+        var bottom = new StackPanel { Spacing = 5, Children = { erase, macros, hint, new DockPanel { Children = { send, clear, input } } } };
         DockPanel.SetDock(bottom, Dock.Bottom);
         layout.Children.Add(bottom);
         chatHistory = new TextBox { IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap };
@@ -127,7 +152,12 @@ internal sealed partial class SinglePlayerView
         clear.Click += (_, _) => { chat.Clear(); RefreshChat(); };
         input.KeyDown += (_, e) =>
         {
-            if (e.Key == Key.Enter)
+            if (e.KeyModifiers == KeyModifiers.None && e.Key is >= Key.F1 and <= Key.F5)
+            {
+                e.Handled = true;
+                InsertMacro(688 + (e.Key - Key.F1));
+            }
+            else if (e.Key == Key.Enter)
             {
                 e.Handled = true;
                 SendMessage();
