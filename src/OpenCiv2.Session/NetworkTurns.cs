@@ -700,7 +700,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             }
             while (!owner.Stopped)
             {
-                if (owner.inbox.WaitingForFlush)
+                if (owner.inbox.WaitingForFlush || owner.inbox.DispatchPaused)
                 {
                     deferredReply = input;
                     return new(CommandStatus.Pending) { ReadyToContinue = true };
@@ -797,6 +797,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         Drag.Stop();
         inbox.CancelFlush();
         callbackFlush?.Dispose();
+        ReleaseCallbackBudget();
         callbackChild?.Dispose();
         callbackSteps?.Dispose();
         joinFlush?.Dispose();

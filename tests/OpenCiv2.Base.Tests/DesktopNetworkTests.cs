@@ -533,6 +533,7 @@ public sealed partial class DesktopNetworkTests
     [InlineData(false, 0, false, true, 88)]
     [InlineData(true, 0, false, true, 89)]
     [InlineData(false, 0, false, true, 89)]
+    [InlineData(true, 0, false, false, 105)]
     [InlineData(true, 0, false, false, 104)]
     [InlineData(false, 0, false, false, 104)]
     [InlineData(true, 0, false, false, 102)]
@@ -734,6 +735,39 @@ public sealed partial class DesktopNetworkTests
         int windowRefreshes = 0;
         using var remote = Play(second, guest.Inbox, guest.Lobby, b, guestRandom, () => now, () => openCity,
             city => { Assert.Equal(openCity, city); windowRefreshes++; });
+        if (attack == 105)
+        {
+            // No valid site. An AI exhausts F05 at candidate 2001.
+            var map = first.World.Map;
+            foreach (var point in Enumerable.Range(0, map.Geometry.Area).Select(map.Geometry.Coordinates))
+            { map.TileAt(point).Terrain = Terrain.Ocean; }
+            int seat = Enumerable.Range(1, 7).First(c => !first.World.Globals.CivsAlive.Contains(c));
+            first.World.Globals.CivsAlive = first.World.Globals.CivsAlive.With(seat);
+            var client = second.World.RemoteEntities!;
+            ulong before = guestRandom.Draws;
+            Assert.Null(client.NewCivilization(seat));
+            Until(() => host.Inbox.Received(95) == 1);
+            Assert.True(host.Inbox.DispatchPaused);
+            Assert.True(remote.Chat.Show());
+            Assert.True(remote.Chat.Send([a.LocalCivilization], "After placement"));
+            for (int frame = 0; frame < 30; frame++)
+            {
+                ulong previous = hostRandom.Draws;
+                local.PumpClock();
+                host.Pump(tick++);
+                Assert.Equal(previous + 128, hostRandom.Draws);
+                Assert.True(host.Inbox.DispatchPaused);
+                Assert.Equal(0, host.Inbox.Received(104));
+            }
+            local.PumpClock();
+            Assert.False(host.Inbox.DispatchPaused);
+            Until(() => guest.Inbox.Received(97) == 1 && guest.Inbox.Priority == 0 && guest.Inbox.Ordinary == 0 &&
+                local.Chat.History.EndsWith("After placement", StringComparison.Ordinal));
+            Assert.Equal(0, client.NewCivilization(seat));
+            Assert.False(first.World.Globals.CivsAlive.Contains(seat));
+            Assert.Equal(before, guestRandom.Draws);
+            return;
+        }
         if (attack is >= 90 and <= 99)
         {
             CheckServerWait(attack, second, remote, guest, b.LocalCivilization, tick, ref now);

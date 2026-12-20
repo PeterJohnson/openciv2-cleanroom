@@ -10,6 +10,7 @@ public sealed partial class NetworkTurns
     private IContinuation? callbackChild;
     private OperationStep? callbackPrompt;
     private PeerTransport.Flush? callbackFlush;
+    private bool callbackProceed;
     private bool ExecutingCallback => callbackSteps != null || callbacks.Count != 0;
 
     private void ExecuteOffer(ParleyOffer offer) => DispatchOperations(OfferSteps(offer));
@@ -17,7 +18,8 @@ public sealed partial class NetworkTurns
     private void DispatchOperations(IEnumerable<IContinuation?> steps)
     {
         callbacks.Enqueue(steps);
-        PollCallbacks();
+        if (!callbackProceed)
+        { PollCallbacks(); }
     }
 
     private void PollCallbacks()
@@ -29,8 +31,19 @@ public sealed partial class NetworkTurns
         var previous = current;
         current = runtime.NetworkContext();
         try
-        { ResumeCallback(current, new()); }
+        {
+            var input = callbackProceed ? new OperationInput(OperationInputKind.Proceed) : new();
+            ReleaseCallbackBudget();
+            ResumeCallback(current, input);
+        }
         finally { current = previous; }
+    }
+
+    private void ReleaseCallbackBudget()
+    {
+        if (callbackProceed && inbox.DispatchPaused)
+        { inbox.DispatchPaused = false; }
+        callbackProceed = false;
     }
 
     private OperationStep? ResumeCallback(OperationContext context, OperationInput input)
@@ -67,7 +80,14 @@ public sealed partial class NetworkTurns
             if (step.Status == CommandStatus.AwaitingInteraction)
             { return callbackPrompt = step; }
             if (step.Status == CommandStatus.Pending && step.ReadyToContinue)
-            { input = new(OperationInputKind.Proceed); continue; }
+            {
+                // F05 placement can exhaust its candidate budget indefinitely. Keep
+                // later mutations queued across frames while V01 owns the world.
+                callbackProceed = true;
+                if (Host && callbackChild is CivilizationCreationOperation or CivilizationEliminationOperation)
+                { inbox.DispatchPaused = true; }
+                return null;
+            }
             callbackChild.Dispose();
             callbackChild = null;
             if (step.Status != CommandStatus.Completed)
