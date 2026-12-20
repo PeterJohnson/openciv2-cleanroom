@@ -109,15 +109,15 @@ public sealed partial class NetworkTurns
         : actor == Local || stage == Stage.Wait);
 
     void INetworkMovement.ChangeFeatures(TileChange.Features change) =>
-        ApplyWork(new(ClassicTileField.Features, change.Position,
+        ApplyDirectChange(new(ClassicTileField.Features, change.Position,
             StateConversion.EncodeMapFeatures(change.Components), change.Set ? 1 : 0, true));
 
     void INetworkMovement.ChangeTerrain(MapPoint point, TerrainResult result) =>
-        ApplyWork(new(ClassicTileField.Terrain, point, (int)result, Synchronize: true));
+        ApplyDirectChange(new(ClassicTileField.Terrain, point, (int)result, Synchronize: true));
 
     // Compare the complete stored field, including opaque terrain flags.
     // Send only changed operands and preserve the caller's original value.
-    private void ApplyWork(ClassicTileMutation change)
+    private void ApplyDirectChange(ClassicTileMutation change)
     {
         World.Map.ApplyClassic(change, new((int)World.Globals.Multiplayer, !Host, false, DirectTilesEnabled), effect =>
         {

@@ -54,8 +54,8 @@ public sealed partial class CityCreation(
         ref var civ = ref world.Civilizations[owner.Value];
         civ.CityCount = unchecked((short)(civ.CityCount + 1));
         civ.LastCityTurn = world.Globals.Turn;
-        ref var tile = ref world.Map.TileAt(position);
-        tile.Features = (tile.Features | MapFeatures.CitySite) & ~MapFeatures.Fortification;
+        MapKnowledge.ChangeFeatures(world, position, MapFeatures.CitySite, true);
+        MapKnowledge.ChangeFeatures(world, position, MapFeatures.Fortification, false);
         ref var city = ref pool.At(slot);
         city.Position = position;
         city.Owner = owner;

@@ -4070,8 +4070,43 @@ public sealed partial class DesktopNetworkTests
                 Assert.True(first.World.Entities.Units.Live(builder.Slot));
                 Assert.True(second.World.Entities.Units.Live(builder.Slot));
                 cancel = false;
+                var foundingSite = second.World.Entities.Units.At(builder.Slot).Position;
+                const MapFeatures improvements = MapFeatures.Irrigation | MapFeatures.Mine | MapFeatures.Road |
+                    MapFeatures.Railroad | MapFeatures.Fortification;
+                foreach (var state in new[] { first.World, second.World })
+                {
+                    state.Map.TileAt(foundingSite).Features |= improvements;
+                    for (int c = 1; c <= 7; c++)
+                    { state.Map.Remembered(c, foundingSite) = MapFeatures.Road; }
+                }
+                var creation = new List<ArgumentMessage>();
+                var cleanup = new List<ArgumentMessage>();
+                void CaptureCenter(Message packet, List<ArgumentMessage> log)
+                {
+                    if (packet.Header.Kind is not (144 or 151))
+                    { return; }
+                    var update = Messages.DecodeArguments(Messages.Encode(packet));
+                    if (update.Arguments[0] == foundingSite.X && update.Arguments[1] == foundingSite.Y)
+                    { log.Add(update); }
+                }
+                guest.Inbox.Dispatch += (_, packet) => CaptureCenter(packet, creation);
+                host.Inbox.Dispatch += (_, packet) => CaptureCenter(packet, cleanup);
                 Run(second, remote, NetworkTurns.Found, new NamedValue("unit", new CommandValue.Unit(builder)));
                 Until(() => first.World.Entities.Cities.End == 1 && first.World.Entities.Cities.Storage[0].Name == "New Town");
+                Assert.Equal(new[] { 2, 64 }, creation.Where(p => p.Header.Kind == 144).Take(2).Select(p => p.Arguments[2]));
+                Assert.Equal(new[] { 1, 0 }, creation.Where(p => p.Header.Kind == 144).Take(2).Select(p => p.Arguments[3]));
+                var clear = Assert.Single(cleanup, p => p.Header.Kind == 144);
+                Assert.Equal([foundingSite.X, foundingSite.Y, 0x7c, 0, 1, 0], clear.Arguments);
+                Until(() => cleanup.Count(p => p.Header.Kind == 151) >= 7);
+                Assert.Equal(Enumerable.Range(1, 7), cleanup.Where(p => p.Header.Kind == 151).Select(p => p.Arguments[3]));
+                foreach (var state in new[] { first.World, second.World })
+                {
+                    var final = state.Map.TileAt(foundingSite).Features;
+                    Assert.True(final.HasFlag(MapFeatures.CitySite));
+                    Assert.Equal(MapFeatures.None, final & improvements);
+                    for (int c = 1; c <= 7; c++)
+                    { Assert.Equal(final, state.Map.Remembered(c, foundingSite)); }
+                }
                 Assert.False(second.World.Entities.Units.Live(builder.Slot));
                 Assert.False(first.World.Entities.Units.Live(builder.Slot));
                 Assert.Equal(first.World.Entities.Cities.Storage[0].Token, second.World.Entities.Cities.Storage[0].Token);

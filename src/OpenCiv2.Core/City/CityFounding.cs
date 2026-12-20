@@ -163,10 +163,10 @@ public sealed partial class CityFounding(GameState world, ProcessContext process
             yield return pending;
         }
 
-        world.Map.Mutate(new TileChange.Features(position,
-            MapFeatures.Irrigation | MapFeatures.Mine | MapFeatures.Road | MapFeatures.Railroad | MapFeatures.Fortification, false), true);
+        MapKnowledge.ChangeFeatures(world, position,
+            MapFeatures.Irrigation | MapFeatures.Mine | MapFeatures.Road | MapFeatures.Railroad | MapFeatures.Fortification, false);
         for (int observer = 1; observer < EntityLimits.Civilizations; ++observer)
-        { MapKnowledge.Remember(world, observer, position); }
+        { MapKnowledge.Remember(world, observer, position, immediate: true); }
         operation.Present(() => effects.Redraw(position, world.Multiplayer.LocalHuman));
         if (complete)
         {

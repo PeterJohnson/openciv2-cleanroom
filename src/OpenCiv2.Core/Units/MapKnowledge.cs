@@ -29,7 +29,7 @@ public static class MapKnowledge
         }
     }
 
-    // W04 work and pillage use direct W01 setters outside revelation batches.
+    // C01 and W04 use direct W01 setters outside revelation batches.
     internal static void ChangeFeatures(GameState world, MapPoint point, MapFeatures features, bool set)
     {
         var change = new TileChange.Features(point, features, set);
