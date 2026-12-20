@@ -28,7 +28,7 @@ public sealed class DiplomaticWar(GameState world, RuleState ruleState, StackOpe
     private RuleTables rules => ruleState.Definitions;
     private void RequireLocal()
     {
-        if (world.Globals.Multiplayer >= GameMode.Tcp)
+        if (world.Globals.Multiplayer >= GameMode.Tcp && world.NetworkMovement == null)
         { throw new InvalidOperationException("Network diplomacy requires the owning session publication service"); }
     }
     private bool Human(int owner) => world.Globals.HumanPlayers.Contains(owner);

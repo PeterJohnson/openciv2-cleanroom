@@ -95,8 +95,12 @@ public sealed partial class CombatRounds(GameState world, RuleTables rules, Game
         state.ExplosionShown = false;
         for (int viewer = 1; viewer < EntityLimits.Civilizations; ++viewer)
         {
-            if (state.Seen[viewer] && viewer == world.Multiplayer.LocalHuman)
+            if (!state.Seen[viewer])
+            { continue; }
+            if (viewer == world.Multiplayer.LocalHuman)
             { effects.Explosion(combat.Target, state.ExplosionKind); }
+            else
+            { world.NetworkMovement?.CombatExplosion(viewer, combat.Target, state.ExplosionKind); }
         }
     }
     private bool Round(PreparedCombat combat, string call, int round)
@@ -127,10 +131,18 @@ public sealed partial class CombatRounds(GameState world, RuleTables rules, Game
         { return; }
         state.ExplosionShown = true;
         effects.Publish();
+        world.NetworkMovement?.Synchronize();
         for (int viewer = 1; viewer < EntityLimits.Civilizations; ++viewer)
         {
-            if (!state.Seen[viewer] || viewer != world.Multiplayer.LocalHuman)
+            if (!state.Seen[viewer])
             { continue; }
+            if (viewer != world.Multiplayer.LocalHuman)
+            {
+                world.NetworkMovement?.CombatExplosion(viewer, location, state.ExplosionKind);
+                if (world.NetworkMovement != null && Hp(victim) != 0)
+                { world.NetworkMovement?.CombatRedraw(viewer, origin, target); }
+                continue;
+            }
             effects.Explosion(location, state.ExplosionKind);
             if (Hp(victim) != 0)
             { effects.Redraw(origin, target); }

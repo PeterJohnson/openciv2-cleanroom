@@ -15,6 +15,12 @@ public sealed record MovementRelocationResult(bool HasHut, bool LocalSeen, bool 
     int Unanimated, IReadOnlyList<Exception> PresentationFailures);
 public interface INetworkMovement
 {
+    void CombatFocus(int viewer, PreparedCombat combat);
+    void CombatRedraw(int viewer, MapPoint origin, MapPoint target);
+    void CombatExplosion(int viewer, MapPoint position, int kind);
+    void CombatAudio(int viewer, CombatSound sound, int argument);
+    void CombatSlide(int viewer, PreparedCombat combat, int direction, CombatSoundCue? sound);
+    void Casualty(int viewer, UnitSlot loser, UnitSlot opponent, int year, MapPoint battle);
     void SynchronizeMovement();
     bool? Lock(int civilization, MapPoint from, MapPoint to);
     void Cleanup(int civilization, MapPoint origin);

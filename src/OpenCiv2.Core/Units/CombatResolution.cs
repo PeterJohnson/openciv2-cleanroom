@@ -50,15 +50,33 @@ public sealed partial class CombatResolution(GameState world, RuleTables rules, 
                 state.LastSound = selected;
                 state.SoundArgument = 1;
                 effects.Sound(combat, selected, 1);
+                for (int viewer = 1; viewer < EntityLimits.Civilizations; viewer++)
+                {
+                    if (state.Seen[viewer] && viewer != world.Multiplayer.LocalHuman)
+                    { world.NetworkMovement?.CombatAudio(viewer, selected, 1); }
+                }
             }
         }
         effects.Synchronize();
+        world.NetworkMovement?.Synchronize();
         if (!state.AnyViewer)
         { return; }
         for (int viewer = 1; viewer < EntityLimits.Civilizations; ++viewer)
         {
-            if (!state.Seen[viewer] || viewer != world.Multiplayer.LocalHuman)
+            if (!state.Seen[viewer])
             { continue; }
+            if (viewer != world.Multiplayer.LocalHuman)
+            {
+                if (world.NetworkMovement == null)
+                { continue; }
+                world.NetworkMovement.CombatRedraw(viewer, combat.Origin, combat.Target);
+                if (!state.ExplosionShown)
+                {
+                    state.ExplosionKind = 0;
+                    world.NetworkMovement?.CombatExplosion(viewer, won ? combat.Target : combat.Origin, 0);
+                }
+                continue;
+            }
             effects.ShowResult(viewer, combat, won);
             effects.Redraw(combat.Origin, combat.Target);
             if (!state.ExplosionShown)
@@ -70,17 +88,22 @@ public sealed partial class CombatResolution(GameState world, RuleTables rules, 
     }
     private CombatWorkspace Workspace => state;
     private CombatCasualties Casualties => services.Casualties;
-    private CombatCasualties.Operation Start(PreparedCombat combat, bool won, string call, out bool ransom)
+    private void PrepareLoss(PreparedCombat combat, bool won, string call)
     {
         Present(combat, won);
         state.AnimationDefender = null;
         state.KillCount = 0;
         services.Promotion.Apply(combat, won, call + "/promotion");
+    }
+
+    private CombatCasualties.Operation Start(PreparedCombat combat, bool won, string call, out bool ransom)
+    {
         ransom = won && combat.DefenderOwner == 0 && unchecked((sbyte)rules.Units[Unit(combat.Defender).Type.Value].Role) > 4;
         CombatCasualties.Operation casualties;
         if (!won)
         {
-            services.Cargo.Lift(combat.Attacker.Value, true);
+            if (world.RemoteEntities == null)
+            { services.Cargo.Lift(combat.Attacker.Value, true); }
             casualties = services.Casualties.BeginStack(combat.Attacker, combat.Defender, combat.Target, call + "/loss");
         }
         else

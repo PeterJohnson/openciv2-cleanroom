@@ -29,6 +29,15 @@ public sealed partial class CombatAftermath(GameState world, RuleState ruleState
     private AllyHelp.Operation? Start(Operation operation, PreparedCombat combat, ResolvedCombat resolved, bool forceWar, string call)
     {
         publish();
+        if (world.NetworkMovement is { } network)
+        {
+            network.Synchronize();
+            for (int viewer = 1; viewer < EntityLimits.Civilizations; viewer++)
+            {
+                if (state.Seen[viewer] && viewer != world.Multiplayer.LocalHuman)
+                { network.CombatRedraw(viewer, combat.Origin, combat.Target); }
+            }
+        }
         if (state.AnyViewer)
         { operation.Present(() => effects.Redraw(combat.Origin, combat.Target)); }
         if (!world.Multiplayer.Saved.AutoplayActive && state.KillCount > 1)

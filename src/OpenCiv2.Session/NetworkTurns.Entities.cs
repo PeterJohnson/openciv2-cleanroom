@@ -17,6 +17,8 @@ public sealed partial class NetworkTurns : INetworkEntities
         Request(59, position.X, position.Y, civilization);
     int? INetworkEntities.CreateUnit(UnitType type, CivilizationSlot owner, MapPoint position) =>
         Request(61, type.Value, owner.Value, position.X, position.Y);
+    bool INetworkEntities.Lift(UnitSlot unit) => Request(75, unit.Value) != null;
+    bool INetworkEntities.Relocate(UnitSlot unit, MapPoint position) => Request(69, unit.Value, position.X, position.Y) != null;
     bool INetworkEntities.DeleteUnit(UnitSlot unit) => Request(55, unit.Value) != null;
     bool INetworkEntities.DeleteCity(CitySlot city) => Request(57, city.Value) != null;
 
@@ -24,6 +26,10 @@ public sealed partial class NetworkTurns : INetworkEntities
     {
         if (requested == 0)
         {
+            // Publish the attacker's loss counter and damage before the host
+            // deletes the unit and synchronizes the owning civilization.
+            if (kind == 55)
+            { Synchronize(true); }
             requested = kind;
             results[kind + 1] = null;
             inbox.Send(0, Messages.EncodeArguments(kind, [a, b, c, d, 0, 0], [], 0));

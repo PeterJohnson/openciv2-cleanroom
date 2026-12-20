@@ -13,6 +13,7 @@ public sealed partial class CombatExecution
         private readonly string argument, call;
         private CombatExecutionPhase phase;
         private bool won, forceWar, disposed, faulted, advancing;
+        private IEnumerator<CombatOpeningResult?>? remoteOpening;
         private CombatEntry.Operation? entry;
         private CombatRounds.Operation? rounds;
         private CombatResolution.Operation? resolution;
@@ -67,24 +68,42 @@ public sealed partial class CombatExecution
                             phase = CombatExecutionPhase.Entry;
                             break;
                         case CombatExecutionPhase.Entry:
-                            var warning = entry!.Resume(answer?.Selected);
-                            answer = null;
-                            if (!entry.Completed)
-                            { return Pending = AttackDecision(warning); }
-                            var admission = entry.Result!;
-                            entry.Dispose();
-                            entry = null;
-                            if (admission.Cancelled)
-                            { return Complete(1); }
-                            Combat = admission.Combat;
-                            forceWar = admission.ForceWar;
-                            var opening = parent.Services.Opening.Present(Combat, direction, argument);
-                            if (opening.PresentationFailure is { } error)
-                            { failures.Add(error); }
-                            if (parent.Services.Continuation.IsNuclear(Combat))
-                            { continuation = parent.Services.Continuation.Nuclear(Combat, call + "/delivery"); phase = CombatExecutionPhase.Nuclear; break; }
+                            if (remoteOpening == null)
+                            {
+                                var warning = entry!.Resume(answer?.Selected);
+                                answer = null;
+                                if (!entry.Completed)
+                                { return Pending = AttackDecision(warning); }
+                                var admission = entry.Result!;
+                                entry.Dispose();
+                                entry = null;
+                                if (admission.Cancelled)
+                                { return Complete(1); }
+                                Combat = admission.Combat;
+                                forceWar = admission.ForceWar;
+                                if (parent.World.RemoteEntities is { } client)
+                                {
+                                    remoteOpening = parent.Services.Opening.Remote(Combat, direction, argument, client).GetEnumerator();
+                                }
+                                else if (parent.Services.Opening.Present(Combat, direction, argument).PresentationFailure is { } error)
+                                { failures.Add(error); }
+                            }
+                            if (remoteOpening != null)
+                            {
+                                if (remoteOpening.MoveNext())
+                                {
+                                    if (remoteOpening.Current == null)
+                                    { return null; }
+                                    if (remoteOpening.Current.PresentationFailure is { } failure)
+                                    { failures.Add(failure); }
+                                }
+                                remoteOpening.Dispose();
+                                remoteOpening = null;
+                            }
+                            if (parent.Services.Continuation.IsNuclear(Combat!))
+                            { continuation = parent.Services.Continuation.Nuclear(Combat!, call + "/delivery"); phase = CombatExecutionPhase.Nuclear; break; }
                             parent.Workspace.ExplosionShown = false;
-                            if (Combat.AttackFirepower != 0 || Combat.DefenseFirepower != 0)
+                            if (Combat!.AttackFirepower != 0 || Combat.DefenseFirepower != 0)
                             { rounds = parent.Services.Rounds.Begin(Combat, call + "/rounds", roundBudget); phase = CombatExecutionPhase.Rounds; }
                             else
                             { Resolve(); }
@@ -146,7 +165,7 @@ public sealed partial class CombatExecution
         private static CombatDecision? LossDecision(LifecycleDecision? decision) => decision is null ? null : new CombatDecision.Lifecycle(decision);
         private static CombatDecision? HelpDecision(AllyHelpDecision? decision) => decision is null ? null : new CombatDecision.Help(decision);
         private static CombatDecision? ContinuationDecision(CombatContinuationDecision? decision) => decision is null ? null : new CombatDecision.Continuation(decision);
-        private void DisposeChildren() { entry?.Dispose(); rounds?.Dispose(); resolution?.Dispose(); aftermath?.Dispose(); continuation?.Dispose(); }
+        private void DisposeChildren() { remoteOpening?.Dispose(); entry?.Dispose(); rounds?.Dispose(); resolution?.Dispose(); aftermath?.Dispose(); continuation?.Dispose(); }
         public void Dispose() { disposed = true; DisposeChildren(); }
     }
 }

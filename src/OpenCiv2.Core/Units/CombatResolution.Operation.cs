@@ -11,6 +11,7 @@ public sealed partial class CombatResolution
         private readonly bool won;
         private readonly string call;
         private CombatResolutionPhase phase;
+        private bool awaitingLift;
         private bool ransom;
         private CitySlot? city;
         private CombatCasualties.Operation? casualties;
@@ -58,6 +59,11 @@ public sealed partial class CombatResolution
                     switch (phase)
                     {
                         case CombatResolutionPhase.Initial:
+                            if (!awaitingLift)
+                            { parent.PrepareLoss(combat, won, call); }
+                            awaitingLift = !won && parent.World.RemoteEntities is { } client && !client.Lift(combat.Attacker);
+                            if (awaitingLift)
+                            { return null; }
                             casualties = parent.Start(combat, won, call, out ransom);
                             phase = CombatResolutionPhase.Casualties;
                             break;

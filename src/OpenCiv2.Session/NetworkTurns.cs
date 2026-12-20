@@ -175,6 +175,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             case 86 or 87 when Host:
                 CountVote(Messages.DecodeArguments(Messages.Encode(packet)));
                 break;
+            case 100:
+                ReceiveCasualty(Messages.DecodeArguments(Messages.Encode(packet)));
+                break;
             case 104:
                 Chat.Receive(Messages.DecodeArguments(Messages.Encode(packet)));
                 return;

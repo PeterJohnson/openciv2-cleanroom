@@ -94,7 +94,7 @@ public sealed partial class CombatExecution
     }
     public sealed partial class Operation
     {
-        public bool CanCapture => !disposed && !faulted && !advancing && (entry?.CanCapture ?? true) && (rounds?.CanCapture ?? true)
+        public bool CanCapture => remoteOpening == null && !disposed && !faulted && !advancing && (entry?.CanCapture ?? true) && (rounds?.CanCapture ?? true)
             && (resolution?.CanCapture ?? true) && (aftermath?.CanCapture ?? true) && (continuation?.CanCapture ?? true);
         public CombatExecutionState Capture()
         {

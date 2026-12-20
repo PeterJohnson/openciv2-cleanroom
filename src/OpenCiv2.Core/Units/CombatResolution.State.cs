@@ -66,7 +66,7 @@ public sealed partial class CombatResolution
     }
     public sealed partial class Operation
     {
-        public bool CanCapture => !disposed && !faulted && !advancing && (casualties?.CanCapture ?? true) && (lifecycle?.CanCapture ?? true);
+        public bool CanCapture => !awaitingLift && !disposed && !faulted && !advancing && (casualties?.CanCapture ?? true) && (lifecycle?.CanCapture ?? true);
         public CombatResolutionState Capture()
         {
             if (!CanCapture)

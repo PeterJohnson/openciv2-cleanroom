@@ -44,6 +44,13 @@ public sealed class CombatOpening(GameState world, RuleState ruleState, CombatWo
         for (int v = 1; v < EntityLimits.Civilizations; ++v)
         {
             state.Seen[v] = false;
+            if (world.Globals.Multiplayer >= GameMode.Tcp)
+            {
+                state.Seen[v] = (combat.AttackerOwner == v || combat.DefenderOwner == v) &&
+                    world.Globals.CivsAlive.Contains(v) && world.Globals.HumanPlayers.Contains(v);
+                state.AnyViewer |= state.Seen[v];
+                continue;
+            }
             if (world.Multiplayer.LocalHuman != v || !world.Globals.CivsAlive.Contains(v) || !world.Globals.HumanPlayers.Contains(v))
             { continue; }
             bool seen = combat.AttackerOwner == v || combat.DefenderOwner == v || world.Globals.RevealMap != 0
@@ -63,39 +70,97 @@ public sealed class CombatOpening(GameState world, RuleState ruleState, CombatWo
         ArgumentNullException.ThrowIfNull(incomingArgument0);
         ArgumentOutOfRangeException.ThrowIfNegative(direction);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(direction, MapLimits.Directions);
-        if (!PublishViewers(combat))
+        if (!BeginView(combat))
         { return new(false); }
-        MapKnowledge.MarkUnitSeen(world, combat.Attacker, combat.DefenderOwner);
-        publish();
         cargo.Lift(combat.Attacker.Value, true);
-        Exception? presentationFailure = null;
         try
-        {
-            var notices = Announcements(combat, incomingArgument0);
-            state.LastSound = null;
-            state.SoundArgument = null;
-            state.ExplosionKind = 0;
-            var sound = SelectSound(combat);
-            if (sound is not null)
-            { state.LastSound = sound.Sound; state.SoundArgument = sound.Argument; }
-            state.AnimationDefender = combat.Defender;
-            state.AnimationTarget = combat.Target;
-            // Local play has at most one eligible viewer. The adapter may render any number of views.
-            for (int v = 1; v < EntityLimits.Civilizations; ++v)
-            {
-                if (state.Seen[v] && world.Multiplayer.LocalHuman == v)
-                {
-                    var view = new CombatOpeningPresentation(v, Target(combat.Attacker), Target(combat.Defender), combat.Origin, combat.Target, direction, notices, sound);
-                    try
-                    { display(view); }
-                    catch (Exception error) { presentationFailure = error; }
-                }
-            }
-        }
+        { return Animate(combat, direction, incomingArgument0); }
         finally
         {
-            // A failed or skipped renderer cannot strand the lifted attacker or its cargo off-map.
             stacks.RelocateStack(combat.Attacker.Value, combat.Origin, false);
+            FinishView(combat);
+        }
+    }
+
+    private bool BeginView(PreparedCombat combat)
+    {
+        if (!PublishViewers(combat))
+        { return false; }
+        MapKnowledge.MarkUnitSeen(world, combat.Attacker, combat.DefenderOwner);
+        publish();
+        if (world.NetworkMovement is { } network)
+        {
+            network.Synchronize();
+            for (int v = 1; v < EntityLimits.Civilizations; v++)
+            {
+                if (!state.Seen[v] || v == world.Multiplayer.LocalHuman)
+                { continue; }
+                network.CombatFocus(v, combat);
+            }
+        }
+        return true;
+    }
+
+    private void FinishView(PreparedCombat combat)
+    {
+        if (world.NetworkMovement is not { } network)
+        { return; }
+        network.Synchronize();
+        for (int v = 1; v < EntityLimits.Civilizations; v++)
+        {
+            if (state.Seen[v] && v != world.Multiplayer.LocalHuman)
+            {
+                network.CombatRedraw(v, combat.Origin, combat.Target);
+            }
+        }
+    }
+
+    // A client must request the lift, then relocate each member using its pre-move next link.
+    internal IEnumerable<CombatOpeningResult?> Remote(PreparedCombat combat, int direction, string argument, INetworkEntities client)
+    {
+        if (!BeginView(combat))
+        { yield break; }
+        while (!client.Lift(combat.Attacker))
+        { yield return null; }
+        var result = Animate(combat, direction, argument);
+        int current = stacks.First(combat.Attacker.Value);
+        while (current >= 0)
+        {
+            int next = stacks.Next(current);
+            while (!client.Relocate(new(checked((ushort)current)), combat.Origin))
+            { yield return null; }
+            current = next;
+        }
+        FinishView(combat);
+        yield return result;
+    }
+
+    private CombatOpeningResult Animate(PreparedCombat combat, int direction, string incomingArgument0)
+    {
+        Exception? presentationFailure = null;
+        var notices = Announcements(combat, incomingArgument0);
+        state.LastSound = null;
+        state.SoundArgument = null;
+        state.ExplosionKind = 0;
+        var sound = SelectSound(combat);
+        if (sound is not null)
+        { state.LastSound = sound.Sound; state.SoundArgument = sound.Argument; }
+        state.AnimationDefender = combat.Defender;
+        state.AnimationTarget = combat.Target;
+        for (int v = 1; v < EntityLimits.Civilizations; ++v)
+        {
+            if (state.Seen[v] && v != world.Multiplayer.LocalHuman)
+            { world.NetworkMovement?.CombatSlide(v, combat, direction, sound); }
+        }
+        for (int v = 1; v < EntityLimits.Civilizations; ++v)
+        {
+            if (state.Seen[v] && world.Multiplayer.LocalHuman == v)
+            {
+                var view = new CombatOpeningPresentation(v, Target(combat.Attacker), Target(combat.Defender), combat.Origin, combat.Target, direction, notices, sound);
+                try
+                { display(view); }
+                catch (Exception error) { presentationFailure = error; }
+            }
         }
         return new(true, presentationFailure);
     }

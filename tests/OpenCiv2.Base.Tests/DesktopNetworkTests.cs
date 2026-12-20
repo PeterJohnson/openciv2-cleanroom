@@ -287,7 +287,15 @@ public sealed class DesktopNetworkTests
     [InlineData(true, 1, true)]
     [InlineData(false, 0, false, true)]
     [InlineData(true, 0, false, true)]
-    public void GeneratedWorldAndTurnsWithMovement(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false)
+    [InlineData(false, 0, false, false, 1)]
+    [InlineData(false, 0, false, false, 2)]
+    [InlineData(true, 0, false, false, 1)]
+    [InlineData(true, 0, false, false, 2)]
+    [InlineData(false, 0, false, false, 3)]
+    [InlineData(false, 0, false, false, 4)]
+    [InlineData(true, 0, false, false, 3)]
+    [InlineData(true, 0, false, false, 4)]
+    public void GeneratedWorldAndTurnsWithMovement(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false, int attack = 0)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
@@ -409,7 +417,7 @@ public sealed class DesktopNetworkTests
                 runtime.AdvanceOne();
                 return false;
             });
-            Assert.Equal(CommandStatus.Completed, command.Status);
+            Assert.True(command.Status == CommandStatus.Completed, command.Code);
             turns.Synchronize();
         }
         void Move(SessionRuntime runtime, NetworkTurns turns, SessionRuntime peer)
@@ -436,6 +444,96 @@ public sealed class DesktopNetworkTests
             }
             throw new InvalidOperationException("No adjacent land for movement test.");
         }
+        void Attack()
+        {
+            bool byHost = attack % 2 == 1;
+            bool loses = attack > 2;
+            var acting = byHost ? local : remote;
+            var machine = byHost ? first : second;
+            var world = first.World;
+            int attacker = byHost ? a.LocalCivilization : b.LocalCivilization;
+            int defender = byHost ? b.LocalCivilization : a.LocalCivilization;
+            var unit = acting.Player!.ObserveSinglePlayer()!.ActiveUnit!.Value;
+            var from = world.Entities.Units.At(unit.Slot).Position;
+            (int x, int y)[] directions = [(1, -1), (2, 0), (1, 1), (0, 2), (-1, 1), (-2, 0), (-1, -1), (0, -2)];
+            var tiles = directions.Select(d => new MapPoint(from.X + d.x, from.Y + d.y)).ToArray();
+            int direction = Array.FindIndex(tiles, p => world.Map.Geometry.InBounds(p) && world.Map.TileAt(p).Terrain != Terrain.Ocean &&
+                !world.Map.Hut(p) && world.Map.UnitOwner(p) == null);
+            Assert.True(direction >= 0);
+            var target = tiles[direction];
+            UnitSlot AddUnit(int owner, MapPoint at)
+            {
+                ref var civ = ref world.Civilizations[owner];
+                var pool = world.Entities.Units;
+                var reserved = OpenCiv2.Core.State.EntityAllocation.ReserveUnit(pool, new((byte)owner), civ.MilitaryCount, world.Globals.HumanPlayers)!.Value;
+                world.Globals.UnitEnd = (short)pool.End;
+                civ.UnitsActive[2]++;
+                civ.MilitaryCount++;
+                world.UnitTotals[owner]++;
+                ref var created = ref pool.At(reserved);
+                created = new()
+                {
+                    Type = new(2),
+                    Owner = new((byte)owner),
+                    Token = first.Process.Tokens.AssignUnit(),
+                    Position = new(-1, -1),
+                    Destination = new(-1, -1),
+                    Orders = UnitOrder.None,
+                    Visibility = world.Globals.HumanPlayers
+                };
+                local.Gameplay.Stacks.AttachAtFront(reserved.Value, at, false);
+                return reserved;
+            }
+            if (loses)
+            {
+                AddUnit(attacker, tiles.First(p => p != target && world.Map.Geometry.InBounds(p) &&
+                    world.Map.TileAt(p).Terrain != Terrain.Ocean && world.Map.UnitOwner(p) == null));
+            }
+            var slot = AddUnit(defender, target);
+            int type = world.Entities.Units.At(unit.Slot).Type.Value;
+            foreach (var side in new[] { first, second })
+            {
+                var rules = side.Process.Rules.Definitions.Units;
+                rules[type] = rules[type] with { Attack = (byte)(loses ? 1 : 90), Firepower = (byte)(loses ? 1 : 10), Role = RuleRole.Attack };
+                if (loses) { rules[2] = rules[2] with { Defense = 90, Firepower = 10 }; }
+                side.World.Civilizations[attacker].LastContactTurn[defender] = world.Globals.Turn;
+                side.World.Civilizations[defender].LastContactTurn[attacker] = world.Globals.Turn;
+                side.World.Civilizations[attacker].Treaties[defender].Contact = true;
+                side.World.Civilizations[defender].Treaties[attacker].Contact = true;
+                side.World.Civilizations[attacker].Treaties[defender].War = true;
+                side.World.Civilizations[defender].Treaties[attacker].War = true;
+            }
+            local.Synchronize();
+            Until(() => second.World.Entities.Units.Live(slot));
+            var observerRandom = byHost ? guestRandom : hostRandom;
+            var attackerRandom = byHost ? hostRandom : guestRandom;
+            ulong before = observerRandom.Draws, attackStart = attackerRandom.Draws;
+            Run(machine, acting, PlayerMovementCommands.Move, new("unit", new CommandValue.Unit(unit)),
+                new("direction", new CommandValue.Integer(direction)));
+            Assert.Equal(before, observerRandom.Draws);
+            Assert.True(attackerRandom.Draws > attackStart);
+            if (loses)
+            {
+                Until(() => !first.World.Entities.Units.Live(unit.Slot) && !second.World.Entities.Units.Live(unit.Slot));
+                Assert.True(first.World.Entities.Units.Live(slot));
+                Assert.True(second.World.Entities.Units.Live(slot));
+                Assert.Equal(1, first.World.Civilizations[attacker].UnitsLost[type]);
+                Assert.Equal(1, second.World.Civilizations[attacker].UnitsLost[type]);
+                Assert.Equal(1, machine.World.Casualties[attacker].Count);
+                Assert.Equal(first.World.Entities.Units.At(slot).Damage, second.World.Entities.Units.At(slot).Damage);
+                return;
+            }
+            Until(() => !first.World.Entities.Units.Live(slot) && !second.World.Entities.Units.Live(slot));
+            Assert.Equal(1, first.World.Civilizations[defender].UnitsLost[2]);
+            Assert.Equal(1, second.World.Civilizations[defender].UnitsLost[2]);
+            var history = (byHost ? second : first).World.Casualties[defender];
+            Assert.Equal(1, history.Count);
+            Assert.Equal(target, history.At(0).Position);
+            Assert.Equal(world.Globals.Year, history.At(0).Year);
+            Assert.Equal(0, machine.World.Casualties[defender].Count);
+            Assert.Equal(first.World.Entities.Units.At(unit.Slot).Damage, second.World.Entities.Units.At(unit.Slot).Damage);
+            Assert.Equal(first.World.Entities.Units.At(unit.Slot).Position, second.World.Entities.Units.At(unit.Slot).Position);
+        }
         for (int turn = 1; turn <= 3; turn++)
         {
             Run(first, local, NetworkTurns.Advance);
@@ -457,6 +555,17 @@ public sealed class DesktopNetworkTests
             Assert.NotNull(one.ObserveSinglePlayer()!.ActiveUnit);
             Assert.Equal(simultaneous, two.ObserveSinglePlayer()!.CanAct);
             Assert.Equal(turn, first.World.Globals.Turn);
+            if (attack != 0)
+            {
+                if (attack % 2 == 0 && !simultaneous)
+                {
+                    Run(first, local, NetworkTurns.EndTurn);
+                    Until(() => two.ObserveSinglePlayer()!.CanAdvance);
+                    Run(second, remote, NetworkTurns.Advance);
+                }
+                Attack();
+                return;
+            }
             if (turn == 1)
             {
                 if (!transfer && opponents == 0)

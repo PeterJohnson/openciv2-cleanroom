@@ -143,11 +143,21 @@ public sealed partial class CivilizationElimination
         }
         private sealed class DeletionFrame(string call, UnitDeletion.Operation child) : Frame(call)
         {
-            public override int? Result => child.Completed ? 1 : null;
+            private bool remoteDone;
+            public override int? Result => remoteDone || child.Completed ? 1 : null;
             public override bool CanCapture => child.CanCapture;
             public override CivilizationEliminationFrame Capture() => new EliminationDeletionFrame(Call, child.Capture());
             public override Step Advance(Operation owner, ResearchReply? reply)
-            { ArgumentException.ThrowIfNullOrEmpty(Call); return new(Check: child.Advance()); }
+            {
+                ArgumentException.ThrowIfNullOrEmpty(Call);
+                if (owner.parent.World.RemoteEntities is { } client)
+                {
+                    int slot = child.Capture().Slot;
+                    remoteDone = slot < 0 || client.DeleteUnit(new(checked((ushort)slot)));
+                    return new(Yield: !remoteDone);
+                }
+                return new(Check: child.Advance());
+            }
             public override void Dispose() => child.Dispose();
         }
         private sealed class LossFrame(string call, UnitLoss.Operation child) : Frame(call)

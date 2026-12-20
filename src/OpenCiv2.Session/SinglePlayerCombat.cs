@@ -38,6 +38,7 @@ public sealed class SinglePlayerCombat
     public Paradrop Paradrop { get; }
     public AttackResponse Response { get; }
     public NuclearEffects Nuclear { get; }
+    public CombatHistory History { get; }
     public CombatCasualties Casualties { get; }
     public CombatResolution Resolution { get; }
     public CombatAftermath Aftermath { get; }
@@ -63,7 +64,8 @@ public sealed class SinglePlayerCombat
         Paradrop = new(world, ruleState, stacks, cargo, lifecycle.Revelation, Capture, diplomacy.Attacks, random, effects.Paradrop);
         Response = new(world, rules, stacks, Paradrop);
         Nuclear = new(world, ruleState, random, stacks, lifecycle.Loss, lifecycle.Elimination, lifecycle.Incidents, effects.Nuclear);
-        Casualties = new(world, stacks, State, new(world, effects.History), lifecycle.Elimination,
+        History = new(world, effects.History);
+        Casualties = new(world, stacks, State, History, lifecycle.Elimination,
             lifecycle.Incidents, lifecycle.Triggers);
         Resolution = new(world, rules, State, new(new(world, rules, random, effects.Promotion), Casualties,
             cargo, lifecycle.Cities, lifecycle.Elimination, lifecycle.Incidents, production,

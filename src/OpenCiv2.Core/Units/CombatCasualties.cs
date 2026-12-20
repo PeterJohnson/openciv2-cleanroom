@@ -80,7 +80,11 @@ public sealed partial class CombatCasualties(GameState world, StackOperations st
         byte lost = world.Civilizations[Unit(slot).Owner.Value].UnitsLost[Unit(slot).Type.Value];
         if (lost != byte.MaxValue)
         { world.Civilizations[Unit(slot).Owner.Value].UnitsLost[Unit(slot).Type.Value] = (byte)(lost + 1); }
-        history.Record(slot, opponent, battle, world.Globals.Year);
+        int owner = Unit(slot).Owner.Value;
+        if (world.Globals.Multiplayer < GameMode.Tcp || owner == world.Multiplayer.LocalHuman)
+        { history.Record(slot, opponent, battle, world.Globals.Year); }
+        else if (world.Globals.HumanPlayers.Contains(owner))
+        { world.NetworkMovement?.Casualty(owner, slot, opponent, world.Globals.Year, battle); }
         state.KillCount = unchecked(state.KillCount + 1);
         if (!world.Events.Loaded)
         { return null; }

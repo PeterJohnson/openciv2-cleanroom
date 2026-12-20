@@ -8,6 +8,8 @@ public interface INetworkEntities
 {
     int? CreateCity(MapPoint position, int civilization);
     int? CreateUnit(UnitType type, CivilizationSlot owner, MapPoint position);
+    bool Lift(UnitSlot unit);
+    bool Relocate(UnitSlot unit, MapPoint position);
     bool DeleteUnit(UnitSlot unit);
     bool DeleteCity(CitySlot city);
 }
