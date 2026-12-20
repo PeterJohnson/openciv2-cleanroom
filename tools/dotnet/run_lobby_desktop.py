@@ -35,6 +35,7 @@ def main():
     parser.add_argument('--step-transfer', action='store_true', help='Check step state and receipts across a planned host change')
     parser.add_argument('--script-transfer', action='store_true', help='Pause guest automation across a planned host change')
     parser.add_argument('--save', action='store_true')
+    parser.add_argument('--resume-from', type=Path, help='Load the host NET from a prior --save output and check the restored turn')
     parser.add_argument('--transfer', action='store_true')
     parser.add_argument('--parley', action='store_true')
     negotiation = parser.add_mutually_exclusive_group()
@@ -49,6 +50,7 @@ def main():
     parser.add_argument('--expire', action='store_true', help='Wait for a LAN listing to expire, then rehost')
     parser.add_argument('--lan', action='store_true')
     parser.add_argument('--ruler', action='store_true', help='Edit the joining ruler, civilization and government title')
+    parser.add_argument('--reconnect', action='store_true', help='Stop the guest on turn two and reclaim its civilization from a fresh process')
     parser.add_argument('--rejoin', action='store_true', help='Leave before launch and register again in the same lobby')
     parser.add_argument('--reject', action='store_true', help='Reject the first registration and admit the second')
     parser.add_argument('--claim-conflict', action='store_true', help='Claim the highlighted civilization from the host, then reselect as guest')
@@ -74,6 +76,10 @@ def main():
         parser.error('--scenario-rules requires --scenario-from')
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=False)
+    if args.resume_from:
+        source, = (args.resume_from / 'host').glob('*.NET')
+        restored = root / 'resume.net'
+        restored.write_bytes(source.read_bytes())
     if args.chat_files:
         # The default lobby uses Player in seats 1 and 2. Seed separate
         # histories before either process starts, including a Latin-1 name.
@@ -218,6 +224,9 @@ def main():
                 driver.click(window, control(name))
                 expect_failure('Enter a local IPv4 address', 'invalid-address.png')
                 address('127.0.0.1')
+            if name == 'network-host' and args.resume_from:
+                choose_file(restored)
+                continue
             if name == 'network-host' and args.scenario_from:
                 if args.bad_rules:
                     invalid = scenario.with_suffix('.oc2save')
@@ -325,7 +334,7 @@ def main():
             click('host', 'network-starts')
         if args.chat or args.parley:
             click('host', 'network-chat')
-        if args.simultaneous:
+        if args.simultaneous and not args.resume_from:
             click('host', 'network-simultaneous')
         if args.double:
             click('host', 'network-movement')
@@ -379,7 +388,7 @@ def main():
                     driver.key(char)
             subprocess.run(['import', '-window', str(windows['join']), str(root / 'ruler.png')], check=True)
         click('join', 'network-confirm')
-        for role in windows:
+        def receive_world(role):
             continued = False
             deadline = time.monotonic() + 45
             while True:
@@ -401,6 +410,9 @@ def main():
                 if time.monotonic() >= deadline:
                     raise TimeoutError(f'{role} did not receive the world, last status {status}')
                 time.sleep(.2)
+        for role in windows:
+            receive_world(role)
+
         def read(role):
             return json.loads((root / (role + '.json')).read_text())
 
@@ -512,6 +524,9 @@ def main():
                 time.sleep(.3)
             raise TimeoutError('No interactive turn after autoplay')
 
+        def positions_at(snapshot):
+            return [(unit['Unit']['Slot'], unit['Unit']['Position']) for unit in snapshot['play']['Units']]
+
         for turn in (1, 2, 3):
             for role in windows:
                 state = ready(role, turn)
@@ -523,6 +538,12 @@ def main():
                     assert not read(other)['play']['CanAct']
                 print(role, turn, state['play']['ActiveUnit'], flush=True)
                 (root / f'{role}-{turn}.json').write_text(json.dumps(state))
+                if args.resume_from and turn == 1:
+                    previous = json.loads((args.resume_from / f'{role}-1.json').read_text())
+                    for key in ('Gold', 'Civilization', 'Turn', 'Year'):
+                        assert state['play'][key] == previous['play'][key], (role, key)
+                    assert positions_at(state) == positions_at(previous)
+                    assert state['rules']['gameplay'] == previous['rules']['gameplay']
                 if args.save and args.simultaneous and turn == 2 and role == 'host':
                     assert not state['resynchronizationPending']
                 if turn == 3:
@@ -536,7 +557,42 @@ def main():
                         if predicate(snapshot):
                             return snapshot
                     raise TimeoutError(f'{role} move menu')
-                if turn == 1:
+                if args.reconnect and turn == 2 and role == 'host':
+                    before_loss = read('join')
+                    (root / 'before-loss.json').write_text(json.dumps(before_loss))
+                    processes[1].terminate()
+                    processes[1].wait(timeout=10)
+                    (root / 'join.json').rename(root / 'disconnected.json')
+                    wait(lambda s: 'disconnected' in s.get('message', ''))
+                    launch('join')
+                    click('join', 'network-profile')
+                    click('join', 'network-confirm')
+                    receive_world('join')
+                    returned = read('join')
+                    (root / 'reconnected.json').write_text(json.dumps(returned))
+                    assert returned['rules']['gameplay'] == before_loss['rules']['gameplay']
+                    assert returned['play']['Civilization'] == before_loss['play']['Civilization']
+                    assert returned['play']['Gold'] == before_loss['play']['Gold']
+                    assert positions_at(returned) == positions_at(before_loss)
+                    ready('host', 2)
+                    click('host', 'end')
+                    if args.simultaneous:
+                        ready('host', 3)
+                    recovered = ready('join', 3 if args.simultaneous else 2)
+                    (root / 'recovered-input.json').write_text(json.dumps(recovered))
+                    click('join', 'end')
+                    if args.simultaneous:
+                        click('host', 'end')
+                    resumed = ready('host', 4 if args.simultaneous else 3)
+                    (root / 'continued.json').write_text(json.dumps(resumed))
+                    return
+                # N03 §5 exhausts all units before production and skips the
+                # ordinary all-unit reset in the resumed simultaneous round.
+                exhausted = args.resume_from and args.simultaneous
+                if exhausted and turn == 1:
+                    assert state['play']['ActiveUnit'] is None
+                    assert all(unit['MovesLeft'] == 0 for unit in state['play']['Units'])
+                if turn == (2 if exhausted else 1):
                     driver.x.XRaiseWindow(driver.display, window)
                     driver.x.XSetInputFocus(driver.display, window, 1, 0)
                     if args.options or ((args.chat or args.parley or args.vote) and role == 'host'):
