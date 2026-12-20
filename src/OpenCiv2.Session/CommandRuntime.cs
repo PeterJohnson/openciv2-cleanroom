@@ -6,6 +6,42 @@ namespace OpenCiv2.Session;
 
 public sealed partial class SessionRuntime
 {
+    // Network callbacks share rule text and scoped notices with commands. They do not
+    // borrow a pending player's identity or deliver effects to an unrelated receipt.
+    internal OperationContext NetworkContext() => CreateContext(state, null);
+
+    private static OperationContext CreateContext(RuntimeState state, CommandRecord? record)
+    {
+        var source = new CityNoticeScope();
+        return new OperationContext(
+            state.World,
+            state.Process,
+            state.Gameplay!,
+            state.Presentation!,
+            record?.PlayerActor,
+            record?.Update.Correlation ?? default,
+            (name, values) =>
+            {
+                if (record == null)
+                { state.Publish(); return; }
+                record.Effects.Add(new((ulong)record.Effects.Count + 1, name, values));
+                state.Publish();
+                Deliver(state, record);
+            },
+            state.Publish,
+            record == null ? null : (city, item) => PublishCityProduction(state, record, city, item),
+            (recipient, text) =>
+            {
+                AdmitCivilization(recipient);
+                ArgumentException.ThrowIfNullOrWhiteSpace(text);
+                if (!state.Notices.TryGetValue(recipient, out var history))
+                { state.Notices.Add(recipient, history = new()); }
+                history.Add(state.World.Globals.Turn, text, source.Target, source.Advance, source.Site, source.Details, source.Guide);
+                state.Publish();
+            })
+        { NoticeSource = source, Scenario = record?.Scenario?.Identity, TutorialText = state.LocalGameplay?.TutorialText, CityNoticeText = state.LocalGameplay?.CityNoticeText, TurnNoticeText = state.LocalGameplay?.TurnNoticeText, GovernmentText = state.LocalGameplay?.GovernmentText, RateText = state.LocalGameplay?.RateText, ResearchText = state.LocalGameplay?.ResearchText, ForeignText = state.LocalGameplay?.ForeignText, AudienceText = state.LocalGameplay?.AudienceText, DiplomacyText = state.LocalGameplay?.DiplomacyText, MovementText = state.LocalGameplay?.MovementText, UnitActionText = state.LocalGameplay?.UnitActionText, ProductionText = state.LocalGameplay?.ProductionText, SpaceshipText = state.LocalGameplay?.SpaceshipText, ResearchInformationText = state.LocalGameplay?.ResearchInformationText };
+    }
+
     private static bool Permitted(AccessClass grant, AccessClass needed) =>
         needed == AccessClass.Player || grant == AccessClass.Developer;
 
@@ -470,32 +506,7 @@ public sealed partial class SessionRuntime
                     throw new InvalidOperationException("Missing continuation");
                 }
 
-                var source = new CityNoticeScope();
-                var context = new OperationContext(
-                    state.World,
-                    state.Process,
-                    state.Gameplay!,
-                    state.Presentation!,
-                    record.PlayerActor,
-                    record.Update.Correlation,
-                    (name, values) =>
-                    {
-                        record.Effects.Add(new((ulong)record.Effects.Count + 1, name, values));
-                        state.Publish();
-                        Deliver(state, record);
-                    },
-                    state.Publish,
-                    (city, item) => PublishCityProduction(state, record, city, item),
-                    (recipient, text) =>
-                    {
-                        AdmitCivilization(recipient);
-                        ArgumentException.ThrowIfNullOrWhiteSpace(text);
-                        if (!state.Notices.TryGetValue(recipient, out var history))
-                        { state.Notices.Add(recipient, history = new()); }
-                        history.Add(state.World.Globals.Turn, text, source.Target, source.Advance, source.Site, source.Details, source.Guide);
-                        state.Publish();
-                    })
-                { NoticeSource = source, Scenario = record.Scenario?.Identity, TutorialText = state.LocalGameplay?.TutorialText, CityNoticeText = state.LocalGameplay?.CityNoticeText, TurnNoticeText = state.LocalGameplay?.TurnNoticeText, GovernmentText = state.LocalGameplay?.GovernmentText, RateText = state.LocalGameplay?.RateText, ResearchText = state.LocalGameplay?.ResearchText, ForeignText = state.LocalGameplay?.ForeignText, AudienceText = state.LocalGameplay?.AudienceText, DiplomacyText = state.LocalGameplay?.DiplomacyText, MovementText = state.LocalGameplay?.MovementText, UnitActionText = state.LocalGameplay?.UnitActionText, ProductionText = state.LocalGameplay?.ProductionText, SpaceshipText = state.LocalGameplay?.SpaceshipText, ResearchInformationText = state.LocalGameplay?.ResearchInformationText };
+                var context = CreateContext(state, record);
                 step = record.Continuation.Resume(context, work.Input);
             }
             catch (RuleHookException hookError)

@@ -138,11 +138,13 @@ public sealed class DiplomaticCities(GameState world, RuleTables rules, Civiliza
                 op.Report(child.PresentationFailures);
             }
             else if (unit.Position == position)
-            { TransferUnit(op, slot, recipient, old); }
+            { op.CurrentCity = TransferUnit(slot, recipient, old); }
         }
         var repaired = op.RequireCity();
         TransferredCityProduction.Repair(world, rules, repaired, recipient);
         op.Present(() => effects.RedrawNeighbors(world.Entities.Cities.At(repaired).Position));
+        world.NetworkMovement?.Synchronize();
+        world.NetworkMovement?.DrawArea(world.Entities.Cities.At(repaired).Position);
         Reveal(center);
         foreach (var offset in MapNeighborhoods.Directions)
         {
@@ -150,6 +152,8 @@ public sealed class DiplomaticCities(GameState world, RuleTables rules, Civiliza
             if (world.Map.Geometry.InBounds(point))
             { Reveal(point); }
         }
+        world.FlushTileBatch?.Invoke();
+        world.NetworkMovement?.DrawArea(center);
         world.Entities.Cities.At(repaired).Founder = new((byte)old);
         world.Entities.Cities.At(repaired).TurnsCaptured = unchecked((byte)turn);
         if (BuildingQueries.ActiveCity(world, rules, WonderIds.Leonardo) == repaired.Value)
@@ -161,7 +165,7 @@ public sealed class DiplomaticCities(GameState world, RuleTables rules, Civiliza
             { op.Present(() => effects.Redraw(point)); }
         }
     }
-    private void TransferUnit(Operation op, int slot, int recipient, int old)
+    internal CitySlot? TransferUnit(int slot, int recipient, int old)
     {
         ref var unit = ref world.Entities.Units.Storage[slot];
         unchecked
@@ -170,8 +174,8 @@ public sealed class DiplomaticCities(GameState world, RuleTables rules, Civiliza
         unit.Home = null;
         unit.MovesUsed = 0;
         unit.Orders = UnitOrder.None;
-        op.CurrentCity = CityQueries.Nearest(world, unit.Position, recipient).Slot;
-        if (op.CurrentCity is { } home && world.Entities.Cities.At(home).Owner.Value == recipient)
+        var nearest = CityQueries.Nearest(world, unit.Position, recipient).Slot;
+        if (nearest is { } home && world.Entities.Cities.At(home).Owner.Value == recipient)
         { unit.Home = home; }
         unit.Visibility = unit.Visibility.With(recipient);
         bool military = unchecked((sbyte)rules.Units[unit.Type.Value].Role) < 5;
@@ -185,5 +189,6 @@ public sealed class DiplomaticCities(GameState world, RuleTables rules, Civiliza
             if (world.UnitTotals[old] != 0)
             { --world.UnitTotals[old]; }
         }
+        return nearest;
     }
 }

@@ -34,6 +34,7 @@ public sealed class SinglePlayerCombat
     public CombatWorkspace State { get; } = new();
     public CombatStrength Strength { get; }
     public CombatPreparation Preparation { get; }
+    public DiplomaticCities Cession { get; }
     public CityCapture Capture { get; }
     public Paradrop Paradrop { get; }
     public AttackResponse Response { get; }
@@ -60,6 +61,7 @@ public sealed class SinglePlayerCombat
             new(world, ruleState, lifecycle.Units, random, effects.Partisans),
             diplomacy.CapturedTechnology, lifecycle.Elimination, lifecycle.Incidents, production,
             wonders, new(world, rules));
+        Cession = new(world, rules, lifecycle.Elimination, lifecycle.Loss, lifecycle.Incidents, lifecycle.Triggers, wonders, effects.Production);
         Capture = new(world, ruleState, stacks, random, capture, lifecycle.Triggers, effects.Capture);
         Paradrop = new(world, ruleState, stacks, cargo, lifecycle.Revelation, Capture, diplomacy.Attacks, random, effects.Paradrop);
         Response = new(world, rules, stacks, Paradrop);

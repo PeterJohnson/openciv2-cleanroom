@@ -101,9 +101,13 @@ public sealed partial class NetworkWorldImage
             case 5:
                 var units = world.Entities.Units;
                 units.SetEnd(world.Globals.UnitEnd);
+                world.UnitTotals = default;
                 for (int i = 0; i < units.End; i++)
                 {
                     units.Scanned[i] = StateConversion.ToLive(ClassicRecords.DecodeStoredUnit(bytes.AsSpan(i * 32, 32)));
+                    ref var unit = ref units.Scanned[i];
+                    if (unit.Token.Occupied && unit.Owner.Value < 8)
+                    { world.UnitTotals[unit.Owner.Value]++; }
                 }
                 break;
             case 6:

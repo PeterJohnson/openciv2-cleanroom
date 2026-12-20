@@ -15,6 +15,7 @@ public sealed record MovementRelocationResult(bool HasHut, bool LocalSeen, bool 
     int Unanimated, IReadOnlyList<Exception> PresentationFailures);
 public interface INetworkMovement
 {
+    void DrawArea(MapPoint point);
     bool Meet(int first, int second);
     void CombatFocus(int viewer, PreparedCombat combat);
     void CombatRedraw(int viewer, MapPoint origin, MapPoint target);

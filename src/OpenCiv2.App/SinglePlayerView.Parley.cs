@@ -84,7 +84,7 @@ internal sealed partial class SinglePlayerView
                         3 => OfferMode.ExchangeMaps,
                         4 => OfferMode.JointWar,
                         5 => OfferMode.Treaty,
-                        _ => first.Kind switch { OfferKind.Gold => OfferMode.Gold, OfferKind.Maps => OfferMode.Maps, _ => OfferMode.Technology }
+                        _ => first.Kind switch { OfferKind.Gold => OfferMode.Gold, OfferKind.Maps => OfferMode.Maps, OfferKind.Cities => OfferMode.Cities, OfferKind.Units => OfferMode.Units, _ => OfferMode.Technology }
                     };
                     if (!meeting.Offer(action, first, second))
                     { error.Text = "Could not send this offer."; }
@@ -125,7 +125,7 @@ internal sealed partial class SinglePlayerView
     {
         if (only == null)
         { panes.Children.Add(new TextBlock { Text = receiving ? "You request" : "You offer" }); }
-        OfferKind[] kinds = only is { } kind ? [kind] : [OfferKind.Gold, OfferKind.Maps, OfferKind.Advances];
+        OfferKind[] kinds = only is { } kind ? [kind] : [OfferKind.Gold, OfferKind.Maps, OfferKind.Advances, OfferKind.Units, OfferKind.Cities];
         var selector = new ComboBox { ItemsSource = kinds, SelectedIndex = 0, IsVisible = only == null };
         panes.Children.Add(selector);
         var host = new ContentControl();
@@ -154,7 +154,7 @@ internal sealed partial class SinglePlayerView
             else
             {
                 var list = new StackPanel();
-                var choices = meeting.Choices(selected, receiving).Select(row => (row.Id, Box: new CheckBox { Content = row.Name })).ToList();
+                var choices = meeting.Choices(selected, receiving).Select(row => (row.Id, row.Count, Box: new CheckBox { Content = row.Name })).ToList();
                 foreach (var row in choices)
                 { list.Children.Add(row.Box); }
                 if (choices.Count == 0)
@@ -162,8 +162,8 @@ internal sealed partial class SinglePlayerView
                 host.Content = new ScrollViewer { Content = list, MaxHeight = 110 };
                 read = () =>
                 {
-                    var ids = choices.Where(row => row.Box.IsChecked == true).Select(row => row.Id).ToArray();
-                    return ids.Length == 0 ? null : new(selected, ids.Length, new(ids));
+                    var ids = choices.Where(row => row.Box.IsChecked == true).ToArray();
+                    return ids.Length == 0 ? null : new(selected, ids.Length, new(ids.SelectMany(row => selected == OfferKind.Cities ? new[] { row.Id, row.Count } : new[] { row.Id })));
                 };
             }
         }

@@ -312,7 +312,9 @@ public sealed class DesktopNetworkTests
     [InlineData(false, 0, false, false, 4)]
     [InlineData(true, 0, false, false, 3)]
     [InlineData(true, 0, false, false, 4)]
-    public void GeneratedWorldAndTurnsWithMovement(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false, int attack = 0)
+    [InlineData(false, 0, false, false, 0, true)]
+    [InlineData(true, 0, false, false, 0, true)]
+    public void GeneratedWorldAndTurnsWithMovement(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false, int attack = 0, bool assets = false)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
@@ -461,6 +463,30 @@ public sealed class DesktopNetworkTests
             }
             throw new InvalidOperationException("No adjacent land for movement test.");
         }
+        UnitSlot AddUnit(int owner, MapPoint at)
+        {
+            var world = first.World;
+            ref var civ = ref world.Civilizations[owner];
+            var pool = world.Entities.Units;
+            var reserved = OpenCiv2.Core.State.EntityAllocation.ReserveUnit(pool, new((byte)owner), civ.MilitaryCount, world.Globals.HumanPlayers)!.Value;
+            world.Globals.UnitEnd = (short)pool.End;
+            civ.UnitsActive[2]++;
+            civ.MilitaryCount++;
+            world.UnitTotals[owner]++;
+            ref var created = ref pool.At(reserved);
+            created = new()
+            {
+                Type = new(2),
+                Owner = new((byte)owner),
+                Token = first.Process.Tokens.AssignUnit(),
+                Position = new(-1, -1),
+                Destination = new(-1, -1),
+                Orders = UnitOrder.None,
+                Visibility = world.Globals.HumanPlayers
+            };
+            local.Gameplay.Stacks.AttachAtFront(reserved.Value, at, false);
+            return reserved;
+        }
         void Attack()
         {
             bool byHost = attack % 2 == 1;
@@ -478,29 +504,6 @@ public sealed class DesktopNetworkTests
                 !world.Map.Hut(p) && world.Map.UnitOwner(p) == null);
             Assert.True(direction >= 0);
             var target = tiles[direction];
-            UnitSlot AddUnit(int owner, MapPoint at)
-            {
-                ref var civ = ref world.Civilizations[owner];
-                var pool = world.Entities.Units;
-                var reserved = OpenCiv2.Core.State.EntityAllocation.ReserveUnit(pool, new((byte)owner), civ.MilitaryCount, world.Globals.HumanPlayers)!.Value;
-                world.Globals.UnitEnd = (short)pool.End;
-                civ.UnitsActive[2]++;
-                civ.MilitaryCount++;
-                world.UnitTotals[owner]++;
-                ref var created = ref pool.At(reserved);
-                created = new()
-                {
-                    Type = new(2),
-                    Owner = new((byte)owner),
-                    Token = first.Process.Tokens.AssignUnit(),
-                    Position = new(-1, -1),
-                    Destination = new(-1, -1),
-                    Orders = UnitOrder.None,
-                    Visibility = world.Globals.HumanPlayers
-                };
-                local.Gameplay.Stacks.AttachAtFront(reserved.Value, at, false);
-                return reserved;
-            }
             if (loses)
             {
                 AddUnit(attacker, tiles.First(p => p != target && world.Map.Geometry.InBounds(p) &&
@@ -793,6 +796,73 @@ public sealed class DesktopNetworkTests
                 Assert.False(first.World.Entities.Units.Live(builder.Slot));
                 Assert.Equal(first.World.Entities.Cities.Storage[0].Token, second.World.Entities.Cities.Storage[0].Token);
                 Assert.Equal(1, first.World.Civilizations[b.LocalCivilization].CityCount);
+                if (assets)
+                {
+                    int donor = a.LocalCivilization, receiver = b.LocalCivilization;
+                    var world = first.World;
+                    var point = Enumerable.Range(0, world.Map.Geometry.Area).Select(world.Map.Geometry.Coordinates)
+                        .First(p => !world.Map.TileAt(p).Ocean && world.Map.CityOrUnitOwner(p) == null);
+                    var slot = AddUnit(donor, point);
+                    world.Entities.Units.At(slot).MovesUsed = 2;
+                    world.Entities.Units.At(slot).Orders = UnitOrder.Sleeping;
+                    int token = unchecked((int)world.Entities.Units.At(slot).Token.Value);
+                    local.Synchronize();
+                    Until(() => second.World.Entities.Units.Live(slot));
+                    int prior = world.UnitTotals[donor];
+                    int guestPrior = world.UnitTotals[receiver];
+                    Assert.True(local.Parley.Invite(receiver));
+                    Until(() => remote.Parley.Stage == Meeting.Invited);
+                    remote.Parley.Answer(true);
+                    Until(() => local.Parley.Stage == Meeting.Accepted);
+                    local.Parley.Compose();
+                    Assert.Contains(local.Parley.Choices(OfferKind.Units, false), row => row.Id == token);
+                    Assert.True(local.Parley.Offer(OfferMode.Units, new(OfferKind.Units, 3, new([0, token, token]))));
+                    Until(() => remote.Parley.Reviewing != null);
+                    remote.Parley.Accept();
+                    Until(() =>
+                    {
+                        local.PumpClock();
+                        return second.World.Entities.Units.At(slot).Owner.Value == receiver;
+                    });
+                    foreach (var state in new[] { world, second.World })
+                    {
+                        var unit = state.Entities.Units.At(slot);
+                        Assert.Equal(receiver, unit.Owner.Value);
+                        Assert.Equal(point, unit.Position);
+                        Assert.Equal(0, unit.MovesUsed);
+                        Assert.Equal(UnitOrder.None, unit.Orders);
+                        Assert.Equal(new CitySlot(0), unit.Home);
+                        Assert.True(unit.Visibility.Contains(receiver));
+                        Assert.Equal(prior - 1, state.UnitTotals[donor]);
+                        Assert.Equal(guestPrior + 1, state.UnitTotals[receiver]);
+                    }
+                    // Keep one independent unit. Cession removes the field unit homed to New Town.
+                    var spare = AddUnit(receiver, point);
+                    local.Synchronize();
+                    Until(() => second.World.Entities.Units.Live(spare));
+                    var city = Assert.Single(remote.Parley.Choices(OfferKind.Cities, false));
+                    Assert.Contains("New Town", city.Name);
+                    Assert.True(remote.Parley.Offer(OfferMode.Cities, new(OfferKind.Cities, 1, new([city.Id, 99]))));
+                    Until(() => { local.PumpClock(); return local.Parley.Reviewing != null; });
+                    int areas = guest.Inbox.Received(117);
+                    local.Parley.Accept();
+                    Until(() => second.World.Entities.Cities.Storage[0].TurnsCaptured == 3 && guest.Inbox.Received(117) == areas + 2);
+                    foreach (var state in new[] { world, second.World })
+                    {
+                        var record = state.Entities.Cities.Storage[0];
+                        Assert.Equal(receiver, record.Founder.Value);
+                        Assert.Equal(donor, record.Owner.Value);
+                        Assert.Equal(3, record.TurnsCaptured);
+                        Assert.Equal((byte?)donor, state.Map.CityOwner(record.Position));
+                        Assert.Equal(1, state.Civilizations[donor].CityCount);
+                        Assert.Equal(0, state.Civilizations[receiver].CityCount);
+                        Assert.False(state.Entities.Units.Live(slot));
+                        Assert.True(state.Entities.Units.Live(spare));
+                    }
+                    local.Parley.Close();
+                    Until(() => !remote.Parley.Active);
+                    return;
+                }
             }
             if (interrupt && turn == 3)
             {

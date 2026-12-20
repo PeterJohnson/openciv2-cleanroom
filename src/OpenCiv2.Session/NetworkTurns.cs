@@ -50,9 +50,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         : null;
     public override bool Stopped => stopped || failed;
     public override long CompletedRounds => rounds;
-    protected override bool HasInputBoundary => !Parley.Active && !Joining && !Voting && human?.NeedsInput == true;
+    protected override bool HasInputBoundary => !ExecutingOffer && !Parley.Active && !Joining && !Voting && human?.NeedsInput == true;
     internal override bool CanAdvance(CommandActor command) => base.CanAdvance(command) &&
-        !Parley.Active && !Voting && !Joining && !Transferring && MayContinue;
+        !Voting && !Joining && !Transferring && (offerPrompt != null || !ExecutingOffer && !Parley.Active && MayContinue);
     private string Call => $"network/{World.Globals.Turn}/{actor}";
 
     public NetworkTurns(SessionRuntime runtime, GameplayRandom random, PresentationRandom cosmetic,
@@ -69,7 +69,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         heartbeat = new(inbox, this.milliseconds);
         timer = CreateTimer();
         this.lobby = lobby;
-        Parley = new(runtime, lobby, inbox, () => GameTicks, ExecuteOffer);
+        transfers = new(World, runtime.Process.Rules.Definitions, Gameplay.Stacks, Gameplay.Combat.Cession, Gameplay.Lifecycle.Revelation);
+        Parley = new(runtime, lobby, inbox, () => GameTicks, ExecuteOffer, transfers, Gameplay.Stacks);
         Chat = new(runtime, lobby, inbox);
         this.image = image;
         this.recipient = recipient;
@@ -171,7 +172,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             case >= 128 and <= 134:
                 Parley.Receive(sender, packet);
                 break;
-            case 116 or 121 when !Host && sender == 0:
+            case 116 or 117 or 121 when !Host && sender == 0:
                 runtime.Publish();
                 break;
             case 106:
@@ -419,6 +420,13 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         {
             while (!owner.Stopped)
             {
+                if (owner.offerPrompt != null)
+                {
+                    var pending = owner.ResumeOffer(context, input);
+                    if (pending != null)
+                    { return pending; }
+                    break;
+                }
                 child ??= owner.Step();
                 if (child == null)
                 {
@@ -469,6 +477,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     }
     protected override void DisposeRounds()
     {
+        offerFlush?.Dispose();
+        offerChild?.Dispose();
+        offerSteps?.Dispose();
         joinFlush?.Dispose();
         lobby.Registered = null;
         lobby.RunningGame = null;

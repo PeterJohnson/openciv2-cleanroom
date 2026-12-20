@@ -1,6 +1,7 @@
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
 using OpenCiv2.Core.Rules;
+using OpenCiv2.Core.Units;
 using OpenCiv2.IO;
 using OpenCiv2.Network;
 
@@ -11,6 +12,8 @@ public enum Meeting { Closed, Requesting, Invited, Accepted, Compose, AwaitOffer
 /// <summary>V05 §7. A proposal stays private to the parties until accepted.</summary>
 public sealed class NetworkParley
 {
+    private readonly ParleyTransfers transfers;
+    private readonly StackOperations stacks;
     private readonly SessionRuntime runtime;
     private readonly NetworkLobby lobby;
     private readonly MessageInbox inbox;
@@ -28,13 +31,15 @@ public sealed class NetworkParley
     public ParleyOffer? Reviewing => Stage == Meeting.Review ? received : null;
     public int Balance => runtime.World.Civilizations[Local].Gold;
 
-    internal NetworkParley(SessionRuntime runtime, NetworkLobby lobby, MessageInbox inbox, Func<int> ticks, Action<ParleyOffer> execute)
+    internal NetworkParley(SessionRuntime runtime, NetworkLobby lobby, MessageInbox inbox, Func<int> ticks, Action<ParleyOffer> execute, ParleyTransfers transfers, StackOperations stacks)
     {
         this.runtime = runtime;
         this.lobby = lobby;
         this.inbox = inbox;
         this.ticks = ticks;
         this.execute = execute;
+        this.transfers = transfers;
+        this.stacks = stacks;
     }
 
     private ushort? Connection(int civilization)
@@ -114,19 +119,52 @@ public sealed class NetworkParley
         { Stage = Meeting.Compose; }
     }
 
-    public IEnumerable<(int Id, string Name)> Choices(OfferKind kind, bool receiving)
+    private IEnumerable<(int Id, string Name, int Count)> Assets(OfferKind kind, int owner, bool visible)
+    {
+        var world = runtime.World;
+        if (kind == OfferKind.Units)
+        {
+            for (int i = 0; i < world.Entities.Units.End; i++)
+            {
+                var unit = world.Entities.Units.Storage[i];
+                if (!unit.Token.Occupied || unit.Owner.Value != owner || visible && !unit.Visibility.Contains(Local) || !transfers.Eligible(i))
+                { continue; }
+                string name = runtime.Process.Rules.Definitions.Units[unit.Type.Value].Identity.Name;
+                yield return (unchecked((int)unit.Token.Value), $"{name} ({unit.Position.X}, {unit.Position.Y})", 0);
+            }
+        }
+        else
+        {
+            for (int i = 0; i < world.Entities.Cities.End; i++)
+            {
+                var city = world.Entities.Cities.Storage[i];
+                if (!city.Token.Occupied || city.Owner.Value != owner || visible && !city.KnownTo.Contains(Local))
+                { continue; }
+                int first = stacks.FirstAt(city.Position);
+                int count = first < 0 ? 0 : stacks.Count(first);
+                yield return (unchecked((int)city.Token.Value), $"{city.Name} ({count} units)", count);
+            }
+        }
+    }
+
+    public IEnumerable<(int Id, string Name, int Count)> Choices(OfferKind kind, bool receiving)
     {
         var world = runtime.World;
         var rules = runtime.Process.Rules.Definitions;
         var relation = world.Civilizations[Local].Treaties[Other];
         bool reveal = world.Globals.RevealMap != 0 || BuildingQueries.HasWonder(world, rules, Local, WonderIds.MarcoPolo);
-        if (kind == OfferKind.War)
+        if (kind is OfferKind.Units or OfferKind.Cities)
+        {
+            foreach (var row in Assets(kind, receiving ? Other : Local, receiving))
+            { yield return row; }
+        }
+        else if (kind == OfferKind.War)
         {
             bool all = reveal || world.Globals.WonderCity[WonderIds.UnitedNations] != BuildingQueries.Unbuilt;
             for (int i = 1; i <= 7; i++)
             {
                 if (i != Local && i != Other && (all || world.Civilizations[Local].Treaties[i].Contact))
-                { yield return (i, CivilizationText.Leader(world, runtime.Process.Rules, i)); }
+                { yield return (i, CivilizationText.Leader(world, runtime.Process.Rules, i), 0); }
             }
         }
         else if (kind == OfferKind.Advances)
@@ -140,13 +178,20 @@ public sealed class NetworkParley
                 if (known ? CivilizationKnowledge.KnowsAdvance(world.Civilizations, Other, i) != receiving :
                     receiving && (i >= 89 || !rules.Advances[i].Enabled))
                 { continue; }
-                yield return (i, rules.Advances[i].Identity.Name);
+                yield return (i, rules.Advances[i].Identity.Name, 0);
             }
         }
     }
 
+    private string DescribeAssets(OfferItem item)
+    {
+        var visible = Assets(item.Kind, Local, false).Concat(Assets(item.Kind, Other, true)).ToLookup(row => row.Id);
+        return string.Join(", ", item.Words.Where((_, i) => item.Kind == OfferKind.Units || i % 2 == 0)
+            .Select(id => visible[id].LastOrDefault().Name ?? (item.Kind == OfferKind.Units ? "Undisclosed unit" : "Undisclosed city")));
+    }
     public string Describe(OfferItem item) => item.Kind switch
     {
+        OfferKind.Units or OfferKind.Cities => DescribeAssets(item),
         OfferKind.Gold => $"{item.Value} gold",
         OfferKind.Maps => item.Value switch { 0 => "Full maps", 1 => "Cities and terrain", _ => "Terrain" },
         OfferKind.Treaty or OfferKind.TreatyChoice => item.Value switch
@@ -156,15 +201,12 @@ public sealed class NetworkParley
         _ => item.Kind.ToString()
     };
 
-    private static bool Supported(OfferItem? item) => item == null ||
-        item.Kind is OfferKind.Gold or OfferKind.Treaty or OfferKind.TreatyChoice or OfferKind.Maps or OfferKind.War or OfferKind.Advances;
-
     public bool Offer(OfferMode mode, OfferItem right, OfferItem? left = null)
     {
         if (Stage != Meeting.Compose || Connection(Other) is not { } id)
         { return false; }
         var offer = new ParleyOffer(mode, Local, Other, (int)right.Kind, right, left);
-        if (!offer.Valid || !Supported(right) || !Supported(left))
+        if (!offer.Valid)
         { return false; }
         if (!inbox.Send(id, offer.Packet()))
         { return false; }
@@ -243,8 +285,7 @@ public sealed class NetworkParley
         if (kind == 134 && Host)
         {
             var offer = ParleyOffer.Decode(message);
-            if (Connection(offer.Proposer) != sender || Connection(offer.Counterpart) is not { } counterpart ||
-                !Supported(offer.Right) || !Supported(offer.Left))
+            if (Connection(offer.Proposer) != sender || Connection(offer.Counterpart) is not { } counterpart)
             { return; }
             if (offer.Counterpart == Local)
             {
@@ -298,11 +339,6 @@ public sealed class NetworkParley
             {
                 CancelTreaty();
                 Stage = Meeting.AwaitOffer;
-            }
-            else if (!Supported(received.Right) || !Supported(received.Left))
-            {
-                Decline();
-                Notice = "This offer requires an unsupported transfer.";
             }
         }
         else if (Stage == Meeting.AwaitResponse && inbox.Received(131) != 0)

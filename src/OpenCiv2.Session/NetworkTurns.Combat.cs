@@ -51,8 +51,7 @@ public sealed partial class NetworkTurns
             return;
         }
         var previous = current;
-        current = new(World, runtime.Process, runtime.GameplayRandom, runtime.PresentationRandom,
-            null, default, (_, _) => runtime.Publish(), runtime.Publish);
+        current = runtime.NetworkContext();
         try
         {
             Gameplay.Combat.History.Record(new((ushort)a[0]), new((ushort)a[1]), new(a[3], a[4]), a[2]);

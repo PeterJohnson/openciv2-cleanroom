@@ -119,8 +119,7 @@ public sealed partial class NetworkTurns : INetworkEntities
             return;
         }
         // Use a separate context for the remote operation. Preserve the local player's command and dialogs.
-        current = new(World, runtime.Process, runtime.GameplayRandom, runtime.PresentationRandom,
-            null, default, (_, _) => runtime.Publish(), runtime.Publish);
+        current = runtime.NetworkContext();
         try
         {
             switch (message.Header.Kind)
