@@ -500,7 +500,9 @@ static void GeometryChecks(MapScene scene)
     for (int y = 0; y < map.Height; y++)
         for (int x = y & 1; x < map.Width; x += 2)
             Require(camera.Hit(camera.ScreenX(x), camera.ScreenY(y), flat) == new MapPoint(x, y), "flat centre round trip");
-    Require(scene.Pick(camera, camera.ScreenX(2), camera.ScreenY(2) - camera.Zoom * 17) == new MapPick(new(2, 2), MapPickKind.Unit), "unit overhang");
+    var unit = new MapPick(new(2, 2), MapPickKind.Unit);
+    Require(scene.Pick(camera, camera.ScreenX(2), camera.ScreenY(2) - camera.Zoom * 12) == unit &&
+        scene.Pick(camera, camera.ScreenX(2), camera.ScreenY(2) - camera.Zoom * 17) != unit, "Modern unit stays inside its tile");
     Require(scene.Pick(camera, camera.ScreenX(6) - 6 * camera.Zoom, camera.ScreenY(4) - 5) == new MapPick(new(6, 4), MapPickKind.City), "city art");
 }
 

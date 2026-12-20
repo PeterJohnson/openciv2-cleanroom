@@ -136,6 +136,7 @@ public sealed partial class MapPainter : IDisposable
     private sealed record SceneBinding(MapScene? Scene, long Epoch);
 
     public MapRendererOptions Options { get; }
+    public MapArtSelection? SelectedArt => textures.Selected;
 
     public MapPainter(
         AssetAtlas? atlas,

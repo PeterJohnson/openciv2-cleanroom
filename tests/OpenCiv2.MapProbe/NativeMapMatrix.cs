@@ -121,6 +121,7 @@ internal static partial class NativeMapMatrix
         LabelAndFallbackChecks(atlas, fonts, output);
         OcclusionPixelChecks(atlas, fonts, output);
         CachedTintChecks(atlas);
+        ModernUnitFootprintChecks(atlas, fonts, output);
         UnitCompositionChecks(painter, output);
         UnitStatusPixelChecks(atlas, fonts, output);
         StationaryAircraftPixelChecks(atlas, fonts, output);
@@ -734,21 +735,21 @@ internal static partial class NativeMapMatrix
     {
         var board = MapGallery.Open("MV10").Map;
         var point = new MapPoint(4, 4);
-        var first = board.Units[1] with { Position = point };
+        // Use a solid vehicle body so the scaled silhouette has a fully opaque interior.
+        var first = board.Units[6] with { Position = point };
         const int width = 400, height = 260;
         using var surface = SKSurface.Create(new SKImageInfo(width, height));
         var camera = new MapCamera(80, 64, 1);
         var map = board with { Units = new([first]), Cities = new([]) };
-        var art = MapPainter.UnitBinding(first);
-        var shieldX = (int)camera.ScreenX(point.X) - 32 + art.Shield.X;
-        var shieldY = (int)camera.ScreenY(point.Y) - 32 + art.Shield.Y;
+        var shieldX = (int)camera.ScreenX(point.X) + 15;
+        var shieldY = (int)camera.ScreenY(point.Y) - 6;
 
         foreach (var (damage, color) in new[] { (0, "healthGreen"), (12, "healthYellow"), (23, "healthRed") })
         {
             Draw(first with { Details = first.Details with { Health = MapFact<MapHealth>.Known(new(30, damage)) } });
             using var pixels = surface.PeekPixels();
             uint health = MapArtCatalog.Stock.DisplayColors[color];
-            Require(pixels.GetPixelColor(shieldX + 1, shieldY + 3) == new SKColor(0xff000000 | health),
+            Require(pixels.GetPixelColor(shieldX + 1, shieldY + 1) == new SKColor(0xff000000 | health),
                 $"bar pixel uses {color} for thirty hit points and damage {damage}");
         }
 
@@ -756,8 +757,8 @@ internal static partial class NativeMapMatrix
         {
             var shades = new HashSet<uint>();
             using var pixels = surface.PeekPixels();
-            int minX = (int)camera.ScreenX(point.X) - 25, maxX = (int)camera.ScreenX(point.X) + 8;
-            int minY = (int)camera.ScreenY(point.Y) - 31, maxY = (int)camera.ScreenY(point.Y) + 6;
+            int minX = (int)camera.ScreenX(point.X) - 11, maxX = (int)camera.ScreenX(point.X) + 11;
+            int minY = (int)camera.ScreenY(point.Y) - 10, maxY = (int)camera.ScreenY(point.Y) + 15;
             int matching = 0;
             for (int y = minY; y <= maxY; y++)
                 for (int x = minX; x <= maxX; x++)
@@ -777,9 +778,6 @@ internal static partial class NativeMapMatrix
         Draw(pose, new(Sentry: SentryAppearance.Silhouette));
         int solid = InspectBody(silhouette, out _);
         Encode(surface, Path.Combine(output, "MV14-sentry-silhouette.png"));
-        // The source-mask checks above verify every tint channel and alpha
-        // exactly. Downsampling this authored body leaves five fully opaque
-        // pixels on native Skia and two on WASM; that count is not a P02 rule.
         Require(solid > 0, "the sentry silhouette contains the exact neutral body color");
         Draw(pose, new(Sentry: SentryAppearance.Greyscale));
         Require(InspectBody(silhouette, out int shades) != solid && shades > 5,
@@ -796,9 +794,8 @@ internal static partial class NativeMapMatrix
             int matches = 0;
             // The health/order badges cover the shield interior. Its top
             // edge stays visible regardless of those independent fields.
-            for (int y = shieldY; y < shieldY + 2; y++)
-                for (int x = shieldX + 2; x < shieldX + 10; x++)
-                    if (pixels.GetPixelColor(x, y) == expected) matches++;
+            for (int x = shieldX + 1; x < shieldX + 5; x++)
+                if (pixels.GetPixelColor(x, shieldY) == expected) matches++;
             Require(matches > 1, $"shield alpha mask shows the reassigned stock color role {role}");
         }
 
@@ -929,7 +926,6 @@ internal static partial class NativeMapMatrix
         var noMouth = WithTile(riverAt, plains);
         var noShoreContact = WithTile(riverAt, ocean);
         var noFogEdge = WithTile(unknownAt, plains);
-        var marker = MapPainter.UnitBinding(unit).Shield;
         var rows = new List<object>();
         foreach (int density in new[] { 1, 2 })
         {
@@ -946,8 +942,8 @@ internal static partial class NativeMapMatrix
                 // Put the health badge on an integer logical origin to measure its
                 // actual colors at identical displayed zoom across two backing scales.
                 const int barX = 87, barY = 67;
-                var centerX = barX - (marker.X - 31) * zoom;
-                var centerY = barY - (marker.Y - 30) * zoom;
+                var centerX = barX - 16 * zoom;
+                var centerY = barY + (detail == MapDetail.Full ? 6 - 4 * zoom : 5 * zoom);
                 var camera = new MapCamera(centerX - unitAt.X * 32 * zoom, centerY - unitAt.Y * 16 * zoom, zoom);
                 var scene = new MapScene(map);
                 Require(MapTileArt.Detail(zoom) == detail, $"declared detail at {name}");

@@ -100,9 +100,18 @@ counts are composed separately. Stock shields use the resolved palette color
 for both masks. The classic CITIES loader retains primary and secondary shield
 colors separately from the label and overview color. A stack's second mask
 extends outward from its representative's registration, with its own shadow.
-The unit shield anchor is `(48,4)` within the
-64×48 body box, except rule slots 32..43 use `(2,0)`. These registrations are
-included per variant in the catalog, including the default for the leader appearance.
+The catalog records a shield anchor of `(48,4)` within the 64×48 source
+frame, except for rule slots 32..43, which use `(2,0)`. Modern units use
+the anchor to choose the shield side. Scale the frame, shadow and
+fortification overlay to 80% about the bottom center of the frame.
+Draw the shield at half scale beside the figure and position work and
+stack counts around it. Tall figures and wide wings can extend past
+the tile edge. The Modern unit's pointer target stays within its diamond.
+
+Classic and custom unit replacements retain the full frame, their authored
+shield anchor (or the catalog default), and the original overhanging hit
+area. Apply this choice per unit body so a partial replacement leaves the
+remaining Modern units at their usual size.
 
 City art selects `city/{8*style+2*sizeClass+walled}`, with style 0..5,
 sizeClass 0..3, and walled 0 or 1. The catalog enumerates all 48 combinations

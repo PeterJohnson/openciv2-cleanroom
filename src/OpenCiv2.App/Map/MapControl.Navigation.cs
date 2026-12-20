@@ -67,7 +67,7 @@ internal sealed partial class MapControl
             edgeScroll.Stop();
             return;
         }
-        Hover(scene?.Pick(camera, edgePoint.X, edgePoint.Y, terrainOnly: display.Bare));
+        Hover(scene?.Pick(camera, edgePoint.X, edgePoint.Y, terrainOnly: display.Bare, art: painter.SelectedArt));
         edgeScroll.Interval = TimeSpan.FromMilliseconds(40);
     }
 }

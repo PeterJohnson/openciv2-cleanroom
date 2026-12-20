@@ -544,7 +544,7 @@ internal sealed partial class MapControl : Control
         {
             Cursor = e.KeyModifiers == KeyModifiers.None && Direction(point) is int direction
                 ? Directions[direction] : null;
-            Hover(scene?.Pick(camera, point.X, point.Y, terrainOnly: display.Bare));
+            Hover(scene?.Pick(camera, point.X, point.Y, terrainOnly: display.Bare, art: painter.SelectedArt));
             return;
         }
         if (!dragged && Math.Max(Math.Abs(point.X - origin.X), Math.Abs(point.Y - origin.Y)) < 5)
@@ -610,7 +610,7 @@ internal sealed partial class MapControl : Control
         }
         else if (pick)
         {
-            var chosen = scene?.Pick(camera, point.X, point.Y, terrainOnly: display.Bare);
+            var chosen = scene?.Pick(camera, point.X, point.Y, terrainOnly: display.Bare, art: painter.SelectedArt);
             if (PlayInput && chosen is { Kind: MapPickKind.Tile } tile && scene is not null)
             {
                 acceptedTile = tile.Position;

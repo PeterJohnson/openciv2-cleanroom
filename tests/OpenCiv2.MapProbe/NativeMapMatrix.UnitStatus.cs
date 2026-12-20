@@ -10,7 +10,7 @@ internal static partial class NativeMapMatrix
 {
     private static void UnitStatusPixelChecks(AssetAtlas atlas, PinnedFonts fonts, string output)
     {
-        const int width = 104, height = 80, shieldX = 62, shieldY = 16;
+        const int width = 104, height = 80, shieldX = 61, shieldY = 38;
         var camera = new MapCamera(46, 44, 1);
         var board = MapGallery.Open("MV12").Map;
         var unit = new ObservedMapUnit(default, new(3), new(1), new(new(3), new(101)), MapUnitDetails.Withheld);
@@ -58,8 +58,8 @@ internal static partial class NativeMapMatrix
             using var orderSheet = SKSurface.Create(new SKImageInfo(imageWidth * 7, imageHeight * 2));
             image.Canvas.Scale(density);
             baseline.Canvas.Scale(density);
-            var bar = Backing(shieldX + 1, shieldY + 2, 9, 3);
-            var barWithFringe = Backing(shieldX, shieldY + 1, 11, 5);
+            var bar = Backing(shieldX + 1, shieldY + 1, 4, 2);
+            var barWithFringe = Backing(shieldX, shieldY, 6, 4);
             Render(baseline, unit.Details);
             foreach (var (id, value, max, remaining, band) in healthCases)
             {
@@ -95,7 +95,7 @@ internal static partial class NativeMapMatrix
             }
 
             var orderBase = unit.Details with { Health = MapFact<MapHealth>.Known(new(30, 10)), Work = MapFact<int>.Known(231), Veteran = present };
-            var orderBox = Backing(shieldX, shieldY + 6, 12, 9);
+            var orderBox = Backing(shieldX - 3, shieldY + 4, 12, 8);
             Render(baseline, orderBase);
             var glyphs = new HashSet<string>(StringComparer.Ordinal);
             foreach (var (order, label) in orderCases)
@@ -197,9 +197,10 @@ internal static partial class NativeMapMatrix
             Render(expected, null, mode);
             var canvas = expected.Canvas;
             var unitShadow = Opaque(roles.DisplayColors["unitShadow"]);
-            PaintObject(canvas, textures, "unit/27", bodyX + 2, bodyY + 2, unitShadow);
+            const float left = 26.4f, top = 25.6f;
+            PaintObject(canvas, textures, "unit/27", left + 1.6f, top + 1.6f, unitShadow, .8f);
             if (mode == SentryAppearance.Silhouette)
-                PaintObject(canvas, textures, "unit/27", bodyX, bodyY, Opaque(roles.DisplayColors["sentrySilhouette"]));
+                PaintObject(canvas, textures, "unit/27", left, top, Opaque(roles.DisplayColors["sentrySilhouette"]), .8f);
             else
             {
                 // Three identical channels of luminance and one unchanged
@@ -207,20 +208,20 @@ internal static partial class NativeMapMatrix
                 using var grey = SKColorFilter.CreateColorMatrix(
                     [.2126f, .7152f, .0722f, 0, 0, .2126f, .7152f, .0722f, 0, 0, .2126f, .7152f, .0722f, 0, 0, 0, 0, 0, 1, 0]);
                 using var ink = new SKPaint { ColorFilter = grey };
-                canvas.DrawImage(textures.Get("unit/27"), SKRect.Create(bodyX, bodyY, 64, 48),
+                canvas.DrawImage(textures.Get("unit/27"), SKRect.Create(left, top, 51.2f, 38.4f),
                     new SKSamplingOptions(SKFilterMode.Linear), ink);
             }
-            int shieldX = bodyX + 48, shieldY = bodyY + 4;
-            PaintObject(canvas, textures, "shield", shieldX + 1, shieldY + 1, unitShadow);
-            PaintObject(canvas, textures, "shield", shieldX, shieldY, Opaque(roles.Factions[4].Rgb));
+            const int shieldX = 67, shieldY = 42;
+            PaintObject(canvas, textures, "shield", shieldX + .5f, shieldY + .5f, unitShadow, .5f);
+            PaintObject(canvas, textures, "shield", shieldX, shieldY, Opaque(roles.Factions[4].Rgb), .5f);
             glyph.Color = new SKColor(0xd91a2427);
-            canvas.DrawRect(SKRect.Create(shieldX + 1, shieldY + 2, 9, 3), glyph);
+            canvas.DrawRect(SKRect.Create(shieldX + 1, shieldY + 1, 4, 2), glyph);
             glyph.Color = new SKColor(0xff8a8f91);
-            canvas.DrawLine(shieldX + 1, shieldY + 5, shieldX + 10, shieldY + 2, glyph);
+            canvas.DrawLine(shieldX + 1, shieldY + 3, shieldX + 5, shieldY + 1, glyph);
             Require(Pixels(image) == Pixels(expected) && DifferentMapPixels(noEffect, pixels) > 0,
                 $"stationary aircraft {mode} preserves the pinned body alpha, runway, ground and shield");
             Render(samePose, sleeping, mode);
-            var order = new SKRectI(shieldX, shieldY + 6, shieldX + 12, shieldY + 15);
+            var order = SKRectI.Create(shieldX - 3, shieldY + 4, 12, 8);
             Require(DifferencesOutside(image, samePose, width, height, order) == 0,
                 $"{mode} treats the independently admitted sleep order and airbase state as the same body pose");
             string file = $"MV14-aircraft-{mode.ToString().ToLowerInvariant()}.png";

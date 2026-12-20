@@ -146,12 +146,14 @@ internal static partial class NativeMapMatrix
         var marker = textures.Marker(art.Body, art.Shield);
         // Changing the order changes its badge as well as the sprite.
         // Compare sprite pixels outside the independent status rectangle.
-        int statusX = (int)camera.X - 32 + marker.X, statusY = (int)camera.Y - 32 + marker.Y + 6;
+        var order = replacement is null
+            ? SKRectI.Create((int)camera.X + 12, (int)camera.Y - 2, 12, 8)
+            : SKRectI.Create((int)camera.X - 32 + marker.X, (int)camera.Y - 26 + marker.Y, 12, 9);
         int fortificationPixels = 0;
         for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)
             {
-                if (x >= statusX && x < statusX + 12 && y >= statusY && y < statusY + 9) continue;
+                if (order.Contains(x, y)) continue;
                 int pixel = y * width + x;
                 if (withFortified[pixel] != withoutFortified[pixel]) fortificationPixels++;
             }

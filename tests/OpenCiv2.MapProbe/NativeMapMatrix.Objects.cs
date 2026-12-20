@@ -9,6 +9,69 @@ using SkiaSharp;
 
 internal static partial class NativeMapMatrix
 {
+    private static void ModernUnitFootprintChecks(AssetAtlas atlas, PinnedFonts fonts, string output)
+    {
+        var board = MapGallery.Open("MV10").Map;
+        var ground = new ObservedTile(2, default, false, 0, false);
+        var map = board with { Flat = true, Width = 2, Height = 1, Tiles = new([ground]), Cities = new([]), Units = new([]) };
+        using var painter = new MapPainter(atlas, fonts);
+        const int width = 240, height = 170;
+        using var image = SKSurface.Create(new SKImageInfo(width, height));
+        foreach (double zoom in new[] { .25, .35, .55, .625, 1, 1.25, 1.5625, 2, 3 })
+        {
+            var camera = new MapCamera(width / 2, height / 2, zoom);
+            uint[] empty = Render(map);
+            for (int i = 0; i < board.Units.Count; i++)
+            {
+                var unit = board.Units[i] with { Position = default };
+                uint[] pixels = Render(map with { Units = new([unit, unit with { Target = null }]) });
+                int count = 0, inside = 0;
+                for (int at = 0; at < pixels.Length; at++)
+                {
+                    if (pixels[at] == empty[at]) continue;
+                    double x = Math.Abs(at % width + .5 - camera.X);
+                    double y = Math.Abs(at / width + .5 - camera.Y);
+                    if (x + 2 * y <= 32 * zoom) inside++;
+                    count++;
+                }
+                // Wings and other extremities can overhang. Keep at least
+                // two thirds of the visible stack on its own diamond.
+                Require(count > 0 && inside * 3 >= count * 2,
+                    $"Modern unit {i} has {inside}/{count} pixels in its tile at zoom {zoom}");
+            }
+
+            uint[] Render(MapObservation frame)
+            {
+                painter.Draw(image.Canvas, painter.SetScene(new(frame)), camera, width, height, 1, null);
+                return ReadMapPixels(image);
+            }
+        }
+
+        var crowded = map with
+        {
+            Width = 16,
+            Height = 8,
+            Tiles = new(Enumerable.Repeat(ground, 64)),
+            Units = new(board.Units.Select((unit, i) => unit with { Position = new(i % 8 * 2 + i / 8 % 2, i / 8) }))
+        };
+        var scene = new MapScene(crowded);
+        long epoch = painter.SetScene(scene);
+        foreach (double zoom in new[] { 1, 1.25, 1.5625, 2 })
+        {
+            var view = new MapCamera(32 * zoom, 24 * zoom, zoom);
+            var size = new SKImageInfo((int)(544 * zoom), (int)(160 * zoom));
+            using var grid = SKSurface.Create(size);
+            painter.Draw(grid.Canvas, epoch, view, size.Width, size.Height, 1, null, new(Grid: true));
+            Encode(grid, Path.Combine(output, $"MV10-neighbors-{zoom}.png"));
+            foreach (var unit in crowded.Units)
+            {
+                var at = unit.Position;
+                Require(scene.Pick(view, view.ScreenX(at.X) + 14 * zoom, view.ScreenY(at.Y)) == new MapPick(at, MapPickKind.Unit),
+                    "a neighboring unit cannot capture a click inside the tile");
+            }
+        }
+    }
+
     private static void UnitArtPixelChecks(AssetAtlas atlas, PinnedFonts fonts, MapArtSelection? replacement, string theme, string output)
     {
         const int width = 100, height = 76, bodyX = 14, bodyY = 12;
@@ -61,7 +124,9 @@ internal static partial class NativeMapMatrix
                 var registered = Marker(slot);
                 Reference($"unit/{slot}", registered, role, stacked: true);
                 int shieldX = bodyX + registered.X, shieldY = bodyY + registered.Y;
-                var countBadge = new SKRectI(shieldX + 12, shieldY, shieldX + 24, shieldY + 9);
+                var countBadge = Modern($"unit/{slot}")
+                    ? SKRectI.Create(leftAnchor ? 58 : 22, 40, 12, 8)
+                    : new SKRectI(shieldX + 12, shieldY, shieldX + 24, shieldY + 9);
                 Require(DifferencesOutside(actual, expected, width, height, countBadge) == 0 &&
                     DifferentMapPixels(ReadMapPixels(actual), ReadMapPixels(expected)) > 0,
                     $"{theme} stacked role {role} matches both masks and shadows, with a separately visible count");
@@ -94,8 +159,13 @@ internal static partial class NativeMapMatrix
             var scene = new MapScene(map with { Units = new(members), Annotations = annotations });
             var cell = scene.Objects(default);
             Require(cell.Unit == unit && cell.Count == members.Length, "unit display stack keeps the representative and exact count");
+            var above = scene.Pick(camera, camera.X, camera.Y - 20, art: painter.SelectedArt);
+            Require((above?.Kind == MapPickKind.Unit) != Modern($"unit/{unit.Type.Value}"),
+                $"{theme} unit {unit.Type.Value} uses its own art's hit area");
             painter.Draw(actual.Canvas, painter.SetScene(scene), camera, width, height, 1, null);
         }
+
+        bool Modern(string key) => theme != "classic" && !(theme == "native" && key == "unit/32");
 
         void Reference(string key, ArtPoint marker, byte role, bool stacked)
         {
@@ -104,22 +174,28 @@ internal static partial class NativeMapMatrix
             PaintGroundTile(canvas, textures, "terrain/1", bodyX, bodyY + 16);
             var stackShadow = Opaque(catalog.DisplayColors["stackShadow"]);
             var unitShadow = Opaque(catalog.DisplayColors["unitShadow"]);
-            PaintObject(canvas, textures, key, bodyX + 2, bodyY + 2, stacked ? stackShadow : unitShadow);
-            PaintObject(canvas, textures, key, bodyX, bodyY);
-            int x = bodyX + marker.X, y = bodyY + marker.Y;
-            int step = marker.X < 32 ? -1 : 1;
+            bool modern = Modern(key);
+            float size = modern ? .8f : 1;
+            float left = modern ? 20.4f : bodyX, top = modern ? 21.6f : bodyY;
+            PaintObject(canvas, textures, key, left + 2 * size, top + 2 * size, stacked ? stackShadow : unitShadow, size);
+            PaintObject(canvas, textures, key, left, top, scale: size);
+            float scale = modern ? .5f : 1;
+            float step = marker.X < 32 ? -scale : scale;
+            int x = modern ? (step < 0 ? 25 : 61) : bodyX + marker.X;
+            int y = modern ? 38 : bodyY + marker.Y;
             var colors = ExpectedShields(role);
             if (stacked)
             {
-                PaintObject(canvas, textures, "shield", x + 5 * step, y + 1, stackShadow);
-                PaintObject(canvas, textures, "shield", x + 4 * step, y, Opaque(colors.Secondary));
+                PaintObject(canvas, textures, "shield", x + 5 * step, y + scale, stackShadow, scale);
+                PaintObject(canvas, textures, "shield", x + 4 * step, y, Opaque(colors.Secondary), scale);
             }
-            PaintObject(canvas, textures, "shield", x + step, y + 1, unitShadow);
-            PaintObject(canvas, textures, "shield", x, y, Opaque(colors.Primary));
+            PaintObject(canvas, textures, "shield", x + step, y + scale, unitShadow, scale);
+            PaintObject(canvas, textures, "shield", x, y, Opaque(colors.Primary), scale);
             paint.Color = new SKColor(0xd91a2427);
-            canvas.DrawRect(SKRect.Create(x + 1, y + 2, 9, 3), paint);
+            var bar = modern ? SKRect.Create(x + 1, y + 1, 4, 2) : SKRect.Create(x + 1, y + 2, 9, 3);
+            canvas.DrawRect(bar, paint);
             paint.Color = new SKColor(0xff8a8f91);
-            canvas.DrawLine(x + 1, y + 5, x + 10, y + 2, paint);
+            canvas.DrawLine(bar.Left, bar.Bottom, bar.Right, bar.Top, paint);
         }
 
         (uint Primary, uint Secondary) ExpectedShields(byte role)
@@ -360,10 +436,10 @@ internal static partial class NativeMapMatrix
         }, Json));
     }
 
-    private static void PaintObject(SKCanvas canvas, MapTextures textures, string key, int x, int y, SKColor? tint = null)
+    private static void PaintObject(SKCanvas canvas, MapTextures textures, string key, float x, float y, SKColor? tint = null, float scale = 1)
     {
         ArtPoint size = textures.Logical(key);
-        canvas.DrawImage(textures.Get(key, 1, tint), SKRect.Create(x, y, size.X, size.Y), new SKSamplingOptions(SKFilterMode.Linear));
+        canvas.DrawImage(textures.Get(key, 1, tint), SKRect.Create(x, y, size.X * scale, size.Y * scale), new SKSamplingOptions(SKFilterMode.Linear));
     }
 
     private static int DifferencesOutside(SKSurface actual, SKSurface expected, int width, int height, SKRectI excluded)

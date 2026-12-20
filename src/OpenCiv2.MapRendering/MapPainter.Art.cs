@@ -499,6 +499,14 @@ public sealed partial class MapPainter
     {
         canvas.Flush(spriteAtlas);
         var art = UnitBinding(unit);
+        // Scale the 64×48 Modern frame about its bottom center so feet stay
+        // on the tile. Replacement bodies keep their full frame and markers.
+        var replacement = SelectedArt?.Image(art.Body);
+        bool compact = replacement is null;
+        float centerX = x + 32 * zoom, centerY = y + 32 * zoom;
+        float bodyZoom = compact ? .8f * zoom : zoom;
+        float bodyX = x + 32 * (zoom - bodyZoom);
+        float bodyY = y + 48 * (zoom - bodyZoom);
         var shieldColors = textures.ShieldColors(scene.Annotations.ColorRole(unit.Owner));
         var state = unit.Details;
         var rearShadow = Color("stackShadow");
@@ -509,61 +517,73 @@ public sealed partial class MapPainter
             Sprite(
                 canvas,
                 art.Body,
-                x + 2 * zoom,
-                y + 2 * zoom,
-                zoom,
+                bodyX + 2 * bodyZoom,
+                bodyY + 2 * bodyZoom,
+                bodyZoom,
                 tier,
                 tint: count > 1 ? rearShadow : Color("unitShadow"));
         }
         if (sleeping && display.Sentry == SentryAppearance.Silhouette)
         {
-            Sprite(canvas, art.Body, x, y, zoom, tier, tint: Color("sentrySilhouette"));
+            Sprite(canvas, art.Body, bodyX, bodyY, bodyZoom, tier, tint: Color("sentrySilhouette"));
         }
         else
         {
             bodyPaint.ColorFilter = sleeping ? greyscale : null;
-            Sprite(canvas, art.Body, x, y, zoom, tier, bodyPaint);
+            Sprite(canvas, art.Body, bodyX, bodyY, bodyZoom, tier, bodyPaint);
         }
 
         if (detail != MapDetail.Overview && state.Order.Value == UnitOrder.Fortified)
         {
-            Sprite(canvas, Catalog.Improvements["fortified"], x, y, zoom, tier);
+            Sprite(canvas, Catalog.Improvements["fortified"], bodyX, bodyY, bodyZoom, tier);
         }
 
-        var anchor = textures.Marker(art.Body, art.Shield);
-        float shieldX = x + anchor.X * zoom, shieldY = y + anchor.Y * zoom;
+        var anchor = replacement?.Marker ?? art.Shield;
+        int side = anchor.X < 32 ? -1 : 1;
+        float shieldZoom = compact ? zoom / 2 : zoom;
+        float badgeOffset = side * 18 * zoom;
+        float shieldX = compact ? centerX + badgeOffset - 3 * zoom : x + anchor.X * zoom;
+        float height = Math.Max(8 * zoom, compact ? 6 : 9);
+        // At the full-detail threshold the order text reaches its height
+        // floor. Lift the health bar just enough to keep both visible.
+        float shieldTop = detail == MapDetail.Full ? Math.Max(6 * zoom, height - 3 * zoom) : 6 * zoom;
+        float shieldY = compact ? centerY - shieldTop : y + anchor.Y * zoom;
         if (detail != MapDetail.Overview)
         {
-            float outward = anchor.X < 32 ? -zoom : zoom;
+            float outward = side * shieldZoom;
             if (count > 1)
             {
                 float secondaryX = shieldX + 4 * outward;
-                Sprite(canvas, Catalog.Shield, secondaryX + outward, shieldY + zoom, zoom, tier, tint: rearShadow);
-                Sprite(canvas, Catalog.Shield, secondaryX, shieldY, zoom, tier, tint: Rgb(shieldColors.Secondary));
+                Sprite(canvas, Catalog.Shield, secondaryX + outward, shieldY + shieldZoom, shieldZoom, tier, tint: rearShadow);
+                Sprite(canvas, Catalog.Shield, secondaryX, shieldY, shieldZoom, tier, tint: Rgb(shieldColors.Secondary));
             }
-            Sprite(canvas, Catalog.Shield, shieldX + outward, shieldY + zoom, zoom, tier, tint: Color("unitShadow"));
+            Sprite(canvas, Catalog.Shield, shieldX + outward, shieldY + shieldZoom, shieldZoom, tier, tint: Color("unitShadow"));
         }
-        Sprite(canvas, Catalog.Shield, shieldX, shieldY, zoom, tier, tint: Rgb(shieldColors.Primary));
+        Sprite(canvas, Catalog.Shield, shieldX, shieldY, shieldZoom, tier, tint: Rgb(shieldColors.Primary));
         canvas.Flush(spriteAtlas);
         if (!textures.HasImage(Catalog.Shield))
         {
             paint.Color = Rgb(shieldColors.Primary);
-            canvas.DrawCircle(shieldX, shieldY + 10 * zoom, 2, paint);
+            canvas.DrawCircle(shieldX, shieldY + 10 * shieldZoom, 2, paint);
         }
 
-        float barWidth = Math.Max(9 * zoom, 3), barHeight = Math.Max(3 * zoom, 1);
-        var bar = SKRect.Create(shieldX + zoom, shieldY + 2 * zoom, barWidth, barHeight);
+        float barWidth = Math.Max((compact ? 4 : 9) * zoom, 3);
+        float barHeight = Math.Max((compact ? 2 : 3) * zoom, 1);
+        var bar = SKRect.Create(shieldX + zoom, shieldY + 2 * shieldZoom, barWidth, barHeight);
         PaintHealth(canvas, paint, bar, state.Health);
         if (detail == MapDetail.Full)
         {
             string order = OrderLabel(state);
-            float height = Math.Max(8 * zoom, 9);
-            float size = Math.Max(7, 9 * zoom);
-            float orderTop = shieldY + barHeight + 3 * zoom;
-            float workTop = Math.Max(shieldY + 15 * zoom, orderTop + height + 1);
-            string work = state.Work.Value?.ToString(CultureInfo.InvariantCulture) ?? "";
+            float size = Math.Max(7, (compact ? 8 : 9) * zoom);
             float width = Math.Max(12 * zoom, 11);
-            float workWidth = BadgeWidth(font, paint, work, size, Math.Max(18 * zoom, 16));
+            float orderX = compact ? centerX + badgeOffset - width / 2 : shieldX;
+            float orderTop = compact ? centerY + 6 * zoom - height : bar.Bottom + zoom;
+            string work = state.Work.Value?.ToString(CultureInfo.InvariantCulture) ?? "";
+            float workWidth = BadgeWidth(font, paint, work, size, compact ? 12 * zoom : Math.Max(18 * zoom, 16));
+            // Spread the annotations across the diamond instead of stacking
+            // them vertically over the unit in the next row.
+            float workX = compact ? centerX - badgeOffset - workWidth / 2 : shieldX;
+            float workTop = compact ? centerY - height / 2 : Math.Max(shieldY + 15 * zoom, orderTop + height + 1);
             if (order.Length != 0)
             {
                 font.Size = size;
@@ -573,22 +593,21 @@ public sealed partial class MapPainter
                     paint,
                     font,
                     order,
-                    SKRect.Create(shieldX, orderTop, width, height),
+                    SKRect.Create(orderX, orderTop, width, height),
                     orderSize,
                     HudBackground);
             }
             if (count > 1)
             {
                 string total = count.ToString(CultureInfo.InvariantCulture);
-                float countWidth = BadgeWidth(font, paint, total, size, width);
-                Badge(
-                    canvas,
-                    paint,
-                    font,
-                    total,
-                    SKRect.Create(shieldX + width, shieldY, countWidth, height),
-                    size,
-                    HudBackground);
+                float countWidth = BadgeWidth(font, paint, total, size, compact ? 12 * zoom : width);
+                float countX = shieldX + width, countY = shieldY;
+                if (compact)
+                {
+                    countX = centerX - countWidth / 2 - (work.Length == 0 ? badgeOffset : 0);
+                    countY = work.Length == 0 ? workTop : centerY + height / 2;
+                }
+                Badge(canvas, paint, font, total, SKRect.Create(countX, countY, countWidth, height), size, HudBackground);
             }
             if (work.Length != 0)
             {
@@ -597,7 +616,7 @@ public sealed partial class MapPainter
                     paint,
                     font,
                     work,
-                    SKRect.Create(shieldX, workTop, workWidth, height),
+                    SKRect.Create(workX, workTop, workWidth, height),
                     size,
                     HudBackground);
             }
@@ -605,9 +624,10 @@ public sealed partial class MapPainter
             if (state.Veteran.Value == MapPresence.Present)
             {
                 float radius = Math.Max(1, 1.3f * zoom);
-                float veteranX = state.Work.Value is int ? shieldX + workWidth + radius + 2 : shieldX + radius + 2;
+                float veteranX = compact ? centerX : shieldX + (work.Length > 0 ? workWidth : 0) + radius + 2;
+                float veteranY = compact ? centerY - 11 * zoom : workTop + height / 2;
                 paint.Color = HudText;
-                canvas.DrawCircle(veteranX, workTop + height / 2, radius, paint);
+                canvas.DrawCircle(veteranX, veteranY, radius, paint);
             }
         }
     }

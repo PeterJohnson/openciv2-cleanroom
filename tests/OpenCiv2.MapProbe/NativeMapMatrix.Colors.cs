@@ -54,16 +54,18 @@ internal static partial class NativeMapMatrix
                 ["ownership"] = Box(territory, -5, -5, 10, 10),
                 ["radius"] = Box(radius, -32, -16, 64, 32),
             };
-            int shieldWidth = (int)(12 * density), shieldHeight = (int)(20 * density);
+            int scale = art is null ? 1 : 2;
+            int shieldWidth = (int)(6 * scale * density), shieldHeight = (int)(10 * scale * density);
             using var shieldMask = SKSurface.Create(new SKImageInfo(shieldWidth, shieldHeight));
             shieldMask.Canvas.DrawImage(textures.Get(catalog.Shield, density), SKRect.Create(shieldWidth, shieldHeight),
                 new SKSamplingOptions(SKFilterMode.Linear));
             using var coverage = shieldMask.PeekPixels();
-            int offset = (int)((shield.X < 32 ? -4 : 4) * density);
-            var shieldBox = Box(unit.Position, shield.X - 32, shield.Y - 32, 12, 20);
+            int offset = (int)((shield.X < 32 ? -2 : 2) * scale * density);
+            var shieldBox = art is null ? Box(unit.Position, 15, -6, 6, 10)
+                : Box(unit.Position, shield.X - 32, shield.Y - 32, 12, 20);
             var primaryPixels = new List<(SKPointI Point, byte Alpha)>();
             var secondaryPixels = new List<(SKPointI Point, byte Alpha)>();
-            for (int y = (int)(9 * density); y < shieldHeight; y++)
+            for (int y = (int)(4.5 * scale * density); y < shieldHeight; y++)
                 for (int x = Math.Min(0, offset); x < shieldWidth + Math.Max(0, offset); x++)
                 {
                     var position = new SKPointI(shieldBox.Left + x, shieldBox.Top + y);

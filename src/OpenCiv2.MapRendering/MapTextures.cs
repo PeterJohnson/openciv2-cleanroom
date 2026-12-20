@@ -122,6 +122,8 @@ internal sealed class MapTextures : IDisposable
         }
     }
 
+    public MapArtSelection? Selected => selected;
+
     public bool HasImage(string key) => atlas is not null || selected?.Image(key) is not null;
 
     public bool SelectArt(MapArtSelection? selection)

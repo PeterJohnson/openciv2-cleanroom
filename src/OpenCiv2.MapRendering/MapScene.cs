@@ -1,6 +1,7 @@
 using OpenCiv2.Contracts;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Content;
+using OpenCiv2.Formats.Graphics;
 
 namespace OpenCiv2.MapRendering;
 
@@ -398,7 +399,7 @@ public sealed class MapScene
         }
     }
 
-    // Body hit boxes use logical map coordinates, including the overhang above a tile.
+    // Replacement units and cities can overhang the tile in logical map coordinates.
     public const int UnitWidth = 52, UnitTop = -30;
     public const int CityWidth = 52, CityTop = -30;
 
@@ -407,7 +408,7 @@ public sealed class MapScene
 
     public static bool IsAirbase(ObservedTile tile) => MapTileArt.Airbase(tile);
 
-    public MapPick? Pick(MapCamera camera, double x, double y, bool terrainOnly = false)
+    public MapPick? Pick(MapCamera camera, double x, double y, bool terrainOnly = false, MapArtSelection? art = null)
     {
         var tile = camera.Hit(x, y, Map);
         if (region is not null && (tile is not { } candidate || !InRegion(candidate)))
@@ -415,7 +416,7 @@ public sealed class MapScene
             return null;
         }
 
-        if (!terrainOnly && PickMarker(camera with { X = camera.X - x, Y = camera.Y - y }) is { } marker)
+        if (!terrainOnly && PickMarker(camera with { X = camera.X - x, Y = camera.Y - y }, tile, art) is { } marker)
         {
             return marker;
         }
@@ -431,7 +432,7 @@ public sealed class MapScene
         _ => false
     };
 
-    private MapPick? PickMarker(MapCamera local)
+    private MapPick? PickMarker(MapCamera local, MapPoint? tile, MapArtSelection? art)
     {
         MapPick? selected = null;
         foreach (var (point, display) in local.Visible(Map, 0, 0))
@@ -453,9 +454,16 @@ public sealed class MapScene
                 selected = new(point, MapPickKind.City);
             }
 
-            if (ShowsUnit(point) && Math.Abs(x) <= UnitWidth / 2 && y >= UnitTop && y <= UnitTop + UnitWidth * 0.75)
+            if (cell.Unit is { } unit && ShowsUnit(point))
             {
-                selected = new(point, MapPickKind.Unit);
+                var body = ActiveBody is { } active && active.Position == point ? active : unit;
+                bool unitHit = art?.Image(MapPainter.UnitBinding(body).Body) is null
+                    ? tile == point
+                    : Math.Abs(x) <= UnitWidth / 2 && y >= UnitTop && y <= UnitTop + UnitWidth * 0.75;
+                if (unitHit)
+                {
+                    selected = new(point, MapPickKind.Unit);
+                }
             }
         }
         return selected;

@@ -138,11 +138,12 @@ internal static partial class NativeMapMatrix
             var numberMap = observed with { Cities = new([]), Units = new([unit]) };
             float unitX = (float)drawScale.ScreenX(unit.Position.X);
             float unitY = (float)drawScale.ScreenY(unit.Position.Y);
-            float shieldX = unitX + 16 * .625f, shieldY = unitY - 28 * .625f;
+            primary.Size = 7;
+            float workWidth = Math.Max(12 * .625f, MathF.Ceiling(primary.MeasureText("255", paint) + 2));
             int workPixels = CompareBadge(numberMap, numberMap with
             {
                 Units = new([unit with { Details = unit.Details with { Work = MapFact<int>.Known(255) } }])
-            }, "255", shieldX, Math.Max(shieldY + 15 * .625f, shieldY + 6 * .625f + 10), 9, 16, 7, new(fill), new(ink));
+            }, "255", unitX - 18 * .625f - workWidth / 2, unitY - 3, 6, workWidth, 7, new(fill), new(ink));
             var populous = first with
             {
                 Name = "",

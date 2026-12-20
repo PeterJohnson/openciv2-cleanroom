@@ -92,15 +92,15 @@ internal static class MapPresentationChecks
                     EncodedSources = context is not null
                 };
                 var overlay = textures.Get("improvement/fortified", zoom * density);
-                float left = (float)(camera.X - 32 * zoom), top = (float)(camera.Y - 32 * zoom);
-                expected.Canvas.DrawImage(overlay, SKRect.Create(left, top, (float)(64 * zoom), (float)(48 * zoom)),
+                float left = (float)(camera.X - 25.6 * zoom), top = (float)(camera.Y - 22.4 * zoom);
+                expected.Canvas.DrawImage(overlay, SKRect.Create(left, top, 51.2f * (float)zoom, 38.4f * (float)zoom),
                     new SKSamplingOptions(SKFilterMode.Linear));
                 var fortified = world with { Units = new([unit with { Details = unit.Details with { Order = MapFact<UnitOrder>.Known(UnitOrder.Fortified) } }]) };
                 var actual = Render(fortified, "fortified");
                 var reference = Read(expected);
-                var anchor = MapPainter.UnitBinding(unit).Shield;
-                var status = SKRect.Create((left + anchor.X * (float)zoom - 2) * density,
-                    (top + anchor.Y * (float)zoom - 2) * density, (32 * (float)zoom + 6) * density, (30 * (float)zoom + 6) * density);
+                var status = SKRect.Create((float)(camera.X + 18 * zoom - Math.Max(6 * zoom, 5.5) - 1) * density,
+                    (float)(camera.Y - 6 * zoom - 1) * density, (float)Math.Max(14 * zoom, 13) * density,
+                    (float)(8 * zoom + Math.Max(8 * zoom, 7) + 2) * density);
                 int checkedPixels = 0;
                 for (int y = 0; y < info.Height; y++)
                     for (int x = 0; x < info.Width; x++)
