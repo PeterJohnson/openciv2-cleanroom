@@ -73,7 +73,7 @@ internal sealed partial class AdvisorView
             }
 
             var detail = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            detail.Children.Add(Text($"{cityStatus.ProductionName}  {Number(cityStatus.ShieldStock)}/{Number(cityStatus.ShieldCost)}", 13));
+            detail.Children.Add(Text(StatusProduction(cityStatus), 13));
             if (cityStatus.ShieldCost > 0)
             {
                 detail.Children.Add(new ProgressBar { Maximum = cityStatus.ShieldCost, Value = Math.Clamp(cityStatus.ShieldStock, 0, cityStatus.ShieldCost), Height = 7, Foreground = DesktopTheme.Highlight });

@@ -323,6 +323,8 @@ internal static class DesktopBundledContentChecks
                 Require(cityPanel.IsVisible, "disabled Enter leaves city open");
                 EnterCity(cityPanel, key: Key.V);
                 Require(!cityPanel.Viewing, "disabled city key preference leaves the work map in front");
+                var managed = owner.Player.OwnCities().Records.Single();
+                var production = owner.Player.ObserveCity(new(managed.Slot, managed.Token))!.City.Production;
                 Click(Find(view, "city-management.close")); Tick();
                 Require(!Find(view, "city-management.close").IsEffectivelyVisible, "closing city returns to map");
                 ulong afterClose = owner.Player.SubmissionCursor;
@@ -382,6 +384,10 @@ internal static class DesktopBundledContentChecks
                 Click(Find(view, "single-player.advisors")); Tick();
                 var advisors = view.GetLogicalDescendants().OfType<AdvisorView>().Single();
                 Require(advisors.Report is not null, "prepared advisor opens after city management");
+                string expectedProduction = $"{production.Name} · {production.Stock}/{production.Cost} shields · {ProductionDisplay.Turns(production.Turns)}";
+                Require(advisors.VisibleRows.Single().Detail.Contains(expectedProduction, StringComparison.Ordinal) &&
+                    advisors.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text == expectedProduction),
+                    "City Status displays the city window's production and completion time");
                 Snapshot("advisor");
                 foreach (var (code, kind) in new[] { ("502", AdvisorKind.Military), ("504", AdvisorKind.Attitudes),
                     ("505", AdvisorKind.Trade), ("506", AdvisorKind.Science), ("508", AdvisorKind.Casualties), ("501", AdvisorKind.CityStatus) })

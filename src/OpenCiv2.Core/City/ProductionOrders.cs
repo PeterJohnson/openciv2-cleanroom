@@ -56,8 +56,17 @@ public sealed class ProductionOrders(GameState world, RuleState ruleState, Func<
         unchecked
         {
             int cost = item >= 0 ? (sbyte)rules.Units[item].CostRows : rules.Improvements[-item].CostRows;
-            int rate = Arithmetic.ClampC(world.Calculation.Shields - world.Calculation.ShieldSupport, 1, 99);
-            return Arithmetic.ClampC((cost * world.Calculation.ShieldRows - 1 - stock) / rate + 1, 1, 999);
+            return EstimateBuildTurns(cost * world.Calculation.ShieldRows, stock,
+                world.Calculation.Shields - world.Calculation.ShieldSupport);
+        }
+    }
+
+    public static int EstimateBuildTurns(int shieldCost, int stock, int netShields)
+    {
+        unchecked
+        {
+            int rate = Arithmetic.ClampC(netShields, 1, 99);
+            return Arithmetic.ClampC((shieldCost - 1 - stock) / rate + 1, 1, 999);
         }
     }
 

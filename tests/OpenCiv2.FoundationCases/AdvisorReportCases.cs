@@ -32,7 +32,12 @@ public static partial class FoundationSuite
         city.TotalFood = 255; city.TotalShields = 254; city.Trade = -3; city.Production = 4; city.ShieldBox = 27;
         f.F.Data.Rules.Units[4] = f.F.Data.Rules.Units[4] with { CostRows = 255 };
         f.F.Data.Rules.Cosmic = f.F.Data.Rules.Cosmic with { ShieldBoxRows = 7 };
-        f.World.Entities.Cities.Storage[2].Production = -BuildingIds.Temple;
+        ref var temple = ref f.World.Entities.Cities.Storage[2];
+        temple.Production = -BuildingIds.Temple;
+        temple.TotalShields = 5;
+        temple.ShieldBox = 1383;
+        f.F.Data.Unit(0).Home = new(2);
+        f.F.Data.Unit(0).Flags.CostsShield = true;
         f.F.Data.Rules.Improvements[BuildingIds.Temple] = f.F.Data.Rules.Improvements[BuildingIds.Temple] with { CostRows = 200 };
         Equal(null, f.Player.ObserveAdvisor(AdvisorKind.CityStatus));
         var report = PrepareAdvisor<CityStatusReport>(f, AdvisorKind.CityStatus);
@@ -40,6 +45,9 @@ public static partial class FoundationSuite
         Equal((-1, -2, -3, -7, 27), (report.Cities[0].Food, report.Cities[0].Shields, report.Cities[0].Trade,
             report.Cities[0].ShieldCost, report.Cities[0].ShieldStock));
         Equal("City Guard", report.Cities[0].ProductionName); Equal(1400, report.Cities[1].ShieldCost);
+        Equal("1 turn", ProductionDisplay.Turns(report.Cities[0]));
+        Equal("5 turns", ProductionDisplay.Turns(report.Cities[1])); // 17 remaining, 5 output less 1 upkeep.
+        f.F.Data.Unit(0).Flags.CostsShield = false;
         Equal((CitySlot?)null, f.World.Mood.City); Equal(null, f.Other.ObserveAdvisor(AdvisorKind.CityStatus));
         var prepared = f.Player.ObserveAdvisor(AdvisorKind.CityStatus)!;
         ulong draws = f.F.Game.F.Life.Random.Draws;
@@ -47,7 +55,10 @@ public static partial class FoundationSuite
         for (int i = 0; i < 4; ++i) { Equal(prepared, f.Player.ObserveAdvisor(AdvisorKind.CityStatus)); }
         Equal("City 0", report.Cities[0].Name); Equal(draws, f.F.Game.F.Life.Random.Draws);
         Equal(prepared.Observation.Revision, f.Player.OwnCities().Observation.Revision);
-        Equal("Later city name", PrepareAdvisor<CityStatusReport>(f, AdvisorKind.CityStatus).Cities[0].Name);
+        var refreshed = PrepareAdvisor<CityStatusReport>(f, AdvisorKind.CityStatus);
+        Equal("Later city name", refreshed.Cities[0].Name);
+        Equal("4 turns", ProductionDisplay.Turns(refreshed.Cities[1]));
+        Equal("5 turns", ProductionDisplay.Turns(report.Cities[1]));
         Equal(true, f.Player.ObserveAdvisor(AdvisorKind.CityStatus)!.Observation.Revision > prepared.Observation.Revision); f.Done();
     }
 

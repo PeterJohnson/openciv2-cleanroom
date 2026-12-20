@@ -1,11 +1,15 @@
 using System.Globalization;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
+using OpenCiv2.Session;
 
 namespace OpenCiv2.App;
 
 internal sealed partial class AdvisorView
 {
+    private static string StatusProduction(CityStatusRow city) =>
+        $"{city.ProductionName} · {Number(city.ShieldStock)}/{Number(city.ShieldCost)} shields · {ProductionDisplay.Turns(city)}";
+
     private static (string Summary, IReadOnlyList<Row> Rows) Describe(AdvisorReport report)
     {
         static string CityKey(CityTarget city) => $"city.{city.Slot.Value}.{city.Token.Value}";
@@ -17,7 +21,7 @@ internal sealed partial class AdvisorView
         {
             case CityStatusReport r:
                 return ("City resources and production.", r.Cities.Select(c => new Row(CityKey(c.City), c.Name,
-                    $"Food {Number(c.Food)} · Shields {Number(c.Shields)} · Trade {Number(c.Trade)}\nProduction: {c.ProductionName} · {Number(c.ShieldStock)}/{Number(c.ShieldCost)} shields",
+                    $"Food {Number(c.Food)} · Shields {Number(c.Shields)} · Trade {Number(c.Trade)}\nProduction: {StatusProduction(c)}",
                     Production(c.Production), c.City, Status: c)).ToArray());
             case CityAttitudesReport r:
                 return ("City mood and specialists.", r.Cities.Select(c => new Row(CityKey(c.City), c.Name, Mood(c),

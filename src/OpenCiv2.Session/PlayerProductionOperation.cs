@@ -17,6 +17,15 @@ public sealed class ProductionDisplay(string title, int? current, OwnedList<stri
     public const int FreeOffset = 256;
     public static string Shields(int count) => count == 1 ? "1 shield" : $"{count} shields";
     public static string Turns(int count) => count == 1 ? "1 turn" : $"{count} turns";
+
+    // Keep the presentation estimate with this snapshot, outside the native
+    // save format. Standalone rows can still estimate from their stored output.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<CityStatusRow, string> estimates = new();
+    internal static void AttachTurns(CityStatusRow city, int support) =>
+        estimates.Add(city, Turns(ProductionOrders.EstimateBuildTurns(city.ShieldCost, city.ShieldStock, city.Shields - support)));
+    public static string Turns(CityStatusRow city) => estimates.TryGetValue(city, out var estimate)
+        ? estimate : Turns(ProductionOrders.EstimateBuildTurns(city.ShieldCost, city.ShieldStock, city.Shields));
+
     public static bool FreeChoice(int value) => value >= FreeOffset - RuleLimits.Improvements;
     public string Title { get; } = title;
     public int? Current { get; } = current;
