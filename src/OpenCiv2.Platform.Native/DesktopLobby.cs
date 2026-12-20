@@ -9,7 +9,7 @@ public sealed class DesktopLobby : IDisposable
     private readonly DesktopNetwork network;
     private readonly MessageInbox inbox;
     private readonly NetworkLobby lobby;
-    private readonly bool host;
+    private bool host;
     private readonly string address;
     private readonly PollServices services;
     private string? error;
@@ -29,6 +29,24 @@ public sealed class DesktopLobby : IDisposable
             inbox = new(network.Peers, sequence);
             lobby = new(inbox, host, address, player)
             {
+                StopListening = network.StopListening,
+                TimeoutSeconds = lan ? 15 : 60,
+                Reopen = (server, tick) =>
+                {
+                    try
+                    {
+                        network.Reopen(server == null ? null : IPAddress.Parse(server), tick, lan ? 15000u : 60000u, port);
+                        host = server == null;
+                        error = null;
+                        queried = queryPending = false;
+                        return true;
+                    }
+                    catch (Exception e) when (e is System.Net.Sockets.SocketException or FormatException)
+                    {
+                        error = e.Message;
+                        return false;
+                    }
+                },
                 Information = () => new(address, game, player)
                 {
                     Open = (short)(Phase == 0 ? 1 : 0),
@@ -39,13 +57,13 @@ public sealed class DesktopLobby : IDisposable
                     Players = GameAdvertisement.Mask(lobby!.Count)
                 }
             };
-            if (host && lan)
+            if (lan)
             {
                 destination ??= DesktopDiscovery.LocalBroadcast(address, discoveryPort);
                 var discovery = new Discovery(address, sequence,
                     (bytes, _) => network.Broadcast(0, bytes.ToArray(), destination))
                 {
-                    Advertise = () => lobby.Handoff ? null : lobby.Information()
+                    Advertise = () => !host || lobby.Handoff ? null : lobby.Information()
                 };
                 network.BroadcastReceived += (_, packet) => discovery.Receive(packet.Payload.ToArray(), 0);
             }
@@ -63,6 +81,10 @@ public sealed class DesktopLobby : IDisposable
             };
             network.Peers.Lost += id =>
             {
+                if (!host && lobby.Handoff)
+                {
+                    return;
+                }
                 if (host && lobby.PlayingLoss is { } loss)
                 {
                     loss(id);

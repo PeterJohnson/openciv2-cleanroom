@@ -56,7 +56,7 @@ public sealed class DesktopNetwork : IDisposable
     private readonly Socket?[] sockets = new Socket[7];
     private readonly byte[] buffer = new byte[32768];
     private readonly Socket udp = new(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
-    private readonly Socket? listener;
+    private Socket? listener;
     private bool connecting, disposed, pumping;
     private int next;
     public PeerTransport Peers { get; }
@@ -83,15 +83,41 @@ public sealed class DesktopNetwork : IDisposable
             udp.Bind(new IPEndPoint(IPAddress.Any, discoveryPort));
             if (host)
             {
-                listener = Tcp();
-                listener.Bind(new IPEndPoint(IPAddress.Any, port));
-                listener.Listen(6);
+                Listen(port);
             }
         }
         catch
         {
             Dispose();
             throw;
+        }
+    }
+
+    private void Listen(int port)
+    {
+        listener = Tcp();
+        listener.Bind(new IPEndPoint(IPAddress.Any, port));
+        listener.Listen(6);
+    }
+
+    public void StopListening()
+    {
+        listener?.Dispose();
+        listener = null;
+    }
+
+    public void Reopen(IPAddress? remote, uint now, uint timeout, int port)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        StopListening();
+        Peers.Initialize(remote == null);
+        if (remote == null)
+        {
+            Listen(port);
+        }
+        else
+        {
+            Connect(remote, now, timeout, port);
         }
     }
 

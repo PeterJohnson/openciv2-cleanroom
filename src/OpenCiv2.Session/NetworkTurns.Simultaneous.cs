@@ -190,6 +190,10 @@ public sealed partial class NetworkTurns
                 Exhaust(completionIndex, true);
                 rounds++;
                 stage = Stage.Round;
+                if (scheduled)
+                {
+                    Depart();
+                }
                 return null;
             default:
                 throw new InvalidOperationException("Unknown simultaneous phase");

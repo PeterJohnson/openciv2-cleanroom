@@ -15,6 +15,7 @@ def main():
     parser.add_argument('--desktop', type=Path, default=Path('src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop'))
     parser.add_argument('--content', type=Path, default=Path('build/desktop/content'))
     parser.add_argument('--simultaneous', action='store_true')
+    parser.add_argument('--transfer', action='store_true')
     parser.add_argument('--chat', action='store_true')
     parser.add_argument('--lan', action='store_true')
     parser.add_argument('--registration', action='store_true')
@@ -183,6 +184,18 @@ def main():
                             if predicate(snapshot):
                                 return snapshot
                         raise TimeoutError(f'{role} move menu')
+                    if args.transfer and role == 'host':
+                        driver.play_command(window, wait, 'network.transfer')
+                        if args.simultaneous:
+                            wait(lambda s: not s['play']['CanAct'])
+                            click('join', 'end')
+                        state = ready('join', 2 if args.simultaneous else 1)
+                        assert state['play']['CanAct']
+                        (root / 'promoted.json').write_text(json.dumps(state))
+                        click('join', 'end')
+                        state = ready('join', 3 if args.simultaneous else 2)
+                        (root / 'continued.json').write_text(json.dumps(state))
+                        return
                     for key in [1, 5, 7, 3, 0, 2, 6, 4]:
                         prior = read(role)['command']['Correlation']
                         driver.play_command(window, wait, 'move.' + str(key))

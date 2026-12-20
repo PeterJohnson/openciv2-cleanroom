@@ -12,6 +12,8 @@ public interface INetworkSetup : IDisposable
     bool Rejecting { get; }
     void Reject(ushort id);
     void Leave();
+    bool CanTransfer { get; }
+    bool ScheduleTransfer();
     NetworkChat? Chat { get; }
     string TimerText { get; }
     string? NetworkStatus { get; }

@@ -239,7 +239,9 @@ public sealed class DesktopNetworkTests
     [InlineData(true, 1)]
     [InlineData(false, 1, true)]
     [InlineData(true, 1, true)]
-    public void GeneratedWorldAndTurnsWithMovement(bool simultaneous, int opponents, bool interrupt = false)
+    [InlineData(false, 0, false, true)]
+    [InlineData(true, 0, false, true)]
+    public void GeneratedWorldAndTurnsWithMovement(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
@@ -413,6 +415,39 @@ public sealed class DesktopNetworkTests
             {
                 Move(first, local, second);
             }
+            if (transfer && turn == 2)
+            {
+                Assert.True(local.ScheduleTransfer());
+                Run(first, local, NetworkTurns.EndTurn);
+                if (simultaneous)
+                {
+                    Run(second, remote, NetworkTurns.EndTurn);
+                    Until(() => one.ObserveSinglePlayer()!.CanAdvance);
+                    Run(first, local, NetworkTurns.Advance);
+                }
+                Assert.True(local.Transferring);
+                Until(() =>
+                {
+                    local.PumpClock();
+                    remote.PumpClock();
+                    now++;
+                    return local.Stopped && !remote.Transferring;
+                });
+                Assert.False(remote.Stopped, remote.TransferMessage);
+                Assert.True(second.World.Multiplayer.NetworkHost);
+                Assert.Equal(1, guest.PlayerCount);
+                Assert.Equal(0, guest.Lobby.Mappings[b.LocalCivilization]);
+                Assert.False(second.World.Globals.HumanPlayers.Contains(a.LocalCivilization));
+                Assert.True(second.World.Globals.HumanPlayers.Contains(b.LocalCivilization));
+                for (int step = 0; step < 8 && !two.ObserveSinglePlayer()!.CanAct; step++)
+                {
+                    Run(second, remote, NetworkTurns.Advance);
+                }
+                Assert.True(two.ObserveSinglePlayer()!.CanAct);
+                Assert.Equal(simultaneous ? 3 : 2, second.World.Globals.Turn);
+                Assert.True(guest.Port > 0);
+                return;
+            }
             if (turn == 3)
             {
                 Assert.EndsWith("0:30", local.TimerText);
@@ -501,6 +536,99 @@ public sealed class DesktopNetworkTests
         }
         Assert.True(one.ObserveSinglePlayer()!.CanAct);
         Assert.Equal(5, first.World.Globals.Turn);
+    }
+
+    [Fact]
+    public void ThirdPeerReconnectsToPromotedHost()
+    {
+        uint now = 0;
+        using var host = new DesktopLobby("127.0.0.1", "Ada", "Room", null, now, 0, 0);
+        using var successor = new DesktopLobby("127.0.0.2", "Lee", "", "127.0.0.1", now, host.Port, 0);
+        using var other = new DesktopLobby("127.0.0.3", "Pat", "", "127.0.0.1", now, host.Port, 0);
+        using var first = new SessionRuntime(new(), new(1));
+        using var second = new SessionRuntime(new(), new(2));
+        using var third = new SessionRuntime(new(), new(3));
+        var rules = NativeRules.Load(ClassicContent.Builtin.Load()).Input;
+        var random = new GameplayRandom(45, "first");
+        var next = new GameplayRandom(92, "second");
+        var last = new GameplayRandom(184, "third");
+        using var a = new NetworkStart(first, host.Inbox, host.Lobby, true, random, new(rules));
+        using var b = new NetworkStart(second, successor.Inbox, successor.Lobby, false, next, new(rules));
+        using var c = new NetworkStart(third, other.Inbox, other.Lobby, false, last, new(rules));
+        NetworkTurns[] turns = [];
+        void Until(Func<bool> done, string phase)
+        {
+            var watch = Stopwatch.StartNew();
+            while (!done())
+            {
+                Assert.True(watch.ElapsedMilliseconds < 10000, $"{phase} at {now}, {successor.PlayerCount} players, {successor.Lobby.Awaited} awaited");
+                if (host.Pump(now) != null && !a.Ready) { a.Poll(now); }
+                if (successor.Pump(now) != null && !b.Ready) { b.Poll(now); }
+                if (other.Pump(now) != null && !c.Ready) { c.Poll(now); }
+                Assert.Null(host.Error);
+                Assert.Null(successor.Error);
+                Assert.Null(other.Error);
+                foreach (var turn in turns) { turn.PumpClock(); }
+                now++;
+                Thread.Yield();
+            }
+        }
+        Until(() => successor.Answer != null && other.Answer != null, "register");
+        a.Start(chatFromStart: true);
+        Until(() => b.Choosing && c.Choosing, "profile");
+        a.Choose(a.Choices().First().Leader, "Ada");
+        Until(() => successor.Lobby.Claimed != 0, "claim one");
+        b.Choose(b.Choices().First().Leader, "Lee");
+        Until(() => System.Numerics.BitOperations.PopCount(other.Lobby.Claimed) == 2, "claim two");
+        c.Choose(c.Choices().First().Leader, "Pat");
+        Until(() => a.Ready && b.Ready && c.Ready, "launch");
+        a.Dispose();
+        b.Dispose();
+        c.Dispose();
+        using var original = Play(first, host, a, random, () => now);
+        using var promoted = Play(second, successor, b, next, () => now);
+        using var remaining = Play(third, other, c, last, () => now);
+        turns = [original, promoted, remaining];
+        first.World.Civilizations[c.LocalCivilization].Treaties[a.LocalCivilization].SpyChat = true;
+        Assert.True(original.Chat.Send([b.LocalCivilization], "Treaty test"));
+        Until(() => promoted.Chat.Unread == 1 && remaining.Chat.Unread == 1, "interception");
+        Assert.DoesNotContain("Intercepted", promoted.Chat.History);
+        Assert.Contains("Intercepted", remaining.Chat.History);
+        Assert.Contains("Treaty test", remaining.Chat.History);
+        first.World.Civilizations[c.LocalCivilization].Treaties[a.LocalCivilization].SpyChat = false;
+        Assert.True(promoted.Chat.Show());
+        promoted.Chat.Close();
+        void Run(SessionRuntime runtime, NetworkTurns session, string name)
+        {
+            var client = session.Player!;
+            var command = client.Submit(new(name, new([])));
+            Until(() =>
+            {
+                command = client.Result(command.Correlation.Command)!;
+                if (command.Status.Terminal()) { return true; }
+                runtime.AdvanceOne();
+                return false;
+            }, name);
+            Assert.Equal(CommandStatus.Completed, command.Status);
+        }
+        Run(first, original, NetworkTurns.Advance);
+        Assert.True(original.ScheduleTransfer());
+        Run(first, original, NetworkTurns.EndTurn);
+        Until(() => original.Stopped && second.World.Multiplayer.NetworkHost &&
+            !promoted.Transferring && !remaining.Transferring && other.Lobby.LocalSlot == 1, "reconnect");
+        Assert.False(promoted.Stopped);
+        Assert.False(remaining.Stopped);
+        Assert.Equal(2, successor.PlayerCount);
+        Assert.Equal(1, successor.Lobby.Mappings[c.LocalCivilization]);
+        Assert.Equal(0, other.Lobby.Mappings[b.LocalCivilization]);
+        Run(second, promoted, NetworkTurns.Advance);
+        Assert.True(promoted.Player!.ObserveSinglePlayer()!.CanAct);
+        Run(second, promoted, NetworkTurns.EndTurn);
+        Until(() => remaining.Player!.ObserveSinglePlayer()!.CanAdvance, "grant to reconnected peer");
+        Run(third, remaining, NetworkTurns.Advance);
+        Assert.True(remaining.Player!.ObserveSinglePlayer()!.CanAct);
+        Assert.True(remaining.Chat.Send([b.LocalCivilization], "Reconnected"));
+        Until(() => promoted.Chat.Unread == 1, "chat after transfer");
     }
 
     private static NetworkTurns Play(SessionRuntime runtime, DesktopLobby lobby, NetworkStart setup, GameplayRandom random, Func<uint> clock)

@@ -1,0 +1,220 @@
+using OpenCiv2.Core.Units;
+using OpenCiv2.Network;
+
+namespace OpenCiv2.Session;
+
+public sealed partial class NetworkTurns
+{
+    private enum Transfer { None, Acks, Drain, Quit, Start, List, Rejoin, Rebind, Publish }
+    private Transfer transfer;
+    private NetworkLobby.Roster? savedRoster;
+    private PeerTransport.Flush? transferFlush;
+    private int awaited, transferStart;
+    private bool scheduled;
+    public bool CanTransfer => Host && lobby.Count > 1 && !scheduled && transfer == Transfer.None && stage == Stage.Human;
+    public bool Transferring => transfer != Transfer.None;
+    public string? TransferMessage { get; private set; }
+
+    public bool ScheduleTransfer()
+    {
+        if (!CanTransfer)
+        {
+            return false;
+        }
+        scheduled = true;
+        TransferMessage = "Transferring after this turn…";
+        return true;
+    }
+
+    private void Depart()
+    {
+        scheduled = false;
+        lobby.Handoff = World.Multiplayer.Handoff = true;
+        DropFlagged();
+        if (lobby.Count <= 1)
+        {
+            RequestStop();
+            return;
+        }
+        lobby.StopListening?.Invoke();
+        World.Globals.HumanPlayers = World.Globals.HumanPlayers.With(Local, false);
+        awaited = lobby.Count - 1;
+        transfer = Transfer.Acks;
+        TransferMessage = "Waiting for host transfer acknowledgements…";
+        inbox.Header(255, 14);
+    }
+
+    private void AcceptTransfer()
+    {
+        transfer = Transfer.Quit;
+        TransferMessage = "Waiting for the new host…";
+        lobby.Handoff = World.Multiplayer.Handoff = true;
+        inbox.ResetCount(15);
+        inbox.ResetCount(22);
+        inbox.ResetCount(4);
+        inbox.Header(0, 16);
+    }
+
+    private void FailTransfer()
+    {
+        TransferMessage = "Host transfer failed.";
+        transfer = Transfer.None;
+        World.PlayerPhaseActive = false;
+        RequestStop();
+        runtime.Publish();
+    }
+
+    private void FinishTransfer()
+    {
+        transfer = Transfer.None;
+        savedRoster = null;
+        lobby.Handoff = World.Multiplayer.Handoff = false;
+        World.Multiplayer.PlayerCount = lobby.Count;
+        Array.Clear(lost);
+        lostTotal = 0;
+        locks.Reset();
+        inbox.ResetCount(15);
+        inbox.ResetCount(22);
+        inbox.ResetCount(4);
+        watching = null;
+        TransferMessage = Host ? "You are now hosting." : $"New host · {lobby.Players[0].Name}";
+        if (Host)
+        {
+            World.RemoteEntities = null;
+            UnitTurnReset.RebuildPresence(World);
+            image.Capture(runtime, events);
+            Sections.AllocateMirror(image.Mirror, image.Data, true);
+            next = World.Multiplayer.ResumeCiv;
+            stage = simultaneous || next == 0 ? Stage.Round : Stage.Scan;
+        }
+        else
+        {
+            stage = simultaneous ? Stage.ProductionBegin : Stage.Wait;
+        }
+        runtime.Publish();
+    }
+
+    // N01 §12. Retain the application waits across native callbacks. Never block the dispatcher.
+    private void TransferStep()
+    {
+        bool expired = unchecked(GameTicks - transferStart) > lobby.TimeoutSeconds * 60;
+        uint now = milliseconds();
+        switch (transfer)
+        {
+            case Transfer.Acks:
+                DropFlagged();
+                if (awaited != 0 && World.Globals.HumanPlayers.Count != 0 && lobby.Count > 1)
+                {
+                    return;
+                }
+                inbox.Header(255, 15);
+                World.Multiplayer.Saved.ResumeCiv = (byte)((World.Multiplayer.NetworkTurnCiv + 1) % 8);
+                if (!lobby.PromoteFirstRemote())
+                {
+                    FailTransfer();
+                    return;
+                }
+                image.Capture(runtime, events);
+                image.Changes.Send(lobby.Count, true, false, 2, 0, () => 0, bytes => inbox.Send(255, bytes), _ => { });
+                inbox.Header(255, 22);
+                lobby.PublishList();
+                transferFlush = inbox.BeginFlush(now, 60000);
+                transfer = Transfer.Drain;
+                return;
+            case Transfer.Drain:
+                if (transferFlush!.Poll(now) != null)
+                {
+                    TransferMessage = "Host transfer sent.";
+                    transfer = Transfer.None;
+                    RequestStop();
+                    runtime.Publish();
+                }
+                return;
+            case Transfer.Quit:
+                if (inbox.Received(15) != 0)
+                {
+                    transferStart = GameTicks;
+                    transfer = Transfer.Start;
+                }
+                return;
+            case Transfer.Start:
+                if (inbox.Received(22) == 0)
+                {
+                    if (expired)
+                    {
+                        FailTransfer();
+                    }
+                    return;
+                }
+                World.Multiplayer.ResumeCiv = World.Multiplayer.Saved.ResumeCiv;
+                transferStart = GameTicks;
+                transfer = Transfer.List;
+                goto case Transfer.List;
+            case Transfer.List:
+                if (inbox.Received(4) == 0)
+                {
+                    if (unchecked(GameTicks - transferStart) > lobby.TimeoutSeconds * 60)
+                    {
+                        FailTransfer();
+                    }
+                    return;
+                }
+                savedRoster = lobby.Snapshot();
+                transferStart = GameTicks;
+                if (savedRoster.Players[0].Address != lobby.LocalAddress)
+                {
+                    transfer = Transfer.Rejoin;
+                    return;
+                }
+                if (!lobby.BecomeHost(now, savedRoster))
+                {
+                    FailTransfer();
+                    return;
+                }
+                World.Multiplayer.NetworkHost = true;
+                transfer = Transfer.Rebind;
+                return;
+            case Transfer.Rejoin:
+                if (unchecked(GameTicks - transferStart) < 60)
+                {
+                    return;
+                }
+                if (lobby.Reopen?.Invoke(savedRoster!.Players[0].Address, now) != true)
+                {
+                    FailTransfer();
+                    return;
+                }
+                FinishTransfer();
+                return;
+            case Transfer.Rebind:
+                if (lobby.Awaited > 0 && !expired)
+                {
+                    return;
+                }
+                if (expired && lobby.Awaited > 0 && lobby.Awaited == savedRoster!.Count - 1 ||
+                    !lobby.MatchAddresses(savedRoster!))
+                {
+                    FailTransfer();
+                    return;
+                }
+                if (savedRoster!.Count == 1)
+                {
+                    FinishTransfer();
+                    return;
+                }
+                var saved = World.Multiplayer.Saved;
+                inbox.Send(255, Messages.EncodeArguments(51, [saved.DoubleProduction ? 1 : 0,
+                    saved.DoubleMovement ? 1 : 0, saved.Simultaneous ? 1 : 0, 0, 0, 0], [], 0));
+                lobby.PublishList();
+                transferFlush = inbox.BeginFlush(now, 60000);
+                transfer = Transfer.Publish;
+                return;
+            case Transfer.Publish:
+                if (transferFlush!.Poll(now) != null)
+                {
+                    FinishTransfer();
+                }
+                return;
+        }
+    }
+}

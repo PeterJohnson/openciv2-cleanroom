@@ -69,9 +69,11 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame
         };
     }
 
+    public bool CanTransfer => turns?.CanTransfer == true;
+    public bool ScheduleTransfer() => turns?.ScheduleTransfer() == true;
     public NetworkChat? Chat => turns?.Chat;
     public string TimerText => turns?.TimerText ?? "";
-    public string? NetworkStatus => connection.Error ?? (turns?.WaitingFor is { } name ? $"Waiting for {name}…" :
+    public string? NetworkStatus => connection.Error ?? turns?.TransferMessage ?? (turns?.WaitingFor is { } name ? $"Waiting for {name}…" :
         turns?.LostPlayer is { } player ? $"{player} disconnected." : null);
     public ILocalOptions? Options => turns;
     public IPlayerClient? Player => turns?.Player;

@@ -72,8 +72,16 @@ internal sealed partial class SinglePlayerView
         { Register(CommandGroup.Reports, "media", "Media…", () => SeamApp.ShowMedia(this)); }
         Register(CommandGroup.Reports, "credits", "About…", OpenCredits);
         Register(CommandGroup.Reports, "encyclopedia", "Civilopedia…", OpenEncyclopedia);
-        if (owner is INetworkSetup)
+        if (owner is INetworkSetup network)
         {
+            Register(CommandGroup.Session, "network.transfer", "End turn, transfer host and leave", () =>
+            {
+                if (network.ScheduleTransfer())
+                {
+                    map.Focus();
+                    Submit(SinglePlayerSession.EndTurn);
+                }
+            });
             Register(CommandGroup.Reports, "chat", "Chat…", OpenChat);
         }
         Register(CommandGroup.Reports, "advisors", "Advisors…", () => OpenAdvisor(AdvisorKind.CityStatus));
@@ -227,6 +235,7 @@ internal sealed partial class SinglePlayerView
             {
                 CommandGroup.Session => id switch
                 {
+                    "network.transfer" => acting && ready && owner is INetworkSetup { CanTransfer: true },
                     SinglePlayerSession.Quit => CanQuit,
                     "save-as" => (owner.CanSave || owner.CanSaveNative) && editor?.ContentSessionOpen != true,
                     "save" => owner.CanSave && editor?.ContentSessionOpen != true,

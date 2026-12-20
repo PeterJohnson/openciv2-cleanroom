@@ -84,6 +84,11 @@ public sealed partial class NetworkTurns
         {
             return;
         }
+        if (Transferring)
+        {
+            TransferStep();
+            return;
+        }
         CheckPlayers();
         if (Stopped || Host && stage == Stage.Wait && finished)
         {

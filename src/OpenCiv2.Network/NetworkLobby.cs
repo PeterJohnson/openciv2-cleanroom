@@ -35,11 +35,11 @@ public sealed record LobbyPlayer(int Connection, string Address, string Name, in
 }
 
 /// <summary>N01 §§3, 6–8, 10. Initial TCP lobby, before running-game joins.</summary>
-public sealed class NetworkLobby
+public sealed partial class NetworkLobby
 {
     private readonly MessageInbox inbox;
     private readonly LobbyPlayer local;
-    private readonly bool host;
+    private bool host;
     private readonly LobbyPlayer[] players = new LobbyPlayer[7];
     private readonly int[] mappings = new int[8];
     public IReadOnlyList<LobbyPlayer> Players => Array.AsReadOnly(players);

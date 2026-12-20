@@ -4,8 +4,23 @@ namespace OpenCiv2.Network;
 
 /// <summary>N05 §§3–7. One process's stream table, driven by serialized provider events.
 /// Providers must defer all dispatch while AcceptPending, except FinishAccept or teardown.</summary>
-public sealed class PeerTransport(bool host)
+public sealed class PeerTransport
 {
+    private bool host;
+
+    public PeerTransport(bool host) => Initialize(host);
+
+    public void Initialize(bool asHost)
+    {
+        for (int i = 0; i < links.Length; i++)
+        {
+            Close(i);
+        }
+        host = asHost;
+        LocalId = asHost ? 0 : -1;
+        InFlush = false;
+    }
+
     private sealed class Link(ISocketTransport socket)
     {
         public SendDependencies Output { get; } = new(socket, new());
@@ -16,7 +31,7 @@ public sealed class PeerTransport(bool host)
     private readonly Link?[] links = new Link[7];
     private int accepting;
     private uint started, timeout;
-    public int LocalId { get; private set; } = host ? 0 : -1;
+    public int LocalId { get; private set; }
     public bool AcceptPending => accepting != 0;
     public int Count => (host ? 1 : 0) + links.Count(link => link != null);
     public event Action<int, int>? NewClient;

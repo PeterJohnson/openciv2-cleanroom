@@ -50,7 +50,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     public override long CompletedRounds => rounds;
     protected override bool HasInputBoundary => human?.NeedsInput == true;
     internal override bool CanAdvance(CommandActor command) => base.CanAdvance(command) &&
-        MayContinue;
+        !Transferring && MayContinue;
     private string Call => $"network/{World.Globals.Turn}/{actor}";
 
     public NetworkTurns(SessionRuntime runtime, GameplayRandom random, PresentationRandom cosmetic,
@@ -125,6 +125,12 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             case 56 or 58 or 60 or 62 when !Host && sender == 0:
                 ReceiveResult(Messages.DecodeArguments(Messages.Encode(packet)));
                 break;
+            case 14 when sender == 0 && !Host && transfer == Transfer.None:
+                AcceptTransfer();
+                break;
+            case 16 when Host && transfer == Transfer.Acks:
+                awaited--;
+                break;
             case 45 when Host:
                 QuitPlayer(Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0]);
                 break;
@@ -162,7 +168,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 World.Multiplayer.NetworkTurnCiv = (sbyte)packet.Body[0];
                 timer.Stop(true);
                 break;
-            case 22 when !Host && sender == 0 && stage == Stage.Wait && World.Multiplayer.NetworkTurnCiv == Local:
+            case 22 when !Transferring && !Host && sender == 0 && stage == Stage.Wait && World.Multiplayer.NetworkTurnCiv == Local:
                 granted = true;
                 break;
             case 162 when Host && stage == Stage.Wait && !finished && sender == Destination:
@@ -317,6 +323,11 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 if (Host)
                 {
                     Exhaust(actor, true);
+                    if (scheduled)
+                    {
+                        Depart();
+                        return null;
+                    }
                     World.Globals.TransientFlags.EndOfTurn = false;
                     stage = Stage.Scan;
                     goto case Stage.Scan;
@@ -389,6 +400,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     }
     protected override void DisposeRounds()
     {
+        transferFlush?.Dispose();
         timer.Dispose();
         lobby.PlayingLoss = null;
         inbox.Dispatch -= Receive;
