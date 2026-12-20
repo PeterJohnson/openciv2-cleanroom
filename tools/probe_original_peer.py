@@ -32,6 +32,8 @@ def observe(args, report):
     pending = bytearray()
     records = []
     report["records"] = records
+    report["sendChunks"] = []
+    report["sendMode"] = "one-buffer" if args.one_buffer else "three-byte"
     started = time.monotonic()
     deadline = started + args.timeout
     ping_payload = None
@@ -67,26 +69,44 @@ def observe(args, report):
                         raise RuntimeError("ID is outside the nominal seven-slot host domain")
                     report["connectionId"] = connection_id
                     report["greetingMs"] = (time.monotonic() - started) * 1000
-                    # Fully authored payload/padding. Three-byte writes exercise
-                    # fragmented supply, without claiming OS receive boundaries.
+                    # Keep the authored bytes identical across sendall schedules.
                     ping_payload = payload + bytes(range(2, 64))
                     request = frame(0xFC000000, ping_payload)
                     report["pingRequestHex"] = request.hex()
-                    for offset in range(0, len(request), 3):
-                        peer.sendall(request[offset:offset + 3])
+                    report["receivedBeforePing"] = len(stream)
+                    stride = len(request) if args.one_buffer else 3
+                    for offset in range(0, len(request), stride):
+                        part = request[offset:offset + stride]
+                        peer.sendall(part)
+                        report["sendChunks"].append({"bytes": len(part), "elapsedMs": (time.monotonic() - started) * 1000})
+                    report["pingSentMs"] = report["sendChunks"][-1]["elapsedMs"]
                 elif tag == 0xFD000000:
-                    if ping_payload is None or payload != ping_payload:
+                    if ping_payload is None or len(stream) - len(pending) - total < report["receivedBeforePing"]:
+                        raise RuntimeError("Ping reply began before the request")
+                    if payload != ping_payload:
                         raise RuntimeError("Ping reply did not preserve the supplied payload")
                     report["pingPayloadEqual"] = True
+                    report["echoMs"] = report["receiveChunks"][-1]["elapsedMs"]
             if report.get("pingPayloadEqual") and not pending:
-                wire_path = args.output / "received-stream.bin"
-                wire_path.write_bytes(stream)
-                report["wireSha256"] = sha256(wire_path)
-                result = subprocess.run([str(args.checker.resolve()), str(wire_path.resolve())],
-                                        capture_output=True, text=True, timeout=args.timeout, check=True)
-                report["cleanroomCodecCheck"] = json.loads(result.stdout)
                 return
     raise TimeoutError("No complete ID/ping exchange before deadline")
+
+
+def save_streams(args, report):
+    # Keep all captured bytes even if the other stream fails reconstruction.
+    pairs = []
+    if report.get("receivedStreamHex"):
+        pairs.append(("received-stream.bin", "receivedStreamHex", "wireSha256", "cleanroomCodecCheck"))
+    if "pingSentMs" in report:
+        pairs.append(("sent-stream.bin", "pingRequestHex", "sentSha256", "sentCodecCheck"))
+    for filename, field, digest, _ in pairs:
+        path = args.output / filename
+        path.write_bytes(bytes.fromhex(report[field]))
+        report[digest] = sha256(path)
+    for filename, _, _, key in pairs:
+        result = subprocess.run([str(args.checker.resolve()), str((args.output / filename).resolve())],
+                                capture_output=True, text=True, timeout=args.timeout, check=True)
+        report[key] = json.loads(result.stdout)
 
 
 def main():
@@ -94,6 +114,7 @@ def main():
     parser.add_argument("--host", required=True, type=lambda value: str(ipaddress.IPv4Address(value)))
     parser.add_argument("--port", type=int, default=4993)
     parser.add_argument("--timeout", type=float, default=10)
+    parser.add_argument("--one-buffer", action="store_true", help="Supply the same ping to one sendall call")
     parser.add_argument("--original-exe", type=Path, required=True)
     parser.add_argument("--original-transport", type=Path, required=True)
     parser.add_argument("--checker", type=Path, required=True)
@@ -112,13 +133,14 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     try:
         observe(args, report)
-        report["passed"] = True
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         report["error"] = str(error)
-        if report.get("receivedStreamHex"):
-            wire_path = args.output / "received-stream.bin"
-            wire_path.write_bytes(bytes.fromhex(report["receivedStreamHex"]))
-            report["wireSha256"] = sha256(wire_path)
+    try:
+        save_streams(args, report)
+        report["passed"] = "error" not in report
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        report["replayError"] = str(error)
+        report.setdefault("error", str(error))
     (args.output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({"passed": report["passed"], "report": str(args.output / "report.json"),
                       "error": report.get("error")}))

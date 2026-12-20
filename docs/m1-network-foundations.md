@@ -80,7 +80,7 @@ original-program observations.
 
 ## Original-program procedure
 
-Use an isolated copy of the original installation, launch `civ2.exe` with that
+Use an isolated copy of the original installation outside this checkout. Launch `civ2.exe` with that
 copy as its working directory, and retain SHA-256 identities for the executable
 and XDaemon DLL. The Windows host's runtime/setup notes were consulted only for
 operational guidance; its reconstruction sources and harnesses are excluded.
@@ -101,15 +101,18 @@ requires an equal ping payload in the reply. Writes do not establish the OS's
 receive boundaries. `OpenCiv2.WireRoundTrip` then checks exact reconstruction through
 one-byte and single-buffer feeds, including opaque original padding and any
 complete N02 message envelopes. No original process memory or internal function
-entry points are used.
+entry points are used. For a second run with one buffer and the same
+authored bytes, see the [M6 comparison](m6.md#original-host-receive-comparison).
 
 ```powershell
-.\.venv\Scripts\python.exe tools/probe_original_peer.py `
+dotnet build tests/OpenCiv2.WireRoundTrip -c Release
+$install = Read-Host "Directory containing civ2.exe and XDaemon.dll"
+python tools/probe_original_peer.py `
   --host 127.0.0.1 --port 4993 `
-  --original-exe build/original-peer-runtime/civ2.exe `
-  --original-transport build/original-peer-runtime/XDaemon.dll `
-  --checker tests/OpenCiv2.WireRoundTrip/bin/Release/net11.0/OpenCiv2.WireRoundTrip `
-  --output build/original-peer-capture
+  --original-exe (Join-Path $install "civ2.exe") `
+  --original-transport (Join-Path $install "XDaemon.dll") `
+  --checker tests/OpenCiv2.WireRoundTrip/bin/Release/net11.0/OpenCiv2.WireRoundTrip.exe `
+  --output (Join-Path $HOME ("m1-tcp-" + [guid]::NewGuid()))
 ```
 
 `tools/probe_original_discovery.py` supplies one N02 GetServers request over
