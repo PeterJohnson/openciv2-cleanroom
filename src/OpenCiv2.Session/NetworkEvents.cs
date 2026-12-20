@@ -72,7 +72,7 @@ internal static class NetworkEvents
 
     // Compare the complete canonical pool before changing anything. Keep
     // local identities, active continuations and all previously consumed bits.
-    internal static void MergeGuestEvents(EventState state, byte[] received)
+    internal static bool TryMergeReactive(EventState state, byte[] received)
     {
         byte[] expected = new byte[Size];
         Capture(state, expected);
@@ -91,7 +91,7 @@ internal static class NetworkEvents
             int whom = bind && local.WhomCiv == -2 && (uint)record.WhomCiv < 8 ? record.WhomCiv : local.WhomCiv;
             bool consumed = local.Actions.JustOnce && (record.Actions & mask) != 0;
             if (bind && (consumed || who != local.WhoCiv || whom != local.WhomCiv) && (who == -2 || whom == -2))
-            { return; }
+            { return false; }
             updates.Add((i, who, whom, consumed));
             // Normalize only allowed S02 transitions. The following byte
             // comparison includes every other operand, string and link.
@@ -104,7 +104,7 @@ internal static class NetworkEvents
             ClassicRecords.Encode(normalized).CopyTo(received, offset);
         }
         if (!received.AsSpan().SequenceEqual(expected))
-        { return; }
+        { return false; }
         foreach (var update in updates)
         {
             var entry = state.Collection.At(update.Index);
@@ -112,15 +112,18 @@ internal static class NetworkEvents
             entry.Values.WhomCiv = update.Whom;
             entry.Values.Actions.Consumed |= update.Consumed;
         }
+        return true;
     }
 
-    public static void Receive(EventState state, ReadOnlySpan<byte> pool, Message message)
+    public static void Receive(EventState state, ReadOnlySpan<byte> pool, Message message, bool standalone = false)
     {
         var args = Messages.DecodeArguments(Messages.Encode(message)).Arguments;
         int count = args[1];
         int cursor = Start(count);
         if (args[0] == 0)
         { state.Loaded = false; return; }
+        if (standalone && state.Loaded && state.Collection.Count == count && TryMergeReactive(state, pool.ToArray()))
+        { return; }
         var entries = new EventInput[count];
         for (int i = 0; i < count; i++)
         {

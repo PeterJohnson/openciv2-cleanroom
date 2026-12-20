@@ -1827,7 +1827,16 @@ public sealed partial class DesktopNetworkTests
                     Take(local);
                     Assert.Equal(before + 17, first.World.Civilizations[b.LocalCivilization].Gold);
                     Assert.True(first.World.Events.Collection.At(2).Values.Actions.Consumed);
-                    Assert.False(second.World.Events.Collection.At(2).Values.Actions.Consumed);
+                    var guestEntry = second.World.Events.Collection.At(2);
+                    Assert.False(guestEntry.Values.Actions.Consumed);
+                    local.Synchronize();
+                    Until(() => publications.Count >= 2);
+                    Assert.Equal(new uint[] { 7, 37 }, publications);
+                    Assert.Same(guestEntry, second.World.Events.Collection.At(2));
+                    Assert.True(guestEntry.Values.Actions.Consumed);
+                    Take(remote);
+                    Assert.Equal(before + 17, second.World.Civilizations[b.LocalCivilization].Gold);
+                    publications.Clear();
                 }
                 Assert.True(local.ScheduleTransfer());
                 Run(first, local, NetworkTurns.EndTurn);

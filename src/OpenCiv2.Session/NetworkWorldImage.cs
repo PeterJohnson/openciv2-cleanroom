@@ -249,8 +249,12 @@ public sealed partial class NetworkWorldImage
     }
 
     public ImageApplyResult ReceiveShared(ArgumentMessage message, uint fullReceiptCount,
-        SessionRuntime? receiver = null)
+        SessionRuntime? receiver = null) => ReceiveShared(message, fullReceiptCount, receiver, out _);
+
+    internal ImageApplyResult ReceiveShared(ArgumentMessage message, uint fullReceiptCount,
+        SessionRuntime? receiver, out bool standalonePool)
     {
+        standalonePool = false;
         if (message.Header.Kind is not (7 or 8 or 9))
         {
             throw new ArgumentException("Expected shared state image", nameof(message));
@@ -283,6 +287,7 @@ public sealed partial class NetworkWorldImage
             for (int i = 0; i < applied.Applied; i++)
             {
                 var block = Sections.DecodeDescriptor(bytes.AsSpan(offset, Sections.PrefixSize));
+                standalonePool = applied.Applied == 1 && block.Id == 23 && block.Size == Data[23].Descriptor.Size;
                 Publish(receiver, block.Id);
                 offset += Sections.PrefixSize + block.Size;
             }

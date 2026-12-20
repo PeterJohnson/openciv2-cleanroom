@@ -144,7 +144,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         if (autoplayRunning)
         { image.Data[1].Backing[35] = StateConversion.EncodeCivilizations(savedHumans); }
         image.Changes.Send(lobby.Count, false, priority, 2, 0, () => 0, packet => inbox.Send(255, packet), _ => { });
-        PublishGuestEvents();
+        PublishReactiveEvents();
     }
 
     private void Receive(ushort sender, Message packet)
@@ -158,7 +158,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 ReceiveGuestEvents(sender, packet);
                 break;
             case 37 when !Host && sender == 0:
-                NetworkEvents.Receive(World.Events, events, packet);
+                NetworkEvents.Receive(World.Events, incomingEvents ?? events, packet, standalonePool);
+                incomingEvents = null;
+                standalonePool = false;
                 break;
             case 46 when Host:
                 QueueJoin(sender, NetworkPlayerInfo.Decode(packet));

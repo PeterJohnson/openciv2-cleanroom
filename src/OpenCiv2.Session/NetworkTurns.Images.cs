@@ -34,15 +34,22 @@ public sealed partial class NetworkTurns
         return true;
     }
 
+    // Local commands can synchronize between the host image and relink.
+    // Retain the exact incoming pool until kind 37 consumes it.
+    private byte[]? incomingEvents;
+    private bool standalonePool;
+
     private void ReceiveImage(Message message)
     {
         var result = image.ReceiveShared(Messages.DecodeArguments(Messages.Encode(message)),
-            (uint)inbox.Received(7), runtime);
+            (uint)inbox.Received(7), runtime, out bool single);
         if (result.Stop != ImageApplyStop.Complete)
         {
             RequestStop();
             return;
         }
-        image.Data[23].Backing.AsSpan(0, events.Length).CopyTo(events);
+        standalonePool = single && incomingEvents == null;
+        incomingEvents = image.Data[23].Backing.AsSpan(0, events.Length).ToArray();
+        incomingEvents.CopyTo(events, 0);
     }
 }

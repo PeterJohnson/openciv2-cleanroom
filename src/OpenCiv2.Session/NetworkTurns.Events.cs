@@ -14,13 +14,15 @@ public sealed partial class NetworkTurns
 
     void INetworkDecisions.ScenarioStateChanged()
     {
-        if (!Host)
+        // The four round-start passes publish together in AdvanceEvents.
+        // Reactive actions also run during ordinary host and guest commands.
+        if (eventPass == 0)
         { pendingEventChanges = true; }
     }
 
-    private void PublishGuestEvents()
+    private void PublishReactiveEvents()
     {
-        if (!pendingEventChanges || Host)
+        if (!pendingEventChanges)
         { return; }
         NetworkEvents.Capture(World.Events, events);
         if (!image.SendEventPool(inbox, events) || !SendEvents(255))
@@ -47,7 +49,7 @@ public sealed partial class NetworkTurns
         }
         if (ReferenceEquals(pending.Seat, seat) && message.Arguments[0] == 1 &&
             message.Arguments[1] == World.Events.Collection.Count)
-        { NetworkEvents.MergeGuestEvents(World.Events, pending.Pool); }
+        { NetworkEvents.TryMergeReactive(World.Events, pending.Pool); }
     }
 
     void INetworkDecisions.ScenarioLines(IReadOnlyList<string> lines)
