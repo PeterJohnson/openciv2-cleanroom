@@ -224,13 +224,14 @@ public sealed partial class MapPainter
         int objects = 0;
         if (!frame.Display.Bare)
         {
+            float featureZoom = zoom * (frame.Display.CityFeatureScale ?? 1);
             var remaining = frame.Moving is { } moving ? value.StacksWithout(moving) : null;
             preparedBodyTextures = overlappedBodyTextures = textures.CompleteBodyPreparation(admit: true);
             // A previous view at this scale may have shown different bodies.
             // Prepare the actual misses among currently admitted bindings.
             if (damage is null && preparedBodyTextures == 0 && textures.CanPrepare)
             {
-                preparedBodyTextures = textures.Prepare(VisibleBodyBindings(value, bounds, remaining), tier);
+                preparedBodyTextures = textures.Prepare(VisibleBodyBindings(value, bounds, remaining, frame.Display), tier);
             }
 
             foreach (var (point, display) in value.VisibleForeground(bounds))
@@ -239,9 +240,9 @@ public sealed partial class MapPainter
                 var cell = ForegroundCell(value, point, remaining);
                 // Keep the active stack out of the cached world. A departing actor
                 // leaves its remaining stack here while the slide owns its body.
-                bool focused = value.ActiveBody is { } active && active.Position == point &&
+                bool focused = frame.Display.ShowsUnits && value.ActiveBody is { } active && active.Position == point &&
                     frame.Moving?.Contains(active.Target!.Value) != true;
-                var unit = !focused && value.ShowsUnit(point) ? cell.Unit : null;
+                var unit = frame.Display.ShowsUnits && !focused && value.ShowsUnit(point) ? cell.Unit : null;
                 bool remembered = MapScene.RememberedCity(tile);
                 if (cell.City is not null || remembered)
                 {
@@ -260,11 +261,11 @@ public sealed partial class MapPainter
                     continue;
                 }
 
-                float left = x - 32 * zoom, top = y - 32 * zoom;
-                DrawTallImprovements(canvas, value, tile, left, top, zoom, tier, detail);
+                float left = x - 32 * featureZoom, top = y - 32 * featureZoom;
+                DrawTallImprovements(canvas, value, tile, left, top, featureZoom, tier, detail);
                 if (cell.City is { } city)
                 {
-                    DrawCity(canvas, value, city, left, top, zoom, tier, detail, paint, font);
+                    DrawCity(canvas, value, city, left, top, featureZoom, tier, detail, paint, font);
                 }
                 else if (remembered)
                 {
@@ -282,8 +283,8 @@ public sealed partial class MapPainter
                         value,
                         visibleUnit,
                         cell.Count,
-                        left,
-                        top,
+                        x - 32 * zoom,
+                        y - 32 * zoom,
                         zoom,
                         tier,
                         detail,
@@ -295,7 +296,10 @@ public sealed partial class MapPainter
                 }
                 canvas.Flush(spriteAtlas);
             }
-            DrawPaths(canvas, value, camera, frame.Width, frame.Height);
+            if (frame.Display.ShowsUnits)
+            {
+                DrawPaths(canvas, value, camera, frame.Width, frame.Height);
+            }
         }
         canvas.Flush(spriteAtlas);
         batchingForeground = false;
@@ -315,7 +319,7 @@ public sealed partial class MapPainter
         // Decode those admitted bodies while the terrain for this frame is built.
         var bounds = frame.Camera.VisibleBounds(scene.Map, frame.Width, frame.Height);
         var remaining = frame.Moving is { } moving ? scene.StacksWithout(moving) : null;
-        return textures.BeginBodyPreparation(VisibleBodyBindings(scene, bounds, remaining), tier);
+        return textures.BeginBodyPreparation(VisibleBodyBindings(scene, bounds, remaining, frame.Display), tier);
     }
 
     private static MapObjects ForegroundCell(
@@ -329,7 +333,8 @@ public sealed partial class MapPainter
     private static IEnumerable<string> VisibleBodyBindings(
         MapScene scene,
         MapVisibleBounds bounds,
-        Dictionary<MapPoint, MapObjects>? remaining)
+        Dictionary<MapPoint, MapObjects>? remaining,
+        MapDisplay display)
     {
         foreach (var (point, _) in scene.VisibleForeground(bounds))
         {
@@ -339,6 +344,10 @@ public sealed partial class MapPainter
                 yield return art.Body;
             }
 
+            if (!display.ShowsUnits)
+            {
+                continue;
+            }
             if (scene.ActiveBody is { } active && active.Position == point)
             {
                 yield return UnitBinding(active).Body;

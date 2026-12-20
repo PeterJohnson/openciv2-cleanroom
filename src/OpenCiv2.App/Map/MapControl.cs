@@ -378,8 +378,10 @@ internal sealed partial class MapControl : Control
     // scene is current so a later map epoch cannot erase the outgoing frame.
     internal WriteableBitmap CityTerrain(MapCamera position, Size size, double scale)
     {
-        var pixels = PixelSize.FromSizeWithDpi(size, new Vector(96 * scale, 96 * scale));
-        var image = new WriteableBitmap(pixels, new(96 * scale, 96 * scale), PixelFormat.Bgra8888, AlphaFormat.Premul);
+        // DrawImage uses the bitmap's logical size as its source rectangle.
+        // Keep it in pixels so the whole high-DPI capture maps to the labor grid.
+        var pixels = PixelSize.FromSize(size, scale);
+        var image = new WriteableBitmap(pixels, new(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
         try
         {
             using var buffer = image.Lock();
@@ -387,7 +389,7 @@ internal sealed partial class MapControl : Control
             using var surface = SKSurface.Create(info, buffer.Address, buffer.RowBytes);
             surface.Canvas.Scale((float)scale);
             painter.Draw(surface.Canvas, epoch, position, size.Width, size.Height, scale, null,
-                new MapDisplay(Color: display.Color, Sentry: display.Sentry, HideCityNames: true), VisualFrame.Empty);
+                MapDisplay.CityWorkMap(display.Color, camera.Zoom, position.Zoom), VisualFrame.Empty);
             return image;
         }
         catch

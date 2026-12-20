@@ -26,7 +26,7 @@ public sealed partial class MapPainter
     private int parallelGroundChunks, alignedGroundChunks;
     private bool GpuGround => gpuComposition && (gpuFeatures & (MapGpuFeatures.Offload | MapGpuFeatures.Terrain)) != 0;
 
-    private readonly record struct GroundKey(int Column, int Row, double Tier, MapDetail Detail, bool Bare);
+    private readonly record struct GroundKey(int Column, int Row, double Tier, MapDetail Detail, bool Bare, float FeatureScale);
 
     private readonly record struct GroundPlacement(GroundKey Key, SKRect Target, int Preparation);
 
@@ -35,7 +35,22 @@ public sealed partial class MapPainter
     private readonly record struct GroundPlan(
         GroundChunk Chunk,
         Dictionary<(TileArtLayer Layer, int Row, byte Piece, string Binding), GroundPositions> Groups,
-        double PositionScale = 1);
+        float FeatureScale,
+        double PositionScale = 1)
+    {
+        // Inset isolated features around the center of their 64 x 32 sprite.
+        // Keep the shared topology and every edge-to-edge layer at tile scale.
+        public (float Zoom, float X, float Y) Placement(TileArtLayer layer)
+        {
+            float zoom = (float)Chunk.Camera.Zoom;
+            if (FeatureScale == 1 || layer is not (TileArtLayer.Resource or TileArtLayer.Mine or TileArtLayer.Village or TileArtLayer.Pollution))
+            {
+                return (zoom, 0, 0);
+            }
+            float inset = zoom * (1 - FeatureScale);
+            return (zoom * FeatureScale, MapCamera.HalfWidth * inset, MapCamera.HalfHeight * inset);
+        }
+    }
 
     private readonly record struct TopologyKey(int Column, int Row, MapDetail Detail, bool Bare);
 
@@ -170,7 +185,7 @@ public sealed partial class MapPainter
                         continue;
                     }
 
-                    var key = new GroundKey(column, row, tier, detail, frame.Display.Bare);
+                    var key = new GroundKey(column, row, tier, detail, frame.Display.Bare, frame.Display.CityFeatureScale ?? 1);
                     if (!batchMisses || pending is not { Count: > 0 } && ground.ContainsKey(key))
                     {
                         DrawOne(key, box);
@@ -546,7 +561,7 @@ public sealed partial class MapPainter
             topologyBytes += bytes;
             topologyBuilds++;
         }
-        return new(DescribeGround(scene.Map, key), resident.Value.Plan.Groups, key.Tier);
+        return new(DescribeGround(scene.Map, key), resident.Value.Plan.Groups, key.FeatureScale, key.Tier);
     }
 
     private GroundPlan PlanGroundUncached(MapScene scene, GroundKey key)
@@ -591,7 +606,7 @@ public sealed partial class MapPainter
                 }
             }
         }
-        return new(chunk, groups);
+        return new(chunk, groups, key.FeatureScale);
     }
 
     private int PaintGround(SKCanvas canvas, GroundPlan plan, IReadOnlyDictionary<string, SKImage>? borrowed = null)
@@ -604,7 +619,8 @@ public sealed partial class MapPainter
         {
             var texture = borrowed is null ? textures.Get(binding.Binding, zoom) : borrowed[binding.Binding];
             var logical = textures.Logical(binding.Binding);
-            float scale = zoom * logical.X / texture.Width;
+            var placement = plan.Placement(binding.Layer);
+            float scale = placement.Zoom * logical.X / texture.Width;
             int count = instances.Count;
             if (!buffers.TryGetValue(count, out var batch))
             {
@@ -618,8 +634,8 @@ public sealed partial class MapPainter
                 transforms[i] = new(
                     scale,
                     0,
-                    (float)(instances[i].X * plan.PositionScale),
-                    (float)(instances[i].Y * plan.PositionScale));
+                    (float)(instances[i].X * plan.PositionScale) + placement.X,
+                    (float)(instances[i].Y * plan.PositionScale) + placement.Y);
             }
             // A low-resolution replacement can have hard indexed-alpha edges.
             // Preserve those pixels when enlarging the registered sprite.

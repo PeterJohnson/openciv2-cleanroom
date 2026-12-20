@@ -288,7 +288,7 @@ public sealed partial class MapPainter
         var camera = frame.Camera;
         float zoom = (float)camera.Zoom;
         DrawInspected(canvas, scene, frame, inspected);
-        UnitTarget? focus = frame.Display.Bare || !frame.Display.ReducedMotion && visual?.Pulse == false
+        UnitTarget? focus = !frame.Display.ShowsUnits || !frame.Display.ReducedMotion && visual?.Pulse == false
             ? null : scene.Annotations.ActiveUnit;
         if (focus is { } active && frame.Moving?.Contains(active) != true && scene.ActiveBody is { } actor)
         {
@@ -304,7 +304,7 @@ public sealed partial class MapPainter
             return;
         }
 
-        if (!frame.Display.Bare && !frame.Display.ReducedMotion && visual.Effects.Count != 0)
+        if (frame.Display.ShowsUnits && !frame.Display.ReducedMotion && visual.Effects.Count != 0)
         {
             using var ink = new SKPaint { IsAntialias = true };
             using var font = text.Font(11);

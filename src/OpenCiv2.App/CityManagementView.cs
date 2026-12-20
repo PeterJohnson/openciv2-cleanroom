@@ -68,6 +68,8 @@ internal sealed partial class CityManagementView : Border
     private ulong generation;
     private string? restoreFocus;
     private CityWorkMap? labor;
+    private int? assigningTile;
+    internal CityTarget? AssigningWorkersIn => assigningTile.HasValue ? shown?.City : null;
     internal string? Heading => IsVisible ? title.Text : null;
     internal string? Feedback => IsVisible ? message.Text : null;
     internal int? WorkTile => IsVisible ? labor?.Current : null;
@@ -128,6 +130,9 @@ internal sealed partial class CityManagementView : Border
     public void Show(CityManagementReport? report, bool open, bool enabled, string feedback, CityProductionChoices? productionChoices, RuleIconSource? icons = null,
         CityDisplayDetails? prepared = null, CityTarget? pending = null, SinglePlayerObservation? play = null, LiveRecords<OwnCity>? roster = null)
     {
+        int initialTile = report is not null && report.City == shown?.City ? assigningTile ?? 20 : 20;
+        assigningTile = null;
+        body.IsHitTestVisible = actions.IsHitTestVisible = true;
         // Keep the last report inert behind its prompt or while cycling to
         // another owned city. Never reopen a hidden view or cross a seat change.
         if (open && IsVisible && report is null && pending is { } targetCity &&
@@ -213,6 +218,10 @@ internal sealed partial class CityManagementView : Border
                     {
                         if (tile.Worked || tile.Available || tile.Index == 20)
                         {
+                            // Ignore duplicate pointer and keyboard commands without
+                            // flashing the disabled theme over the entire report.
+                            assigningTile = tile.Index;
+                            body.IsHitTestVisible = actions.IsHitTestVisible = false;
                             Command(SinglePlayerSession.Worker, "tile", new CommandValue.Integer(tile.Index));
                         }
                         else
@@ -222,7 +231,7 @@ internal sealed partial class CityManagementView : Border
                         }
                     });
                 return button;
-            });
+            }, initialTile);
             field.Children.Add(labor);
         }
         Place(overview, Panel("Labor (W) · Auto at center", field), 0, 0);
@@ -606,6 +615,7 @@ internal sealed partial class CityManagementView : Border
         IsVisible = false;
         Dismiss();
         shown = null;
+        assigningTile = null;
         restoreFocus = null;
     }
     public void Conceal()
@@ -643,7 +653,7 @@ internal sealed partial class CityManagementView : Border
         button.Click += (_, _) =>
         {
             if (!IsVisible || !IsEffectivelyEnabled || Viewing || Guiding || !button.IsEnabled ||
-                id != "close" && (rendered != generation || !body.IsEnabled))
+                id != "close" && (assigningTile.HasValue || rendered != generation || !body.IsEnabled))
             {
                 return;
             }

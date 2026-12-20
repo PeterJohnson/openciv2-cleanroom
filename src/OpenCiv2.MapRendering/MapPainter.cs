@@ -568,7 +568,7 @@ public sealed partial class MapPainter : IDisposable
         var nearer = frame.Camera.ZoomAt(frame.Width / 2, frame.Height / 2, steps);
         var bounds = nearer.VisibleBounds(scene.Map, frame.Width, frame.Height);
         var remaining = frame.Moving is { } moving ? scene.StacksWithout(moving) : null;
-        textures.BeginHigherBodyPreparation(VisibleBodyBindings(scene, bounds, remaining));
+        textures.BeginHigherBodyPreparation(VisibleBodyBindings(scene, bounds, remaining, frame.Display));
     }
 
     private static MapDrawStats ClearStale(SKCanvas output)
@@ -612,14 +612,14 @@ public sealed partial class MapPainter : IDisposable
             height,
             scaling,
             display,
-            !display.Bare && !display.ReducedMotion && visual?.Moving is { Count: > 0 } moving
+            display.ShowsUnits && !display.ReducedMotion && visual?.Moving is { Count: > 0 } moving
             ? moving : null);
 
     private MapDrawStats DrawCurrent(SKCanvas output, MapScene scene, long epoch, FrameKey requested,
         MapPick? selected, VisualFrame? visual, MapPick? inspected, bool directComposition)
     {
         var (camera, width, height, scaling, display, moving) = requested;
-        bool animate = !display.Bare && !display.ReducedMotion;
+        bool animate = display.ShowsUnits && !display.ReducedMotion;
         int effects = animate ? visual?.Effects.Count ?? 0 : 0;
         if (selected is { } pick && !scene.PermitsPick(pick))
         {
@@ -887,7 +887,7 @@ public sealed partial class MapPainter : IDisposable
     private void DrawSelection(SKCanvas canvas, MapScene scene, FrameKey frame, MapPick? selected)
     {
         if (selected is not { } target ||
-            !frame.Display.Bare && target.Kind == MapPickKind.Unit && scene.ActiveBody?.Position == target.Position)
+            target.Kind == MapPickKind.Unit && (frame.Display.HideUnits || !frame.Display.Bare && scene.ActiveBody?.Position == target.Position))
         {
             return;
         }

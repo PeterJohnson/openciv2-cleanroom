@@ -122,6 +122,7 @@ internal static class DesktopBindingChecks
         var city = view.GetLogicalDescendants().OfType<CityManagementView>().Single();
         var dialog = view.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
         var map = view.GetLogicalDescendants().OfType<MapControl>().Single();
+        CheckCityTerrainScaling(map);
         var rows = new List<object>();
         for (int outgoing = 1; outgoing <= 2; ++outgoing)
         {
@@ -220,6 +221,34 @@ internal static class DesktopBindingChecks
         File.WriteAllText(Path.Combine(output, "desktop-bindings.json"), JsonSerializer.Serialize(new { passed = true, handoffs = rows }));
         File.WriteAllText(Path.Combine(output, "desktop-bindings.identity.json"), ApplicationIdentity.Read(typeof(DesktopBindingChecks).Assembly));
         window.Close();
+    }
+
+    private static void CheckCityTerrainScaling(MapControl map)
+    {
+        var city = map.Scene!.Map.Cities[0].Position;
+        var size = new Size(320, 200);
+        double zoom = MapCamera.Initial.Zoom;
+        var camera = new MapCamera(size.Width / 2 - city.X * MapCamera.HalfWidth * zoom,
+            size.Height / 2 - city.Y * MapCamera.HalfHeight * zoom, zoom);
+        foreach (double scale in new[] { 1, 1.25, 1.5, 2 })
+        {
+            using var terrain = map.CityTerrain(camera, size, scale);
+            using var displayed = new RenderTargetBitmap(terrain.PixelSize, new(96 * scale, 96 * scale));
+            using (var context = displayed.CreateDrawingContext())
+            {
+                context.DrawImage(terrain, new Rect(size));
+            }
+            Require(Pixels(terrain).SequenceEqual(Pixels(displayed)),
+                $"the labor map displays the full terrain capture at {scale}x without shifting the city");
+        }
+
+        static SkiaSharp.SKColor[] Pixels(Bitmap image)
+        {
+            using var encoded = new MemoryStream();
+            image.Save(encoded, PngBitmapEncoderOptions.Default);
+            using var bitmap = SkiaSharp.SKBitmap.Decode(encoded.ToArray());
+            return bitmap.Pixels;
+        }
     }
 
     private static CityManagementReport Report(CityTarget city, int owner, string text) => new(city, new((byte)owner), text,

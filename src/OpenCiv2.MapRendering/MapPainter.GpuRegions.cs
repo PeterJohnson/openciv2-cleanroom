@@ -200,7 +200,7 @@ public sealed partial class MapPainter
                     objects++;
                 }
 
-                if (cell.Unit is not null)
+                if (displayed.Display.ShowsUnits && cell.Unit is not null)
                 {
                     objects += cell.Count;
                 }

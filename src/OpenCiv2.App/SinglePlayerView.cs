@@ -564,7 +564,7 @@ internal sealed partial class SinglePlayerView : UserControl
                 map.Focus();
                 return;
             }
-            if (cityManagement.Controls["name"].IsKeyboardFocusWithin ||
+            if (cityManagement.AssigningWorkersIn is not null || cityManagement.Controls["name"].IsKeyboardFocusWithin ||
                 Settings?.ReadOptions(player)?.Game.EnterClosesCity != true)
             {
                 return;
@@ -1762,6 +1762,16 @@ internal sealed partial class SinglePlayerView : UserControl
         { DisableCommands(); music?.Refresh(false); ConcealGameMenu(); return; }
         panel.Refresh();
         var view = panel.View;
+        // A worker change and the following city preparation are separate
+        // commands. Keep the current city and backdrop steady between them.
+        // A prompt, failure, loss of ownership or new binding still refreshes.
+        if (cityOpen && cityManagement.AssigningWorkersIn is { } working && presentation.SelectedCity == working &&
+            view.Command is { Status: CommandStatus.Pending, Interaction: null } && !owner.Stopped &&
+            view.Map is { } published && published.Identity == map.Scene?.Map.Identity &&
+            view.Cities?.Records.Any(c => c.Slot == working.Slot && c.Token == working.Token) == true)
+        {
+            return;
+        }
         RefreshAdvisors();
         RefreshThrone();
         RefreshCredits();

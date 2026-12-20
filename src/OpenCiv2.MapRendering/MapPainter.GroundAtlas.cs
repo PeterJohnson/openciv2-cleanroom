@@ -282,7 +282,6 @@ public sealed partial class MapPainter
             return;
         }
 
-        float zoom = (float)plan.Chunk.Camera.Zoom;
         int count = plan.Groups.Values.Sum(positions => positions.Count);
         var rects = new SKRect[count];
         var transforms = new SKRotationScaleMatrix[count];
@@ -292,10 +291,12 @@ public sealed partial class MapPainter
                      .ThenBy(group => group.Key.Row).ThenBy(group => group.Key.Piece))
         {
             var sprite = packed.Sources[binding.Binding];
-            float scale = zoom * textures.Logical(binding.Binding).X / sprite.OriginalWidth;
+            var placement = plan.Placement(binding.Layer);
+            float scale = placement.Zoom * textures.Logical(binding.Binding).X / sprite.OriginalWidth;
             for (int i = 0; i < instances.Count; i++, offset++)
             {
-                float x = instances[i].X + sprite.Offset.X * scale, y = instances[i].Y + sprite.Offset.Y * scale;
+                float x = instances[i].X + placement.X + sprite.Offset.X * scale;
+                float y = instances[i].Y + placement.Y + sprite.Offset.Y * scale;
                 integerSampling &= scale == 1 && x == MathF.Truncate(x) && y == MathF.Truncate(y);
                 rects[offset] = sprite.Source;
                 transforms[offset] = new(scale, 0, x, y);

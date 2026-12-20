@@ -206,11 +206,16 @@ Missing or moved packages leave the title accessible with preview graphics.
 Use **Tools** for the scenario package editor or the combined **Advanced launch**
 form. Explicit graphics arguments override the saved pair for this launch.
 
-In an owned city, the labor map shows the surrounding tiles. Click a worked
-tile to free a citizen, then click an available tile to put that citizen back
-to work. Click the center to let the game assign workers. Clicking an idle
-tile without a spare citizen also asks for automatic placement. Select a
-specialist to change roles. A crowded strip groups faces by mood and shows
+In an owned city, the labor map fits the full work area to its panel.
+Resources, cities and individual improvements follow the world map zoom
+between native size and the size of the labor tiles. Food, production and
+trade markers scale with the space available on each worked tile.
+Unit sprites stay off this map so the assignment markers remain visible.
+See **Units & trade** for present and supported units.
+Click a worked tile to free a citizen, then click an available tile to put
+that citizen back to work. Click the center to let the game assign workers.
+Clicking an idle tile without a spare citizen also asks for automatic
+placement. Select a specialist to change roles. A crowded strip groups faces by mood and shows
 each specialist separately (E for entertainer, T for tax collector and S for
 scientist). Tax collectors and scientists need a city of size five. On a focused work tile, use the arrow keys or Home, End,
 Page Up and Page Down to move and Space to assign. **City View** opens a

@@ -251,7 +251,20 @@ internal static class DesktopBundledContentChecks
                 var cityPanel = view.GetLogicalDescendants().OfType<CityManagementView>().Single();
                 var worked = cityPanel.Controls.Single(pair => pair.Key.StartsWith("tile.", StringComparison.Ordinal)
                     && pair.Value is Button button && button.Content is string label && label.StartsWith('✓'));
-                Click(worked.Value); Tick(true);
+                worked.Value.Focus();
+                var selectedTile = cityPanel.WorkTile;
+                var cityFeedback = cityPanel.Feedback;
+                Click(worked.Value);
+                Require(cityPanel.IsEffectivelyVisible && worked.Value.IsEffectivelyEnabled &&
+                    ReferenceEquals(cityPanel.Controls[worked.Key], worked.Value) &&
+                    cityPanel.WorkTile == selectedTile && cityPanel.Feedback == cityFeedback,
+                    "a pending worker command retains the selected tile and report without dimming or busy text");
+                ulong pendingWorker = owner.Player.SubmissionCursor;
+                Click(worked.Value);
+                Require(owner.Player.SubmissionCursor == pendingWorker, "a pending worker change cannot be submitted twice");
+                Tick(true);
+                Require(cityPanel.WorkTile == selectedTile && cityPanel.AssigningWorkersIn is null,
+                    "the prepared report opens on the assigned tile");
                 Require(cityPanel.Controls.Values.OfType<Button>().Any(b => AutomationProperties.GetName(b)?.EndsWith(" · Entertainer", StringComparison.Ordinal) == true),
                     "removing the worker refreshes the city with an entertainer");
                 ulong afterWorker = owner.Player.SubmissionCursor;

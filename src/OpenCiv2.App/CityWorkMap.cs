@@ -21,7 +21,7 @@ internal sealed class CityWorkMap : Panel
     }
     private readonly Terrain terrain;
     private WriteableBitmap? landscape;
-    private (Size Size, double Scale) landscapeLayout;
+    private (Size Size, double Scale, double WorldZoom) landscapeLayout;
     private readonly RuleIconSource? icons;
     private readonly Dictionary<string, WriteableBitmap> symbols = [];
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -44,7 +44,7 @@ internal sealed class CityWorkMap : Panel
     internal int Current { get; private set; } = 20;
 
     internal CityWorkMap(MapControl map, MapScene scene, CityManagementReport report, TextBlock detail, RuleIconSource? icons,
-        Func<CityTileInfo, Button> create)
+        Func<CityTileInfo, Button> create, int initialTile)
     {
         this.icons = icons;
         terrain = new(this) { IsHitTestVisible = false };
@@ -87,7 +87,7 @@ internal sealed class CityWorkMap : Panel
             cells.Add(tile.Index, (button, tile, dx, dy));
             Children.Add(button);
         }
-        Select(20);
+        Select(cells.ContainsKey(initialTile) ? initialTile : 20);
     }
 
     private string Describe(CityTileInfo tile)
@@ -179,11 +179,11 @@ internal sealed class CityWorkMap : Panel
         { return; }
 
         double scale = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
-        if ((landscape is null || landscapeLayout != (Bounds.Size, scale)) && ReferenceEquals(map.Scene, scene))
+        if ((landscape is null || landscapeLayout != (Bounds.Size, scale, map.Camera.Zoom)) && ReferenceEquals(map.Scene, scene))
         {
             landscape?.Dispose();
             landscape = map.CityTerrain(camera, Bounds.Size, scale);
-            landscapeLayout = (Bounds.Size, scale);
+            landscapeLayout = (Bounds.Size, scale, map.Camera.Zoom);
         }
         if (landscape is null)
         { return; }
@@ -193,7 +193,6 @@ internal sealed class CityWorkMap : Panel
         }
         foreach (var (button, tile, _, _) in cells.Values)
         {
-            var center = button.Bounds.Center;
             bool selected = tile.Index == Current;
             bool blocked = !tile.Available && !tile.Worked;
             bool worked = tile.Worked || tile.Index == 20;
@@ -202,12 +201,19 @@ internal sealed class CityWorkMap : Panel
             {
                 context.DrawGeometry(blocked ? Brush.Parse("#77102030") : null, new Pen(color, selected ? 2.5 : 1), button.Clip!);
             }
-            if (worked)
+        }
+        // Draw the markers above every tile border, including adjacent tiles.
+        foreach (var (button, tile, _, _) in cells.Values)
+        {
+            if (tile.Worked || tile.Index == 20)
             {
-                DrawYields(context, tile, center, half);
+                DrawYields(context, tile, button.Bounds.Center, half);
             }
             else
             {
+                // Leave the center of a resource or neighboring city visible.
+                var center = button.Bounds.Center + new Vector(0, half * .22);
+                bool blocked = !tile.Available;
                 context.DrawEllipse(DesktopTheme.Ink, new Pen(DesktopTheme.Cream, 1), center, 5, 5);
                 var pen = new Pen(blocked ? Brushes.Coral : Brushes.LightGreen, 1.5);
                 context.DrawLine(pen, new(center.X - 3, center.Y), new(center.X + 3, center.Y));
@@ -221,39 +227,58 @@ internal sealed class CityWorkMap : Panel
 
     private void DrawYields(DrawingContext context, CityTileInfo tile, Point center, double half)
     {
-        using var offset = context.PushTransform(Matrix.CreateScale(Math.Min(1, half / 37), Math.Min(1, half / 37))
-            * Matrix.CreateTranslation(center.X, center.Y + (tile.Index == 20 ? half * .16 : 0)));
-        context.DrawRectangle(Brush.Parse("#E111202E"), null, new Rect(-29, -8, 58, 16), 4, 4);
-        bool Symbol(string role, int x)
+        var food = Number(tile.Food);
+        var production = Number(tile.Shields);
+        var trade = Number(tile.Trade);
+        const double icon = 13, gap = 2, padding = 2;
+        double width = 2 * padding + 2 * gap + 3 * (icon + 1) + food.Width + production.Width + trade.Width;
+
+        // Adjacent rows are half a tile high. Give every row the same offset
+        // so even the center label clears the workers immediately below it.
+        double scale = Math.Min(1.2, Math.Min(half / 40, half * 1.65 / width));
+        using var offset = context.PushTransform(Matrix.CreateScale(scale, scale)
+            * Matrix.CreateTranslation(center.X, center.Y + half * .14));
+        context.DrawRectangle(Brush.Parse("#E111202E"), null, new Rect(-width / 2, -9, width, 18), 4, 4);
+        double x = -width / 2 + padding;
+        Draw("food", food);
+        Draw("production", production);
+        Draw("trade", trade);
+
+        static FormattedText Number(int? value) => new(value?.ToString() ?? "?", System.Globalization.CultureInfo.InvariantCulture,
+            FlowDirection.LeftToRight, Typeface.Default, 12, Brushes.White);
+
+        void Draw(string role, FormattedText number)
         {
-            if (!symbols.TryGetValue(role, out var image))
+            if (!symbols.TryGetValue(role, out var image) && icons?.Artwork("economy/" + role) is { } pixels)
             {
-                if (icons?.Artwork("economy/" + role) is not { } pixels)
-                { return false; }
                 symbols.Add(role, image = RuleIconControl.BitmapFor(pixels));
             }
-            context.DrawImage(image, new Rect(x - 5, -5, 10, 10));
-            return true;
-        }
-        if (!Symbol("food", -23))
-        {
-            context.DrawEllipse(Brushes.LightGreen, null, new(-23, 1), 4, 4);
-            context.DrawLine(new Pen(Brushes.YellowGreen, 2), new(-23, -2), new(-21, -5));
-        }
-        if (!Symbol("production", -4))
-        { context.DrawGeometry(Brushes.LightSkyBlue, null, Shield); }
-        if (!Symbol("trade", 15))
-        { context.DrawEllipse(DesktopTheme.Gold, new Pen(Brushes.Khaki, 1), new(15, 0), 4, 4); }
-        Number(tile.Food, -18);
-        Number(tile.Shields, 1);
-        Number(tile.Trade, 20);
-        void Number(int? value, int x)
-        {
-            var text = new FormattedText(value?.ToString() ?? "?", System.Globalization.CultureInfo.InvariantCulture,
-                FlowDirection.LeftToRight, Typeface.Default, value >= 10 ? 9 : 12, Brushes.White);
-            context.DrawText(text, new(x, -text.Height / 2));
+            if (image is not null)
+            {
+                context.DrawImage(image, new Rect(x, -icon / 2, icon, icon));
+            }
+            else
+            {
+                using var position = context.PushTransform(Matrix.CreateTranslation(x + icon / 2, 0));
+                switch (role)
+                {
+                    case "food":
+                        context.DrawEllipse(Brushes.LightGreen, null, new(0, 1), 5, 5);
+                        context.DrawLine(new Pen(Brushes.YellowGreen, 2), new(0, -2), new(3, -6));
+                        break;
+                    case "production":
+                        context.DrawGeometry(Brushes.LightSkyBlue, null, Shield);
+                        break;
+                    case "trade":
+                        context.DrawEllipse(DesktopTheme.Gold, new Pen(Brushes.Khaki, 1), default, 5, 5);
+                        break;
+                }
+            }
+            x += icon + 1;
+            context.DrawText(number, new(x, -number.Height / 2));
+            x += number.Width + gap;
         }
     }
 
-    private static readonly Geometry Shield = Geometry.Parse("M-8,-4 H0 V0 Q0,3 -4,5 Q-8,3 -8,0 Z");
+    private static readonly Geometry Shield = Geometry.Parse("M-5,-5 H5 V0 Q5,4 0,6 Q-5,4 -5,0 Z");
 }

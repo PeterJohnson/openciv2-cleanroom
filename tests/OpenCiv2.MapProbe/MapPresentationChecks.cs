@@ -32,7 +32,7 @@ internal static class MapPresentationChecks
         Require(default(MapDisplay).Sentry == SentryAppearance.Greyscale && new MapDisplay().Sentry == SentryAppearance.Greyscale,
             "both default forms choose detailed greyscale");
         foreach (int density in new[] { 1, 2 })
-            foreach (double zoom in new[] { .625, 1, 1.25 })
+            foreach (double zoom in new[] { .625, 1, 1.25, 2 })
             {
                 var camera = new MapCamera(width / 2, height / 2, zoom);
                 var info = new SKImageInfo(width * density, height * density, SKImageInfo.PlatformColorType, SKAlphaType.Opaque);
@@ -41,6 +41,68 @@ internal static class MapPresentationChecks
                 using var fresh = Create();
                 surface.Canvas.Scale(density);
                 fresh.Canvas.Scale(density);
+                var labor = MapDisplay.CityWorkMap(MapColorCorrection.Normal, MapCamera.Initial.Zoom, zoom);
+                var field = world with { Tiles = new([ground with { Improvements = MapFeatures.Road }]) };
+                var worker = unit with { Target = new(new(1), new(101)) };
+                var stack = field with { Units = new([worker, unit with { Type = new(5) }]) };
+                var active = stack with { Annotations = MapAnnotations.Stock with { ActiveUnit = worker.Target } };
+                var landscape = Render(field, "labor-road", labor);
+                var ordinary = Render(active, "world-active");
+                Require(!landscape.SequenceEqual(Render(world, "labor-ground", labor)) &&
+                    !landscape.SequenceEqual(ordinary), "labor keeps roads and the world shows units");
+                Require(landscape.SequenceEqual(Render(stack, "labor-stack", labor)) &&
+                    landscape.SequenceEqual(Render(active, "labor-active", labor)),
+                    "labor tiles omit static and active units, including their badges and focus");
+                Require(ordinary.SequenceEqual(Render(active, "world-active-restored")),
+                    "returning to the world restores the active stack");
+
+                var plain = Render(world, "plain-ground");
+                Require(landscape.SequenceEqual(Render(field, "world-road")), "roads still span the labor tile");
+                foreach (var (name, map) in new[]
+                {
+                    ("shield", world with { Tiles = new([ground with { GrasslandShield = true }]) }),
+                    ("mine", world with { Tiles = new([ground with { Improvements = MapFeatures.Mine }]) }),
+                    ("city", world with { Cities = new([city]) })
+                })
+                {
+                    var normal = Render(map, "world-" + name);
+                    var inset = Render(map, "labor-" + name, labor);
+                    Require(normal.SequenceEqual(Render(map, "restored-" + name)), "world size restored for " + name);
+                    if (zoom <= MapCamera.Initial.Zoom)
+                    {
+                        Require(normal.SequenceEqual(inset), "smaller labor tiles never enlarge " + name);
+                        continue;
+                    }
+
+                    // Measure all four edges relative to the tile center. The ground
+                    // cache and foreground must shrink around the same anchor.
+                    var bounds = FeatureBounds(normal);
+                    var scaled = FeatureBounds(inset);
+                    double ratio = MapCamera.Initial.Zoom / zoom;
+                    Require(Math.Abs(scaled.Left - bounds.Left * ratio) <= 2 * density &&
+                        Math.Abs(scaled.Top - bounds.Top * ratio) <= 2 * density &&
+                        Math.Abs(scaled.Right - bounds.Right * ratio) <= 2 * density &&
+                        Math.Abs(scaled.Bottom - bounds.Bottom * ratio) <= 2 * density,
+                        $"labor {name} matches world zoom around the tile center ({bounds} to {scaled})");
+                }
+
+                SKRectI FeatureBounds(byte[] pixels)
+                {
+                    int left = info.Width, top = info.Height, right = 0, bottom = 0;
+                    for (int y = 0; y < info.Height; y++)
+                        for (int x = 0; x < info.Width; x++)
+                        {
+                            int offset = 4 * (y * info.Width + x);
+                            if (pixels.AsSpan(offset, 4).SequenceEqual(plain.AsSpan(offset, 4))) continue;
+                            left = Math.Min(left, x);
+                            top = Math.Min(top, y);
+                            right = Math.Max(right, x + 1);
+                            bottom = Math.Max(bottom, y + 1);
+                        }
+                    Require(left < right && top < bottom, "test feature is visible");
+                    return new(left - info.Width / 2, top - info.Height / 2, right - info.Width / 2, bottom - info.Height / 2);
+                }
+
                 byte[]? emptyCity = null, occupiedCity = null;
                 foreach (var (name, garrison) in new (string, MapFact<MapPresence>)[]
                 {
