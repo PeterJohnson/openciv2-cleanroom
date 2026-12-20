@@ -48,7 +48,7 @@ public sealed partial class MovementDispatcher(GameState world, RuleTables rules
         private bool faulted, disposed, advancing, restoredFinish;
         internal MovementCompletion.Operation? Finish { get; set; }
         public int? Result { get; internal set; }
-        public bool Completed => Result is not null && parent.World.NetworkMovement?.WaitingForUnlock != true;
+        public bool Completed => Result is not null;
         public MovementDecision? Pending { get; private set; }
         public MovementContinuation? Movement { get; internal set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
@@ -135,7 +135,8 @@ public sealed partial class MovementDispatcher(GameState world, RuleTables rules
                     movement.Unit = original;
                     if (Unit(original).Flags.Automated)
                     { UnitMovement.Exhaust(world, rules, ref Unit(original)); }
-                    Stop(0);
+                    while (!Stop(0))
+                    { yield return null; }
                     yield break;
                 }
                 if (direction >= 0 && world.Multiplayer.Saved.Simultaneous && world.Globals.HumanPlayers.Contains(owner)
@@ -152,7 +153,8 @@ public sealed partial class MovementDispatcher(GameState world, RuleTables rules
                         {
                             UnitMovement.Exhaust(world, rules, ref Unit(original));
                         }
-                        Stop(0);
+                        while (!Stop(0))
+                        { yield return null; }
                         yield break;
                     }
                 }
@@ -186,7 +188,7 @@ public sealed partial class MovementDispatcher(GameState world, RuleTables rules
                         }
                         operation.Report(land.PresentationFailures);
                         if (land.Result!.Stopped)
-                        { Stop(0); yield break; }
+                        { while (!Stop(0)) { yield return null; } yield break; }
                         step = step with { DestinationOwner = land.Result.DestinationOwner };
                     }
                     if (domain == RuleDomain.Land && terrain == Terrain.Ocean)
@@ -199,7 +201,8 @@ public sealed partial class MovementDispatcher(GameState world, RuleTables rules
                                 operation.Present(() => effects.CannotBoard(original, to));
                             }
 
-                            Stop(0);
+                            while (!Stop(0))
+                            { yield return null; }
                             yield break;
                         }
                         boarding = true;
@@ -217,7 +220,7 @@ public sealed partial class MovementDispatcher(GameState world, RuleTables rules
                         }
                         operation.Report(entry.PresentationFailures);
                         if (!entry.Result!.Finish)
-                        { Stop(entry.Result.Value); yield break; }
+                        { while (!Stop(entry.Result.Value)) { yield return null; } yield break; }
                         step = step with { To = entry.Result.Destination };
                         ordinary = false;
                     }
@@ -232,7 +235,8 @@ public sealed partial class MovementDispatcher(GameState world, RuleTables rules
                         }
                         if (landfall.Restart)
                         { yield return null; continue; }
-                        Stop(0);
+                        while (!Stop(0))
+                        { yield return null; }
                         yield break;
                     }
                     else if (city is { } foreignCity && unchecked((sbyte)world.Entities.Cities.At(foreignCity).Owner.Value) != owner)
@@ -247,7 +251,7 @@ public sealed partial class MovementDispatcher(GameState world, RuleTables rules
                         }
                         operation.Report(entry.PresentationFailures);
                         if (!entry.Result!.Proceed)
-                        { Stop(entry.Result.Value); yield break; }
+                        { while (!Stop(entry.Result.Value)) { yield return null; } yield break; }
                     }
                 }
                 bool hut = false;
@@ -265,7 +269,8 @@ public sealed partial class MovementDispatcher(GameState world, RuleTables rules
                             operation.Present(() => effects.Exhausted(original, to));
                         }
 
-                        Stop(charged.ReturnValue);
+                        while (!Stop(charged.ReturnValue))
+                        { yield return null; }
                         yield break;
                     }
                     var moved = services.Relocation.Apply(movement.Unit, step, originOcean, charged.Cost, inputs.Viewers with { Unanimated = 0 });
@@ -293,8 +298,13 @@ public sealed partial class MovementDispatcher(GameState world, RuleTables rules
                 operation.Finish = null;
                 yield break;
 
-                void Stop(int result)
-                { operation.Result = MovementCleanup.Apply(world, rules, movement, owner, result); }
+                bool Stop(int result)
+                {
+                    if (world.NetworkMovement?.Cleanup(owner, movement.Origin) == false)
+                    { return false; }
+                    operation.Result = MovementCleanup.Apply(world, rules, movement, owner, result);
+                    return true;
+                }
             }
         }
         finally { world.UnitMovementActive = false; }

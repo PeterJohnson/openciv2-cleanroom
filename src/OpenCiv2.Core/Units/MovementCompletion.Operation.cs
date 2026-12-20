@@ -75,6 +75,14 @@ public sealed partial class MovementCompletion
                 Pending = null;
                 while (!Completed)
                 {
+                    if (cleanupResult is { } result)
+                    {
+                        if (World.NetworkMovement?.Cleanup(step.Owner, movement.Origin) == false)
+                        { return null; }
+                        Result = MovementCleanup.Apply(World, parent.Rules, movement, step.Owner, result);
+                        phase = MovementCompletionPhase.Completed;
+                        break;
+                    }
                     switch (phase)
                     {
                         case MovementCompletionPhase.Initial:
@@ -258,8 +266,9 @@ public sealed partial class MovementCompletion
             longMove = parent.Services.LongMove.Begin(Finishing, step.Direction, movement.LocalHuman);
             phase = MovementCompletionPhase.LongMove;
         }
+        private int? cleanupResult;
         private void Finish(int result)
-        { movement.Unit = Finishing; Result = MovementCleanup.Apply(World, parent.Rules, movement, step.Owner, result); phase = MovementCompletionPhase.Completed; }
+        { movement.Unit = Finishing; cleanupResult = result; }
         private void DisposeChildren() { capture?.Dispose(); revelation?.Dispose(); special?.Dispose(); hut?.Dispose(); longMove?.Dispose(); }
         public void Dispose() { disposed = true; DisposeChildren(); }
     }

@@ -17,7 +17,7 @@ public sealed partial class NetworkTurns
 
     void INetworkMovement.SynchronizeMovement() => Synchronize(true);
 
-    void INetworkMovement.RequestStack(UnitSlot unit, MovementStep step)
+    void INetworkMovement.RequestStack(UnitSlot unit, MovementStep step, Action present)
     {
         if (pendingStack || Host || step.Owner != Local)
         {
@@ -26,13 +26,19 @@ public sealed partial class NetworkTurns
         pendingStack = draining = true;
         inbox.Send(0, Messages.EncodeArguments(90, [step.Owner, step.DestinationOwner ?? -1, unit.Value,
             step.DestinationTerrain == Terrain.Ocean ? 1 : 0, step.To.X, step.To.Y], [], 0));
-        stackStart = GameTicks;
+        inbox.FlushThen(milliseconds, 5000, () =>
+        {
+            present();
+            stackStart = GameTicks;
+        });
     }
 
     bool INetworkMovement.WaitingForStack
     {
         get
         {
+            if (inbox.WaitingForFlush)
+            { return true; }
             if (pendingStack && unchecked(GameTicks - stackStart) >= 3600)
             {
                 ServerTimeout();
@@ -73,10 +79,17 @@ public sealed partial class NetworkTurns
         }
         if (simultaneous)
         {
-            Release(a[0]);
+            Release(a[0], Acknowledge);
         }
-        Synchronize(true);
-        inbox.Header(sender, 91);
+        else
+        { Acknowledge(); }
+
+        void Acknowledge()
+        {
+            Synchronize(true);
+            inbox.Header(sender, 91);
+            inbox.FlushThen(milliseconds, 60000);
+        }
     }
 
     void INetworkMovement.Remember(MapPoint point, int observer, MapFeatures features) =>

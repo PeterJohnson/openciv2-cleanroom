@@ -23,8 +23,10 @@ public sealed partial class NetworkTurns
             locks.Begin(civilization);
             inbox.Send(0, Messages.EncodeArguments(81, [civilization, from.X, from.Y, to.X, to.Y, 0], [], 0));
             acquiring = true;
-            lockStart = GameTicks;
+            inbox.FlushThen(milliseconds, 60000, () => lockStart = GameTicks);
         }
+        if (inbox.WaitingForFlush)
+        { return null; }
         int result = locks[civilization].Replies;
         if (result == 0 && !TimedOut())
         {
@@ -38,10 +40,11 @@ public sealed partial class NetworkTurns
         return unlockPending = result == 1;
     }
 
-    private void Release(int civilization)
+    private void Release(int civilization, Action? resume = null)
     {
         locks.Release(civilization);
         inbox.Send(255, Messages.EncodeArguments(85, [civilization, 0, 0, 0, 0, 0], [], 0));
+        inbox.FlushThen(milliseconds, 60000, resume);
     }
 
     private void ReceiveLock(ushort sender, ArgumentMessage message)
@@ -57,10 +60,10 @@ public sealed partial class NetworkTurns
             case 81 when Host:
                 bool granted = locks.TryAcquire(civilization, new(a[1], a[2]), new(a[3], a[4]));
                 inbox.Send(sender, Messages.EncodeArguments(83, [civilization, granted ? 1 : -1, 0, 0, 0, 0], [], 0));
+                inbox.FlushThen(milliseconds, 60000);
                 break;
             case 82 when Host:
-                Release(civilization);
-                inbox.Send(sender, Messages.EncodeArguments(84, [civilization, 0, 0, 0, 0, 0], [], 0));
+                Release(civilization, () => inbox.Send(sender, Messages.EncodeArguments(84, [civilization, 0, 0, 0, 0, 0], [], 0)));
                 break;
             case 83 when !Host:
                 locks.Reply(civilization, a[1]);
@@ -74,14 +77,20 @@ public sealed partial class NetworkTurns
         }
     }
 
-    void INetworkMovement.Cleanup(int civilization, MapPoint origin)
+    private bool redrawing;
+
+    bool INetworkMovement.Cleanup(int civilization, MapPoint origin)
     {
+        if (inbox.WaitingForFlush)
+        { return false; }
         if (unlockPending)
         {
             unlockPending = false;
             if (Host)
             {
                 Release(civilization);
+                if (inbox.WaitingForFlush)
+                { return false; }
             }
             else
             {
@@ -91,24 +100,23 @@ public sealed partial class NetworkTurns
                 lockStart = GameTicks;
             }
         }
-        Synchronize();
-        inbox.Send(255, Messages.EncodeArguments(117, [origin.X, origin.Y, 0, 0, 0, 0], [], 0));
-    }
-
-    bool INetworkMovement.WaitingForUnlock
-    {
-        get
+        if (releasing && locks[civilization].State == 0)
         {
-            if (releasing && locks[Local].State == 0)
-            {
-                if (!TimedOut())
-                {
-                    return true;
-                }
-                ServerTimeout();
-            }
-            releasing = false;
-            return false;
+            if (!TimedOut())
+            { return false; }
+            ServerTimeout();
         }
+        releasing = false;
+        if (!redrawing)
+        {
+            Synchronize();
+            inbox.Send(255, Messages.EncodeArguments(117, [origin.X, origin.Y, 0, 0, 0, 0], [], 0));
+            redrawing = true;
+            inbox.FlushThen(milliseconds, 5000);
+            if (inbox.WaitingForFlush)
+            { return false; }
+        }
+        redrawing = false;
+        return true;
     }
 }

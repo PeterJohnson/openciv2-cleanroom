@@ -532,6 +532,11 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             }
             while (!owner.Stopped)
             {
+                if (owner.inbox.WaitingForFlush)
+                {
+                    deferredReply = input;
+                    return new(CommandStatus.Pending) { ReadyToContinue = true };
+                }
                 if (child == null && owner.callbackPrompt != null)
                 {
                     var pending = owner.ResumeCallback(context, input);
@@ -608,6 +613,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     protected override void DisposeRounds()
     {
         Drag.Stop();
+        inbox.CancelFlush();
         callbackFlush?.Dispose();
         callbackChild?.Dispose();
         callbackSteps?.Dispose();

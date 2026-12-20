@@ -92,7 +92,7 @@ public sealed partial class MovementCompletion
     }
     public sealed partial class Operation
     {
-        public bool CanCapture => !disposed && !faulted && !advancing && movement.Unit.Value < EntityLimits.Units
+        public bool CanCapture => !disposed && !faulted && !advancing && (cleanupResult == null || Completed) && movement.Unit.Value < EntityLimits.Units
             && movement.UnitBound is >= 0 and <= EntityLimits.Units && step.Owner is >= 0 and < EntityLimits.Civilizations
             && (capture?.CanCapture ?? true) && (revelation?.CanCapture ?? true) && (special?.CanCapture ?? true)
             && (hut?.CanCapture ?? true) && (longMove?.CanCapture ?? true);

@@ -56,4 +56,62 @@ public sealed class NetworkFlushTests
         Assert.Equal(0, flush.Poll(4, () => peers.Writable(0)));
         Assert.False(peers.InFlush);
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void UnlockDrainPrecedesAcknowledgementAndNextDispatch(bool expire)
+    {
+        var host = new PeerTransport(true);
+        var stream = new Stream();
+        host.BeginAccept(stream, 0);
+        host.FinishAccept(500);
+        stream.Blocked = true;
+        var queue = new MessageInbox(host, new()) { SetupComplete = true };
+        var services = new PollServices(() => false, () => host.InFlush, () => false,
+            () => { }, () => { }, () => { }, () => { }, () => { });
+        uint now = 500;
+        List<uint> order = [];
+        queue.Dispatch += (sender, packet) =>
+        {
+            order.Add(packet.Header.Kind);
+            if (packet.Header.Kind != 82)
+            { return; }
+            queue.Header(255, 85);
+            queue.FlushThen(() => now, 60000, () =>
+            {
+                order.Add(84);
+                queue.Header(sender, 84);
+                queue.FlushThen(() => now, 5000, () => order.Add(117));
+            });
+        };
+        Assert.True(queue.Enqueue(1, Messages.EncodeArguments(82, [1, 0, 0, 0, 0, 0], [], 0)));
+        Assert.True(queue.Enqueue(1, Messages.EncodeArguments(81, [2, 0, 0, 2, 0, 0], [], 0)));
+        queue.Poll(2, false, services);
+        Assert.True(queue.WaitingForFlush);
+        Assert.Equal(new uint[] { 82 }, order);
+        now += 59999;
+        queue.Poll(1, false, services);
+        Assert.Equal(1, queue.Priority);
+        Assert.True(queue.Enqueue(1, Messages.Encode(new(new(43), new([])))));
+        Assert.Equal(1, queue.Received(43));
+        if (expire)
+        {
+            now++;
+            queue.Poll(1, false, services);
+            Assert.Equal(new uint[] { 82, 84 }, order);
+            Assert.True(host.InFlush);
+            now += 5000;
+        }
+        else
+        {
+            stream.Blocked = false;
+            host.Writable(1);
+        }
+        queue.Poll(1, false, services);
+        queue.Poll(1, false, services);
+        Assert.False(queue.WaitingForFlush);
+        Assert.False(host.InFlush);
+        Assert.Equal(new uint[] { 82, 84, 117, 81 }, order);
+    }
 }

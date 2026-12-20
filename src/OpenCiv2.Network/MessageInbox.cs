@@ -8,6 +8,34 @@ public sealed class MessageInbox(PeerTransport transport, MessageSendState seque
     private readonly Queue<(ushort Sender, Message Packet)> priority = new(), ordinary = new();
     private readonly int[] counts = new int[169];
     public PeerTransport.Flush BeginFlush(uint now, uint duration) => transport.BeginFlush(now, duration);
+    private (PeerTransport.Flush Flush, Func<uint> Clock, Action? Resume)? pending;
+    public bool WaitingForFlush => pending != null;
+
+    // A synchronous N02 handler may have more packets to send after a drain.
+    // Leave ingress and native writable notifications running between polls.
+    public void FlushThen(Func<uint> milliseconds, uint duration, Action? resume = null)
+    {
+        if (pending != null)
+        { throw new InvalidOperationException("Another packet handler is still flushing"); }
+        uint now = milliseconds();
+        pending = (BeginFlush(now, duration), milliseconds, resume);
+        AdvanceFlush(now);
+    }
+
+    private void AdvanceFlush(uint now)
+    {
+        if (pending is not { } step || step.Flush.Poll(now) == null)
+        { return; }
+        pending = null;
+        step.Resume?.Invoke();
+    }
+
+    public void CancelFlush()
+    {
+        pending?.Flush.Dispose();
+        pending = null;
+    }
+
     public int Priority => priority.Count;
     public int Ordinary => ordinary.Count;
     public int PriorityPeak { get; private set; }
@@ -94,7 +122,11 @@ public sealed class MessageInbox(PeerTransport transport, MessageSendState seque
     /// <summary>Caller supplies live guards, native input, drawing and deferred interaction services.</summary>
     public void Poll(int budget, bool priorityOnly, PollServices services)
     {
-        if (services.Mutating() || services.Flushing())
+        if (services.Mutating())
+        { return; }
+        if (pending is { } step)
+        { AdvanceFlush(step.Clock()); }
+        if (WaitingForFlush || services.Flushing())
         {
             return;
         }
@@ -125,6 +157,8 @@ public sealed class MessageInbox(PeerTransport transport, MessageSendState seque
                     break;
                 }
                 Dispatch?.Invoke(entry.Sender, entry.Packet);
+                if (WaitingForFlush || services.Flushing())
+                { return; }
             }
             if (!priorityOnly)
             {

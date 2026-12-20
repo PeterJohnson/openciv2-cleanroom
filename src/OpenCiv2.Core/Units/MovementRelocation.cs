@@ -25,10 +25,9 @@ public interface INetworkMovement
     void Casualty(int viewer, UnitSlot loser, UnitSlot opponent, int year, MapPoint battle);
     void SynchronizeMovement();
     bool? Lock(int civilization, MapPoint from, MapPoint to);
-    void Cleanup(int civilization, MapPoint origin);
-    bool WaitingForUnlock { get; }
+    bool Cleanup(int civilization, MapPoint origin);
     void Synchronize();
-    void RequestStack(UnitSlot unit, MovementStep step);
+    void RequestStack(UnitSlot unit, MovementStep step, Action present);
     bool WaitingForStack { get; }
     void Remember(MapPoint point, int observer, MapFeatures features);
     void Explore(MapPoint point, int observer);
@@ -169,25 +168,26 @@ public sealed class MovementRelocation(GameState world, RuleTables rules, StackO
                 { network.ShowMove(viewer, slot, step, (remoteAnimated & (1 << viewer)) != 0); }
             }
         }
+        void Animate()
+        {
+            if (animate)
+            { Present(() => effects.Slide(new(new(slot, world.Entities.Units.At(slot).Token), step.From, step.To, step.Direction))); }
+            else if (seen)
+            { Present(() => effects.Redraw(step.From)); }
+        }
         if (remote)
         {
-            network!.RequestStack(slot, step);
-        }
-        else
-        {
-            cargo.Lift(slot.Value, false);
-            network?.SynchronizeMovement();
-            SendViewers();
-        }
-        if (animate)
-        { Present(() => effects.Slide(new(new(slot, world.Entities.Units.At(slot).Token), step.From, step.To, step.Direction))); }
-        else if (seen)
-        { Present(() => effects.Redraw(step.From)); }
-        if (remote)
-        {
-            SendViewers();
+            network!.RequestStack(slot, step, () =>
+            {
+                Animate();
+                SendViewers();
+            });
             return new(hut, seen, animate, unanimated, failures.AsReadOnly());
         }
+        cargo.Lift(slot.Value, false);
+        network?.SynchronizeMovement();
+        SendViewers();
+        Animate();
         stacks.ClearVisibility(slot.Value);
         if (step.DestinationTerrain != Terrain.Ocean)
         { stacks.MarkSeen(slot.Value, step.DestinationOwner ?? -1); }
