@@ -19,6 +19,7 @@ public sealed class MessageInbox(PeerTransport transport, MessageSendState seque
     public event Action? ReleaseDrag;
     public int Received(uint kind) => counts[kind];
     public void Increment(uint kind) => counts[kind] = unchecked(counts[kind] + 1);
+    public void ResetCount(uint kind) => counts[kind] = 0;
     public void ResetCounts() => Array.Clear(counts);
     public void Clear()
     {

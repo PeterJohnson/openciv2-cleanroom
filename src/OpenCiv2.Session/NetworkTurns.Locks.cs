@@ -10,7 +10,7 @@ public sealed partial class NetworkTurns
     private bool acquiring, releasing, unlockPending;
     private int lockStart;
 
-    private bool TimedOut() => unchecked(Environment.TickCount - lockStart) > 3599;
+    private bool TimedOut() => unchecked(GameTicks - lockStart) > 3599;
 
     bool? INetworkMovement.Lock(int civilization, MapPoint from, MapPoint to)
     {
@@ -23,7 +23,7 @@ public sealed partial class NetworkTurns
             locks.Begin(civilization);
             inbox.Send(0, Messages.EncodeArguments(81, [civilization, from.X, from.Y, to.X, to.Y, 0], [], 0));
             acquiring = true;
-            lockStart = Environment.TickCount;
+            lockStart = GameTicks;
         }
         int result = locks[civilization].Replies;
         if (result == 0 && !TimedOut())
@@ -88,7 +88,7 @@ public sealed partial class NetworkTurns
                 locks.BeginRelease(civilization);
                 inbox.Send(0, Messages.EncodeArguments(82, [civilization, 0, 0, 0, 0, 0], [], 0));
                 releasing = true;
-                lockStart = Environment.TickCount;
+                lockStart = GameTicks;
             }
         }
         Synchronize();

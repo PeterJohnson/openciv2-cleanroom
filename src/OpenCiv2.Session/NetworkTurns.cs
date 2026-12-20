@@ -55,12 +55,15 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     public NetworkTurns(SessionRuntime runtime, GameplayRandom random, PresentationRandom cosmetic,
         SinglePlayerGameplayContent content, MovementDispatchInputs inputs, IBarbarianRansomText ransom,
         Func<Func<OperationContext>, SinglePlayerSessionPresentation> present, Func<int, ParticipantId> recipient,
-        HallOfFame hall, MessageInbox inbox, NetworkLobby lobby, NetworkWorldImage image)
+        HallOfFame hall, MessageInbox inbox, NetworkLobby lobby, NetworkWorldImage image, Func<uint>? milliseconds = null)
         : base(RequireMode(runtime, GameMode.Tcp), random, content, inputs, ransom, present, recipient,
             new BufferedPreferenceWriter(), new(), hall, "network")
     {
         simultaneous = World.Multiplayer.Saved.Simultaneous;
         this.inbox = inbox;
+        this.milliseconds = milliseconds ?? (() => unchecked((uint)Environment.TickCount));
+        heartbeat = new(inbox, this.milliseconds);
+        timer = CreateTimer();
         this.lobby = lobby;
         this.image = image;
         this.recipient = recipient;
@@ -106,6 +109,12 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     {
         switch (packet.Header.Kind)
         {
+            case 93 or 94 when sender == 0:
+                heartbeat.Held = packet.Header.Kind == 93;
+                break;
+            case >= 108 and <= 111:
+                ReceiveTimer(packet);
+                break;
             case >= 81 and <= 85 when simultaneous:
                 ReceiveLock(sender, Messages.DecodeArguments(Messages.Encode(packet)));
                 break;
@@ -126,6 +135,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 break;
             case 105 when !simultaneous && !Host && sender == 0 && packet.Body.Count == 4:
                 World.Multiplayer.NetworkTurnCiv = (sbyte)packet.Body[0];
+                timer.Stop(true);
                 break;
             case 22 when !Host && sender == 0 && stage == Stage.Wait && World.Multiplayer.NetworkTurnCiv == Local:
                 granted = true;
@@ -266,6 +276,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             case Stage.Human:
                 if (human == null)
                 {
+                    StartTimer();
                     World.MovementMode = MovementMode.MoveUnits;
                 }
                 human ??= new(runtime, Units.Human.Begin(starts, inputs, Call + "/human"),
@@ -323,6 +334,10 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                     {
                         break;
                     }
+                    if (!owner.Host || owner.World.Multiplayer.Saved.TurnTimeLimit != 0)
+                    {
+                        owner.timer.Stop(true);
+                    }
                     movement.Dispose();
                     owner.human = null;
                     owner.stage = Stage.Finish;
@@ -345,6 +360,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     }
     protected override void DisposeRounds()
     {
+        timer.Dispose();
         inbox.Dispatch -= Receive;
         World.FlushTileBatch = null;
         World.NetworkMovement = null;

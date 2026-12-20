@@ -76,12 +76,17 @@ public sealed class NetworkStart : IDisposable
     private void Send(uint kind, int a, int b = 0) =>
         inbox.Send(255, Messages.EncodeArguments(kind, [a, b, 0, 0, 0, 0], [], 0));
 
-    public void Start(bool simultaneous = false)
+    public void Start(bool simultaneous = false, int seconds = 0)
     {
         if (!CanStart)
         {
             throw new InvalidOperationException("Waiting for another player.");
         }
+        if (seconds != 0 && seconds is < 10 or > 3600)
+        {
+            throw new ArgumentOutOfRangeException(nameof(seconds));
+        }
+        runtime.World.Multiplayer.Saved.TurnTimeLimit = seconds * 1000;
         runtime.World.Multiplayer.Saved.Simultaneous = simultaneous;
         lobby.PublishList();
         Phase = 1;
@@ -242,7 +247,7 @@ public sealed class NetworkStart : IDisposable
             installer.Units(true);
             installer.Improvements(true);
             var hints = new StartingPositions();
-            WorldGeneration.Generate(runtime, ref hints, random, "network/map", new(now));
+            WorldGeneration.Generate(runtime, ref hints, random, "network/map", new(OpenCiv2.Base.Arithmetic.GameTicksFromMilliseconds(now)));
             image = new(world.Map.Geometry, true);
             initialization = new(runtime, hints, random, "network/start", SynchronizeSetup);
         }

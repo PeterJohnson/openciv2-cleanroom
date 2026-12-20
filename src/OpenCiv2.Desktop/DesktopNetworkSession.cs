@@ -62,6 +62,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame
         };
     }
 
+    public string TimerText => turns?.TimerText ?? "";
     public string? NetworkStatus => connection.Error ?? (turns?.WaitingFor is { } name ? $"Waiting for {name}…" : null);
     public ILocalOptions? Options => turns;
     public IPlayerClient? Player => turns?.Player;
@@ -127,6 +128,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame
     public void NotifyExecutionBoundary()
     {
         connection.Pump(unchecked((uint)Environment.TickCount));
+        turns!.PumpClock();
         if (connection.Error != null && !Stopped)
         {
             turns!.RequestStop();

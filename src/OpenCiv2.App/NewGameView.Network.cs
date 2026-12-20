@@ -7,6 +7,7 @@ namespace OpenCiv2.App;
 
 public interface INetworkSetup : IDisposable
 {
+    string TimerText { get; }
     string? NetworkStatus { get; }
     ILocalOptions? Options { get; }
     IDesktopGame Play(SinglePlayerDesktopPresentation presentation);
@@ -85,7 +86,11 @@ internal sealed partial class NewGameView
                     var simultaneous = new CheckBox { Content = "Simultaneous movement", Foreground = DesktopTheme.Ink };
                     controls.Add("network-simultaneous", simultaneous);
                     body.Children.Add(simultaneous);
-                    Button("network-start", "Choose civilizations", () => setup.Start(simultaneous.IsChecked == true));
+                    var time = new ComboBox { ItemsSource = new[] { "No time limit", "30 seconds", "1 minute", "2 minutes", "3 minutes", "5 minutes" }, SelectedIndex = 0 };
+                    controls.Add("network-time", time);
+                    body.Children.Add(time);
+                    Button("network-start", "Choose civilizations", () =>
+                        setup.Start(simultaneous.IsChecked == true, new[] { 0, 30, 60, 120, 180, 300 }[time.SelectedIndex]));
                     controls["network-start"].IsEnabled = false;
                 }
                 var selection = new ListBox { Height = 195 };
@@ -137,7 +142,7 @@ internal sealed partial class NewGameView
                             }
                             if (host)
                             {
-                                controls["network-simultaneous"].IsVisible = controls["network-start"].IsVisible = setup.Phase == 0;
+                                controls["network-time"].IsVisible = controls["network-simultaneous"].IsVisible = controls["network-start"].IsVisible = setup.Phase == 0;
                                 controls["network-start"].IsEnabled = setup.CanStart;
                             }
                             selection.IsVisible = controls["network-confirm"].IsVisible = setup.Choosing;

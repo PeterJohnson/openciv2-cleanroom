@@ -26,14 +26,14 @@ public sealed partial class NetworkTurns
         pendingStack = draining = true;
         inbox.Send(0, Messages.EncodeArguments(90, [step.Owner, step.DestinationOwner ?? -1, unit.Value,
             step.DestinationTerrain == Terrain.Ocean ? 1 : 0, step.To.X, step.To.Y], [], 0));
-        stackStart = Environment.TickCount;
+        stackStart = GameTicks;
     }
 
     bool INetworkMovement.WaitingForStack
     {
         get
         {
-            if (pendingStack && unchecked(Environment.TickCount - stackStart) >= 3600)
+            if (pendingStack && unchecked(GameTicks - stackStart) >= 3600)
             {
                 RequestStop();
                 pendingStack = false;

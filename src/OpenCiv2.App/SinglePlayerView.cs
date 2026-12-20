@@ -1914,8 +1914,8 @@ internal sealed partial class SinglePlayerView : UserControl
         status.Text = play is null ? "Preparing game…" : $"{play.RulerTitle} {play.Ruler} · {play.Civilization}\n" +
             $"Turn {play.Turn} · {date} · {play.Gold} gold · {play.Government.Name}\n" +
             $"Research: {play.Research.Name ?? "None"} ({play.Research.Progress}/{play.Research.Cost})";
-        if (owner is HotseatDesktopGame timerOwner && timerOwner.TimerText.Length != 0)
-        { status.Text += "\n" + timerOwner.TimerText; }
+        if (TimerText.Length != 0)
+        { status.Text += "\n" + TimerText; }
         if (owner.RuleIdentity.CustomMode)
         {
             status.Text += "\nCustom rules: " + owner.RuleIdentity.BundleId;
@@ -1992,7 +1992,7 @@ internal sealed partial class SinglePlayerView : UserControl
                 inspected = Observe(() => owner.Player?.ObserveProductionChoices(new(city.Slot, city.Token)));
             }
 
-            turnStatus.Show(play, date!, view.Cities, presentation.Cursor, unit, options?.MovementMode ?? MovementMode.View, inspected, (owner as HotseatDesktopGame)?.TimerText ?? "");
+            turnStatus.Show(play, date!, view.Cities, presentation.Cursor, unit, options?.MovementMode ?? MovementMode.View, inspected, TimerText);
         }
         else
         {
@@ -2110,6 +2110,7 @@ internal sealed partial class SinglePlayerView : UserControl
         })
         : GameplaySnapshot();
 
+    private string TimerText => (owner as HotseatDesktopGame)?.TimerText ?? (owner as INetworkSetup)?.TimerText ?? "";
     private string GameplaySnapshot() => JsonSerializer.Serialize(new
     {
         kind = owner is HotseatDesktopGame ? "hotseat" : owner is INetworkSetup ? "network" : "generated-single-player",
@@ -2151,7 +2152,7 @@ internal sealed partial class SinglePlayerView : UserControl
         dialogCaption = dialog.IsVisible ? dialog.Caption : null,
         visiblePrompt = dialog.IsVisible ? dialog.VisiblePrompt : null,
         message = message.Text,
-        turnTimer = boundPlayer is null ? null : (owner as HotseatDesktopGame)?.TimerText,
+        turnTimer = boundPlayer is null ? null : TimerText,
         strip = boundPlayer is null ? null : turnMessage.Text,
         battles = boundPlayer is not null ? reports.Select(Summary).ToArray() : null,
         environment = boundPlayer is not null && tools.IsVisible && map.Scene is { } observed && observed.Map.Identity == boundPlayer.Identity

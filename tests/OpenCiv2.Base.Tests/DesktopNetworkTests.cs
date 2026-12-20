@@ -16,6 +16,29 @@ namespace OpenCiv2.Base.Tests;
 public sealed class DesktopNetworkTests
 {
     [Fact]
+    public void HeartbeatUsesF01TicksAndRetainsExpiredDeadline()
+    {
+        uint now = 0;
+        var inbox = new MessageInbox(new(true), new());
+        var heartbeat = new Heartbeat(inbox, () => now);
+        heartbeat.Begin(1);
+        now = 59999;
+        Assert.False(heartbeat.Missed(1));
+        now = 60000;
+        Assert.True(heartbeat.Missed(1));
+        Assert.True(heartbeat.Missed(1));
+        inbox.Increment(44);
+        Assert.False(heartbeat.Missed(1));
+        Assert.Equal(0, inbox.Received(44));
+        heartbeat.Held = true;
+        heartbeat.Begin(1);
+        Assert.Equal(1, inbox.Received(44));
+        now += 60000;
+        Assert.False(heartbeat.Missed(1));
+        Assert.Equal(1, inbox.Received(44));
+    }
+
+    [Fact]
     public void MapLocksCheckBothEndpointsAndKeepReplyOrdering()
     {
         var locks = new MapLocks();
@@ -149,7 +172,7 @@ public sealed class DesktopNetworkTests
             }
         }
         Until(() => guest.Answer != null);
-        a.Start(simultaneous);
+        a.Start(simultaneous, 30);
         Until(() => b.Choosing);
         a.Choose(a.Choices().First().Leader, "Ada");
         Until(() => guest.Lobby.Claimed != 0);
@@ -170,8 +193,9 @@ public sealed class DesktopNetworkTests
         Assert.Equal(simultaneous, second.World.Multiplayer.Saved.Simultaneous);
         a.Dispose();
         b.Dispose();
-        using var local = Play(first, host, a, hostRandom);
-        using var remote = Play(second, guest, b, guestRandom);
+        uint now = 0;
+        using var local = Play(first, host, a, hostRandom, () => now);
+        using var remote = Play(second, guest, b, guestRandom, () => now);
         var one = local.Player!;
         var two = remote.Player!;
         void Run(SessionRuntime runtime, NetworkTurns turns, string name, params NamedValue[] args)
@@ -242,7 +266,18 @@ public sealed class DesktopNetworkTests
             {
                 Move(first, local, second);
             }
-            Run(first, local, NetworkTurns.EndTurn);
+            if (turn == 3)
+            {
+                Assert.EndsWith("0:30", local.TimerText);
+                now += 30000;
+                local.PumpClock();
+                Assert.False(one.ObserveSinglePlayer()!.CanAct);
+                Run(first, local, NetworkTurns.Advance);
+            }
+            else
+            {
+                Run(first, local, NetworkTurns.EndTurn);
+            }
             if (!simultaneous)
             {
                 Until(() => two.ObserveSinglePlayer()!.CanAdvance);
@@ -264,7 +299,7 @@ public sealed class DesktopNetworkTests
         }
     }
 
-    private static NetworkTurns Play(SessionRuntime runtime, DesktopLobby lobby, NetworkStart setup, GameplayRandom random)
+    private static NetworkTurns Play(SessionRuntime runtime, DesktopLobby lobby, NetworkStart setup, GameplayRandom random, Func<uint> clock)
     {
         var pack = ClassicContent.Builtin.Load();
         var definitions = NativeRules.Load(pack).Input.Definitions;
@@ -287,7 +322,7 @@ public sealed class DesktopNetworkTests
         }
         var owner = new NetworkTurns(runtime, random, new(42, "presentation"), content,
             new(new(false), 0, 0, "", "Diplomat", ""), new NativeRansomText(pack), Present, c => new((ulong)c),
-            new(new BufferedHallStorage()), lobby.Inbox, lobby.Lobby, setup.Image);
+            new(new BufferedHallStorage()), lobby.Inbox, lobby.Lobby, setup.Image, clock);
         owner.BindFrontend(runtime.AddParticipant(new((byte)setup.LocalCivilization)));
         return owner;
     }
