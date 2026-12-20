@@ -4404,6 +4404,21 @@ public sealed partial class DesktopNetworkTests
         remaining.Parley.Accept();
         Until(() => second.World.Civilizations[buyer].Treaties[seller].Ceasefire, "ceasefire");
         Assert.Equal(2, promoted.Parley.TreatyOptions(false).Selected);
+        // Two guests cancel peace while the host is outside the dialogue.
+        // Both sides retain ceasefire and can immediately negotiate again.
+        Until(() => third.World.Civilizations[buyer].Treaties[seller].Ceasefire, "shared ceasefire");
+        int priorExecution = host.Inbox.Received(134);
+        Assert.True(remaining.Parley.Offer(OfferMode.Treaty, new(OfferKind.Treaty, 3)));
+        Until(() => promoted.Parley.Notice == "Treaty cancelled." &&
+            !first.World.Civilizations[buyer].Treaties[seller].Peace, "guest cancellation");
+        Assert.Equal(Meeting.Compose, remaining.Parley.Stage);
+        Assert.Equal(Meeting.AwaitOffer, promoted.Parley.Stage);
+        foreach (var state in new[] { first.World, second.World, third.World })
+        {
+            Assert.False(state.Civilizations[buyer].Treaties[seller].Peace);
+            Assert.True(state.Civilizations[seller].Treaties[buyer].Ceasefire);
+        }
+        Assert.Equal(priorExecution, host.Inbox.Received(134));
         promoted.Parley.Close();
         Until(() => !remaining.Parley.Active, "close");
         Assert.True(promoted.Chat.Show());

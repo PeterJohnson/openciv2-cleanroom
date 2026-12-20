@@ -24,9 +24,17 @@ public sealed partial class DesktopNetworkTests
         public bool BreakAfterPrefix { get; set; }
         public bool Broken { get; set; }
         public bool DelayedStack { get; private set; }
+        public bool RejectTransaction { get; set; }
 
         public SocketResult Transmit(ReadOnlySpan<byte> bytes)
         {
+            if (RejectTransaction && bytes.Length >= 28 &&
+                BinaryPrimitives.ReadUInt32LittleEndian(bytes[12..]) == Messages.Magic &&
+                BinaryPrimitives.ReadUInt32LittleEndian(bytes[16..]) == 130)
+            {
+                RejectTransaction = false;
+                return new(0, SocketError.IsConnected);
+            }
             // Stall the first kind 90 send, even if unrelated traffic changes.
             if (!DelayedStack && bytes.Length >= 28 &&
                 BinaryPrimitives.ReadUInt32LittleEndian(bytes[12..]) == Messages.Magic &&
@@ -920,6 +928,44 @@ public sealed partial class DesktopNetworkTests
         for (int i = 0; i < 20; i++) { Pump(); }
         Assert.Equal(1, local.Chat.Unread);
         Assert.Contains("held packet", local.Chat.History);
+
+        // Cancellation is applied even on a failed transaction send. The
+        // following difference must still converge without an acceptance.
+        int left = a.LocalCivilization, right = b.LocalCivilization;
+        DiplomaticRelations.Set(first.World, left, right, new() { Ceasefire = true, Peace = true, Alliance = true });
+        local.Synchronize();
+        Until(() => second.World.Civilizations[left].Treaties[right].Alliance);
+        Assert.True(local.Parley.Invite(right));
+        Until(() => remote.Parley.Stage == Meeting.Invited);
+        remote.Parley.Answer(true);
+        Until(() => local.Parley.Stage == Meeting.Accepted);
+        local.Parley.Compose();
+        int transactions = guest.Inbox.Received(130);
+        host.Output.RejectTransaction = true;
+        Assert.False(local.Parley.Offer(OfferMode.Treaty, new(OfferKind.Treaty, 3)));
+        Assert.False(host.Output.RejectTransaction);
+        Assert.False(first.World.Civilizations[left].Treaties[right].Alliance);
+        Until(() => !second.World.Civilizations[left].Treaties[right].Alliance);
+        Assert.Equal(transactions, guest.Inbox.Received(130));
+        Assert.True(second.World.Civilizations[right].Treaties[left].Peace);
+        Assert.True(local.Parley.Offer(OfferMode.Treaty, new(OfferKind.Treaty, 3)));
+        Until(() => remote.Parley.Notice == "Treaty cancelled.");
+        for (int i = 0; i < 20; i++) { Pump(); }
+        Assert.Equal(Meeting.Compose, local.Parley.Stage);
+        Assert.Equal(Meeting.AwaitOffer, remote.Parley.Stage);
+        foreach (var state in new[] { first.World, second.World })
+        {
+            Assert.False(state.Civilizations[left].Treaties[right].Peace);
+            Assert.True(state.Civilizations[right].Treaties[left].Ceasefire);
+        }
+        int gold = local.Parley.Balance;
+        host.Output.RejectTransaction = true;
+        Assert.False(local.Parley.Offer(OfferMode.Gold, new(OfferKind.Gold, 1)));
+        Assert.Equal(Meeting.AwaitResponse, local.Parley.Stage);
+        Assert.NotNull(local.Parley.Notice);
+        local.Parley.Close();
+        Until(() => !remote.Parley.Active);
+        Assert.Equal(gold, local.Parley.Balance);
 
         // A fatal writable event after five accepted bytes must never publish the body.
         guest.Output.BreakAfterPrefix = true;

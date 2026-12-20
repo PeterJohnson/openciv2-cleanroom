@@ -13,6 +13,7 @@ internal sealed partial class SinglePlayerView
 {
     private Window? parleyWindow, parleyIntelligence;
     private Meeting shownMeeting;
+    private ParleyOffer? shownOffer;
     private string? parleyMessage;
     private int shownDisclosure;
     private Action? refreshDisclosure;
@@ -31,7 +32,8 @@ internal sealed partial class SinglePlayerView
         { parleyIntelligence?.Close(); }
         if (TopLevel.GetTopLevel(this) is not Window parent)
         { return; }
-        if (parleyWindow != null && shownMeeting == meeting.Stage && parleyMessage == meeting.Notice)
+        if (parleyWindow != null && shownMeeting == meeting.Stage && parleyMessage == meeting.Notice &&
+            ReferenceEquals(shownOffer, meeting.Reviewing))
         {
             if (shownDisclosure == meeting.DisclosureRevision)
             { return; }
@@ -108,9 +110,15 @@ internal sealed partial class SinglePlayerView
             RefreshChat();
         }
         shownMeeting = meeting.Stage;
-        parleyMessage = meeting.Notice;
-        if (meeting.Notice != null)
-        { Label(meeting.Notice); }
+        shownOffer = meeting.Reviewing;
+        var noticeLabel = new TextBlock { TextWrapping = TextWrapping.Wrap };
+        void UpdateNotice()
+        {
+            noticeLabel.Text = parleyMessage = meeting.Notice;
+            noticeLabel.IsVisible = parleyMessage != null;
+        }
+        UpdateNotice();
+        body.Children.Add(noticeLabel);
         switch (meeting.Stage)
         {
             case Meeting.Requesting:
@@ -174,7 +182,13 @@ internal sealed partial class SinglePlayerView
                         5 => OfferMode.Treaty,
                         _ => first.Kind switch { OfferKind.Gold => OfferMode.Gold, OfferKind.Maps => OfferMode.Maps, OfferKind.Cities => OfferMode.Cities, OfferKind.Units => OfferMode.Units, _ => OfferMode.Technology }
                     };
-                    if (!meeting.Offer(action, first, second))
+                    bool sent = meeting.Offer(action, first, second);
+                    if (action == OfferMode.Treaty && first.Value == 3)
+                    {
+                        UpdateNotice();
+                        Rebuild();
+                    }
+                    if (!sent)
                     { error.Text = "Could not send this offer."; }
                 });
                 Rebuild();
@@ -196,9 +210,16 @@ internal sealed partial class SinglePlayerView
                     OfferMode.JointWar => "Both declare ",
                     _ => "You receive "
                 }) + meeting.Describe(offer.Right));
-                Choice("Accept", meeting.Accept);
-                Choice("Counteroffer", meeting.Counter);
-                Choice("Decline", meeting.Decline);
+                // N02 can replace an offer while the window is open. Never
+                // apply a click on the preceding offer to its replacement.
+                void Reply(Action reply)
+                {
+                    if (ReferenceEquals(offer, meeting.Reviewing))
+                    { reply(); }
+                }
+                Choice("Accept", () => Reply(meeting.Accept));
+                Choice("Counteroffer", () => Reply(meeting.Counter));
+                Choice("Decline", () => Reply(meeting.Decline));
                 break;
         }
         Choice("Leave", meeting.Close);
@@ -219,6 +240,7 @@ internal sealed partial class SinglePlayerView
         {
             parleyHistory = parleyInput = null;
             parleyWindow = null;
+            shownOffer = null;
             refreshDisclosure = null;
             if (meeting.Active && !owner.Stopped)
             { meeting.Close(); }

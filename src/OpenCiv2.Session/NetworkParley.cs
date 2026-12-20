@@ -294,15 +294,23 @@ public sealed partial class NetworkParley
         var offer = new ParleyOffer(mode, Local, Other, (int)right.Kind, right, left);
         if (!offer.Valid)
         { return false; }
-        if (!inbox.Send(id, offer.Packet()))
-        { return false; }
-        Notice = null;
-        outgoing = offer;
+        outgoing = null;
+        bool sent = inbox.Send(id, offer.Packet());
         if (mode == OfferMode.Treaty && right.Value == 3)
-        { CancelTreaty(); }
+        {
+            // V05 §7. Cancellation takes effect at the send attempt. Publish
+            // after the private transaction so other peers also learn the
+            // result, without requesting approval or sending Execute.
+            CancelTreaty();
+            synchronize();
+        }
         else
-        { Stage = Meeting.AwaitResponse; }
-        return true;
+        {
+            outgoing = offer;
+            Stage = Meeting.AwaitResponse;
+            Notice = sent ? null : "The offer could not be delivered.";
+        }
+        return sent;
     }
 
     private void CancelTreaty()
@@ -446,12 +454,15 @@ public sealed partial class NetworkParley
         if (Stage == Meeting.AwaitOffer && inbox.Received(130) != 0 && received != null)
         {
             inbox.ResetCount(130);
-            Stage = Meeting.Review;
-            Notice = null;
             if (received.Mode == OfferMode.Treaty && received.Right.Value == 3)
             {
+                received = null;
                 CancelTreaty();
-                Stage = Meeting.AwaitOffer;
+            }
+            else
+            {
+                Stage = Meeting.Review;
+                Notice = null;
             }
         }
         else if (Stage == Meeting.AwaitResponse && inbox.Received(131) != 0)

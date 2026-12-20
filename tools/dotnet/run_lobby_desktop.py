@@ -45,6 +45,7 @@ def main():
     negotiation = parser.add_mutually_exclusive_group()
     negotiation.add_argument('--parley-timeout', action='store_true', help='Leave a negotiation invitation unanswered until both dialogs close')
     negotiation.add_argument('--withdraw', action='store_true', help='Withdraw an unanswered parley request')
+    negotiation.add_argument('--treaty', action='store_true', help='Agree to a ceasefire, cancel it and check the retained treaty editor')
     negotiation.add_argument('--embassy', action='store_true', help='Found a city and visit peer cities and help in an embassy scenario from --scenario-from')
     negotiation.add_argument('--intelligence', action='store_true', help='Open the Civilopedia and check a denied peer intelligence visit during negotiations')
     negotiation.add_argument('--gold-edit', action='store_true', help='Type 5x9 with a 50-gold treasury and settle the corrected five-gold offer')
@@ -75,7 +76,7 @@ def main():
         args.parley = True
     if args.unit_offer or args.city_offer:
         args.disclosure = True
-    if args.withdraw or args.disclosure or args.parley_timeout or args.gold_edit or args.intelligence:
+    if args.withdraw or args.disclosure or args.parley_timeout or args.gold_edit or args.intelligence or args.treaty:
         args.parley = True
     if args.chat_files:
         args.chat = True
@@ -877,6 +878,45 @@ def main():
                                 assert not read(second)['chat']['Open']
                                 action(first, 'Compose', 50, 103)
                                 time.sleep(.5)
+                                if args.treaty:
+                                    def choose_treaty(window, y):
+                                        driver.activate(window)
+                                        driver.click(window, dict(enabled=True, x=55, y=y, width=4, height=4))
+                                        driver.key('End')
+                                        driver.key('Return')
+                                        time.sleep(.5)
+
+                                    choose_treaty(panel, 182)
+                                    action(first, 'Compose')
+                                    action(second, 'Review')
+                                    deadline = time.monotonic() + 10
+                                    while read(first)['meeting']['Notice'] != 'Offer accepted.':
+                                        if time.monotonic() >= deadline:
+                                            raise TimeoutError('Ceasefire was not accepted')
+                                        time.sleep(.1)
+                                    time.sleep(.6)
+                                    panel = child_window(second)
+                                    choose_treaty(panel, 182)
+                                    choose_treaty(panel, 225)
+                                    driver.click(panel, dict(enabled=True, x=50, y=116, width=4, height=4))
+                                    driver.key('d')
+                                    time.sleep(.4)
+                                    action(second, 'Compose')
+                                    deadline = time.monotonic() + 10
+                                    while any(read(peer)['meeting']['Notice'] != 'Treaty cancelled.' for peer in windows):
+                                        if time.monotonic() >= deadline:
+                                            raise TimeoutError('Cancellation did not reach both players')
+                                        time.sleep(.1)
+                                    assert read(first)['meeting']['stage'] == 'AwaitOffer'
+                                    assert read(second)['meeting']['stage'] == 'Compose'
+                                    assert read(second)['meeting']['draft']
+                                    assert before == {peer: read(peer)['meeting']['Balance'] for peer in windows}
+                                    panel = child_window(second)
+                                    subprocess.run(['import', '-window', str(panel), str(root / 'cancelled.png')], check=True, timeout=6)
+                                    action(first, 'AwaitOffer')
+                                    time.sleep(.8)
+                                    assert all(read(peer)['meeting']['stage'] == 'Closed' for peer in windows)
+                                    return
                                 if args.unit_offer or args.city_offer:
                                     if args.city_offer:
                                         assert first == 'host'
