@@ -83,12 +83,21 @@ public sealed class WonderEffects(GameState world, RuleTables rules, Action<Leon
             if (!notified[old] && world.Globals.HumanPlayers.Contains(owner & 31))
             {
                 notified[old] = true;
-                upgraded(new(new((ushort)i), owner, new((byte)old), new((byte)replacement), rules.Units[old].Identity.Name,
-                    rules.Units[replacement].Identity.Name, rules.Improvements[39 + WonderIds.Leonardo].Identity.Name));
+                var notice = new LeonardoUpgradeNotice(new((ushort)i), owner, new((byte)old), new((byte)replacement), rules.Units[old].Identity.Name,
+                    rules.Units[replacement].Identity.Name, rules.Improvements[39 + WonderIds.Leonardo].Identity.Name);
+                if (world.NetworkDecisions is { } network && owner != world.Multiplayer.LocalHuman)
+                { network.Upgrade(notice); }
+                else
+                { upgraded(notice); }
             }
             unit.Type = new((byte)replacement);
             unit.Flags.Veteran = false;
             redraw(unit.Position);
+            if (world.NetworkMovement is { } movement)
+            {
+                movement.Synchronize();
+                movement.DrawSquare(world.Entities.Units.Storage[i].Position);
+            }
         }
     }
 }

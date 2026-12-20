@@ -533,6 +533,12 @@ public sealed partial class DesktopNetworkTests
     [InlineData(false, 0, false, true, 88)]
     [InlineData(true, 0, false, true, 89)]
     [InlineData(false, 0, false, true, 89)]
+    [InlineData(true, 0, false, false, 104)]
+    [InlineData(false, 0, false, false, 104)]
+    [InlineData(true, 0, false, false, 102)]
+    [InlineData(false, 0, false, false, 102)]
+    [InlineData(true, 0, false, false, 103)]
+    [InlineData(false, 0, false, false, 103)]
     [InlineData(true, 0, false, false, 100)]
     [InlineData(false, 0, false, false, 100)]
     [InlineData(true, 0, false, false, 101)]
@@ -2182,6 +2188,74 @@ public sealed partial class DesktopNetworkTests
                     Assert.False(state.Globals.CivsAlive.Contains(victim));
                 }
                 CheckAlerts(true, "civilization has been destroyed");
+                return;
+            }
+            if (attack == 104)
+            {
+                int owner = b.LocalCivilization;
+                var state = first.World;
+                var tables = first.Process.Rules.Definitions;
+                var pos = new MapPoint(4, 4);
+                var left = AddUnit(owner, pos);
+                var right = AddUnit(owner, pos);
+                state.Entities.Units.At(left).Flags.Veteran = state.Entities.Units.At(right).Flags.Veteran = true;
+                state.Globals.CityEnd = 1;
+                state.Entities.Cities.SetEnd(1);
+                ref var city = ref state.Entities.Cities.Storage[0];
+                city.Token = new(101);
+                city.Owner = city.Founder = new((byte)owner);
+                city.Size = 2;
+                city.Position = pos;
+                city.Name = "Workshop";
+                state.Globals.WonderCity[WonderIds.Leonardo] = 0;
+                tables.WonderObsolescence[WonderIds.Leonardo] = AdvanceReference.Never;
+                state.Civilizations[owner].Advances = state.Civilizations[owner].Advances.With(5);
+                tables.Units[2] = tables.Units[2] with { ObsoleteBy = (AdvanceReference)5 };
+                tables.Units[61] = tables.Units[2] with { ObsoleteBy = AdvanceReference.Never, Prerequisite = (AdvanceReference)5 };
+                local.UpgradeScreenValue = 3;
+                List<(int Kind, int A, int B)> announcements = [];
+                List<bool> updates = [];
+                guest.Inbox.Dispatch += (_, packet) =>
+                {
+                    if (packet.Header.Kind == 106)
+                    {
+                        var fields = Messages.DecodeArguments(Messages.Encode(packet)).Arguments;
+                        announcements.Add((fields[0], fields[3], fields[4]));
+                    }
+                    if (packet.Header.Kind == 114)
+                    {
+                        var units = second.World.Entities.Units;
+                        var upgraded = updates.Count == 0 ? left : right;
+                        updates.Add(units.At(upgraded).Type.Value == 61 && !units.At(upgraded).Flags.Veteran);
+                    }
+                };
+                var wonders = new WonderEffects(state, tables, _ => Assert.Fail("Private upgrade displayed on the host"), _ => { });
+                wonders.UpgradeForLeonardo(owner);
+                Until(() => updates.Count >= 2);
+                CheckAlerts(true, "is upgrading your");
+                Assert.Equal([(62, 61, 3)], announcements);
+                Assert.Equal([true, true], updates);
+                return;
+            }
+            if (attack is 102 or 103)
+            {
+                bool byHost = attack == 103;
+                var receiving = byHost ? guest.Inbox : host.Inbox;
+                var random = byHost ? guestRandom : hostRandom;
+                ulong beforeResearch = random.Draws;
+                List<(int Kind, int A, int B)> announcements = [];
+                receiving.Dispatch += (_, packet) =>
+                {
+                    if (packet.Header.Kind != 106)
+                    { return; }
+                    var fields = Messages.DecodeArguments(Messages.Encode(packet)).Arguments;
+                    announcements.Add((fields[0], fields[3], fields[4]));
+                };
+                FoundationCases.FoundationSuite.ExerciseRemoteResearch((byHost ? first : second).World.NetworkDecisions!);
+                Until(() => announcements.Count >= 2);
+                CheckAlerts(byHost, "Last tie celebrates a golden age of Nation 1 philosophy", "Building 39 is obsolete after the discovery of Advance 60");
+                Assert.Equal([(84, 0, 0), (77, 60, 39)], announcements);
+                Assert.Equal(beforeResearch, random.Draws);
                 return;
             }
             if (attack is 100 or 101)

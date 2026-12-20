@@ -67,7 +67,9 @@ public sealed class SinglePlayerGameplayPresentation
 
     // C08 announces each old type before assigning replacements in its ascending pass.
     private void Upgrade(LeonardoUpgradeNotice notice) => Tell(notice.Owner,
-        $"{notice.WonderName} is upgrading your {notice.OldName} units to {notice.NewName}.");
+        UpgradeText(notice.OldName, notice.NewName, notice.WonderName));
+    internal static string UpgradeText(string oldName, string newName, string wonder) =>
+        $"{wonder} is upgrading your {oldName} units to {newName}.";
 
     // C06 supplies civilization-wide information, not a disclosure of a hidden city name.
     private void Production(ProductionWonderNotice notice) => Tell(viewer(), notice.Kind switch

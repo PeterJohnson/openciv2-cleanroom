@@ -145,8 +145,10 @@ public sealed class SinglePlayerResearchPresentation(Func<OperationContext> curr
             $"{name} made {notice.Count} barracks obsolete. Their sale returns {notice.Value} gold.",
             new(Name: name, Count: Number(notice.Count), Value: Number(notice.Value))));
     }
-    public void GoldenAge(GoldenAgeNotice notice) => Tell(Text(ResearchInformationKind.GoldenAge,
-        $"{notice.CityName} celebrates a golden age of {notice.Adjective} philosophy.", new(City: notice.CityName, Civilization: notice.Adjective)));
+    public void GoldenAge(GoldenAgeNotice notice) => Tell(GoldenAgeText(Current, notice.Adjective, notice.CityName));
+    internal static string GoldenAgeText(OperationContext context, string adjective, string city) =>
+        ResearchText.Information(context, ResearchInformationKind.GoldenAge,
+            $"{city} celebrates a golden age of {adjective} philosophy.", new(City: city, Civilization: adjective));
     public void WonderExpired(WonderExpiryNotice notice)
     {
         string name = RuleText.Display(Current.Process.Rules.Definitions.Improvements[39 + notice.Wonder].Identity.Name);

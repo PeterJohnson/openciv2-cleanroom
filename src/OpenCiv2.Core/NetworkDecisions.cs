@@ -11,6 +11,9 @@ public interface INetworkDecisions
     void Delivery(City.CaravanDeliveryNotice notice);
     void Reciprocal(City.CaravanReciprocalNotice notice);
     void ProductionChange(City.ProductionWonderNotice notice);
+    void Upgrade(City.LeonardoUpgradeNotice notice);
+    void GoldenAge(GoldenAgeNotice notice);
+    void WonderExpired(WonderExpiryNotice notice, string advance, string wonder);
     void AlmostWonder(City.AlmostWonderNotice notice);
     void Built(City.ImprovementCompletionNotice notice);
     void CapitalMoved(string city, string adjective);

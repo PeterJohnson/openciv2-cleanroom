@@ -353,7 +353,10 @@ public sealed class ResearchGrants(GameState world, RuleState ruleState, Gamepla
                         int owner = unchecked((sbyte)world.Entities.Cities.At(slot).Owner.Value);
                         if (Human(owner))
                         {
-                            effects.WonderExpired(new(advance, w, slot, owner, !effects.DiplomacyActive));
+                            var notice = new WonderExpiryNotice(advance, w, slot, owner, !effects.DiplomacyActive);
+                            world.NetworkDecisions?.WonderExpired(notice, rules.Advances[advance].Identity.Name,
+                                rules.Improvements[39 + w].Identity.Name);
+                            effects.WonderExpired(notice);
                         }
                     }
                 }
@@ -488,7 +491,9 @@ public sealed class ResearchGrants(GameState world, RuleState ruleState, Gamepla
         if (selected is { } chosen)
         {
             ref var city = ref world.Entities.Cities.At(chosen);
-            effects.GoldenAge(new(c, new(chosen, city.Token), adjective, city.Name));
+            var notice = new GoldenAgeNotice(c, new(chosen, city.Token), adjective, city.Name);
+            world.NetworkDecisions?.GoldenAge(notice);
+            effects.GoldenAge(notice);
         }
     }
 }

@@ -268,6 +268,22 @@ public static partial class FoundationSuite
         f.Grant(); Equal(1, f.Expired.Count); Equal(new CitySlot(0), f.Expired[0].City); // Raw location, not active/liveness query.
     }
 
+    public static void ExerciseRemoteResearch(INetworkDecisions network)
+    {
+        var f = new GrantFixture();
+        f.World.Multiplayer.LocalHuman = 1;
+        f.World.NetworkDecisions = network;
+        f.Data.AddCity(0, 1, new(10, 10), 1);
+        f.Data.AddCity(1, 1, new(12, 10), 1);
+        f.World.Entities.Cities.Storage[1].Name = "Last tie";
+        f.World.Globals.WonderCity[0] = 0;
+        f.Rules.WonderObsolescence[0] = (AdvanceReference)60;
+        f.Grant(a: 60, source: 1);
+        Equal("Last tie", f.Golden.Single().CityName);
+        Equal(0, f.Expired.Single().Wonder);
+        f.Random.RequireChoicesConsumed();
+    }
+
     private static void ResearchGoldenAgeWeightedSelection()
     {
         var f = new GrantFixture(
