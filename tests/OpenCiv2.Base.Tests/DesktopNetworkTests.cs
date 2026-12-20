@@ -480,6 +480,10 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 0, false, false, 8)]
     [InlineData(false, 0, false, false, 9)]
     [InlineData(true, 0, false, false, 9)]
+    [InlineData(false, 0, false, false, 45)]
+    [InlineData(true, 0, false, false, 45)]
+    [InlineData(false, 0, false, false, 46)]
+    [InlineData(true, 0, false, false, 46)]
     [InlineData(false, 0, false, false, 43)]
     [InlineData(true, 0, false, false, 43)]
     [InlineData(false, 0, false, false, 44)]
@@ -919,6 +923,7 @@ public sealed partial class DesktopNetworkTests
                 AddUnit(attacker, tiles.First(p => p != target && world.Map.Geometry.InBounds(p) &&
                     world.Map.TileAt(p).Terrain != Terrain.Ocean && world.Map.UnitOwner(p) == null));
             }
+            bool ships = attack is 45 or 46;
             bool stacked = attack is 43 or 44;
             if (stacked)
             { AddUnit(defender, target); }
@@ -953,6 +958,7 @@ public sealed partial class DesktopNetworkTests
                     state.Civilizations[attacker].CityCount = 1;
                     state.Civilizations[attacker].TotalCitySize = 3;
                 }
+                if (ships) { rules[2] = rules[2] with { Domain = RuleDomain.Sea }; }
                 if (loses) { rules[2] = rules[2] with { Defense = 90, Firepower = 10 }; }
                 side.World.Civilizations[attacker].LastContactTurn[defender] = world.Globals.Turn;
                 side.World.Civilizations[defender].LastContactTurn[attacker] = world.Globals.Turn;
@@ -1015,7 +1021,7 @@ public sealed partial class DesktopNetworkTests
             int popups = dispatched[106];
             int subversions = world.Civilizations[attacker].SubversionCount;
             List<int> alerts = [];
-            if (allied || stacked)
+            if (allied || stacked || ships)
             {
                 (byHost ? guest : host).Inbox.Dispatch += (_, packet) =>
                 {
@@ -1026,6 +1032,17 @@ public sealed partial class DesktopNetworkTests
                     if (packet.Header.Kind == 106)
                     { alerts.Add(Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0]); }
                 };
+            }
+            if (ships)
+            {
+                // Force a defender promotion before the shore bombardment.
+                // Repeating it cannot reissue the warning or consume a roll.
+                var promotion = new CombatPromotion(machine.World, machine.Process.Rules.Definitions, attackerRandom,
+                    _ => Assert.Fail("Remote promotion reached the attacker"));
+                promotion.Promote(slot);
+                promotion.Promote(slot);
+                Assert.Equal(attackStart, attackerRandom.Draws);
+                acting.Synchronize();
             }
             int active = world.Civilizations[attacker].UnitsActive[2];
             int damage = UnitMovement.RemainingHitPoints(world, first.Process.Rules.Definitions, ref world.Entities.Units.At(slot)) / 2;
@@ -1085,16 +1102,11 @@ public sealed partial class DesktopNetworkTests
                 }
                 return;
             }
-            if (allied)
+            void CheckAlerts(params string[] phrases)
             {
-                var state = acting.Gameplay.Combat.State;
-                Assert.True(state.TreatyNotices[otherSeat]);
-                Assert.Equal(underAttack ? 1 : 2, state.AllyWarnings[otherSeat]);
-                Until(() => alerts.Count >= (underAttack ? 3 : 2));
-                Assert.Equal(underAttack ? new[] { 58, 59, 126 } : [58, 60], alerts);
                 var player = (byHost ? remote : local).Player!;
                 var receiving = byHost ? second : first;
-                foreach (var phrase in new[] { "peace agreement", underAttack ? "under attack" : "attacking" })
+                foreach (var phrase in phrases)
                 {
                     var command = player.Submit(new(NetworkTurns.Advance, new([])));
                     Until(() =>
@@ -1113,6 +1125,40 @@ public sealed partial class DesktopNetworkTests
                     });
                     Assert.Equal(CommandStatus.Completed, player.Result(command.Correlation.Command)!.Status);
                 }
+            }
+            if (ships)
+            {
+                Until(() => alerts.Count >= 2 && !first.World.Entities.Units.Live(slot) && !second.World.Entities.Units.Live(slot));
+                Assert.Equal([32, 48], alerts);
+                CheckAlerts("veteran", "ships");
+                // Exercise the rest of the wire layouts without replaying combat.
+                var network = machine.World.NetworkDecisions!;
+                network.CombatOpening(defender, new(CombatOpeningNoticeKind.MissileAttack, unit, null, new(["Harbor"])));
+                network.CombatOpening(defender, new(CombatOpeningNoticeKind.BatteryWithSdi, unit, 1,
+                    new(["", "Battery", "Harbor", "SDI"])));
+                network.CombatOpening(defender, new(CombatOpeningNoticeKind.Battery, unit, 1,
+                    new(["", "Fortress", "Harbor"])));
+                network.CombatOpening(defender, new(CombatOpeningNoticeKind.Scramble, unit, null,
+                    new(["Northern", "Fighter", "Harbor"])));
+                network.CombatOpening(defender, new(CombatOpeningNoticeKind.AmphibiousAttack, unit, null,
+                    new(["", "Northern", "Marine"])));
+                network.CombatLosses(defender, false, 3);
+                network.Ransom(defender, 150);
+                Until(() => alerts.Count >= 9);
+                Assert.Equal([32, 48, 47, 49, 50, 51, 52, 54, 55], alerts);
+                CheckAlerts("Harbor", "SDI", "Fortress", "Fighter", "Marine", "defeated 3 units", "150 gold");
+                Assert.Equal(before, observerRandom.Draws);
+            }
+            if (allied)
+            {
+                var state = acting.Gameplay.Combat.State;
+                Assert.True(state.TreatyNotices[otherSeat]);
+                Assert.Equal(underAttack ? 1 : 2, state.AllyWarnings[otherSeat]);
+                Until(() => alerts.Count >= (underAttack ? 3 : 2));
+                Assert.Equal(underAttack ? new[] { 58, 59, 126 } : [58, 60], alerts);
+                CheckAlerts("peace agreement", underAttack ? "under attack" : "attacking");
+                var player = (byHost ? remote : local).Player!;
+                var receiving = byHost ? second : first;
                 if (underAttack)
                 {
                     var request = player.Submit(new(NetworkTurns.Advance, new([])));

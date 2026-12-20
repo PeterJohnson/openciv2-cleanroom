@@ -7,6 +7,8 @@ public enum CitySpyAction { Embassy, Investigation, Theft, Detected, Building, P
 /// <summary>Remote human decisions and one-way notifications. The session owns peer mapping.</summary>
 public interface INetworkDecisions
 {
+    void CombatOpening(int viewer, Units.CombatOpeningNotice notice);
+    void Promotion(Units.CombatPromotionNotice notice);
     void CombatReports();
     void EndCombat(int viewer, MapPoint origin);
     void CombatLosses(int viewer, bool lost, int count);

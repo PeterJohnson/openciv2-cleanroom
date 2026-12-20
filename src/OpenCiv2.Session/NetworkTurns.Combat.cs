@@ -8,6 +8,47 @@ namespace OpenCiv2.Session;
 
 public sealed partial class NetworkTurns
 {
+    private static readonly (CombatOpeningNoticeKind Kind, int Strings)[] combatAnnouncements =
+    [
+        (CombatOpeningNoticeKind.MissileAttack, 1),
+        (CombatOpeningNoticeKind.PearlHarbor, 3),
+        (CombatOpeningNoticeKind.BatteryWithSdi, 4),
+        (CombatOpeningNoticeKind.Battery, 3),
+        (CombatOpeningNoticeKind.Scramble, 3),
+        (CombatOpeningNoticeKind.AmphibiousAttack, 3)
+    ];
+
+    void INetworkDecisions.CombatOpening(int viewer, CombatOpeningNotice notice)
+    {
+        int index = Array.FindIndex(combatAnnouncements, row => row.Kind == notice.Kind);
+        if (index < 0 || notice.Arguments.Count != combatAnnouncements[index].Strings)
+        { throw new InvalidOperationException("Invalid combat announcement"); }
+        SendText(viewer, 47 + index, notice.Improvement ?? notice.Unit.Slot.Value, 0, notice.Arguments.ToArray());
+    }
+
+    void INetworkDecisions.Promotion(CombatPromotionNotice notice) =>
+        SendText(notice.Owner, 32, notice.Unit.Slot.Value, 0, [notice.Name]);
+
+    private void ReceiveAnnouncement(ArgumentMessage message)
+    {
+        int popup = message.Arguments[0];
+        if (popup == 32)
+        {
+            if (ReadText(message, 1, false, out var name, out _))
+            {
+                QueuePopup(() => new EventText(new(Local,
+                    new([SinglePlayerCombatPresentation.PromotionText(Current(), name[0])])), recipient));
+            }
+            return;
+        }
+        var entry = combatAnnouncements[popup - 47];
+        if (ReadText(message, entry.Strings, false, out var text, out _))
+        {
+            QueuePopup(() => new EventText(new(Local,
+                new([SinglePlayerCombatPresentation.OpeningText(Current(), entry.Kind, text)])), recipient));
+        }
+    }
+
     void INetworkDecisions.CombatTreaty(CombatTreatyNotice warning) =>
         SendText(warning.Recipient, warning.Kind == CombatTreatyNoticeKind.BreakCeasefire ? 45 : 46,
             warning.Unit.Slot.Value, 0, [warning.AttackerName]);

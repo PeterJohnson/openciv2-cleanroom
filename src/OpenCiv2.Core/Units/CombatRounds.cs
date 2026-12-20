@@ -176,6 +176,13 @@ public sealed class CombatPromotion(GameState world, RuleTables rules, GameplayR
         { return; }
         unit.Flags.Veteran = true;
         if (world.Globals.HumanPlayers.Contains(unit.Owner.Value) && !world.Multiplayer.Saved.AutoplayActive)
-        { notice(new(new(slot, unit.Token), unit.Type, unit.Owner.Value, rules.Units[unit.Type.Value].Identity.Name)); }
+        {
+            var promotion = new CombatPromotionNotice(new(slot, unit.Token), unit.Type, unit.Owner.Value,
+                rules.Units[unit.Type.Value].Identity.Name);
+            if (world.NetworkDecisions is { } network && promotion.Owner != world.Multiplayer.LocalHuman)
+            { network.Promotion(promotion); }
+            else
+            { notice(promotion); }
+        }
     }
 }

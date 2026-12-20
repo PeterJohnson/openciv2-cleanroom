@@ -152,7 +152,9 @@ public sealed partial class SinglePlayerCombatPresentation(
         CombatTreatyNoticeKind.BreakCeasefire => MovementText.Read(context, MovementTextKind.TreatyBreakCeasefire, $"The {name} have broken the ceasefire by attacking.", new(Winner: name)),
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
-    public void Promotion(CombatPromotionNotice notice) => Tell(notice.Owner, MovementText.Read(Current, MovementTextKind.Promotion, $"Your {notice.Name} has become a veteran.", new(Name: notice.Name)));
+    public void Promotion(CombatPromotionNotice notice) => Tell(notice.Owner, PromotionText(Current, notice.Name));
+    internal static string PromotionText(OperationContext context, string name) =>
+        MovementText.Read(context, MovementTextKind.Promotion, $"Your {name} has become a veteran.", new(Name: name));
     public void Notice(CombatFinalNotice notice) => Tell(notice.Recipient, notice.Kind switch
     {
         CombatFinalNoticeKind.MultipleLoss => MovementText.Read(Current, MovementTextKind.CombatMultipleLoss, $"You lost {notice.Count} units in the battle between the {notice.AttackerName} and the {notice.DefenderName}.", new(Number: MovementText.Number(notice.Count), Winner: notice.AttackerName, Loser: notice.DefenderName)),

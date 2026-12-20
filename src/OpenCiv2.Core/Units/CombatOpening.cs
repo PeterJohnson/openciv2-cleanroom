@@ -170,8 +170,18 @@ public sealed class CombatOpening(GameState world, RuleState ruleState, CombatWo
         List<CombatOpeningNotice> notices = [];
         void Add(CombatOpeningNoticeKind kind, UnitSlot unit, int? improvement, params string[] arguments)
         {
-            if (!world.Multiplayer.Saved.AutoplayActive)
-            { notices.Add(new(kind, Target(unit), improvement, new(arguments))); }
+            if (world.Multiplayer.Saved.AutoplayActive)
+            { return; }
+            var notice = new CombatOpeningNotice(kind, Target(unit), improvement, new(arguments));
+            notices.Add(notice);
+            if (world.NetworkDecisions is { } network)
+            {
+                for (int viewer = 1; viewer < EntityLimits.Civilizations; viewer++)
+                {
+                    if (state.Seen[viewer] && viewer != world.Multiplayer.LocalHuman)
+                    { network.CombatOpening(viewer, notice); }
+                }
+            }
         }
         string CityName() => world.Entities.Cities.At(state.City ?? throw new InvalidOperationException("Combat facility notice requires its cached city")).Name;
         string Name(UnitSlot unit) => Rule(unit).Identity.Name;

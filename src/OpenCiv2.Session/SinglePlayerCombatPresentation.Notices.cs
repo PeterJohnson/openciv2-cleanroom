@@ -37,18 +37,19 @@ public sealed partial class SinglePlayerCombatPresentation
 
         foreach (var notice in presentation.Notices)
         {
-            var arguments = notice.Arguments;
-            string text = notice.Kind switch
-            {
-                CombatOpeningNoticeKind.MissileAttack => MovementText.Read(Current, MovementTextKind.OpeningMissileAttack, $"A missile attack is approaching {arguments[0]}.", new(Argument0: arguments[0])),
-                CombatOpeningNoticeKind.PearlHarbor => MovementText.Read(Current, MovementTextKind.OpeningPearlHarbor, $"A {arguments[0]} {arguments[1]} is attacking {arguments[2]} ships.", new(Argument0: arguments[0], Argument1: arguments[1], Argument2: arguments[2])),
-                CombatOpeningNoticeKind.Battery => MovementText.Read(Current, MovementTextKind.OpeningBattery, $"{arguments[1]} defends {arguments[2]} against this attack.", new(Argument1: arguments[1], Argument2: arguments[2])),
-                CombatOpeningNoticeKind.BatteryWithSdi => MovementText.Read(Current, MovementTextKind.OpeningBatteryWithSdi, $"{arguments[1]} and {arguments[3]} defend {arguments[2]} against this attack.", new(Argument1: arguments[1], Argument3: arguments[3], Argument2: arguments[2])),
-                CombatOpeningNoticeKind.Scramble => MovementText.Read(Current, MovementTextKind.OpeningScramble, $"A {arguments[0]} {arguments[1]} scrambles to defend {arguments[2]}.", new(Argument0: arguments[0], Argument1: arguments[1], Argument2: arguments[2])),
-                CombatOpeningNoticeKind.AmphibiousAttack => MovementText.Read(Current, MovementTextKind.OpeningAmphibiousAttack, $"A {arguments[1]} {arguments[2]} is making an amphibious attack.", new(Argument1: arguments[1], Argument2: arguments[2])),
-                _ => throw new ArgumentOutOfRangeException(nameof(presentation))
-            };
-            Tell(presentation.Recipient, text);
+            Tell(presentation.Recipient, OpeningText(Current, notice.Kind, notice.Arguments));
         }
     }
+
+    internal static string OpeningText(OperationContext context, CombatOpeningNoticeKind kind,
+        IReadOnlyList<string> arguments) => kind switch
+        {
+            CombatOpeningNoticeKind.MissileAttack => MovementText.Read(context, MovementTextKind.OpeningMissileAttack, $"A missile attack is approaching {arguments[0]}.", new(Argument0: arguments[0])),
+            CombatOpeningNoticeKind.PearlHarbor => MovementText.Read(context, MovementTextKind.OpeningPearlHarbor, $"A {arguments[0]} {arguments[1]} is attacking {arguments[2]} ships.", new(Argument0: arguments[0], Argument1: arguments[1], Argument2: arguments[2])),
+            CombatOpeningNoticeKind.Battery => MovementText.Read(context, MovementTextKind.OpeningBattery, $"{arguments[1]} defends {arguments[2]} against this attack.", new(Argument1: arguments[1], Argument2: arguments[2])),
+            CombatOpeningNoticeKind.BatteryWithSdi => MovementText.Read(context, MovementTextKind.OpeningBatteryWithSdi, $"{arguments[1]} and {arguments[3]} defend {arguments[2]} against this attack.", new(Argument1: arguments[1], Argument3: arguments[3], Argument2: arguments[2])),
+            CombatOpeningNoticeKind.Scramble => MovementText.Read(context, MovementTextKind.OpeningScramble, $"A {arguments[0]} {arguments[1]} scrambles to defend {arguments[2]}.", new(Argument0: arguments[0], Argument1: arguments[1], Argument2: arguments[2])),
+            CombatOpeningNoticeKind.AmphibiousAttack => MovementText.Read(context, MovementTextKind.OpeningAmphibiousAttack, $"A {arguments[1]} {arguments[2]} is making an amphibious attack.", new(Argument1: arguments[1], Argument2: arguments[2])),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
 }
