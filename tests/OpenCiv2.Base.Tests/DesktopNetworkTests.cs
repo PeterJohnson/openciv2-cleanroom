@@ -424,6 +424,8 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 0, false, true)]
     [InlineData(false, 0, true, true)]
     [InlineData(true, 0, true, true)]
+    [InlineData(false, 0, false, true, 0, true)]
+    [InlineData(true, 0, false, true, 0, true)]
     [InlineData(false, 0, false, false, 1)]
     [InlineData(false, 0, false, false, 2)]
     [InlineData(true, 0, false, false, 1)]
@@ -1083,12 +1085,15 @@ public sealed partial class DesktopNetworkTests
         {
             var names = new string?[35];
             names[0] = "Scout";
+            names[1] = "Oak";
             names[4] = "Café";
             names[5] = "";
             names[33] = "Treasurer";
             first.World.Events.Collection.Install(new([
                 new(new(){Trigger=EventTrigger.Turn,Turn=1,Actions=new(){ChangeMoney=true,JustOnce=true,Text=true},MoneyReceiverCiv=a.LocalCivilization,MoneyAmount=37},new(names)),
-                new(new(){Trigger=EventTrigger.Turn,Turn=999},new(names))
+                new(new(){Trigger=EventTrigger.Turn,Turn=999},new(names)),
+                new(new(){Trigger=EventTrigger.CityTaken,WhoCiv=a.LocalCivilization,WhomCiv=b.LocalCivilization,
+                    Actions=new(){ChangeMoney=true,JustOnce=true},MoneyReceiverCiv=b.LocalCivilization,MoneyAmount=17},new(names))
             ]));
             first.World.Events.Loaded = true;
         }
@@ -1799,6 +1804,26 @@ public sealed partial class DesktopNetworkTests
             }
             if (transfer && turn == 2)
             {
+                void Take(NetworkTurns owner)
+                {
+                    using var taken = owner.Gameplay.Lifecycle.Triggers.BeginTaken(() => "Oak", a.LocalCivilization, b.LocalCivilization, "transfer/taken");
+                    Assert.Null(taken.Resume());
+                    Assert.NotNull(taken.Result);
+                }
+                var publications = new List<uint>();
+                if (assets)
+                {
+                    guest.Inbox.Dispatch += (_, message) =>
+                    {
+                        if (message.Header.Kind is 7 or 37 or 14)
+                        { publications.Add(message.Header.Kind); }
+                    };
+                    int before = first.World.Civilizations[b.LocalCivilization].Gold;
+                    Take(local);
+                    Assert.Equal(before + 17, first.World.Civilizations[b.LocalCivilization].Gold);
+                    Assert.True(first.World.Events.Collection.At(2).Values.Actions.Consumed);
+                    Assert.False(second.World.Events.Collection.At(2).Values.Actions.Consumed);
+                }
                 Assert.True(local.ScheduleTransfer());
                 Run(first, local, NetworkTurns.EndTurn);
                 if (simultaneous)
@@ -1836,6 +1861,11 @@ public sealed partial class DesktopNetworkTests
                 });
                 Assert.False(remote.Stopped, remote.TransferMessage);
                 Assert.True(second.World.Multiplayer.NetworkHost);
+                if (assets)
+                {
+                    Assert.Equal(new uint[] { 7, 37, 14 }, publications);
+                    Assert.Equal(first.World.Civilizations[b.LocalCivilization].Gold, second.World.Civilizations[b.LocalCivilization].Gold);
+                }
                 Assert.Equal(1, guest.PlayerCount);
                 Assert.Equal(0, guest.Lobby.Mappings[b.LocalCivilization]);
                 Assert.False(second.World.Globals.HumanPlayers.Contains(a.LocalCivilization));
@@ -1846,6 +1876,13 @@ public sealed partial class DesktopNetworkTests
                 }
                 Assert.True(two.ObserveSinglePlayer()!.CanAct);
                 Assert.Equal(simultaneous ? 3 : 2, second.World.Globals.Turn);
+                if (assets)
+                {
+                    int gold = second.World.Civilizations[b.LocalCivilization].Gold;
+                    Assert.True(second.World.Events.Collection.At(2).Values.Actions.Consumed);
+                    Take(remote);
+                    Assert.Equal(gold, second.World.Civilizations[b.LocalCivilization].Gold);
+                }
                 Assert.True(guest.Port > 0);
                 return;
             }

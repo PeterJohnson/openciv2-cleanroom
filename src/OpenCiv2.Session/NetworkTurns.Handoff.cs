@@ -38,6 +38,18 @@ public sealed partial class NetworkTurns
             RequestStop();
             return;
         }
+        // CityTaken, UnitKilled and other reactive events can change after
+        // the round's four passes. Publish their one-shot state before any
+        // guest can acknowledge the handoff and assume execution authority.
+        if (World.Events.Loaded)
+        {
+            NetworkEvents.Capture(World.Events, events);
+            if (!image.SendEventPool(inbox, events) || !SendEvents(255))
+            {
+                FailTransfer("Could not transfer scenario event state.");
+                return;
+            }
+        }
         lobby.StopListening?.Invoke();
         World.Globals.HumanPlayers = World.Globals.HumanPlayers.With(Local, false);
         awaited = lobby.Count - 1;

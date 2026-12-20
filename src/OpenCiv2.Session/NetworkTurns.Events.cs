@@ -87,6 +87,6 @@ public sealed partial class NetworkTurns
         return null;
     }
 
-    private void SendEvents(ushort destination) => inbox.Send(destination, Messages.EncodeArguments(37,
+    private bool SendEvents(ushort destination) => inbox.Send(destination, Messages.EncodeArguments(37,
         [World.Events.Loaded ? 1 : 0, World.Events.Collection.Count, 0, 0, 0, 0], [], 0));
 }
