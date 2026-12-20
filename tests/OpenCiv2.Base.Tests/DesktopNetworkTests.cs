@@ -493,6 +493,18 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 2, false, false, 47)]
     [InlineData(false, 2, false, false, 48)]
     [InlineData(true, 2, false, false, 48)]
+    [InlineData(true, 0, false, false, 53)]
+    [InlineData(true, 0, false, false, 54)]
+    [InlineData(false, 0, false, false, 53)]
+    [InlineData(false, 0, false, false, 54)]
+    [InlineData(true, 0, false, false, 49)]
+    [InlineData(true, 0, false, false, 50)]
+    [InlineData(true, 0, false, false, 51)]
+    [InlineData(true, 0, false, false, 52)]
+    [InlineData(false, 0, false, false, 49)]
+    [InlineData(false, 0, false, false, 50)]
+    [InlineData(false, 0, false, false, 51)]
+    [InlineData(false, 0, false, false, 52)]
     [InlineData(false, 0, false, false, 45)]
     [InlineData(true, 0, false, false, 45)]
     [InlineData(false, 0, false, false, 46)]
@@ -1484,6 +1496,119 @@ public sealed partial class DesktopNetworkTests
                 Until(() => world.Civilizations[guestCiv].Treaties[ai].Contact);
                 Assert.True(second.World.Civilizations[guestCiv].Treaties[ai].Contact);
                 Assert.Equal(before, hostRandom.Draws);
+                return;
+            }
+            if (attack is >= 49 and <= 54)
+            {
+                bool hostLeaves = attack % 2 == 1, retire = attack is 51 or 52, kill = attack >= 53;
+                first.World.Multiplayer.Saved.KillOnRetirement = second.World.Multiplayer.Saved.KillOnRetirement = kill;
+                if (!hostLeaves && !simultaneous)
+                {
+                    Run(first, local, NetworkTurns.EndTurn);
+                    Until(() => two.ObserveSinglePlayer()!.CanAdvance);
+                    Run(second, remote, NetworkTurns.Advance);
+                }
+                var departing = hostLeaves ? local : remote;
+                var survivor = hostLeaves ? remote : local;
+                var machine = hostLeaves ? first : second;
+                var staying = hostLeaves ? second : first;
+                var player = departing.Player!;
+                var civ = machine.World.Multiplayer.LocalHuman;
+                var delivered = new List<uint>();
+                (hostLeaves ? guest : host).Inbox.Dispatch += (_, packet) =>
+                {
+                    uint id = packet.Header.Kind;
+                    if (id is 52 or 45 or 162 or 143 or 14 || id == 106 && Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0] is 0 or 1)
+                    { delivered.Add(id); }
+                };
+                foreach (bool confirm in new[] { false, true })
+                {
+                    var command = player.Submit(new(retire ? NetworkTurns.Retire : NetworkTurns.Quit, new([])));
+                    int dialogs = 0;
+                    Until(() =>
+                    {
+                        local.PumpClock();
+                        remote.PumpClock();
+                        machine.AdvanceOne();
+                        command = player.Result(command.Correlation.Command)!;
+                        if (command.Interaction is { } dialog)
+                        {
+                            if (dialogs++ == 0)
+                            {
+                                Assert.Equal(retire ? "Retire from this game?" : "Quit this game?", dialog.Spec.Prompt);
+                                Assert.True(player.Reply(dialog.Id, confirm ? 1 : 0).Accepted);
+                                Assert.False(player.Reply(dialog.Id, 1).Accepted);
+                            }
+                            else
+                            {
+                                Assert.True(retire && dialogs < 20);
+                                Assert.True(player.Reply(dialog.Id, dialog.Spec.Choices[0]).Accepted);
+                            }
+                        }
+                        return command.Status.Terminal();
+                    });
+                    Assert.Equal(confirm ? CommandStatus.Completed : CommandStatus.Cancelled, command.Status);
+                    Assert.Equal(retire && confirm, dialogs > 1);
+                    Assert.Equal(confirm, machine.World.Multiplayer.PlayerHasQuit);
+                    if (!confirm)
+                    {
+                        Assert.Empty(delivered);
+                        Assert.True(player.ObserveSinglePlayer()!.CanAct);
+                    }
+                }
+                Until(() =>
+                {
+                    local.PumpClock();
+                    remote.PumpClock();
+                    now++;
+                    return departing.GameClosed && !survivor.Transferring &&
+                        (hostLeaves ? staying.World.Multiplayer.NetworkHost : host.PlayerCount == 1);
+                });
+                Assert.False(survivor.Stopped);
+                Assert.False(staying.World.Globals.HumanPlayers.Contains(civ));
+                Assert.Equal(!kill, staying.World.Globals.CivsAlive.Contains(civ));
+                // Kinds 52 and 45 can overtake ordinary messages in the priority queue.
+                if (!hostLeaves) { Until(() => delivered.Count >= 4); }
+                Assert.Equal(hostLeaves ? new uint[] { 14, 106 } : [45, 52, 106, simultaneous ? 143u : 162u], delivered.Order());
+                bool sawNotice = false;
+                for (int step = 0; step < 10 && !survivor.Player!.ObserveSinglePlayer()!.CanAct; step++)
+                {
+                    Until(() => survivor.Player!.ObserveSinglePlayer()!.CanAdvance);
+                    var next = survivor.Player!.Submit(new(NetworkTurns.Advance, new([])));
+                    Until(() =>
+                    {
+                        staying.AdvanceOne();
+                        next = survivor.Player.Result(next.Correlation.Command)!;
+                        if (next.Interaction is { } prompt)
+                        {
+                            Assert.False(sawNotice);
+                            Assert.Contains(kill ? "have retired" : "computer will play", prompt.Spec.Prompt);
+                            sawNotice = true;
+                            Assert.True(survivor.Player.Reply(prompt.Id, 0).Accepted);
+                        }
+                        return next.Status.Terminal();
+                    });
+                    Assert.Equal(CommandStatus.Completed, next.Status);
+                }
+                Assert.True(sawNotice);
+                Assert.True(survivor.Player!.ObserveSinglePlayer()!.CanAct);
+                // The final human ends the session without another migration.
+                var last = survivor.Player.Submit(new(NetworkTurns.Quit, new([])));
+                Until(() =>
+                {
+                    staying.AdvanceOne();
+                    last = survivor.Player.Result(last.Correlation.Command)!;
+                    if (last.Interaction is { } question)
+                    {
+                        Assert.Contains("last player", DepartureDisplay.Read(question.Spec)!.Consequences);
+                        Assert.True(survivor.Player.Reply(question.Id, 1).Accepted);
+                    }
+                    return last.Status.Terminal();
+                });
+                Assert.Equal(CommandStatus.Completed, last.Status);
+                Assert.True(survivor.GameClosed);
+                Assert.False(survivor.Transferring);
+                Assert.True(staying.World.Globals.CivsAlive.Contains(staying.World.Multiplayer.LocalHuman));
                 return;
             }
             if (attack is 47 or 48)

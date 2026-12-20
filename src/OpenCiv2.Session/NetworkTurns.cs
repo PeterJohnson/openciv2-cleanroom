@@ -91,6 +91,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         reset = new(World, runtime.Process.Rules.Definitions, life.Elimination, life.Incidents);
         Register(Advance, false);
         Register(EndTurn, true);
+        RegisterDeparture(Quit, false);
+        RegisterDeparture(Retire, true);
         runtime.BeginClientSession(random, cosmetic);
         runtime.AttachLocalGameplay(this);
         World.TurnLoopActive = true;
@@ -242,6 +244,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 { ReceiveBribeQuestion(sender, popup); }
                 else if (popup.Arguments[0] is >= 37 and <= 40)
                 { SpyReport(popup); }
+                else if (popup.Arguments[0] is 0 or 1)
+                { ReceiveDeparture(popup); }
                 else if (popup.Arguments[0] is 56 or 57 or 80)
                 { ReceiveWarNotice(popup); }
                 else if (popup.Arguments[0] is 32 or >= 47 and <= 52)

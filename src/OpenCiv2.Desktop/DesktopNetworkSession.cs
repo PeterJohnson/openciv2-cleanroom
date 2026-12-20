@@ -236,6 +236,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     public bool Ready => turns != null;
     public bool Busy => runtime.HasPendingCommands;
     public bool Stopped => turns?.Stopped == true;
+    public bool GameClosed => turns?.GameClosed == true;
     public bool CanSave => turns?.CanSave == true;
     public string SavePath => Path.Combine(files.RememberedSubdirectory.Length == 0 ? directory :
         files.ScenarioDirectory.Replace('\\', Path.DirectorySeparatorChar), $"Network-{Setup.LocalCivilization}.NET");

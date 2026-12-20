@@ -18,6 +18,7 @@ public interface INetworkSetup : IDisposable
     bool Rejecting { get; }
     void Reject(ushort id);
     bool Left { get; }
+    bool GameClosed { get; }
     void Leave();
     LocalPasswordChange BeginPasswordChange();
     bool CanResynchronize { get; }

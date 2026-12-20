@@ -37,6 +37,7 @@ def main():
     parser.add_argument('--transfer', action='store_true')
     parser.add_argument('--parley', action='store_true')
     parser.add_argument('--chat', action='store_true')
+    parser.add_argument('--chat-files', action='store_true', help='Exercise file macros and verify saved history on normal exit')
     parser.add_argument('--bad-address', action='store_true', help='Correct an invalid local address before hosting')
     parser.add_argument('--bad-rules', action='store_true', help='Try malformed rules before loading a valid campaign')
     parser.add_argument('--retry', action='store_true', help='Join before the host starts listening, then retry the address')
@@ -47,6 +48,8 @@ def main():
     parser.add_argument('--reject', action='store_true', help='Reject the first registration and admit the second')
     parser.add_argument('--registration', action='store_true')
     args = parser.parse_args()
+    if args.chat_files:
+        args.chat = True
     if args.large:
         args.world = True
     if args.world:
@@ -549,6 +552,13 @@ def main():
                         else:
                             for y in (28, 510):
                                 driver.click(sender, dict(enabled=True, x=20, y=y, width=8, height=8))
+                            if args.chat_files:
+                                for peer in windows:
+                                    profile, = (root / peer / 'chat').glob('*/*/CIV.INI')
+                                    for n in (1, 2, 3):
+                                        profile.with_name(f'chatmac{n}.txt').write_bytes(f'{peer}{n} \r\n'.encode('ascii'))
+                                for key in ('F3', 'Right', 'F4', 'Right', 'F5', 'Right'):
+                                    driver.key(key)
                             for key in ('F1', 'F2', 'Right', 'h', 'i', 'Return'):
                                 driver.key(key)
                             subprocess.run(['import', '-window', str(sender), str(root / 'sent.png')], check=True)
@@ -715,6 +725,41 @@ def main():
                 time.sleep(.75)
         for role, window in windows.items():
             subprocess.run(['import', '-window', str(window), str(root / (role + '.png'))], check=True)
+        if args.chat_files:
+            leaving, staying = ('join', 'host') if args.simultaneous else ('host', 'join')
+            window = windows[leaving]
+            driver.activate(window)
+            driver.request_close(window)
+            deadline = time.monotonic() + 30
+            while time.monotonic() < deadline:
+                state = read(leaving)
+                if state.get('prompt') == 'Quit this game?' and (state.get('choices') or {}).get('1'):
+                    driver.click(window, state['choices']['1'])
+                    break
+                time.sleep(.1)
+            else:
+                raise TimeoutError('No quit confirmation')
+            while time.monotonic() < deadline:
+                if read(leaving).get('kind') == 'new-game-setup':
+                    break
+                time.sleep(.1)
+            else:
+                raise TimeoutError('Did not return to title')
+            log, = (root / leaving / 'chat').glob('*/*/chatlog.txt')
+            history = log.read_text(encoding='latin1')
+            assert f'{first}1 {first}2 {first}3 ' in history, history
+            assert 'hi' in history
+            while time.monotonic() < deadline:
+                state = read(staying)
+                if 'has left the game' in (state.get('prompt') or '') and state.get('choices'):
+                    driver.activate(windows[staying])
+                    driver.click(windows[staying], next(iter(state['choices'].values())))
+                    break
+                time.sleep(.1)
+            else:
+                raise TimeoutError('Missing departure notice')
+            state = ready(staying, 3)
+            (root / 'after-quit.json').write_text(json.dumps(state))
     finally:
         for process in processes:
             if process.poll() is None:
