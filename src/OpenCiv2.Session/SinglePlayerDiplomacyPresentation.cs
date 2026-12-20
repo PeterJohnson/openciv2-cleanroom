@@ -51,12 +51,21 @@ public sealed partial class SinglePlayerDiplomacyPresentation(Func<OperationCont
         Tell(notice.Participant ?? viewer(), notice.Kind switch
         {
             DiplomaticWarNoticeKind.AllianceCancelled => DiplomacyText.Read(Current, DiplomacyTextKind.WarNoticeAllianceCancelled, $"The alliance between the {a} and the {b} has ended.", new(Name: a, Other: b)),
-            DiplomaticWarNoticeKind.AllyHelps => DiplomacyText.Read(Current, DiplomacyTextKind.WarNoticeAllyHelps, $"The {Third(notice.Third)} are joining the {a} against the {b}.", new(Target: Third(notice.Third), Name: a, Other: b)),
-            DiplomaticWarNoticeKind.AllyActivated => DiplomacyText.Read(Current, DiplomacyTextKind.WarNoticeAllyActivated, $"The {a} have called on the {Third(notice.Third)} to join the war against the {b}.", new(Name: a, Target: Third(notice.Third), Other: b)),
+            DiplomaticWarNoticeKind.AllyHelps => AllyText(Current, notice.Kind, a, Third(notice.Third), b),
+            DiplomaticWarNoticeKind.AllyActivated => AllyText(Current, notice.Kind, a, Third(notice.Third), b),
             DiplomaticWarNoticeKind.JoinedWar => DiplomacyText.Read(Current, DiplomacyTextKind.WarNoticeJoinedWar, $"The {a} are joining their allies, the {Third(notice.Third)}, in war against the {b}.", new(Name: a, Target: Third(notice.Third), Other: b)),
             _ => throw new ArgumentOutOfRangeException(nameof(notice))
         });
     }
+
+    internal static string AllyText(OperationContext context, DiplomaticWarNoticeKind kind,
+        string a, string ally, string b) => kind switch
+        {
+            DiplomaticWarNoticeKind.AllyHelps => DiplomacyText.Read(context, DiplomacyTextKind.WarNoticeAllyHelps, $"The {ally} are joining the {a} against the {b}.", new(Target: ally, Name: a, Other: b)),
+            DiplomaticWarNoticeKind.AllyActivated => DiplomacyText.Read(context, DiplomacyTextKind.WarNoticeAllyActivated, $"The {a} have called on the {ally} to join the war against the {b}.", new(Name: a, Target: ally, Other: b)),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
+
     public void Notice(AttackNotice notice) => Tell(notice.Actor.Civilization, notice.Kind switch
     {
         AttackNoticeKind.Allied => DiplomacyText.Read(Current, DiplomacyTextKind.AttackNoticeAllied, $"You cannot attack your allies, the {notice.Victim.Plural}.", new(Name: notice.Victim.Plural)),

@@ -7,6 +7,30 @@ namespace OpenCiv2.Session;
 
 public sealed partial class NetworkTurns : INetworkDecisions
 {
+    void INetworkDecisions.AllyNotice(DiplomaticWarNotice notice) =>
+        SendText(notice.Participant!.Value, notice.Kind == DiplomaticWarNoticeKind.AllyActivated ? 56 : 57,
+            0, 0, [notice.First.Plural, notice.Third!.Plural, notice.Second.Plural, ""]);
+
+    void INetworkDecisions.WarEnded(int viewer, int first, int second) =>
+        SendText(viewer, 80, 0, 0, [CivilizationText.Plural(World, runtime.Process.Rules, first), CivilizationText.Plural(World, runtime.Process.Rules, second)]);
+
+    private void ReceiveWarNotice(ArgumentMessage message)
+    {
+        int kind = message.Arguments[0];
+        if (!ReadText(message, kind == 80 ? 2 : 4, false, out var names, out _))
+        { return; }
+        QueuePopup(() =>
+        {
+            var context = Current();
+            string text = kind == 80
+                ? context.TurnNoticeText?.Invoke(OpenCiv2.Formats.Content.TurnNoticeTextKind.WarEnded,
+                    new(First: names[0], Second: names[1])) ?? $"The war between the {names[0]} and the {names[1]} has ended."
+                : SinglePlayerDiplomacyPresentation.AllyText(context, kind == 56
+                    ? DiplomaticWarNoticeKind.AllyActivated : DiplomaticWarNoticeKind.AllyHelps, names[0], names[1], names[2]);
+            return new EventText(new(Local, new([text])), recipient);
+        });
+    }
+
     private readonly Queue<Func<IContinuation>> decisions = new();
     private readonly HashSet<int> pendingAudiences = [];
     private bool PendingDecision => decisions.Count != 0;

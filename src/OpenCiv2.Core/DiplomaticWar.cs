@@ -200,20 +200,30 @@ public sealed class DiplomaticWar(GameState world, RuleState ruleState, StackOpe
             if (ally == defender || ally == enemy || !world.Civilizations[defender].Treaties[ally].Alliance
                 || !relation.Contact || relation.Alliance || relation.War)
             { continue; }
+            void Notify(int viewer, DiplomaticWarNoticeKind kind)
+            {
+                var notice = new DiplomaticWarNotice(kind, Party(defender), Party(enemy), Party(ally), viewer);
+                if (viewer == world.Multiplayer.LocalHuman)
+                { effects.Notice(notice); }
+                else
+                { world.NetworkDecisions?.AllyNotice(notice); }
+            }
             if (!Human(enemy))
             {
                 if (!Human(defender))
                 { continue; }
-                if (defender == world.Multiplayer.LocalHuman)
-                { effects.Notice(new(DiplomaticWarNoticeKind.AllyHelps, Party(defender), Party(enemy), Party(ally), defender)); }
+                Notify(defender, DiplomaticWarNoticeKind.AllyHelps);
                 DiplomaticRelations.Set(world, ally, enemy, new() { Contact = true, RecentContact = true, War = true });
                 world.Civilizations[ally].Treaties[enemy].Aggressor = true;
                 world.Civilizations[ally].Treaties[enemy].ExtendedAggressor = true;
             }
             else
             {
-                if (!Human(defender) && enemy == world.Multiplayer.LocalHuman)
-                { effects.Notice(new(DiplomaticWarNoticeKind.AllyActivated, Party(defender), Party(enemy), Party(ally), enemy)); }
+                if (!Human(defender))
+                {
+                    Notify(enemy, DiplomaticWarNoticeKind.AllyActivated);
+                }
+
                 DiplomaticAttitudes.Adjust(world, ally, enemy, 100);
                 DiplomaticRelations.Set(world, ally, enemy, new() { Contact = true, RecentContact = true, War = true });
                 world.Civilizations[ally].Treaties[enemy].Aggressor = true;

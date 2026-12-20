@@ -255,11 +255,24 @@ public sealed class DiplomacyTurn(GameState world, RuleTables rules, GameplayRan
             {
                 var relation = world.Civilizations[owner].Treaties[other];
                 if (relation.Contact && relation.War && !relation.Aggressor
-                    && !world.Civilizations[other].Treaties[owner].Aggressor
-                    && !Human(owner) && !Human(other) && Observed(owner, other)
-                    && !world.Multiplayer.Saved.AutoplayActive)
+                    && !world.Civilizations[other].Treaties[owner].Aggressor)
                 {
-                    effects.WarEnded(owner, other);
+                    if (!Human(owner) && !Human(other) && Observed(owner, other)
+                        && !world.Multiplayer.Saved.AutoplayActive)
+                    { effects.WarEnded(owner, other); }
+                    if (world.NetworkDecisions is { } network)
+                    {
+                        for (int viewer = 1; viewer < 8; ++viewer)
+                        {
+                            if (!Human(viewer) || viewer == world.Multiplayer.LocalHuman)
+                            { continue; }
+                            var treaties = world.Civilizations[viewer].Treaties;
+                            if (world.Globals.RevealMap != 0 || treaties[owner].Embassy || treaties[other].Embassy
+                                || BuildingQueries.HasWonder(world, rules, viewer, WonderIds.UnitedNations)
+                                || BuildingQueries.HasWonder(world, rules, viewer, WonderIds.MarcoPolo))
+                            { network.WarEnded(viewer, owner, other); }
+                        }
+                    }
                 }
             }
             else

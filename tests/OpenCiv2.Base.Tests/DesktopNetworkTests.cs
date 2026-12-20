@@ -21,6 +21,15 @@ namespace OpenCiv2.Base.Tests;
 
 public sealed partial class DesktopNetworkTests
 {
+    private sealed class StaleContactEffects : IDiplomacyTurnEffects
+    {
+        public void ExchangeAdvances(int from, int to) => Assert.Fail();
+        public void Meet(int from, int to) => Assert.Fail();
+        public void WarEnded(int from, int to) => Assert.Fail();
+        public void ReviewRelation(int from, int human) => Assert.Fail();
+        public void SeekWarAlly(int from, int human) { }
+    }
+
     [Fact]
     public void OfferLayoutRetainsRightThenLeftAndRejectsBadItemSize()
     {
@@ -480,6 +489,10 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 0, false, false, 8)]
     [InlineData(false, 0, false, false, 9)]
     [InlineData(true, 0, false, false, 9)]
+    [InlineData(false, 2, false, false, 47)]
+    [InlineData(true, 2, false, false, 47)]
+    [InlineData(false, 2, false, false, 48)]
+    [InlineData(true, 2, false, false, 48)]
     [InlineData(false, 0, false, false, 45)]
     [InlineData(true, 0, false, false, 45)]
     [InlineData(false, 0, false, false, 46)]
@@ -892,6 +905,30 @@ public sealed partial class DesktopNetworkTests
             local.Gameplay.Stacks.AttachAtFront(reserved.Value, at, false);
             return reserved;
         }
+        void CheckAlerts(bool byHost, params string[] phrases)
+        {
+            var player = (byHost ? remote : local).Player!;
+            var receiving = byHost ? second : first;
+            foreach (var phrase in phrases)
+            {
+                var command = player.Submit(new(NetworkTurns.Advance, new([])));
+                Until(() =>
+                {
+                    receiving.AdvanceOne();
+                    command = player.Result(command.Correlation.Command)!;
+                    Assert.False(command.Status.Terminal(), command.Code);
+                    return command.Interaction != null;
+                });
+                Assert.Contains(phrase, command.Interaction!.Spec.Prompt);
+                Assert.True(player.Reply(command.Interaction.Id, 0).Accepted);
+                Until(() =>
+                {
+                    receiving.AdvanceOne();
+                    return player.Result(command.Correlation.Command)!.Status.Terminal();
+                });
+                Assert.Equal(CommandStatus.Completed, player.Result(command.Correlation.Command)!.Status);
+            }
+        }
         void Attack()
         {
             bool byHost = attack % 2 == 1;
@@ -1102,35 +1139,11 @@ public sealed partial class DesktopNetworkTests
                 }
                 return;
             }
-            void CheckAlerts(params string[] phrases)
-            {
-                var player = (byHost ? remote : local).Player!;
-                var receiving = byHost ? second : first;
-                foreach (var phrase in phrases)
-                {
-                    var command = player.Submit(new(NetworkTurns.Advance, new([])));
-                    Until(() =>
-                    {
-                        receiving.AdvanceOne();
-                        command = player.Result(command.Correlation.Command)!;
-                        Assert.False(command.Status.Terminal(), command.Code);
-                        return command.Interaction != null;
-                    });
-                    Assert.Contains(phrase, command.Interaction!.Spec.Prompt);
-                    Assert.True(player.Reply(command.Interaction.Id, 0).Accepted);
-                    Until(() =>
-                    {
-                        receiving.AdvanceOne();
-                        return player.Result(command.Correlation.Command)!.Status.Terminal();
-                    });
-                    Assert.Equal(CommandStatus.Completed, player.Result(command.Correlation.Command)!.Status);
-                }
-            }
             if (ships)
             {
                 Until(() => alerts.Count >= 2 && !first.World.Entities.Units.Live(slot) && !second.World.Entities.Units.Live(slot));
                 Assert.Equal([32, 48], alerts);
-                CheckAlerts("veteran", "ships");
+                CheckAlerts(byHost, "veteran", "ships");
                 // Exercise the rest of the wire layouts without replaying combat.
                 var network = machine.World.NetworkDecisions!;
                 network.CombatOpening(defender, new(CombatOpeningNoticeKind.MissileAttack, unit, null, new(["Harbor"])));
@@ -1146,7 +1159,7 @@ public sealed partial class DesktopNetworkTests
                 network.Ransom(defender, 150);
                 Until(() => alerts.Count >= 9);
                 Assert.Equal([32, 48, 47, 49, 50, 51, 52, 54, 55], alerts);
-                CheckAlerts("Harbor", "SDI", "Fortress", "Fighter", "Marine", "defeated 3 units", "150 gold");
+                CheckAlerts(byHost, "Harbor", "SDI", "Fortress", "Fighter", "Marine", "defeated 3 units", "150 gold");
                 Assert.Equal(before, observerRandom.Draws);
             }
             if (allied)
@@ -1156,7 +1169,7 @@ public sealed partial class DesktopNetworkTests
                 Assert.Equal(underAttack ? 1 : 2, state.AllyWarnings[otherSeat]);
                 Until(() => alerts.Count >= (underAttack ? 3 : 2));
                 Assert.Equal(underAttack ? new[] { 58, 59, 126 } : [58, 60], alerts);
-                CheckAlerts("peace agreement", underAttack ? "under attack" : "attacking");
+                CheckAlerts(byHost, "peace agreement", underAttack ? "under attack" : "attacking");
                 var player = (byHost ? remote : local).Player!;
                 var receiving = byHost ? second : first;
                 if (underAttack)
@@ -1471,6 +1484,63 @@ public sealed partial class DesktopNetworkTests
                 Until(() => world.Civilizations[guestCiv].Treaties[ai].Contact);
                 Assert.True(second.World.Civilizations[guestCiv].Treaties[ai].Contact);
                 Assert.Equal(before, hostRandom.Draws);
+                return;
+            }
+            if (attack is 47 or 48)
+            {
+                bool byHost = attack == 47;
+                if (!byHost && !simultaneous)
+                {
+                    Run(first, local, NetworkTurns.EndTurn);
+                    Until(() => two.ObserveSinglePlayer()!.CanAdvance);
+                    Run(second, remote, NetworkTurns.Advance);
+                }
+                var machine = byHost ? first : second;
+                var world = machine.World;
+                var observer = byHost ? guestRandom : hostRandom;
+                ulong before = observer.Draws;
+                int actor = byHost ? a.LocalCivilization : b.LocalCivilization;
+                int viewer = byHost ? b.LocalCivilization : a.LocalCivilization;
+                var rivals = Enumerable.Range(1, 7).Where(c => world.Globals.CivsAlive.Contains(c) && !world.Globals.HumanPlayers.Contains(c)).ToArray();
+                int ai = rivals[0], other = rivals[1];
+                List<int> delivered = [];
+                (byHost ? guest : host).Inbox.Dispatch += (_, packet) =>
+                {
+                    if (packet.Header.Kind == 106)
+                    { delivered.Add(Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0]); }
+                };
+                world.Multiplayer.Saved.AutoplayActive = true;
+                var war = (byHost ? local : remote).Gameplay.Diplomacy.War;
+                void Activate(int defender, int enemy)
+                {
+                    world.Civilizations[defender].Treaties[enemy].Contact = true;
+                    world.Civilizations[defender].Treaties[actor].Alliance = true;
+                    world.Civilizations[actor].Treaties[enemy] = new() { Contact = true };
+                    war.ActivateAllies(defender, enemy);
+                    Assert.True(world.Civilizations[actor].Treaties[enemy].War);
+                    Assert.True(world.Civilizations[enemy].Treaties[actor].War);
+                    war.ActivateAllies(defender, enemy);
+                }
+                Activate(viewer, ai);
+                Activate(ai, viewer);
+                var maintenance = new DiplomacyTurn(world, machine.Process.Rules.Definitions,
+                    byHost ? hostRandom : guestRandom, new StaleContactEffects());
+                world.Globals.Turn = 16;
+                world.Globals.RevealMap = 0;
+                for (int pass = 0; pass < 3; pass++)
+                {
+                    world.Civilizations[other].Treaties[ai] = new() { Contact = true, War = true };
+                    world.Civilizations[ai].Treaties[other] = new() { Contact = true, War = true };
+                    world.Civilizations[viewer].Treaties[other].Embassy = false;
+                    world.Civilizations[viewer].Treaties[ai].Embassy = pass == 1;
+                    if (pass == 2) { world.Globals.RevealMap = 1; }
+                    maintenance.Run(other, $"network/stale/{pass}");
+                    Assert.False(world.Civilizations[other].Treaties[ai].Contact);
+                }
+                Until(() => delivered.Count >= 4);
+                CheckAlerts(byHost, "are joining", "have called", "war between", "war between");
+                Assert.Equal([57, 56, 80, 80], delivered);
+                Assert.Equal(before, observer.Draws);
                 return;
             }
             bool partisans = attack is 31 or 32;
