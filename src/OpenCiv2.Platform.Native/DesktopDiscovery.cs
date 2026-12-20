@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
 using OpenCiv2.Base;
 using OpenCiv2.Network;
 
@@ -20,6 +22,28 @@ public sealed class DesktopDiscovery : IGameSearch
             ip.ToString() != address || ip.GetAddressBytes()[0] is 0 or >= 224)
         { throw new FormatException($"Enter a {role} IPv4 address in dotted decimal form, such as 127.0.0.1."); }
         return ip;
+    }
+
+    // N01 §4. Offer current adapter addresses for verification. The advertised
+    // address remains editable and is independent of the N05 wildcard bind.
+    public static string[] LocalAddresses()
+    {
+        try
+        {
+            return NetworkInterface.GetAllNetworkInterfaces()
+                .Where(adapter => adapter.OperationalStatus == OperationalStatus.Up)
+                .SelectMany(adapter => adapter.GetIPProperties().UnicastAddresses)
+                .Select(entry => entry.Address)
+                .Where(ip => ip.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(ip))
+                .Select(ip => ip.ToString())
+                .Distinct(StringComparer.Ordinal)
+                .Order(StringComparer.Ordinal)
+                .Prepend(IPAddress.Loopback.ToString()).ToArray();
+        }
+        catch (Exception error) when (error is NetworkInformationException or SocketException or PlatformNotSupportedException)
+        {
+            return [];
+        }
     }
 
     internal static string LocalAddress(string address) => ParseAddress(address, "local").ToString();

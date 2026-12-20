@@ -63,11 +63,14 @@ public sealed partial class SeamApp
     internal static bool ExplainedSimultaneous { get; set; }
     internal static OpenDesktopLobby? OpenLobby { get; private set; }
     internal static Func<string, uint, IGameSearch>? Search { get; private set; }
-    public static void ConfigureNetwork(OpenDesktopLobby? open, Func<string, uint, IGameSearch> search)
+    internal static Func<string[]>? LocalAddresses { get; private set; }
+    public static void ConfigureNetwork(OpenDesktopLobby? open, Func<string, uint, IGameSearch> search,
+        Func<string[]>? localAddresses = null)
     {
         ExplainedSimultaneous = false;
         OpenLobby = open;
         Search = search;
+        LocalAddresses = localAddresses;
     }
 }
 
@@ -101,7 +104,7 @@ internal sealed partial class NewGameView
             controls.Add(id, field);
             row.Children.Add(new StackPanel
             {
-                Width = 265,
+                Width = row == addresses ? 185 : 265,
                 Children = {
                 new TextBlock { Text = label, Foreground = DesktopTheme.Ink }, field }
             });
@@ -111,9 +114,37 @@ internal sealed partial class NewGameView
         name.MaxLength = 23;
         var address = Input(addresses, "local-address", "Your IPv4 address", "127.0.0.1");
         var game = Input(identities, "game-name", "Game name for hosting", "OpenCiv2");
-        var target = Input(addresses, "host-address", "Host IPv4 address for joining", "127.0.0.1");
+        var target = Input(addresses, "host-address", "Host IPv4 address", "127.0.0.1");
         var status = new TextBlock { Foreground = DesktopTheme.Ink, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
         body.Children.Add(status);
+        string[] detected = SeamApp.LocalAddresses?.Invoke() ?? [];
+        if (detected.Length == 0)
+        { status.Text = "Could not list local addresses. Enter your IPv4 address manually."; }
+        else
+        {
+            var adapter = new ComboBox { ItemsSource = detected, PlaceholderText = "Select address", Width = 175 };
+            controls.Add("network-adapter", adapter);
+            AutomationProperties.SetAutomationId(adapter, "setup.network-adapter");
+            addresses.Children.Add(new StackPanel
+            {
+                Children = { new TextBlock { Text = "Detected addresses", Foreground = DesktopTheme.Ink }, adapter }
+            });
+            adapter.SelectionChanged += (_, _) =>
+            {
+                if (adapter.SelectedItem is string selected)
+                { address.Text = selected; }
+            };
+            address.TextChanged += (_, _) =>
+            {
+                string value = address.Text?.Trim() ?? "";
+                if (adapter.SelectedItem is string selected && value != selected)
+                { adapter.SelectedIndex = -1; }
+                status.Text = message.Text = !detected.Contains(value) && System.Net.IPAddress.TryParse(value, out var ip)
+                    && ip.ToString() == value && ip.GetAddressBytes() is [> 0 and < 224, _, _, _]
+                    ? "This address was not detected on this computer. Check that other players can reach it."
+                    : "";
+            };
+        }
         var lan = new CheckBox { Content = "Advertise this host on the LAN", Foreground = DesktopTheme.Ink };
         controls.Add("network-lan", lan);
         var parameters = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };

@@ -232,7 +232,19 @@ def main():
                 address('0.0.0.0')
                 driver.click(window, control(name))
                 expect_failure('Enter a local IPv4 address', 'invalid-address.png')
-                address('127.0.0.1')
+                address('192.0.2.51')
+                expect_failure('This address was not detected', 'unavailable-address.png')
+                driver.click(window, control('network-adapter'))
+                time.sleep(.4)
+                driver.key('Down')
+                driver.key('Home')
+                driver.key('Return')
+                deadline = time.monotonic() + 5
+                while json.loads(observation.read_text())['message']:
+                    if time.monotonic() > deadline:
+                        subprocess.run(['import', '-window', str(window), str(root / 'adapter-failure.png')], check=True)
+                        raise AssertionError('Selecting loopback did not clear the address warning')
+                    time.sleep(.1)
             if name == 'network-host' and args.resume_from:
                 choose_file(restored)
                 continue
