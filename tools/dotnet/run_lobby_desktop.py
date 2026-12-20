@@ -15,6 +15,7 @@ def main():
     parser.add_argument('--desktop', type=Path, default=Path('src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop'))
     parser.add_argument('--content', type=Path, default=Path('build/desktop/content'))
     parser.add_argument('--simultaneous', action='store_true')
+    parser.add_argument('--vote', action='store_true')
     parser.add_argument('--double', action='store_true')
     parser.add_argument('--save', action='store_true')
     parser.add_argument('--transfer', action='store_true')
@@ -151,8 +152,8 @@ def main():
                     window = windows[role]
                     driver.x.XRaiseWindow(driver.display, window)
                     driver.x.XSetInputFocus(driver.display, window, 1, 0)
-                    if args.chat and role == 'host':
-                        def chat_window(index, peer):
+                    if (args.chat or args.vote) and role == 'host':
+                        def child_window(index, peer):
                             deadline = time.monotonic() + 10
                             while time.monotonic() < deadline:
                                 time.sleep(.25)
@@ -160,20 +161,21 @@ def main():
                                 if chat:
                                     driver.wait_placement(chat)
                                     return chat
-                            raise TimeoutError(f'{peer} did not open Chat')
+                            raise TimeoutError(f'{peer} did not open its dialog')
+                    if args.chat and role == 'host':
                         driver.click(window, dict(enabled=True, x=1110, y=170, width=4, height=4))
                         time.sleep(.5)
                         driver.chord('Control_L', 'c')
                         time.sleep(.5)
                         first = 'join' if read('join')['chat']['Open'] else 'host'
                         second = 'join' if first == 'host' else 'host'
-                        sender = chat_window(int(first == 'join'), first)
+                        sender = child_window(int(first == 'join'), first)
                         for y in (28, 510):
                             driver.click(sender, dict(enabled=True, x=20, y=y, width=8, height=8))
                         for key in ('h', 'i', 'Return'):
                             driver.key(key)
                         subprocess.run(['import', '-window', str(sender), str(root / 'sent.png')], check=True)
-                        receiver = chat_window(int(second == 'join'), second)
+                        receiver = child_window(int(second == 'join'), second)
                         subprocess.run(['import', '-window', str(receiver), str(root / 'received.png')], check=True)
                         for chat in (receiver, sender):
                             driver.x.XSetInputFocus(driver.display, chat, 1, 0)
@@ -189,6 +191,25 @@ def main():
                             if predicate(snapshot):
                                 return snapshot
                         raise TimeoutError(f'{role} move menu')
+                    if args.vote and role == 'host':
+                        driver.play_command(window, wait, 'timer')
+                        dialog = child_window(0, 'host')
+                        driver.x.XSetInputFocus(driver.display, dialog, 1, 0)
+                        driver.chord('Control_L', 'a')
+                        for key in ('1', '8', '0', 'Return'):
+                            driver.key(key)
+                        dialog = child_window(1, 'join')
+                        subprocess.run(['import', '-window', str(dialog), str(root / 'vote.png')], check=True)
+                        driver.x.XSetInputFocus(driver.display, dialog, 1, 0)
+                        driver.click(dialog, dict(enabled=True, x=26, y=88, width=42, height=20))
+                        deadline = time.monotonic() + 10
+                        while time.monotonic() < deadline:
+                            time.sleep(.2)
+                            if all(read(peer)['networkVote']['TimerSeconds'] == 180 and not read(peer)['networkVote']['Voting'] for peer in windows):
+                                break
+                        else:
+                            raise TimeoutError('Turn timer vote did not take effect')
+                        driver.x.XSetInputFocus(driver.display, window, 1, 0)
                     if args.save:
                         driver.play_command(window, wait, 'save')
                         wait(lambda s: any(p.stat().st_size > 0 for p in (root / role).glob('*.NET')))

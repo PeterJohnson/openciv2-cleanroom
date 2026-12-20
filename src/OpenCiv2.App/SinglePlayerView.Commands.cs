@@ -75,6 +75,8 @@ internal sealed partial class SinglePlayerView
         if (owner is INetworkSetup network)
         {
             Register(CommandGroup.Session, "password", "Change password…", async () => await ChangeNetworkPassword(network));
+            Register(CommandGroup.Session, "timer", "Change timer…", () => EditNetworkSettings(network, true));
+            Register(CommandGroup.Session, "options.multiplayer", "Multiplayer options…", () => EditNetworkSettings(network, false));
             Register(CommandGroup.Session, "network.sync", "Resynchronize players", () =>
             {
                 feedback = network.Resynchronize() ? "Sent current world to players." : "Could not send the current world.";
@@ -251,6 +253,7 @@ internal sealed partial class SinglePlayerView
                     "exit-hotseat" or "profile" => local,
                     "toggle-mode" => local && seats!.Game.ModeStatus(boundPlayer!) is not null,
                     "password" => owner is INetworkSetup ? ready && owner.CanSave : local && seats!.CanSave,
+                    "timer" or "options.multiplayer" when owner is INetworkSetup multiplayer => ready && multiplayer.CanPropose,
                     "timer" => seats is { Stopped: false } && seats.Game.CanChangeTimer,
                     "join" => seats is { Stopped: false } && seats.Game.CanJoin,
                     "options.multiplayer" => options?.Multiplayer is not null,

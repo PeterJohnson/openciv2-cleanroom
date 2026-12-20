@@ -90,6 +90,16 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame
     public bool Resynchronize() => turns?.Resynchronize() == true;
     public bool CanTransfer => turns?.CanTransfer == true;
     public bool ScheduleTransfer() => turns?.ScheduleTransfer() == true;
+    public bool CanPropose => turns?.CanPropose == true;
+    public bool Voting => turns?.Voting == true;
+    public int TimerSeconds => turns!.TimerSeconds;
+    public MultiplayerOptionChoices CurrentOptions => turns!.CurrentOptions;
+    public NetworkQuestion? Question => turns?.Question;
+    public string? VoteNotice => turns?.VoteNotice;
+    public bool ProposeTimer(int seconds) => turns!.ProposeTimer(seconds);
+    public bool ProposeOptions(MultiplayerOptionChoices choices) => turns!.ProposeOptions(choices, new ClassicStorage(directory));
+    public void CancelVote() => turns!.CancelVote();
+    public bool ReplyVote(NetworkQuestion question, bool accepted) => turns!.ReplyVote(question, accepted);
     public NetworkChat? Chat => turns?.Chat;
     public string TimerText => turns?.TimerText ?? "";
     public string? NetworkStatus => connection.Error ?? turns?.TransferMessage ?? (turns?.WaitingFor is { } name ? $"Waiting for {name}…" :

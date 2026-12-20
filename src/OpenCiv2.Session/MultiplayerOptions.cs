@@ -39,6 +39,10 @@ public sealed class MultiplayerOptions : IDisposable
 
     public MultiplayerOptions(SessionRuntime runtime, int dialogResult, MultiplayerOptionChoices choices,
         MultiplayerOptionServices services, IOptionVoteChannel? channel = null)
+        : this(runtime, dialogResult, choices, services, channel, null) { }
+
+    internal MultiplayerOptions(SessionRuntime runtime, int dialogResult, MultiplayerOptionChoices choices,
+        MultiplayerOptionServices services, IOptionVoteChannel? channel, NetworkTurns? owner)
     {
         this.runtime = runtime;
         this.choices = choices;
@@ -64,7 +68,10 @@ public sealed class MultiplayerOptions : IDisposable
                 throw new ArgumentException("Multiplayer proposal requires a vote channel", nameof(channel));
             }
 
-            activity = runtime.BeginActivity();
+            // The retained human movement phase already pins this world.
+            // An option dialog owned by that phase takes a nested pin.
+            activity = owner == null ? runtime.BeginActivity() :
+                owner.CanPropose ? runtime.PinWorld() : throw new InvalidOperationException("Not at network player input.");
         }
         catch
         {

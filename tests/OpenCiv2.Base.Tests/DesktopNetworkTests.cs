@@ -459,6 +459,59 @@ public sealed class DesktopNetworkTests
             Assert.Equal(turn, first.World.Globals.Turn);
             if (turn == 1)
             {
+                if (!transfer && opponents == 0)
+                {
+                    void Ballot(int kind, bool accept)
+                    {
+                        Until(() => remote.Question != null);
+                        var question = remote.Question!;
+                        Assert.Equal(kind, question.Kind);
+                        Assert.True(local.Voting);
+                        Assert.False(local.CanSave);
+                        Assert.True(remote.ReplyVote(question, accept));
+                        Assert.False(remote.ReplyVote(question, accept));
+                        Until(() =>
+                        {
+                            local.PumpClock();
+                            return !local.Voting && local.VoteNotice == remote.VoteNotice;
+                        });
+                    }
+                    Assert.False(remote.ProposeTimer(60));
+                    Assert.False(local.ProposeTimer(1));
+                    Assert.True(local.ProposeTimer(90));
+                    Ballot(64, false);
+                    Assert.Equal(30, local.TimerSeconds);
+                    Assert.True(local.ProposeTimer(60));
+                    Ballot(64, true);
+                    Until(() => remote.TimerSeconds == 60);
+                    Assert.True(local.ProposeTimer(0));
+                    Until(() => remote.Question != null);
+                    now += 40000;
+                    local.PumpClock();
+                    Assert.True(local.Voting);
+                    now += 20;
+                    local.PumpClock();
+                    Assert.False(local.Voting);
+                    Assert.Equal(60, local.TimerSeconds);
+                    Until(() => remote.Question == null);
+                    Assert.True(local.ProposeTimer(30));
+                    Ballot(64, true);
+                    Until(() => remote.TimerSeconds == 30);
+                    var normal = local.CurrentOptions;
+                    var fast = normal with { DoubleProduction = true, DoubleMovement = true };
+                    byte movement = first.Process.Rules.Definitions.Units[0].Movement;
+                    Assert.True(local.ProposeOptions(fast, new BufferedHallStorage()));
+                    Ballot(67, false);
+                    Assert.Equal(normal, local.CurrentOptions);
+                    Assert.True(local.ProposeOptions(fast, new BufferedHallStorage()));
+                    Ballot(67, true);
+                    Assert.Equal(fast, remote.CurrentOptions);
+                    Assert.Equal(movement * 2, second.Process.Rules.Definitions.Units[0].Movement);
+                    Assert.True(local.ProposeOptions(normal, new BufferedHallStorage()));
+                    Ballot(67, true);
+                    Assert.Equal(normal, remote.CurrentOptions);
+                    Assert.Equal(movement, second.Process.Rules.Definitions.Units[0].Movement);
+                }
                 Assert.False(remote.Resynchronize());
                 if (!simultaneous)
                 {

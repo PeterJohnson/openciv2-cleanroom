@@ -49,9 +49,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         : null;
     public override bool Stopped => stopped || failed;
     public override long CompletedRounds => rounds;
-    protected override bool HasInputBoundary => !Joining && human?.NeedsInput == true;
+    protected override bool HasInputBoundary => !Joining && !Voting && human?.NeedsInput == true;
     internal override bool CanAdvance(CommandActor command) => base.CanAdvance(command) &&
-        !Joining && !Transferring && MayContinue;
+        !Voting && !Joining && !Transferring && MayContinue;
     private string Call => $"network/{World.Globals.Turn}/{actor}";
 
     public NetworkTurns(SessionRuntime runtime, GameplayRandom random, PresentationRandom cosmetic,
@@ -166,7 +166,14 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 QuitPlayer(Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0]);
                 break;
             case 106 when !Host && sender == 0:
-                LostNotice(Messages.DecodeArguments(Messages.Encode(packet)));
+                var popup = Messages.DecodeArguments(Messages.Encode(packet));
+                if (popup.Arguments[0] == 83)
+                { LostNotice(popup); }
+                else
+                { ReceiveVote(popup); }
+                break;
+            case 86 or 87 when Host:
+                CountVote(Messages.DecodeArguments(Messages.Encode(packet)));
                 break;
             case 104:
                 Chat.Receive(Messages.DecodeArguments(Messages.Encode(packet)));
@@ -449,6 +456,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         joinFlush?.Dispose();
         lobby.Registered = null;
         lobby.RunningGame = null;
+        proposal?.Dispose();
         transferFlush?.Dispose();
         timer.Dispose();
         lobby.PlayingLoss = null;

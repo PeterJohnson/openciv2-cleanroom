@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Network;
 using OpenCiv2.Session;
@@ -20,6 +21,16 @@ public interface INetworkSetup : IDisposable
     bool Resynchronize();
     bool CanTransfer { get; }
     bool ScheduleTransfer();
+    bool CanPropose { get; }
+    bool Voting { get; }
+    int TimerSeconds { get; }
+    MultiplayerOptionChoices CurrentOptions { get; }
+    NetworkQuestion? Question { get; }
+    string? VoteNotice { get; }
+    bool ProposeTimer(int seconds);
+    bool ProposeOptions(MultiplayerOptionChoices choices);
+    void CancelVote();
+    bool ReplyVote(NetworkQuestion question, bool accepted);
     NetworkChat? Chat { get; }
     string TimerText { get; }
     string? NetworkStatus { get; }
