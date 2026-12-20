@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core.State;
 using OpenCiv2.Formats.Classic;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.IO;
 using OpenCiv2.IO.Native;
 using OpenCiv2.Platform.Native;
@@ -10,6 +11,7 @@ using OpenCiv2.Platform.Native;
 /// Playback paths identify captured bytes and never grant native read/write authority.</summary>
 internal sealed class DesktopReplayStartup : IFileStorage
 {
+    internal ContentArchive? ModernBase { get; init; }
     internal string Home { get; }
     internal string Source { get; }
     internal string? SelectedPath { get; }
@@ -38,6 +40,7 @@ internal sealed class DesktopReplayStartup : IFileStorage
         SelectedPath = selectedName is null ? null : Path.Combine(Source, selectedName);
         SelectedBytes = selectedName is null ? null : inputs["save/source"].ToArray();
         this.replay = replay;
+        ModernBase = replay?.Resources.Context.ModernBase;
         var resources = new List<ClassicTextResource>();
         foreach (var (key, bytes) in inputs)
         {
@@ -103,7 +106,9 @@ internal sealed class DesktopReplayStartup : IFileStorage
     {
         if (initial is not null)
         { throw new InvalidOperationException("Ordinary replay media already composed"); }
-        initial = replay?.Resources ?? DesktopStockMedia.Capture(native, directories, mission, events, scenario, home, selectedFile: scenario != home, generated: scenario == home ? DesktopStockMedia.SelectArtwork() : null);
+        bool selected = scenario != home || ModernBase is not null;
+        initial = replay?.Resources ?? DesktopStockMedia.Capture(native, directories, mission, events, scenario, home,
+            selectedFile: selected, generated: selected ? null : DesktopStockMedia.SelectArtwork(), modernBase: ModernBase);
         if (replay is not null)
         {
             if (initial.ScenarioDirectory != scenario || initial.MediaHome != home)

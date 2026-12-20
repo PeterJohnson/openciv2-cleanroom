@@ -12,6 +12,8 @@ namespace OpenCiv2.Platform.Native;
 public sealed record ClassicGameplayTextContext(string Working, string Search, string Home,
     string Extension, string MissionFilename)
 {
+    /// <summary>Stock data layered under a classic save. Never grants scenario or script authority.</summary>
+    public ContentArchive? ModernBase { get; init; }
     public TextDirectories Directories() => new(Working, Search, Home, Extension);
 }
 public sealed record ClassicGameplayWave(string Path, OwnedList<byte>? Bytes)
@@ -99,12 +101,13 @@ public sealed class ClassicGameplayResources
     /// <summary>Capture before composing gameplay. Native resolution selects actual bytes;
     /// restored lookup identities never authorize filesystem access. No wave is decoded or played.</summary>
     public static ClassicGameplayResources Capture(ClassicStorage storage, TextDirectories directories,
-        string missionFilename, EventCollection events, string scenarioDirectory, string mediaHome, bool tolerateWaveFailures = false)
+        string missionFilename, EventCollection events, string scenarioDirectory, string mediaHome, bool tolerateWaveFailures = false, ContentArchive? modernBase = null)
     {
         ArgumentNullException.ThrowIfNull(storage);
         ArgumentNullException.ThrowIfNull(directories);
         var context = new ClassicGameplayTextContext(directories.Working, directories.Search,
-            directories.Home, directories.Extension, missionFilename);
+            directories.Home, directories.Extension, missionFilename)
+        { ModernBase = modernBase };
         var capture = new ClassicTextCapture(storage);
         VisitText(context, capture.Open);
         VisitEncyclopediaText(context, scenarioDirectory, capture.Open);
@@ -209,8 +212,9 @@ public sealed class ClassicGameplayResources
         if (paths.Count == 0)
         { return this; }
         var captured = CaptureWaves(storage, Working, paths, Waves, true);
+        var bases = Context.ModernBase is null ? Bases : Bases?.Prefer(paths.Select(p => p.Split('\\', '/').Last()));
         return new(Working, Context, ScenarioDirectory, MediaHome, Text, new(captured), Graphics,
-            CouncilVideos, WonderVideos, HeraldVideos, EndingVideos, LaunchVideos, Artwork, Bases);
+            CouncilVideos, WonderVideos, HeraldVideos, EndingVideos, LaunchVideos, Artwork, bases);
     }
 
     private ClassicTextSnapshot CaptureEncyclopediaText(string scenario)

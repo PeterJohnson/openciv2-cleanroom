@@ -1,4 +1,4 @@
-# Classic gameplay continuation resources: OC2GRC01–09
+# Classic gameplay continuation resources: OC2GRC01–10
 
 This native desktop component owns the external inputs consumed by
 `ClassicGameplayContent`, `ClassicRansomText` and classic S02 wave actions.
@@ -281,3 +281,20 @@ with a counted, strictly sorted unique subset of S04 leaves whose captured
 scenario paths take precedence even when home and scenario coincide
 (package declarations and accepted edits). No installation path. SHA-256
 identities and decoder diagnostics are derived from the retained inputs.
+
+### OC2GRC10 Modern base for classic save imports
+
+Version 10 extends version 9. After the desktop selection block and before
+the integrity trailer, write a positive I32 byte count (at most 4 MiB) and
+the selected Modern base as an `OC2PACK1` archive. Validate the archive
+and the bundled English content profile. The outer size limit is unchanged.
+The archive supplies fallback data only. Classic world state, events and
+installed rules retain their own authority. No scripts run from this archive.
+
+The save directory is the physical search and home directory for this
+import. Local WAV overrides are retained in the version 9 override list.
+Local Civilopedia files precede the selected article base. Captured local
+city lists precede the archived stock lists. The desktop uses the same
+inputs on native restoration and ordinary replay without reopening the
+original directory. Imports with an explicit data folder keep version 9.
+Older readers reject version 10. Classic SAV and HOT layouts are unchanged.

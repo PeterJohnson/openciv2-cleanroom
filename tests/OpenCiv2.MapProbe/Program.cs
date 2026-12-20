@@ -152,6 +152,12 @@ if (args is ["--hut-move-compare", string hutFirst, string hutSecond])
     return;
 }
 
+if (args is ["--classic-save-checks", string importOutput])
+{
+    DesktopClassicSaveChecks.Run(importOutput);
+    return;
+}
+
 if (args is ["--content-checks", string baseOutput])
 {
     await DesktopBaseChecks.Run(baseOutput);

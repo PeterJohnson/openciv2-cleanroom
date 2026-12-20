@@ -343,7 +343,7 @@ internal static class DesktopOrdinaryReplayChecks
         w.U16(1); w.U16(1); w.U32(8000); w.U32(8000); w.U16(1); w.U16(8);
         w.Append("data"u8); w.U32(2); w.Append([128, sample]); return w.ToArray();
     }
-    private static void Command(SinglePlayerGame game, CommandRequest request)
+    internal static void Command(SinglePlayerGame game, CommandRequest request)
     {
         var result = game.Player.Submit(request);
         for (int i = 0; i < 100000 && !result.Status.Terminal(); ++i)

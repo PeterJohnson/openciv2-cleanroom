@@ -4286,6 +4286,26 @@ authored window-closure ports, so it does not qualify modal report replies,
 authentication, network peers or full hotseat save/resume. Browser execution is
 deferred.
 
+### Classic save imports with Modern defaults
+
+Build the App solution in Release. On Linux, run the desktop fixture in a
+fresh directory on an isolated display. No original installation is needed.
+
+```sh
+out=$(mktemp -d)
+python3 -B tools/dotnet/run_xwayland_virtual.py --screen 1400x1100 \
+  --compositor-log "$out/display.log" \
+  dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll \
+  --classic-save-checks "$out"
+```
+
+The fixture creates SAV and HOT files with the repository's own writers.
+It checks player input, the rules preview, explicit data folders, local
+overrides, malformed rules, scenario event sounds, Civilopedia text and
+the OC2GRC10 archive. After moving the source directory it reopens both
+manual native saves and compares ordinary replay output byte for byte.
+This exercise provides no independent evidence of original-game behavior.
+
 ### Graphical hotseat new worlds
 
 Run the actual new-world wizard and player controls on an isolated display:

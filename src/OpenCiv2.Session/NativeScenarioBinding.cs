@@ -26,7 +26,7 @@ internal sealed record NativeScenarioBinding(NativeScenarioProfile Profile, Nati
         var preferences = new CityPreferences { NoDefend = content.CityPreferences.NoDefend, Count = content.CityPreferences.Count };
         content.CityPreferences.BuildOrder.CopyTo(preferences.BuildOrder, 0);
         preferences.Apply(update.Update);
-        return content with
+        return NativeGameplayText.Apply(content, Profile.Pack) with
         {
             Names = names.Catalog,
             CityPreferences = preferences,
@@ -37,24 +37,9 @@ internal sealed record NativeScenarioBinding(NativeScenarioProfile Profile, Nati
             EndingText = null,
             ArrivalText = null,
             NativeEndingText = (kind, values) => OpenCiv2.Formats.Content.NativeEndingText.Read(Profile.Pack, kind, values),
-            TutorialText = (kind, values) => NativeTutorialText.Read(Profile.Pack, kind, values),
-            CityNoticeText = (kind, values) => NativeCityNoticeText.Read(Profile.Pack, kind, values),
-            TurnNoticeText = (kind, values) => NativeTurnNoticeText.Read(Profile.Pack, kind, values),
-            GovernmentText = (kind, values) => NativeGovernmentText.Read(Profile.Pack, kind, values),
-            RateText = (kind, values) => NativeRateText.Read(Profile.Pack, kind, values),
-            ResearchText = new NativeResearchText(Profile.Pack).Read,
-            ForeignText = new NativeForeignText(Profile.Pack).Read,
-            AudienceText = new NativeAudienceText(Profile.Pack).Read,
-            DiplomacyText = new NativeDiplomacyText(Profile.Pack).Read,
-            MovementText = new NativeMovementText(Profile.Pack).Read,
-            UnitActionText = new NativeUnitActionText(Profile.Pack).Read,
-            ProductionText = new NativeProductionText(Profile.Pack).Read,
-            SpaceshipText = new NativeSpaceshipText(Profile.Pack).Read,
-            ResearchInformationText = new NativeResearchInformationText(Profile.Pack).Read,
             MissionOptions = () => NativeEspionageText.Missions(Profile.Pack),
             RevoltOptions = () => NativeEspionageText.Revolt(Profile.Pack),
             Ransom = new NativeRansomText(Profile.Pack),
-            FormatCalendar = (year, monthly) => NativeCalendarText.Format(Profile.Pack, year, monthly),
             ProductionAdvice = () => new NativeProductionAdviceText(Profile.Pack)
         };
     }
@@ -76,3 +61,27 @@ internal sealed record NativeScenarioBinding(NativeScenarioProfile Profile, Nati
     }
 }
 
+/// <summary>Shared Modern messages for packaged worlds and classic imports. The owner
+/// separately binds rules, events, media and the sources that classic files can override.</summary>
+public static class NativeGameplayText
+{
+    public static SinglePlayerGameplayContent Apply(SinglePlayerGameplayContent content, ResolvedPack pack)
+        => content with
+        {
+            TutorialText = (kind, values) => NativeTutorialText.Read(pack, kind, values),
+            CityNoticeText = (kind, values) => NativeCityNoticeText.Read(pack, kind, values),
+            TurnNoticeText = (kind, values) => NativeTurnNoticeText.Read(pack, kind, values),
+            GovernmentText = (kind, values) => NativeGovernmentText.Read(pack, kind, values),
+            RateText = (kind, values) => NativeRateText.Read(pack, kind, values),
+            ResearchText = new NativeResearchText(pack).Read,
+            ForeignText = new NativeForeignText(pack).Read,
+            AudienceText = new NativeAudienceText(pack).Read,
+            DiplomacyText = new NativeDiplomacyText(pack).Read,
+            MovementText = new NativeMovementText(pack).Read,
+            UnitActionText = new NativeUnitActionText(pack).Read,
+            ProductionText = new NativeProductionText(pack).Read,
+            SpaceshipText = new NativeSpaceshipText(pack).Read,
+            ResearchInformationText = new NativeResearchInformationText(pack).Read,
+            FormatCalendar = (year, monthly) => NativeCalendarText.Format(pack, year, monthly)
+        };
+}

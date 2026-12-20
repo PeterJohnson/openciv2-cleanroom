@@ -40,9 +40,8 @@ with a valid folder.
 
 Choose **Use for this game** for the next successful launch or **Save defaults**
 for future games. The folder alone never selects installed rules for new
-worlds. Advanced launch can explicitly override the data folder. Classic
-files require their own data. The file picker can reuse the original folder,
-and a path entered there takes precedence for that file. Native packages
+worlds. Advanced launch can explicitly override the data folder. Map and
+scenario setup can reuse the original folder. Native packages
 retain their declared content. Scenarios keep their overrides, including
 named event sounds. Only Classic artwork fills gaps from the installation.
 Movies follow the game's existing resource lookup. Opening movie playback
@@ -96,6 +95,35 @@ capture uses the game extension. OpenCiv2 keeps active names and game
 facts. It cannot supply a compatible article for every custom subject.
 See [effect identities](desktop-effects.md) and [reproduction steps](../testing/m5c-content.md).
 
+### Loading classic saves
+
+Choose **Load a Saved Game** for a single-player `.SAV` or **Hotseat → Load a
+Saved Game** for a `.HOT`. Leave the data folder blank to use the bundled
+English rules, city names and text. Choosing Classic artwork, music, sound
+effects or articles in Settings does not change that choice.
+
+**Advanced launch** shares one data folder field between new games and
+loads. If **Other game content** is set to **Classic**, that field starts
+with the installation path. Clear it to load a save with Modern defaults.
+
+The desktop looks beside the save for local files. A local `RULES.TXT` supplies
+the complete rules table. Invalid rules stop loading. Local city lists precede
+the bundled lists, and supported scenario messages, event files, graphics,
+sounds and Civilopedia sections keep their existing roles. Keep the scenario
+files together when moving a save.
+
+Use **Check content** to see which rules source the desktop found.
+Classic saves record numeric types without a complete copy of the rules.
+OpenCiv2 cannot tell whether missing custom rules once changed those types.
+For a modified game, choose its **Data folder for modified classic games**
+or pass `--classic-content PATH` on a direct single-player load. That folder
+supplies the base instead of Modern. Files beside the save still take priority.
+Use **Save native game** to keep the imported rules and captured resources
+together. A classic quick save can still need its companion files.
+
+**Play a Scenario** starts a new scenario, including from a `.SAV` used as
+a scenario template. That setup and premade map setup still use classic data.
+
 ### Modern content coverage
 
 **Playing without an installation.** New single-player and hotseat worlds
@@ -115,8 +143,8 @@ The desktop uses preview graphics if those packages are missing. The staged
 - [Custom and extra sound slots](desktop-effects.md) and named scenario
   files can need scenario audio. Classic graphics editing can need original
   indexed sheets even when the game displays HD art.
-- There is no bundled library of playable scenarios. Classic SAV, HOT, SCN
-  and MP imports and packages that rely on host rules need compatible data.
+- There is no bundled library of playable scenarios. Modified saves, classic
+  scenario and map setup, and packages relying on host rules can need external data.
   Self-contained native packages and manual native saves can run offline.
   A save may itself contain imported classic files.
 

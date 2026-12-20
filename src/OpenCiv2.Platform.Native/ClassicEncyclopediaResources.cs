@@ -50,7 +50,8 @@ public sealed class ClassicEncyclopediaResources
     private OpenedText Open(string directory, string name)
     {
         if (resources.Bases is not { Articles: not ClassicBase.GameDefault } selected ||
-            SeparateScenarioDirectory && directory == resources.ScenarioDirectory)
+            directory == resources.ScenarioDirectory && (SeparateScenarioDirectory || resources.Context.ModernBase is not null &&
+                (name == describe ? ScenarioDescribePresent : ScenarioPediaPresent) == true))
         { return resources.Open(directory, name); }
         if (directory != resources.Context.Home || selected.Articles == ClassicBase.OpenCiv2)
         { return new(); }
@@ -66,9 +67,10 @@ public sealed class ClassicEncyclopediaResources
         if (!Enum.IsDefined(kind))
         { throw new ArgumentOutOfRangeException(nameof(kind)); }
         RequireCaptured();
-        bool absent = SeparateScenarioDirectory && ScenarioDescribePresent == false;
+        bool scenario = SeparateScenarioDirectory || resources.Context.ModernBase is not null && (scenarioMode || ScenarioPediaPresent == true);
+        bool absent = scenario && ScenarioDescribePresent == false;
         return new(!scenarioMode || kind == EncyclopediaKind.Concept || !absent,
-            !absent, !SeparateScenarioDirectory || ScenarioPediaPresent == false);
+            !absent, !scenario || ScenarioPediaPresent == false);
     }
     public ClassicEncyclopediaCatalog Load(RuleDefinitions rules, Func<int, string> terrainAbbreviation, string shieldLabel)
     {

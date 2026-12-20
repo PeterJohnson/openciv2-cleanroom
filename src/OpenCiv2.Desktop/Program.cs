@@ -210,9 +210,10 @@ public static class DesktopHost
                 throw Usage();
             }
 
-            bool ownedLoad = loadedGame && selectedSave is not null && DesktopRuleSelection.IsContinuation(selectedSave);
+            bool optionalFolder = loadedGame && selectedSave is not null
+                && (DesktopRuleSelection.IsContinuation(selectedSave) || DesktopRuleSelection.IsClassicSave(selectedSave));
             if (gameMode is not null && showcase is not null || generatedGame && classicContent is null
-                || loadedGame && classicContent is null && !ownedLoad || !generatedGame && !loadedGame && classicContent is not null
+                || loadedGame && classicContent is null && !optionalFolder || !generatedGame && !loadedGame && classicContent is not null
                 || loadedGame != (selectedSave is not null) || seedOption && !generatedGame && !loadedGame
                 || gameplayPath is not null && !generatedGame && !loadedGame
                 || generatedOptions && !generatedGame || !localGame && replay is not null

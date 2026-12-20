@@ -81,8 +81,14 @@ the original game folder containing `RULES.TXT`. Choose **Verify**, then
 
 Leave **Other game content** on **Modern** to start a [bundled English
 game](docs/content/bundled-classic.md) in single-player or hotseat without
-any original installation. Classic maps, saves and scenarios can still
-require separate data. See [content sources and remaining gaps](docs/content/desktop-options.md#modern-content-coverage).
+any original installation.
+
+For a classic `.SAV`, choose **Load a Saved Game**. For a `.HOT`, choose
+**Hotseat → Load a Saved Game**. Leave the data folder blank for Modern
+defaults. Files beside the save take priority. If the game used modified
+rules, keep its scenario files beside the save or select the matching data
+folder. See [loading classic saves](docs/content/desktop-options.md#loading-classic-saves)
+and [remaining content gaps](docs/content/desktop-options.md#modern-content-coverage).
 
 ## Development
 

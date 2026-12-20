@@ -4,8 +4,9 @@ Start the desktop with no game arguments, leave **Other game content** on
 **Modern** in **Settings → Game content**, and choose **Start a New Game**. The normal world, difficulty and civilization wizard
 uses the embedded `openciv2.classic.en` revision 1 pack. Select **Hotseat** for the
 same content with the normal roster and concealed handoffs. An explicit classic
-folder or external package keeps its own selection behavior. Classic saves/maps
-still need their selected content; full native saves carry their own sources.
+folder or external package keeps its own selection behavior. [Classic save imports](desktop-options.md#loading-classic-saves)
+use the same stock data by default and keep local overrides. Classic map and
+scenario setup still need a data folder. Full native saves carry their own sources.
 
 The pack supplies the approved stock rules, city names, preferences and classic
 identity mapping, plus independently authored English presentation:

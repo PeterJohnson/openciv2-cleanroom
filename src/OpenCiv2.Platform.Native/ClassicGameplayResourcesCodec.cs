@@ -1,14 +1,17 @@
 using System.Security.Cryptography;
 using OpenCiv2.Base;
+using OpenCiv2.Formats;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.Formats.Graphics;
 using OpenCiv2.IO;
 
 namespace OpenCiv2.Platform.Native;
 
-/// <summary>OC2GRC01/02/03/04/05/06/07/08/09 local classic gameplay resource closure. Version2 retains graphics;
-/// version3 retains council movies; version4 also retains wonder movies; version5 retains herald selections and ranges; version6 retains ending movies; version7 retains launch media; version8 retains P03 artwork; version9 retains selected desktop bases. Decode is inert and bounded.</summary>
+/// <summary>OC2GRC01/02/03/04/05/06/07/08/09/10 local classic gameplay resource closure. Version2 retains graphics;
+/// version3 retains council movies; version4 also retains wonder movies; version5 retains herald selections and ranges; version6 retains ending movies; version7 retains launch media; version8 retains P03 artwork; version9 retains selected desktop bases; version10 adds the Modern base of a classic import. Decode is inert and bounded.</summary>
 public static partial class ClassicGameplayResourcesCodec
 {
+    private const int MaximumModernBaseBytes = 4 * 1024 * 1024;
     public const int MaximumWaves = 128, MaximumWaveBytes = 64 * 1024 * 1024;
     public const int MaximumBytes = 144 * 1024 * 1024 + ClassicAssetArchiveCodec.MaximumBytes + 12 + ClassicCouncilVideos.MaximumBytes + ClassicWonderVideos.MaximumBytes + ClassicHeraldVideos.MaximumBytes + ClassicEndingVideos.MaximumBytes + ClassicLaunchVideos.MaximumBytes + 12;
     internal static void Validate(ClassicGameplayResources saved)
@@ -47,7 +50,9 @@ public static partial class ClassicGameplayResourcesCodec
         bool heralds = saved.HeraldVideos.IsCaptured || endings;
         bool wonders = saved.WonderVideos.IsCaptured || heralds;
         bool videos = saved.CouncilVideos.IsCaptured || wonders;
-        output.Append(saved.Bases is not null ? "OC2GRC09"u8 : saved.Artwork is not null ? "OC2GRC08"u8 : launches ? "OC2GRC07"u8 : endings ? "OC2GRC06"u8 : heralds ? "OC2GRC05"u8 : wonders ? "OC2GRC04"u8 : videos ? "OC2GRC03"u8 : graphics ? "OC2GRC02"u8 : "OC2GRC01"u8);
+        if (saved.Context.ModernBase is not null && saved.Bases is null)
+        { throw new InvalidDataException("A Modern save import requires captured desktop settings"); }
+        output.Append(saved.Context.ModernBase is not null ? "OC2GRC10"u8 : saved.Bases is not null ? "OC2GRC09"u8 : saved.Artwork is not null ? "OC2GRC08"u8 : launches ? "OC2GRC07"u8 : endings ? "OC2GRC06"u8 : heralds ? "OC2GRC05"u8 : wonders ? "OC2GRC04"u8 : videos ? "OC2GRC03"u8 : graphics ? "OC2GRC02"u8 : "OC2GRC01"u8);
         foreach (string value in new[] { saved.Working, saved.Context.Working, saved.Context.Search, saved.Context.Home,
             saved.Context.Extension, saved.Context.MissionFilename, saved.ScenarioDirectory, saved.MediaHome })
         { Text(output, value); }
@@ -90,6 +95,14 @@ public static partial class ClassicGameplayResourcesCodec
         }
         if (saved.Bases is { } selected)
         { WriteBases(output, selected); }
+        if (saved.Context.ModernBase is { } modern)
+        {
+            byte[] pack = ContentArchiveCodec.Encode(modern);
+            if (pack.Length > MaximumModernBaseBytes)
+            { throw new InvalidDataException("Modern save base exceeds its size limit"); }
+            output.I32(pack.Length);
+            output.Append(pack);
+        }
         output.Append(SHA256.HashData(output.ToArray()));
         byte[] bytes = output.ToArray();
         if (bytes.Length > MaximumBytes)
@@ -98,7 +111,8 @@ public static partial class ClassicGameplayResourcesCodec
     }
     public static ClassicGameplayResources Decode(ReadOnlySpan<byte> bytes)
     {
-        bool bases = bytes.StartsWith("OC2GRC09"u8);
+        bool modern = bytes.StartsWith("OC2GRC10"u8);
+        bool bases = modern || bytes.StartsWith("OC2GRC09"u8);
         bool artwork = bases || bytes.StartsWith("OC2GRC08"u8);
         bool launches = artwork || bytes.StartsWith("OC2GRC07"u8);
         bool endings = launches || bytes.StartsWith("OC2GRC06"u8);
@@ -215,6 +229,15 @@ public static partial class ClassicGameplayResourcesCodec
                 selection = ReadArtwork(ref input);
             }
             var chosen = bases ? ReadBases(ref input) : null;
+            if (modern)
+            {
+                int size = input.I32();
+                if (size is <= 0 or > MaximumModernBaseBytes)
+                { throw new InvalidDataException("Invalid Modern save base size"); }
+                var archive = ContentArchiveCodec.Decode(input.Take(size));
+                ClassicContent.Validate(archive.Load());
+                context = context with { ModernBase = archive };
+            }
             if (!input.Remaining.IsEmpty)
             { throw new InvalidDataException("Trailing classic gameplay resource bytes"); }
             return new(working, context, scenario, home, text, new(waves), art, movies, wonderMovies, heraldMovies, endingMovies, launchMovies, selection, chosen);

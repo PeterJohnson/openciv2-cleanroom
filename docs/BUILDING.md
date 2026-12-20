@@ -102,8 +102,8 @@ Options** (Ctrl+P) during play. Click the active unit portrait to read about it.
 For example, add `--sounds /games/classic --civilopedia modern` to use the
 installation's SOUND folder and bundled articles. See [content selection](content/desktop-options.md#settings-and-launch)
 and the [art guide](content/desktop-art.md). Use a **manual native save** to
-keep captured content offline. Classic SAV/HOT files and engine-only autosaves
-keep their existing external dependencies. Treat native saves and recordings
+keep captured content offline. Classic saves can still depend on custom files,
+and engine-only autosaves keep their external dependencies. Treat native saves and recordings
 as private when they include your installation files.
 
 The bundled game opens directly on the illustrated title. With explicit
@@ -422,8 +422,17 @@ accelerated starts, custom names/titles and selected opponents. Back follows the
 setup contract; **Cancel setup** discards the candidate. **New game…** in a running
 generated game pauses it during setup, with **Return to game** available after
 cancellation. A successful candidate replaces the previous game. The same screen's
-**Load game** action accepts a classic save and selected content folder. Loading
-uses the entered seed for a fresh reproducible RNG stream; classic saves do not
+**Load game** action accepts a classic save. Leave the data folder empty for
+the Modern base or choose the matching folder for a modified game. Files
+beside the save take priority in either case. See [loading classic saves](content/desktop-options.md#loading-classic-saves).
+For a direct single-player load, use the first command for Modern defaults or the second for modified data.
+
+```sh
+python3 play.py -- --game loaded --load-save /path/to/game.SAV
+python3 play.py -- --game loaded --load-save /path/to/game.SAV --classic-content /path/to/modified-data
+```
+
+Loading uses the entered seed for a fresh reproducible RNG stream. Classic saves do not
 contain this engine's RNG metadata. Scenario-loaded decisions and unit cleanup
 finish before replacement. **Cancel loading** discards a pending candidate.
 Quick saves from this path go to `Loaded.SAV` in the selected storage directory.
@@ -1176,7 +1185,7 @@ tasks before making a native save. Use the step profile above for durable
 continuation and the supported native hotseat replay workflows.
 
 Add `--record TRACE` immediately after the script path to record Alder Valley,
-a `--game generated` preset, or an ordinary `--game loaded --classic-content HOME
+a `--game generated` preset, or an ordinary `--game loaded [--classic-content HOME]
 --load-save SAVE [--seed N]` save. Replay with the same optional launcher and
 `--replay TRACE --output SAVE`. Both output paths must be new. Generated replay
 capsules retain selected text, initial storage files and setup inputs, reconstruct

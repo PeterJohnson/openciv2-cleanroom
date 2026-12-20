@@ -10,6 +10,12 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
+    public static byte[] DesktopHotseatSave()
+    {
+        using var fixture = new HotseatLoadFixture();
+        return fixture.Input.Bytes;
+    }
+
     // N04 §2 saved-game entry, N01 §13 and actual F06 reader/events/cleanup.
     private sealed class HotseatLoadFixture : IDisposable
     {

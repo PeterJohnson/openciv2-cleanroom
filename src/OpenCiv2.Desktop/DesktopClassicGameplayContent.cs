@@ -1,5 +1,6 @@
 using OpenCiv2.App;
 using OpenCiv2.Core;
+using OpenCiv2.Core.City;
 using OpenCiv2.Core.State;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Classic;
@@ -137,11 +138,44 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
         music.BindPreference(() => runtime.World.Globals.GameOptions.Music);
         if (!nativeEvents)
         { resources.ValidateEvents(runtime.World.Events.Collection); }
-        return new ClassicGameplayContent(workspace, directories, new(resources.Open), TextCase.Ascii).Load(runtime.Process.Rules,
+        var classic = new ClassicGameplayContent(workspace, directories, new(resources.Open), TextCase.Ascii).Load(runtime.Process.Rules,
             new(), starts, bundle.Values, map, this,
             prepareScenarioText ? new ClassicScenarioText(runtime.Process).Prepare : lines => lines,
             "Food", " (Spy)", resources.Context.MissionFilename, loadCityContent: !nativeEvents) with
         { Council = PrepareCouncil, EffectWave = EffectWave };
+        if (resources.Context.ModernBase is not { } archive)
+        { return classic; }
+        if (nativeEvents)
+        { throw new InvalidDataException("A native scenario cannot also be a classic import"); }
+
+        // Resolve stock identities against their own definitions. A nearby RULES file
+        // may rename tribes or improvements without sharing any native IDs.
+        var pack = archive.Load();
+        var stock = NativeRules.Load(pack).Input.Definitions;
+        var names = NativeCityContent.LoadNames(pack, stock, OpenCiv2.Base.TextComparison.AsciiNameEqual).Catalog;
+        bool Present(string name)
+        {
+            using var reader = Reader();
+            return reader.OpenSource(resources.Context.Search, name);
+        }
+        if (!Present("CITYPREF.TXT"))
+        { classic.CityPreferences.Apply(NativeCityContent.LoadPreferences(pack, stock, OpenCiv2.Base.TextComparison.AsciiNameEqual).Update); }
+        bool localGame = Present(resources.Context.MissionFilename);
+        bool localAdvice = Present("ADVICE");
+        modernRansom = new NativeRansomText(pack);
+        return NativeGameplayText.Apply(classic, pack) with
+        {
+            Names = new NameCatalog(classic.Names.Layers.Concat(names.Layers), ClassicText.Compare(TextCase.Ascii.Equal)),
+            MissionOptions = () => classic.MissionOptions() ?? NativeEspionageText.Missions(pack),
+            RevoltOptions = () => classic.RevoltOptions() ?? NativeEspionageText.Revolt(pack),
+            Council = () => PrepareCouncil() ?? NativeCouncilContent.Load(pack),
+            ProductionAdvice = localAdvice ? classic.ProductionAdvice : () => new NativeProductionAdviceText(pack),
+            Throne = localGame ? classic.Throne : () => NativeThroneContent.Load(pack),
+            NativeEndingText = localGame ? null : (kind, values) => OpenCiv2.Formats.Content.NativeEndingText.Read(pack, kind, values),
+            EndingText = localGame ? classic.EndingText : null,
+            ArrivalText = localGame ? classic.ArrivalText : null,
+            Ransom = this
+        };
     }
 
     private OpenCiv2.Base.OwnedList<byte>? EffectWave(string leaf) => DesktopBases.Effect(resources, ScenarioDirectory, leaf);
@@ -158,7 +192,12 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
         }
         return council;
     }
-    public BarbarianRansomText Read(OpenCiv2.Contracts.MapPoint city) => new ClassicRansomText(Reader()).Read(city);
+    private NativeRansomText? modernRansom;
+    public BarbarianRansomText Read(OpenCiv2.Contracts.MapPoint city)
+    {
+        var classic = new ClassicRansomText(Reader()).Read(city);
+        return classic.Found || modernRansom is null ? classic : modernRansom.Read(city);
+    }
     // F06 can load an external EVENTS catalog after constructing the owner.
     // Bind its S02 paths before the first ScenarioLoaded action is dispatched.
     internal void CaptureEventWaves(IEnumerable<EventInput> catalog)

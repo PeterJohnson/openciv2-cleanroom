@@ -27,7 +27,8 @@ internal sealed partial class GraphicsPreferences
         { return false; }
     }
 
-    public Task<string> InspectContent(ArtworkPreferences value, string? scenario = null, bool launch = false) => Task.Run(() => DesktopBases.Inspect(value, launch, scenario));
+    public Task<string> InspectContent(ArtworkPreferences value, string? scenario = null, bool launch = false, string? saveBase = null) =>
+        Task.Run(() => DesktopBases.Inspect(value, launch, scenario, saveBase));
     public string LaunchArtwork => (DesktopBases.Music is { } m ? $"Music override · {m.Mode} " : "") + (DesktopBases.Sound is { } s ? $"Effects override · {s.Mode} " : "") + (DesktopBases.Articles is { } a ? $"Articles override · {a.Mode} " : "") + (DesktopStockMedia.ScenarioArt is not null ? "Explicit scenario art folder for this launch" :
         DesktopStockMedia.InstallationArt is not null ? "Explicit installation art for this launch" : "");
 

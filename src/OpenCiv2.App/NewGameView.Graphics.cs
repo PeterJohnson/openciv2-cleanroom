@@ -11,7 +11,7 @@ public interface IGraphicsPreferences
     Task<bool> CheckInstallation(string folder);
     string LaunchArtwork { get; }
     Task<MapArtSelection?> InspectArtwork(string? installation, string? file, string? home, bool scenario);
-    Task<string> InspectContent(ArtworkPreferences value, string? scenario = null, bool launch = false) => Task.FromResult("");
+    Task<string> InspectContent(ArtworkPreferences value, string? scenario = null, bool launch = false, string? saveBase = null) => Task.FromResult("");
     string ArtworkDiagnostic { get; }
     Task<string> SelectArtwork(ArtworkPreferences value, bool remember);
     void Installed();

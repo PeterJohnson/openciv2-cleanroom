@@ -62,7 +62,8 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
         LoadName(name);
         if (!DesktopRuleSelection.IsContinuation(selectedPath) && selectedPath.Contains(".SCN", StringComparison.OrdinalIgnoreCase))
         { throw new ArgumentException("Loaded replay does not capture scenario-alternative selection."); }
-        var home = new ClassicStorage(contentDirectory);
+        var sources = DesktopRuleSelection.SaveSources(contentDirectory, selectedPath);
+        var home = new ClassicStorage(sources.Directory);
         var source = new ClassicStorage(Path.GetDirectoryName(Path.GetFullPath(selectedPath))!);
         string relative = Path.GetRelativePath(home.Working, source.Working).Replace(Path.DirectorySeparatorChar, '/');
         string location = ClassicStorage.PathEqual(home.Working, source.Working) ? "home"
@@ -83,7 +84,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
         AddRuleSources(selectedRules, parameters);
         parameters.Add(new("load-name", new CommandValue.Text(name)));
         parameters.Add(new("load-location", new CommandValue.Text(location)));
-        PrepareStartup(home.Working, source.Working, name, parameters);
+        PrepareStartup(home.Working, source.Working, name, parameters, sources.Base);
         return Attach(LoadedGame.Start(startup!.Home, startup.SelectedPath!, storage.Root, seed, presentation,
             CancellationToken.None, storage.Ports, ordinaryReplay: true, selectedRules: selectedRules, ruleHooks: ruleHooks, replayStartup: startup),
             LoadedMediaProfile, parameters, storage);
@@ -127,7 +128,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
             var selectedRules = DesktopRuleSelection.Load(request.GameplayPath);
             if (request.LoadPath is { } load)
             {
-                owner = StartLoaded(Path.GetFullPath(request.Directory), Path.GetFullPath(load), saveDirectory, request.Seed, presentation, selectedRules);
+                owner = StartLoaded(request.Directory, Path.GetFullPath(load), saveDirectory, request.Seed, presentation, selectedRules);
                 return owner;
             }
             var (storage, parameters) = Initialize(Path.GetFullPath(request.Directory), saveDirectory, request.Seed);
@@ -199,9 +200,10 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
         startup = null;
     }
 
-    private void PrepareStartup(string home, string source, string? name, List<NamedValue> parameters)
+    private void PrepareStartup(string home, string source, string? name, List<NamedValue> parameters, ContentArchive? modern = null)
     {
-        startup = new(new ClassicStorage(home).Working, new ClassicStorage(source).Working, name, inputs);
+        startup = new(new ClassicStorage(home).Working, new ClassicStorage(source).Working, name, inputs)
+        { ModernBase = modern };
         parameters.Add(new("startup-home", new CommandValue.Text(startup.Home)));
         parameters.Add(new("startup-source", new CommandValue.Text(startup.Source)));
         parameters.Add(new("captured-rules", new CommandValue.Boolean(inputs.ContainsKey("gameplay/manifest"))));

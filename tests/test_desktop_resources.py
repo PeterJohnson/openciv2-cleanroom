@@ -26,7 +26,7 @@ def wrap(block, length=None):
 
 class DesktopResources(unittest.TestCase):
     def test_resource_versions(self):
-        for version in range(1, 10):
+        for version in range(1, 11):
             self.assertEqual(
                 scenario_checkpoint(wrap(sealed(f"OC2GRC{version:02d}body".encode()))),
                 b"save",
@@ -36,7 +36,7 @@ class DesktopResources(unittest.TestCase):
         valid = sealed(b"OC2GRC09body")
         for block in (
             sealed(b"OC2GRC00body"),
-            sealed(b"OC2GRC10body"),
+            sealed(b"OC2GRC11body"),
             sealed(b"OC2GRC09"),
             valid[:-1],
             valid[:-2] + b"xx",

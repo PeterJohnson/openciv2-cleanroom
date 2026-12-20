@@ -11,11 +11,15 @@ using OpenCiv2.Session;
 /// object; subsequent page reads use only its retained bytes, explicit absences and context.</summary>
 internal static class DesktopEncyclopedia
 {
+    private static bool External(ClassicGameplayResources game) => game.Encyclopedia.SeparateScenarioDirectory
+        || game.Bases is { Sound: ClassicBase.Classic } or { Articles: ClassicBase.Classic }
+        || game.Context.ModernBase is not null && (game.Bases?.Overrides.Count > 0 || game.Text.Resources.Any(t => t.Bytes is not null));
+
     internal static void Attach(SinglePlayerDesktopGame owner, Func<ClassicGameplayResources> resources)
     {
         owner.ConfigureEncyclopedia(context => Select(context, resources));
         owner.DescribeContent = () => DesktopBases.Summary(resources());
-        owner.HasExternalContent = () => resources().Encyclopedia.SeparateScenarioDirectory || resources().Bases is { Sound: ClassicBase.Classic } or { Articles: ClassicBase.Classic };
+        owner.HasExternalContent = () => External(resources());
         owner.ConfigureCredits(context => Credits(context, resources));
         owner.HeraldWarning = () => resources().Menus.HeraldWarning();
         owner.ConfigureClassicMenus(() => resources().Menus.Read());
@@ -30,7 +34,7 @@ internal static class DesktopEncyclopedia
     {
         owner.ConfigureEncyclopedia(context => Select(context, resources));
         owner.DescribeContent = () => DesktopBases.Summary(resources());
-        owner.HasExternalContent = () => resources().Encyclopedia.SeparateScenarioDirectory || resources().Bases is { Sound: ClassicBase.Classic } or { Articles: ClassicBase.Classic };
+        owner.HasExternalContent = () => External(resources());
         owner.ConfigureCredits(context => Credits(context, resources));
         owner.HeraldWarning = () => resources().Menus.HeraldWarning();
         owner.ConfigureClassicMenus(() => resources().Menus.Read());

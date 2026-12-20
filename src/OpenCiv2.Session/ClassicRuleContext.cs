@@ -35,16 +35,21 @@ public sealed class ClassicRuleContext : IDisposable
         reader = new(workspace, files.Text, textFiles, comparison);
     }
 
-    public LoadedContent Load()
+    public LoadedContent Load() => Load(null);
+
+    /// <summary>Use the supplied base only when the selected save has no local rules file.
+    /// A present rules file owns the complete table, including any parse errors.</summary>
+    public LoadedContent Load(RuleInput? fallback)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         string search = files.Text.Search;
         try
         {
             var labels = ClassicLabels.Load(reader, files.Text, missingLabels);
-            files.Text.Search = exists(files.ScenarioDirectory, "RULES." + files.Text.Extension)
-                ? files.ScenarioDirectory
-                : files.Text.Home;
+            bool local = exists(files.ScenarioDirectory, "RULES." + files.Text.Extension);
+            if (!local && fallback is not null)
+            { return new(fallback, labels); }
+            files.Text.Search = local ? files.ScenarioDirectory : files.Text.Home;
             var rules = new RuleLoader(reader, comparison, ruleFailure).Load("RULES");
             reader.Close();
             return new(rules, labels);

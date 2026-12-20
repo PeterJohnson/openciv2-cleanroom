@@ -30,7 +30,15 @@ internal static class DesktopBases
         var choice = Resolve(SeamApp.GraphicsPreferences?.Artwork ?? new(), true);
         var articles = package is not null && !DesktopEncyclopedia.Bundled(package.Manifests.Last().Pack)
             ? new DesktopBase(ContentMode.GameDefault, "") : choice.Articles;
-        return game.WithBases(Capture(choice.Sound, articles, game.Context.Extension));
+        var bases = Capture(choice.Sound, articles, game.Context.Extension);
+        if (game.Context.ModernBase is not null)
+        {
+            // A loose save has a single physical directory. Its local WAVs still
+            // precede the selected base, even when they share the home identity.
+            bases = bases.Prefer(ClassicBases.Effects.Where(leaf =>
+                Lookup(game, game.ScenarioDirectory, leaf) is { } bytes && !DesktopStockMedia.IsStockWave(bytes)).ToArray());
+        }
+        return game.WithBases(bases);
     }
 
     private static BaseFile Read(string key, string folder, string path, int limit)
@@ -126,7 +134,7 @@ internal static class DesktopBases
     internal static IEnumerable<string> Inventory(ClassicBases bases) => bases.Files.Select(file =>
         $"{file.Key} · installation · {Status(file)} · " + (file.Bytes is null ? "-" : Convert.ToHexString(SHA256.HashData(file.Bytes.ToArray()))));
 
-    internal static string Inspect(ArtworkPreferences value, bool launch = false, string? scenario = null)
+    internal static string Inspect(ArtworkPreferences value, bool launch = false, string? scenario = null, string? saveBase = null)
     {
         var choice = Resolve(value, launch);
         var bases = Capture(choice.Sound, choice.Articles, "TXT");
@@ -135,8 +143,16 @@ internal static class DesktopBases
             ? $"Classic · {new DesktopMusicSource(music).Tracks.Length} tracks found in Music"
             : "Modern";
         string report = Describe(bases) + $"\nMusic · {tracks}";
+        if (saveBase is not null)
+        {
+            bool LocalRules(string path) => Directory.Exists(path) && new ClassicStorage(path).Exists("", "RULES.TXT");
+            string rules = scenario is not null && LocalRules(scenario) ? "RULES.TXT beside the save" :
+                string.IsNullOrWhiteSpace(saveBase) ? "Modern" :
+                LocalRules(saveBase) ? "Selected data folder" : "Missing RULES.TXT in the selected data folder";
+            report = $"Rules · {rules}\nClassic saves cannot verify which rules were used.\n" + report;
+        }
         if (scenario is null)
-        { return report + "\nNew world rules and text · " + (value.Game == ContentMode.Classic ? "Classic" : "Modern"); }
+        { return saveBase is not null ? report : report + "\nNew world rules and text · " + (value.Game == ContentMode.Classic ? "Classic" : "Modern"); }
         var local = Capture(new(ContentMode.Classic, scenario), new(ContentMode.Classic, scenario), "TXT");
         var present = local.Files.Where(f => f.Bytes != null || f.Failed).Select(f => f.Key + " " + Status(f));
         return report + "\nScenario · " + string.Join(", ", present.DefaultIfEmpty("no unit WAV or TXT articles found")) + "\nEvent sounds are checked at scenario setup.";
@@ -189,7 +205,8 @@ internal static class DesktopBases
             if (data is null)
             { continue; }
             count++;
-            string layer = game.Bases?.Overrides.Contains(key) == true ? "Package or editor" :
+            string layer = game.Bases?.Overrides.Contains(key) == true
+                ? (game.Context.ModernBase is not null ? "Save folder or editor" : "Package or editor") :
                 game.ScenarioDirectory != game.MediaHome && Lookup(game, game.ScenarioDirectory, key) != null ? "Scenario" :
                 game.Bases?.Sound == ClassicBase.Classic ? "Installation" : "Game";
             if (!sources.TryGetValue(layer, out var keys))
@@ -199,7 +216,8 @@ internal static class DesktopBases
             if (status != "available")
             { notes.Add(key + " " + status + " · silent"); }
         }
-        if (game.Encyclopedia.SeparateScenarioDirectory)
+        if (game.Encyclopedia.SeparateScenarioDirectory || game.Context.ModernBase is not null &&
+            (game.Encyclopedia.ScenarioDescribePresent == true || game.Encyclopedia.ScenarioPediaPresent == true))
         {
             if (game.Encyclopedia.ScenarioDescribePresent == false)
             { notes.Add("Scenario DESCRIBE absent · descriptions and advance facts restricted"); }
@@ -209,7 +227,7 @@ internal static class DesktopBases
             { notes.Add("Scenario PEDIA · standard advance facts suppressed"); }
         }
         notes.AddRange(sources.Select(pair => pair.Key + " · " + string.Join(", ", pair.Value)));
-        return Describe(game.Bases) + "\n" + count + " WAV selections · other cues use matching free effects where available. " + string.Join(", ", notes);
+        return (game.Context.ModernBase is null ? "" : "Modern base · Files beside the save take priority\n") + Describe(game.Bases) + "\n" + count + " WAV selections · other cues use matching free effects where available. " + string.Join(", ", notes);
     }
 
     private static string Describe(ClassicBases? bases)

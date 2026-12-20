@@ -14,8 +14,9 @@ and game text separately.
 | Modern | Available native theme and HD | Skip installation graphics |
 | Classic | Try the selected installation first | Try the selected installation first |
 
-In every column the chosen scenario's sheets win. An ordinary SAV or HOT in
-the classic home directory does not make that directory a scenario. Use
+In every column the chosen scenario's sheets win. With the Modern save
+default, local sheets beside the SAV or HOT take priority. With an explicit
+data folder, a save in that same folder uses the normal artwork preference. Use
 **Play a Scenario** for SCN entry, including a scenario inside the home
 directory. This works with and without scenario rules. A native package
 uses the ordinary base for both generated and predefined maps. Its declared

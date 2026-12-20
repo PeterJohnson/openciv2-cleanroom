@@ -23,6 +23,15 @@ internal static class DesktopRuleSelection
         });
     }
 
+    internal static bool IsClassicSave(string path) => Path.GetExtension(path).ToUpperInvariant() is ".SAV" or ".HOT";
+
+    // Without an explicit data folder the save's parent is the only physical layer.
+    // Never infer rules from the process directory or a remembered media installation.
+    internal static (string Directory, ContentArchive? Base) SaveSources(string directory, string path) =>
+        string.IsNullOrWhiteSpace(directory) && IsClassicSave(path)
+            ? (Path.GetDirectoryName(Path.GetFullPath(path))!, ClassicContent.Builtin)
+            : (directory, null);
+
     internal static bool IsContinuation(string path) => Path.GetExtension(path).Equals(".oc2save", StringComparison.OrdinalIgnoreCase);
     // Identify desktop envelopes before attempting classic or rule-only
     // import. The actual reader still validates the whole image.

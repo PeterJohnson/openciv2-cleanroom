@@ -246,7 +246,7 @@ internal sealed partial class NewGameView
         {
             "map" => ("Premade World", "Choose a .MP map and the classic data folder it uses."),
             "scenario" => ("Play a Scenario", "Choose a native .oc2pack package or a classic .SCN or .SAV scenario."),
-            _ => ("Load a Saved Game", "Native .oc2save games carry their own content. Classic saves need their data folder.")
+            _ => ("Load a Saved Game", "Classic saves use Modern content plus files beside the save. If the game used modified rules, choose the matching data folder.")
         };
         Reset(seats ? "Hotseat · " + title : title, hint);
         Add("load-path", "Game file", loadPath);
@@ -262,13 +262,13 @@ internal sealed partial class NewGameView
                 { message.Text = "Choose a classic file to check its folder. Native saves restore captured content."; return; }
                 try
                 {
-                    var home = ClassicFileDirectory();
+                    var home = FileDirectory(mode == "save");
                     var selection = await settings.InspectArtwork(null, path, home, mode == "scenario");
                     string? source = Path.GetDirectoryName(Path.GetFullPath(path));
                     if (mode != "scenario" && !string.IsNullOrWhiteSpace(home) && Path.GetFullPath(home) == source)
                     { source = null; }
-                    var content = await settings.InspectContent(settings.Artwork, source, true);
-                    if (controls.ContainsKey("inspect-art") && path == loadPath.Text?.Trim())
+                    var content = await settings.InspectContent(settings.Artwork, source, true, mode == "save" ? home : null);
+                    if (controls.ContainsKey("inspect-art") && path == loadPath.Text?.Trim() && home == FileDirectory(mode == "save"))
                     { message.Text = settings.LaunchArtwork + " " + content + "\n" + DesktopArtwork.Summary(selection, fullGraphics, details: true); }
                 }
                 catch (Exception error) when (error is IOException or ArgumentException or NotSupportedException)
@@ -276,9 +276,9 @@ internal sealed partial class NewGameView
             });
             Join("browse-save", "inspect-art");
         }
-        directory.PlaceholderText = string.IsNullOrEmpty(SeamApp.GraphicsPreferences?.Artwork.Installation)
+        directory.PlaceholderText = mode == "save" ? "Optional • Leave empty for Modern" : string.IsNullOrEmpty(SeamApp.GraphicsPreferences?.Artwork.Installation)
             ? "Required for classic files" : "Use the original game folder for classic files";
-        Add("directory", "Classic data folder (classic files only)", directory);
+        Add("directory", mode == "save" ? "Data folder for modified classic games" : "Classic data folder (classic files only)", directory);
         Button("browse", "Browse folder…", async () => await Browse());
         message.Text = "";
         body.Children.Add(message);

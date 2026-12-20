@@ -297,10 +297,10 @@ internal sealed partial class NewGameView : UserControl
     {
         prompt = null;
         directory.Text = SeamApp.GraphicsPreferences?.Artwork.NewWorldDirectory ?? "";
-        Reset("Advanced launch", "Leave the first two paths blank to use bundled content. Classic files need a data folder.");
+        Reset("Advanced launch", "Leave the first two paths blank for Modern content. Classic maps and scenario setup need a data folder.");
         body.Spacing = 5;
         directory.PlaceholderText = "Leave empty to use bundled English content";
-        Add("directory", "Classic content folder (optional for new games)", directory);
+        Add("directory", "Classic data folder (optional for new games and classic saves)", directory);
         Button("browse", "Browse…", async () => await Browse());
         Add("gameplay-path", "Rules bundle (optional; custom saves retain their own rules)", gameplayPath);
         Button("browse-gameplay", "Browse rules…", async () => await BrowseGameplay());
@@ -432,8 +432,12 @@ internal sealed partial class NewGameView : UserControl
         { message.Text = error.Message; }
         finally { if (controls.TryGetValue("browse", out var button)) { button.IsEnabled = true; } }
     }
-    private string ClassicFileDirectory() => !string.IsNullOrWhiteSpace(directory.Text) ? directory.Text :
-        SeamApp.GraphicsPreferences?.Artwork.Installation ?? "";
+    private string FileDirectory(bool savedGame)
+    {
+        if (savedGame || !string.IsNullOrWhiteSpace(directory.Text))
+        { return directory.Text ?? ""; }
+        return SeamApp.GraphicsPreferences?.Artwork.Installation ?? "";
+    }
 
     private async Task Start(bool load = false, bool premade = false, bool scenario = false, bool nativeScenario = false)
     {
@@ -442,7 +446,7 @@ internal sealed partial class NewGameView : UserControl
         bool nativeSave = load
             && string.Equals(Path.GetExtension(loadPath.Text), ".oc2save", StringComparison.OrdinalIgnoreCase);
         bool validSeed = ulong.TryParse(seed.Text, NumberStyles.None, CultureInfo.InvariantCulture, out ulong number);
-        string home = premade || scenario || load && !nativeSave ? ClassicFileDirectory() : directory.Text ?? "";
+        string home = premade || scenario || load && !nativeSave ? FileDirectory(load) : directory.Text ?? "";
         if (!nativeSave && ((premade || scenario) && string.IsNullOrWhiteSpace(home)
             || !validSeed))
         {
