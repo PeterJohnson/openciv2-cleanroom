@@ -422,6 +422,8 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 1, true)]
     [InlineData(false, 0, false, true)]
     [InlineData(true, 0, false, true)]
+    [InlineData(false, 0, true, true)]
+    [InlineData(true, 0, true, true)]
     [InlineData(false, 0, false, false, 1)]
     [InlineData(false, 0, false, false, 2)]
     [InlineData(true, 0, false, false, 1)]
@@ -1749,6 +1751,25 @@ public sealed partial class DesktopNetworkTests
                     Run(first, local, NetworkTurns.Advance);
                 }
                 Assert.True(local.Transferring);
+                if (interrupt)
+                {
+                    // Retire the only remaining human during the acknowledgment
+                    // wait. Pump the provider separately from the handoff callback.
+                    Until(() => remote.Transferring);
+                    Assert.True(guest.Inbox.Send(0, Messages.EncodeArguments(45,
+                        [b.LocalCivilization, 0, 0, 0, 0, 0], [], 0)));
+                    Until(() => host.PlayerCount == 1);
+                    Assert.Equal(0, first.World.Globals.HumanPlayers.Count);
+                    byte resume = first.World.Multiplayer.Saved.ResumeCiv;
+                    local.PumpClock();
+                    Assert.True(local.Stopped);
+                    Assert.False(local.Transferring);
+                    Assert.Equal(resume, first.World.Multiplayer.Saved.ResumeCiv);
+                    Assert.Contains("No human players", local.TransferMessage);
+                    Assert.Equal(0, guest.Inbox.Received(15));
+                    Assert.Equal(0, guest.Inbox.Received(22));
+                    return;
+                }
                 Until(() =>
                 {
                     local.PumpClock();

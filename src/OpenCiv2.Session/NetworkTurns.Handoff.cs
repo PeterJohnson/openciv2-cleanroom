@@ -115,6 +115,13 @@ public sealed partial class NetworkTurns
                 {
                     return;
                 }
+                // N01 §12. The last human can leave while ServerQuitRequest
+                // is outstanding. No successor or resume state is published.
+                if (World.Globals.HumanPlayers.Count == 0)
+                {
+                    FailTransfer("No human players remain. Host transfer cancelled.");
+                    return;
+                }
                 inbox.Header(255, 15);
                 World.Multiplayer.Saved.ResumeCiv = (byte)((World.Multiplayer.NetworkTurnCiv + 1) % 8);
                 if (!lobby.PromoteFirstRemote())
