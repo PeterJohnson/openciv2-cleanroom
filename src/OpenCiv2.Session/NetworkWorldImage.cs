@@ -115,9 +115,10 @@ public sealed partial class NetworkWorldImage
     public byte[] Packet(ImageKind kind) => EncodePacket(kind, Raw(kind));
 
     // N05 tests the rounded frame, including its 12-byte header, on receipt.
-    // For oversized maps send the non-spatial image and then every map word
-    // as N02 differences. Keep the normal incremental scan and checksums intact.
-    internal bool SendFull(MessageInbox inbox, ushort destination)
+    // For oversized worlds send the non-spatial image and then every map
+    // word as N02 differences. Dense rosters can also require a second
+    // reduction. Never send unused entity slots or disturb the live scan.
+    public bool SendFull(MessageInbox inbox, ushort destination)
     {
         const int capacity = ((50000 - 12) & ~63) - 12;
         var raw = Raw(ImageKind.Full);
@@ -125,23 +126,37 @@ public sealed partial class NetworkWorldImage
         if (packet.Length <= capacity)
         { return inbox.Send(destination, packet); }
 
+        var baseline = new StateMirror();
+        Sections.AllocateMirror(baseline, Data, true);
         using var reduced = new MemoryStream();
-        for (int offset = 0; offset < raw.Length;)
+        for (int pass = 0; pass < 2; pass++)
         {
-            var descriptor = Sections.DecodeDescriptor(raw.AsSpan(offset, Sections.PrefixSize));
-            int length = Sections.PrefixSize + descriptor.Size;
-            if (descriptor.Id is < 15 or > 22)
-            { reduced.Write(raw, offset, length); }
-            offset += length;
+            reduced.SetLength(0);
+            for (int offset = 0; offset < raw.Length;)
+            {
+                var descriptor = Sections.DecodeDescriptor(raw.AsSpan(offset, Sections.PrefixSize));
+                int length = Sections.PrefixSize + descriptor.Size;
+                bool map = descriptor.Id is >= 15 and <= 22;
+                bool entities = pass == 1 && descriptor.Id is 5 or 6;
+                if (!map && !entities)
+                { reduced.Write(raw, offset, length); }
+                else if (pass == 0 || entities)
+                {
+                    // Invert only the transmitted extent. A trimmed descriptor
+                    // still carries the registered full-size PaddedSize.
+                    int end = descriptor.MirrorOffset + ((descriptor.Size + 3) & ~3);
+                    for (int i = descriptor.MirrorOffset; i < end; i++)
+                    { baseline.Bytes[i] ^= 0xff; }
+                }
+                offset += length;
+            }
+            packet = EncodePacket(ImageKind.Full, reduced.ToArray());
+            if (packet.Length <= capacity)
+            { break; }
         }
-        packet = EncodePacket(ImageKind.Full, reduced.ToArray());
         if (packet.Length > capacity || !inbox.Send(destination, packet))
         { return false; }
 
-        var baseline = new StateMirror();
-        Sections.AllocateMirror(baseline, Data, true);
-        for (int i = Data[15].Descriptor.MirrorOffset; i < baseline.ScanEnd; i++)
-        { baseline.Bytes[i] ^= 0xff; }
         bool accepted = true;
         new Differences(Data, baseline).Send(1, true, false, 0, 0, () => 0,
             bytes => accepted = accepted && inbox.Send(destination, bytes), _ => { });

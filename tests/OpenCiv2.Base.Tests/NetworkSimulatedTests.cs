@@ -91,6 +91,85 @@ public sealed partial class DesktopNetworkTests
     }
 
     [Fact]
+    public void DenseWorldUsesTrimmedEntityRunsAfterMapReduction()
+    {
+        var host = new SimulatedPeer(true);
+        var guest = new SimulatedPeer(false);
+        using var source = new SessionRuntime(new(), new(150));
+        using var target = new SessionRuntime(new(), new(151));
+        var world = source.World;
+        world.Map.Allocate(new(8, 6));
+        world.Map.CoarseGrid(0).Fill(41);
+        world.Map.CoarseGrid(1).Fill(42);
+        target.World.Map.Allocate(world.Map.Geometry);
+        world.Globals.UnitEnd = 1900;
+        world.Globals.CityEnd = 200;
+        world.Entities.Units.SetEnd(world.Globals.UnitEnd);
+        world.Entities.Cities.SetEnd(world.Globals.CityEnd);
+        var sent = new NetworkWorldImage(world.Map.Geometry, true);
+        var received = new NetworkWorldImage(world.Map.Geometry, false);
+        sent.Capture(source, new byte[50000]);
+        // Stress publication with opaque record fields. Do not run gameplay
+        // on them. Both unused tails must retain receiver bytes.
+        var random = new Random(451);
+        foreach (int id in new[] { 5, 6, 22 })
+        { random.NextBytes(sent.Data[id].Backing); }
+        Array.Fill(received.Data[5].Backing, (byte)0x72);
+        Array.Fill(received.Data[6].Backing, (byte)0x73);
+        Assert.True(sent.Packet(ImageKind.Full).Length > 49972);
+        var before = sent.Mirror.Bytes.ToArray();
+        guest.Transport.Connect(guest.Output, 0, 60000);
+        Assert.Equal(1, host.Transport.BeginAccept(host.Output, 0));
+        host.Transport.FinishAccept(500);
+        Assert.True(sent.SendFull(host.Inbox, 1));
+        Assert.Equal(before, sent.Mirror.Bytes);
+        Assert.Equal(0, sent.Changes.SentScans);
+        Assert.True(host.Inbox.Header(1, 22));
+        int images = 0, runs = 0;
+        guest.Inbox.Dispatch += (_, packet) =>
+        {
+            switch (packet.Header.Kind)
+            {
+                case 7:
+                    var args = Messages.DecodeArguments(Messages.Encode(packet));
+                    Assert.Equal(14, received.ReceiveShared(args, 1, target).Applied);
+                    images++;
+                    break;
+                case 21:
+                    Assert.Equal(1, images);
+                    received.ReceiveDifferences(target, packet, () => { });
+                    runs++;
+                    break;
+            }
+        };
+        for (uint tick = 501; tick < 5000 && guest.Inbox.Received(22) == 0; tick++)
+        {
+            host.Transport.Writable(1);
+            host.Output.Deliver(guest.Transport, 0, tick);
+            guest.Lobby.PollMessages!(1);
+        }
+        Assert.Equal(1, guest.Inbox.Received(22));
+        Assert.True(runs > 50);
+        Assert.Equal(1900, target.World.Globals.UnitEnd);
+        Assert.Equal(200, target.World.Globals.CityEnd);
+        Assert.Equal(1900, target.World.Entities.Units.End);
+        Assert.Equal(200, target.World.Entities.Cities.End);
+        Assert.Equal(sent.Data[22].Backing, received.Data[22].Backing);
+        foreach (var (id, end, tail) in new[] { (5, 1900 * 32, 0x72), (6, 200 * 88, 0x73) })
+        {
+            Assert.Equal(sent.Data[id].Backing[..end], received.Data[id].Backing[..end]);
+            Assert.All(received.Data[id].Backing[end..], value => Assert.Equal((byte)tail, value));
+        }
+        // Section 23 has no difference representation. An image that still
+        // cannot fit must fail before any partial publication.
+        random.NextBytes(sent.Data[23].Backing);
+        host.Output.Held = true;
+        Assert.False(sent.SendFull(host.Inbox, 1));
+        Assert.False(host.Transport.Pending(1));
+        Assert.Equal(before, sent.Mirror.Bytes);
+    }
+
+    [Fact]
     public void ServerPathRetainsClassicTails()
     {
         var bytes = new NetworkGamePath(-1, "Campaign.NET", "Scenarios").Packet();
