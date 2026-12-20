@@ -10,7 +10,7 @@ public sealed partial class CityCapture
     {
         private enum Stage
         {
-            Initial, Schism, Loot, Palace, Reset, Population, Takeover, Event, Announcement, Technology,
+            Initial, Force, Schism, Loot, Palace, Reset, Population, Takeover, Event, Announcement, Technology,
             BeginProduction, Production, BeginCheck, Lifecycle, Partisans, Finish, Completed
         }
         private readonly CityCapture parent;
@@ -25,6 +25,7 @@ public sealed partial class CityCapture
         private PalaceEscapeChoice? palace;
         private Func<int?>? palaceReply;
         private Func<bool>? publishing;
+        private IEnumerator<bool>? declaration;
         private CivilWar.Operation? schism;
         private CapturePopulationLoss.Operation? population;
         private ScenarioTriggers.Operation? trigger;
@@ -100,7 +101,16 @@ public sealed partial class CityCapture
                             // C09 samples owner and coordinates again after the wrapper.
                             oldOwner = unchecked((sbyte)parent.City(city).Owner.Value);
                             center = parent.City(city).Position;
-                            if (parent.Prefix(this, city, newOwner, oldOwner, mode))
+                            if (mode < 2)
+                            { declaration = parent.Services.War.ForceSteps(newOwner, oldOwner).GetEnumerator(); }
+                            stage = Stage.Force;
+                            break;
+                        case Stage.Force:
+                            if (declaration?.MoveNext() == true)
+                            { return null; }
+                            declaration?.Dispose();
+                            declaration = null;
+                            if (parent.Prefix(this, city, newOwner, oldOwner))
                             { schism = parent.Services.CivilWar.Begin(oldOwner, call + "/schism"); stage = Stage.Schism; }
                             else
                             {
@@ -337,7 +347,7 @@ public sealed partial class CityCapture
             _ => null
         };
         private void DisposeChildren()
-        { schism?.Dispose(); population?.Dispose(); trigger?.Dispose(); technology?.Dispose(); production?.Dispose(); check?.Dispose(); partisans?.Dispose(); }
+        { declaration?.Dispose(); schism?.Dispose(); population?.Dispose(); trigger?.Dispose(); technology?.Dispose(); production?.Dispose(); check?.Dispose(); partisans?.Dispose(); }
         public void Dispose() { disposed = true; DisposeChildren(); }
     }
 }

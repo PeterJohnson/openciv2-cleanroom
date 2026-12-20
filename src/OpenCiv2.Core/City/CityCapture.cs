@@ -119,10 +119,8 @@ public sealed partial class CityCapture(GameState world, RuleState ruleState, St
         }
     }
 
-    private bool Prefix(Operation op, CitySlot originalCity, int n, int o, int mode)
+    private bool Prefix(Operation op, CitySlot originalCity, int n, int o)
     {
-        if (mode < 2)
-        { services.War.Force(n, o); }
         op.Restored = unchecked((sbyte)City(originalCity).Founder.Value) == n;
         op.Name = City(originalCity).Name;
         if (Human(n) || Human(o))

@@ -253,11 +253,31 @@ public sealed class DiplomaticWar(GameState world, RuleState ruleState, StackOpe
 
     public bool Force(int aggressor, int victim)
     {
+        if (BeginForce(aggressor, victim))
+        { Declare(aggressor, victim); }
+        return FinishForce(aggressor, victim);
+    }
+
+    internal IEnumerable<bool> ForceSteps(int aggressor, int victim)
+    {
+        if (BeginForce(aggressor, victim))
+        {
+            foreach (bool wait in DeclareSteps(aggressor, victim))
+            { yield return wait; }
+        }
+        FinishForce(aggressor, victim);
+    }
+
+    private bool BeginForce(int aggressor, int victim)
+    {
         RequireLocal();
         DiplomaticRelations.Clear(world, aggressor, victim, new() { HostileIntent = true, BrokenTreaty = true });
         var reverse = world.Civilizations[victim].Treaties[aggressor];
-        if ((reverse.Ceasefire || reverse.Peace) && (Human(aggressor) || Human(victim)))
-        { Declare(aggressor, victim); }
+        return (reverse.Ceasefire || reverse.Peace) && (Human(aggressor) || Human(victim));
+    }
+
+    private bool FinishForce(int aggressor, int victim)
+    {
         DiplomaticRelations.Clear(world, aggressor, victim, new() { Peace = true, Alliance = true });
         if (world.Civilizations[aggressor].Treaties[victim].Contact)
         {

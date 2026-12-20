@@ -19,7 +19,7 @@ public sealed partial class DesktopNetworkTests
     {
         MilitaryGift, Withdrawal, CancelAlliance, OceanExpulsion, MercenaryBetrayal, AidRefused, EmissaryDismissed,
         CallDeclined, LateAlliance, EspionageIncident, ProposalSolidarity, OpeningSolidarity, JoinWar,
-        PaidWarAlliance, UnpaidWarAlliance, BorderWithdrawal, BorderFight, PillageAlliance
+        PaidWarAlliance, UnpaidWarAlliance, BorderWithdrawal, BorderFight, PillageAlliance, ParadropAlliance
     }
 
     private static bool PoliticalRequest(DiplomacyCase action) =>
@@ -100,8 +100,9 @@ public sealed partial class DesktopNetworkTests
             state.Diplomacy.Attitude = 0;
         }
 
-        if (action == DiplomacyCase.PillageAlliance)
+        if (action is DiplomacyCase.PillageAlliance or DiplomacyCase.ParadropAlliance)
         {
+            bool drop = action == DiplomacyCase.ParadropAlliance;
             var target = new MapPoint(18, 20);
             foreach (var state in new[] { first.World, second.World })
             {
@@ -116,12 +117,39 @@ public sealed partial class DesktopNetworkTests
                 state.Civilizations[actor].Treaties[ai] = new() { Peace = true };
                 state.Civilizations[ai].Treaties[actor] = new() { Peace = true };
             }
-            var raider = addUnit(actor, target);
+            var raider = addUnit(actor, drop ? origin : target);
+            if (drop)
+            {
+                foreach (var side in new[] { first, second })
+                {
+                    var definitions = side.Process.Rules.Definitions;
+                    definitions.Cosmic = definitions.Cosmic with { ParadropRange = 20 };
+                    side.World.Civilizations[ai].Treaties[actor].Contact = true;
+                    side.World.Civilizations[actor].Treaties[ai].Contact = true;
+                    // Keep the defender alive so a replacement civilization cannot reset the treaties.
+                    side.World.Globals.CityEnd = 3;
+                    side.World.Entities.Cities.SetEnd(3);
+                    ref var refuge = ref side.World.Entities.Cities.Storage[2];
+                    refuge.Token = new(102);
+                    refuge.Position = new(24, 20);
+                    refuge.Owner = refuge.Founder = new((byte)ai);
+                    refuge.Size = 3;
+                    refuge.Name = "Refuge";
+                    side.World.Map.TileAt(refuge.Position).Features = MapFeatures.CitySite;
+                    side.World.Map.TileAt(refuge.Position).Owner = (byte)ai;
+                    side.World.Civilizations[ai].CityCount = 2;
+                    side.World.Civilizations[ai].TotalCitySize = 6;
+                    side.World.Map.TileAt(destination).Features = MapFeatures.CitySite;
+                }
+                first.World.Entities.Units.At(raider).Type = new(UnitTypeIds.Paratroopers);
+            }
             var token = first.World.Entities.Units.At(raider).Token;
             local.Synchronize();
             until(() => second.World.Entities.Units.Live(raider) && second.World.Entities.Units.At(raider).Token == token);
             var player = acting.Player!;
-            var command = player.Submit(new(LocalGameplaySession.Pillage,
+            var command = drop ? player.Submit(new(LocalGameplaySession.Paradrop,
+                new([new("unit", new CommandValue.Unit(new(raider, token))), new("x", new CommandValue.Integer(destination.X)),
+                    new("y", new CommandValue.Integer(destination.Y))]))) : player.Submit(new(LocalGameplaySession.Pillage,
                 new([new("unit", new CommandValue.Unit(new(raider, token)))])));
             until(() =>
             {
@@ -151,11 +179,31 @@ public sealed partial class DesktopNetworkTests
             {
                 machine.AdvanceOne();
                 command = player.Result(command.Correlation.Command)!;
-                Assert.Null(command.Interaction);
+                if (drop && command.Interaction is { } window)
+                {
+                    Assert.Equal("City Recipient", window.Spec.Prompt);
+                    Assert.True(player.Reply(window.Id, 0).Accepted);
+                }
+                else
+                { Assert.Null(command.Interaction); }
                 return command.Status.Terminal();
             });
             Assert.True(command.Status == CommandStatus.Completed, command.Code);
             acting.Synchronize();
+            if (drop)
+            {
+                until(() => peer.World.Entities.Cities.Storage[1].Owner.Value == actor && peer.World.Entities.Units.At(raider).Flags.Paradropped);
+                foreach (var state in new[] { first.World, second.World })
+                {
+                    var relation = state.Civilizations[actor].Treaties[ai];
+                    Assert.False(relation.Alliance);
+                    Assert.True(relation.War);
+                    Assert.Equal(origin, state.Entities.Units.At(raider).Position);
+                }
+                Assert.Equal(pickups + (byHost ? 0 : 2), host.Inbox.Received(75));
+                Assert.Equal(moves + (byHost ? 0 : 2), host.Inbox.Received(69));
+                return;
+            }
             until(() => writes.Count >= 2 && !peer.World.Map.TileAt(origin).Features.HasFlag(MapFeatures.Road)
                 && peer.World.Civilizations[ai].Treaties[actor].Vendetta);
             Assert.Equal(2, writes.Count);
