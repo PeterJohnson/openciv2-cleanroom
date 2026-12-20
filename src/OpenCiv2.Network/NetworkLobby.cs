@@ -107,10 +107,20 @@ public sealed partial class NetworkLobby
         int index = Array.FindIndex(players, p => p.Active == 0);
         if (index >= 0)
         {
+            var previous = players[index];
             players[index] = new(node.Connection, node.Address, node.Name) { Active = 1 };
             Count++;
             Awaited--;
-            Registered?.Invoke(sender);
+            if (Registered?.Invoke(sender) == false)
+            {
+                // N01 permits duplicate connection IDs. Undo this insertion
+                // without removing the first matching player's seat or claim.
+                players[index] = previous;
+                Count--;
+                Awaited++;
+                inbox.Header(sender, 11);
+                PublishList();
+            }
         }
     }
 
@@ -192,7 +202,7 @@ public sealed partial class NetworkLobby
     }
 
     public Action<int>? PollMessages { get; init; }
-    public Action<ushort>? Registered { get; set; }
+    public Func<ushort, bool>? Registered { get; set; }
     public Func<GameAdvertisement, GameAdvertisement>? RunningGame { get; set; }
     public GameAdvertisement Describe()
     {

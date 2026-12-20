@@ -27,15 +27,14 @@ public sealed partial class NetworkTurns
         };
     }
 
-    private void SendRunningProfile(ushort sender)
+    private bool SendRunningProfile(ushort sender)
     {
         if (!Host || Transferring)
-        { return; }
-        inbox.Send(sender, Messages.EncodeArguments(40, [3, 0, 0, 0, 0, 0], [], 0));
-        lobby.PublishList();
+        { return true; }
+        if (!inbox.Send(sender, Messages.EncodeArguments(40, [3, 0, 0, 0, 0, 0], [], 0)) || !lobby.PublishList())
+        { return false; }
         NetworkEvents.Capture(World.Events, events);
-        if (!NetworkStart.SendProfile(runtime, inbox, image, events, lobby.GamePath, sender))
-        { inbox.Header(sender, 11); }
+        return NetworkStart.SendProfile(runtime, inbox, image, events, lobby.GamePath, sender);
     }
 
     // N01 §8 and N03 §§3,5. A new seat can receive the world before

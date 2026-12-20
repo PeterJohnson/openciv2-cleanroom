@@ -345,11 +345,45 @@ public sealed partial class DesktopNetworkTests
     [InlineData(40)]
     [InlineData(22)]
     [InlineData(156)]
-    public void RejectRunningJoinPacket(int kind) => RunProvider(false, rejectJoin: (uint)kind);
+    public void RejectRunningJoinPacket(int kind) => RunProvider(false, rejectJoin: new((uint)kind));
+
+    [Fact]
+    public void RejectRunningDuplicateKeepsAssignedPlayer()
+    {
+        var lobby = new SimulatedPeer(true).Lobby;
+        var body = new byte[84];
+        new LobbyPlayer(1, "127.0.0.2", "Lee").Write(body);
+        var registration = new Message(new(47, 100), new(body));
+        lobby.Dispatch(1, registration);
+        Assert.True(lobby.Assign(1, 3));
+        int awaited = lobby.Awaited;
+        var original = lobby.Players.ToArray();
+        lobby.Registered = id =>
+        {
+            Assert.Equal(1, id);
+            Assert.Equal(3, lobby.Count);
+            return false;
+        };
+        lobby.Dispatch(1, registration);
+        Assert.Equal(original, lobby.Players.ToArray());
+        Assert.Equal(1, lobby.Mappings[3]);
+        Assert.Equal(awaited, lobby.Awaited);
+        Assert.Equal(2, lobby.Count);
+    }
+
+    private sealed record RejectedJoin(uint Kind, bool Profile = false, bool Existing = false);
+
+    [Theory]
+    [InlineData(40)]
+    [InlineData(4)]
+    [InlineData(6)]
+    [InlineData(9)]
+    public void RejectRunningProfilePacket(int kind) =>
+        RunProvider(false, rejectJoin: new((uint)kind, Profile: true));
 
     [Fact]
     public void JoinSucceedsWhenExistingPeerRejectsReady() =>
-        RunProvider(false, rejectJoin: 156, rejectExisting: true);
+        RunProvider(false, rejectJoin: new(156, Existing: true));
 
     [Theory]
     [InlineData(false, true)]
@@ -361,7 +395,7 @@ public sealed partial class DesktopNetworkTests
 
     private static void RunProvider(bool simultaneous, bool timeout = false, bool missingScenario = false,
         WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false,
-        bool wonder = false, bool political = false, uint? rejectLaunch = null, uint? rejectJoin = null, bool rejectExisting = false,
+        bool wonder = false, bool political = false, uint? rejectLaunch = null, RejectedJoin? rejectJoin = null,
         bool? rejectRelink = null)
     {
         // Keep 37 on the immediate send path even after a large world
@@ -666,24 +700,42 @@ public sealed partial class DesktopNetworkTests
                 }
             }
 
+            if (rejectJoin.Profile)
+            {
+                int awaited = host.Lobby.Awaited;
+                int before = guest.Inbox.Received(101), lists = guest.Inbox.Received(4);
+                link.RejectKind = rejectJoin.Kind;
+                JoinUntil(() => setup.Choosing || candidate.Inbox.Received(11) != 0);
+                Assert.False(setup.Choosing);
+                Assert.False(setup.Ready);
+                Assert.Null(link.RejectKind);
+                Assert.Equal(1, candidate.Inbox.Received(11));
+                Assert.Equal(2, host.Lobby.Count);
+                Assert.Equal(awaited, host.Lobby.Awaited);
+                JoinUntil(() => guest.Inbox.Received(4) > lists && guest.Lobby.Count == 2);
+                Assert.Equal(before, guest.Inbox.Received(101));
+                Assert.False(local.Joining || local.Stopped || remote.Stopped);
+                Assert.Equal(claimed, host.Lobby.Claimed);
+                return;
+            }
             JoinUntil(() => setup.Choosing);
             int seat = Assert.Single(setup.Choices()).Leader;
             int holds = guest.Inbox.Received(101), releases = guest.Inbox.Received(102);
             int ready = guest.Inbox.Received(156);
-            var failing = rejectExisting ? host.Output : link;
+            var failing = rejectJoin.Existing ? host.Output : link;
             failing.Immediate = true;
-            failing.RejectKind = rejectJoin;
+            failing.RejectKind = rejectJoin.Kind;
             setup.Choose(seat, "Pat");
             JoinUntil(() => failing.RejectKind == null && !local.Joining &&
                 guest.Inbox.Received(102) > releases && (setup.Ready || candidate.Inbox.Received(11) > 0));
-            Assert.Equal(rejectExisting, setup.Ready);
-            Assert.Equal(rejectExisting ? 1 : 0, candidate.Inbox.Received(156));
+            Assert.Equal(rejectJoin.Existing, setup.Ready);
+            Assert.Equal(rejectJoin.Existing ? 1 : 0, candidate.Inbox.Received(156));
             Assert.Equal(holds + 1, guest.Inbox.Received(101));
             Assert.Equal(releases + 1, guest.Inbox.Received(102));
             Assert.False(remote.Joining);
             Assert.False(local.Stopped || remote.Stopped);
             Assert.False(host.Transport.InFlush);
-            if (rejectExisting)
+            if (rejectJoin.Existing)
             {
                 Assert.Equal(ready, guest.Inbox.Received(156));
                 Assert.Equal(0, candidate.Inbox.Received(11));
