@@ -65,7 +65,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         SinglePlayerGameplayContent content, MovementDispatchInputs inputs, IBarbarianRansomText ransom,
         Func<Func<OperationContext>, SinglePlayerSessionPresentation> present, Func<int, ParticipantId> recipient,
         HallOfFame hall, MessageInbox inbox, NetworkLobby lobby, NetworkWorldImage image, Func<uint>? milliseconds = null)
-        : base(RequireMode(runtime, GameMode.Tcp), random, content, inputs, ransom, present, recipient,
+        : base(RequireMode(runtime, GameMode.Tcp), random,
+            content with { MapCompatibility = NetworkWorldImage.TileBytes(runtime, content.MapCompatibility) },
+            inputs, ransom, present, recipient,
             new BufferedPreferenceWriter(), new(), hall, "network")
     {
         simultaneous = World.Multiplayer.Saved.Simultaneous;
@@ -294,6 +296,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 break;
             case 88 when Host && AuthorizedSender(sender):
                 DispatchOperations(Apollo(announceOnly: false));
+                break;
+            case >= 144 and <= 151 when Host ? AuthorizedSender(sender) : sender == 0:
+                DirectTile(Messages.DecodeArguments(Messages.Encode(packet)));
                 break;
             case 89 when Host && AuthorizedSender(sender):
                 ApplyTiles(Messages.DecodeArguments(Messages.Encode(packet)));

@@ -13,6 +13,22 @@ public sealed partial class NetworkWorldImage
     public StateSections Data { get; } = new();
     public StateMirror Mirror { get; } = new();
 
+    // Use the F06 owner for N02 section 22 as well. A received map can
+    // replace the allocation while the world lifetime stays the same.
+    internal static MapCompatibility TileBytes(SessionRuntime runtime, MapCompatibility? initial = null)
+    {
+        var world = runtime.World;
+        var records = RecordCompatibility.Find(world.Lifetime);
+        if (records == null)
+        {
+            records = new(world.Lifetime);
+            records.Attach(world.Lifetime);
+        }
+        if (records.Map?.BelongsTo(world.Map) != true)
+        { records.Map = initial?.BelongsTo(world.Map) == true ? initial : new(world.Map); }
+        return records.Map;
+    }
+
     public Differences Changes { get; }
 
     public void ReceiveDifferences(SessionRuntime runtime, Message packet, Action refreshCities)
@@ -89,6 +105,7 @@ public sealed partial class NetworkWorldImage
             throw new InvalidOperationException("Map or entity scan bounds disagree with the registered world");
         }
         CaptureJoin(runtime, eventPool, imported);
+        map ??= RecordCompatibility.Find(world.Lifetime)?.Map;
         int[] mapIds = [12, 15, 16, 17, 18, 19, 20, 21, 22, 13, 14, 4];
         int part = 0;
         bool MapItem(ReadOnlySpan<byte> bytes) => Store(mapIds[part++], bytes);

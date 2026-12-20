@@ -160,9 +160,10 @@ public sealed partial class NetworkWorldImage
                 }
                 break;
             case 22:
+                var tiles = TileBytes(runtime);
                 for (int i = 0; i < map.Tiles.Length; i++)
                 {
-                    map.Tiles[i] = StateConversion.ToLive(ClassicRecords.DecodeTile(bytes.AsSpan(i * 6, 6)));
+                    tiles.ImportTile(map, i, ClassicRecords.DecodeTile(bytes.AsSpan(i * 6, 6)));
                 }
                 break;
         }

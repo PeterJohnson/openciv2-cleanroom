@@ -502,7 +502,9 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 0, false, false, 0, false, false, false, false)]
     [InlineData(false, 0, false, false, 0, false, false, false, null, true)]
     [InlineData(true, 0, false, false, 0, false, false, false, null, true)]
-    public void GeneratedWorldAndTurnsWithMovement(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false, int attack = 0, bool assets = false, bool diplomacy = false, bool retirement = false, bool? ballotHostLoss = null, bool apollo = false)
+    [InlineData(false, 0, false, false, 0, false, false, false, null, false, true)]
+    [InlineData(true, 0, false, false, 0, false, false, false, null, false, true)]
+    public void GeneratedWorldAndTurnsWithMovement(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false, int attack = 0, bool assets = false, bool diplomacy = false, bool retirement = false, bool? ballotHostLoss = null, bool apollo = false, bool setters = false)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
@@ -1925,6 +1927,79 @@ public sealed partial class DesktopNetworkTests
             Assert.True(two.ObserveSinglePlayer()!.CanAct);
             Assert.NotNull(two.ObserveSinglePlayer()!.ActiveUnit);
             Assert.Equal(turn, second.World.Globals.Turn);
+            if (setters)
+            {
+                var point = new MapPoint(0, 0);
+                foreach (var world in new[] { first.World, second.World })
+                {
+                    world.Map.TileAt(point) = new Tile { Terrain = Terrain.Desert, Owner = 2 };
+                    world.Map.Remembered(1, point) = MapFeatures.Road;
+                }
+                var replies = new List<ArgumentMessage>();
+                guest.Inbox.Dispatch += (_, packet) =>
+                {
+                    if (packet.Header.Kind is >= 144 and <= 151)
+                    { replies.Add(Messages.DecodeArguments(Messages.Encode(packet))); }
+                };
+                void Request(uint kind, int value, int d = 1, int e = 0, int f = 0) =>
+                    Assert.True(guest.Inbox.Send(0, Messages.EncodeArguments(kind, [0, 0, value, d, e, f], [], 0)));
+
+                Request(144, 0x110, 2, 1);
+                Request(144, 0x10, 1, 1); // no change
+                Request(145, 0xc3);
+                Request(146, 0x104, 1, 1);
+                Request(147, 0x123);
+                Request(148, 256);
+                Request(149, 0x125);
+                Request(150, 0x12);
+                Request(151, 0x104, 1, 2, 1);
+                Until(() => replies.Count >= 8);
+                Assert.Equal(Enumerable.Range(144, 8).Select(i => (uint)i), replies.Select(r => r.Header.Kind));
+                Assert.Equal(new[] { 0x110, 0xc3, 0x104, 0x123, 15, 0x125, 0x12, 4 }, replies.Select(r => r.Arguments[2]));
+                Assert.Equal(2, replies[0].Arguments[3]);
+                Assert.Equal(0, replies[0].Arguments[4]);
+                Assert.Equal(0, replies[7].Arguments[5]);
+                foreach (var world in new[] { first.World, second.World })
+                {
+                    var tile = world.Map.TileAt(point);
+                    Assert.Equal(MapFeatures.Road, tile.Features);
+                    Assert.Equal(Terrain.Forest, tile.Terrain);
+                    Assert.True(tile.River && tile.ResourceSuppressed);
+                    Assert.Equal(CivilizationSet.Only(2), tile.RevealedTo);
+                    Assert.Equal(3, tile.Fertility);
+                    Assert.Null(tile.Owner);
+                    Assert.Equal(37, tile.Region);
+                    Assert.Equal(2, tile.Claimant);
+                    Assert.Equal(MapFeatures.Road | MapFeatures.Irrigation, world.Map.Remembered(1, point));
+                }
+                Assert.Equal(2, dispatched[151]);
+                // Batched setters reduce the same operands. They send one
+                // ordinary difference stream without direct replies.
+                int[] records = [8, 0, 0, 0, 16, 0, 1, 0, 0, 0x21, 2, 0, 0, 4, 0,
+                    3, 0, 0, 47, 4, 0, 0, 8, 5, 0, 0, 265, 6, 0, 0, 17, 7, 0, 0, 24, 1, 0];
+                var batch = new OpenCiv2.IO.ByteWriter();
+                foreach (int word in records)
+                { batch.I32(word); }
+                Assert.True(guest.Inbox.Send(0, Messages.EncodeArguments(89, [0, 0, 0, 0, 0, 0], batch.ToArray(), 0)));
+                Until(() => second.World.Map.TileAt(point).Owner == 8);
+                Assert.Equal(8, replies.Count);
+                foreach (var world in new[] { first.World, second.World })
+                {
+                    var tile = world.Map.TileAt(point);
+                    Assert.Equal(MapFeatures.None, tile.Features);
+                    Assert.Equal(Terrain.Plains, tile.Terrain);
+                    var bytes = RecordCompatibility.Find(world.Lifetime)!.Map!.Export(world.Map, 0);
+                    Assert.Equal(0xe0, bytes.TerrainFlags);
+                    Assert.True(tile.River && tile.ResourceSuppressed);
+                    Assert.Equal(0, tile.RevealedTo.Count);
+                    Assert.Equal(15, tile.Fertility);
+                    Assert.Equal((byte)8, tile.Owner);
+                    Assert.Equal(9, tile.Region);
+                    Assert.Equal(1, tile.Claimant);
+                    Assert.Equal(MapFeatures.Road | MapFeatures.Mine, world.Map.Remembered(1, point));
+                }
+                return;
+            }
             if (apollo)
             {
                 int hidden = Array.FindIndex(second.World.Map.Tiles.ToArray(), tile => !tile.RevealedTo.Contains(0));

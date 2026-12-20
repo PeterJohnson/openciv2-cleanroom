@@ -166,38 +166,54 @@ public sealed partial class NetworkTurns
             return result;
         }
         int count = Read();
-        var map = World.Map;
         for (int i = 0; i < count; i++)
         {
             int kind = Read();
             var point = new MapPoint(Read(), Read());
-            byte value = unchecked((byte)Read());
-            if (kind == 7)
-            {
-                int observer = Read();
-                bool merge = Read() != 0;
-                if (observer is < 1 or > 7 || !map.Geometry.InBounds(point))
-                {
-                    throw new InvalidDataException("Invalid remembered tile");
-                }
-                ref var memory = ref map.Remembered(observer, point);
-                var features = StateConversion.DecodeMapFeatures(value);
-                memory = merge ? memory | features : features;
-                continue;
-            }
-            TileChange change = kind switch
-            {
-                0 => new TileChange.Features(point, StateConversion.DecodeMapFeatures(value), Read() != 0),
-                1 => new TileChange.Terrain(point, (Terrain)(value & 0x3f), (value & 128) != 0, (value & 64) != 0),
-                2 => new TileChange.Revelation(point, StateConversion.DecodeCivilizations(value), Read() != 0),
-                3 => new TileChange.Fertility(point, value),
-                4 => new TileChange.Owner(point, value == 255 ? null : value),
-                5 => new TileChange.Region(point, value),
-                6 => new TileChange.Claimant(point, value),
-                _ => throw new InvalidDataException("Unknown tile update")
-            };
-            map.Mutate(change, true);
+            int value = Read();
+            int selector = kind is 0 or 2 or 7 ? Read() : 0;
+            int merge = kind == 7 ? Read() : 0;
+            ApplyTile(kind, point, value, selector, merge, false);
         }
         Synchronize();
+    }
+
+    // N02 §§4,8. A direct message ends in a synchronization flag. The
+    // equivalent batch omits that flag and publishes only the final diff.
+    private void DirectTile(ArgumentMessage message)
+    {
+        int kind = (int)message.Header.Kind - 144;
+        var args = message.Arguments;
+        int forward = kind switch { 0 or 2 => 4, 7 => 5, _ => 3 };
+        ApplyTile(kind, new(args[0], args[1]), args[2], args[3], args[4], Host && args[forward] != 0);
+    }
+
+    private void ApplyTile(int kind, MapPoint point, int value, int selector, int merge, bool forward)
+    {
+        var map = World.Map;
+        if (kind == 7)
+        {
+            if ((uint)selector >= 8 || !map.Geometry.InBounds(point) || map.RememberedLayer(selector).Length != map.Geometry.Area)
+            { throw new InvalidDataException("Invalid remembered tile"); }
+            ref var memory = ref map.Remembered(selector, point);
+            var features = StateConversion.DecodeMapFeatures(unchecked((byte)value));
+            var previous = memory;
+            memory = merge != 0 ? memory | features : features;
+            if (forward && memory != previous)
+            {
+                inbox.Send(255, Messages.EncodeArguments(151,
+                    [point.X, point.Y, StateConversion.EncodeMapFeatures(features), selector, merge, 0], [], 0));
+            }
+            return;
+        }
+        if ((uint)kind > 6)
+        { throw new InvalidDataException("Unknown tile update"); }
+        map.ApplyClassic(new((ClassicTileField)kind, point, value, selector, forward),
+            new((int)World.Globals.Multiplayer, false, false, true), effect =>
+            {
+                var mutation = effect.Mutation;
+                inbox.Send(255, Messages.EncodeArguments((uint)(144 + kind),
+                    [point.X, point.Y, mutation.Operand, kind is 0 or 2 ? mutation.Set : 0, 0, 0], [], 0));
+            }, NetworkWorldImage.TileBytes(runtime));
     }
 }
