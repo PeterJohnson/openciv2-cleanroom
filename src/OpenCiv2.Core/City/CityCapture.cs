@@ -245,5 +245,9 @@ public sealed partial class CityCapture(GameState world, RuleState ruleState, St
     {
         City(city).Owner = new((byte)n);
         MapKnowledge.RevealCity(world, o, city);
+        // Publish the guest takeover in the same FIFO as the later V01
+        // request (96). It can overtake the ordinary InfoStatus diff.
+        if (world.RemoteEntities != null)
+        { world.NetworkMovement?.SynchronizeMovement(); }
     }
 }

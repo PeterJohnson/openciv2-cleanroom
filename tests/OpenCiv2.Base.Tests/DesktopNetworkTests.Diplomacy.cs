@@ -19,7 +19,7 @@ public sealed partial class DesktopNetworkTests
     {
         MilitaryGift, Withdrawal, CancelAlliance, OceanExpulsion, MercenaryBetrayal, AidRefused, EmissaryDismissed,
         CallDeclined, LateAlliance, EspionageIncident, ProposalSolidarity, OpeningSolidarity, JoinWar,
-        PaidWarAlliance, UnpaidWarAlliance, BorderWithdrawal, BorderFight, PillageAlliance, ParadropAlliance
+        PaidWarAlliance, UnpaidWarAlliance, BorderWithdrawal, BorderFight, PillageAlliance, ParadropAlliance, ParadropLastCity
     }
 
     private static bool PoliticalRequest(DiplomacyCase action) =>
@@ -100,9 +100,10 @@ public sealed partial class DesktopNetworkTests
             state.Diplomacy.Attitude = 0;
         }
 
-        if (action is DiplomacyCase.PillageAlliance or DiplomacyCase.ParadropAlliance)
+        if (action is DiplomacyCase.PillageAlliance or DiplomacyCase.ParadropAlliance or DiplomacyCase.ParadropLastCity)
         {
-            bool drop = action == DiplomacyCase.ParadropAlliance;
+            bool lastCity = action == DiplomacyCase.ParadropLastCity;
+            bool drop = lastCity || action == DiplomacyCase.ParadropAlliance;
             var target = new MapPoint(18, 20);
             foreach (var state in new[] { first.World, second.World })
             {
@@ -126,6 +127,12 @@ public sealed partial class DesktopNetworkTests
                     definitions.Cosmic = definitions.Cosmic with { ParadropRange = 20 };
                     side.World.Civilizations[ai].Treaties[actor].Contact = true;
                     side.World.Civilizations[actor].Treaties[ai].Contact = true;
+                    side.World.Map.TileAt(destination).Features = MapFeatures.CitySite;
+                    if (lastCity)
+                    {
+                        side.World.Civilizations[ai].TotalCitySize = 3;
+                        continue;
+                    }
                     // Keep the defender alive so a replacement civilization cannot reset the treaties.
                     side.World.Globals.CityEnd = 3;
                     side.World.Entities.Cities.SetEnd(3);
@@ -139,7 +146,6 @@ public sealed partial class DesktopNetworkTests
                     side.World.Map.TileAt(refuge.Position).Owner = (byte)ai;
                     side.World.Civilizations[ai].CityCount = 2;
                     side.World.Civilizations[ai].TotalCitySize = 6;
-                    side.World.Map.TileAt(destination).Features = MapFeatures.CitySite;
                 }
                 first.World.Entities.Units.At(raider).Type = new(UnitTypeIds.Paratroopers);
             }
@@ -172,6 +178,22 @@ public sealed partial class DesktopNetworkTests
                 if (packet.Header.Kind is 144 or 151)
                 { writes.Add(Messages.DecodeArguments(Messages.Encode(packet))); }
             };
+            var checks = new List<int>();
+            var results = new List<int>();
+            int destroyed = 0;
+            int history = first.World.Eliminations.Count;
+            host.Inbox.Dispatch += (_, packet) =>
+            {
+                if (packet.Header.Kind == 96)
+                { checks.Add(first.World.Entities.Cities.Storage[1].Owner.Value); }
+            };
+            guest.Inbox.Dispatch += (_, packet) =>
+            {
+                if (packet.Header.Kind == 98)
+                { results.Add(Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0]); }
+                if (packet.Header.Kind == 106 && Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0] == 14)
+                { ++destroyed; }
+            };
             int pickups = host.Inbox.Received(75), moves = host.Inbox.Received(69);
             Assert.True(player.Reply(warning.Id, 1).Accepted);
             Assert.False(player.Reply(warning.Id, 1).Accepted);
@@ -192,12 +214,25 @@ public sealed partial class DesktopNetworkTests
             acting.Synchronize();
             if (drop)
             {
-                until(() => peer.World.Entities.Cities.Storage[1].Owner.Value == actor && peer.World.Entities.Units.At(raider).Flags.Paradropped);
+                int marker = guest.Inbox.Received(121);
+                Assert.True(host.Inbox.Header(1, 121));
+                until(() => guest.Inbox.Received(121) > marker &&
+                    peer.World.Entities.Cities.Storage[1].Owner.Value == actor && peer.World.Entities.Units.At(raider).Flags.Paradropped);
+                if (!byHost)
+                {
+                    Assert.Equal(actor, Assert.Single(checks));
+                    Assert.Equal(lastCity ? 1 : 0, Assert.Single(results));
+                }
+                Assert.Equal(lastCity ? 1 : 0, destroyed);
                 foreach (var state in new[] { first.World, second.World })
                 {
+                    Assert.Equal(history + (lastCity ? 1 : 0), state.Eliminations.Count);
+                    if (lastCity)
+                    { Assert.Equal(actor, state.Eliminations.Killers[history]); }
                     var relation = state.Civilizations[actor].Treaties[ai];
                     Assert.False(relation.Alliance);
-                    Assert.True(relation.War);
+                    if (!lastCity)
+                    { Assert.True(relation.War); }
                     Assert.Equal(origin, state.Entities.Units.At(raider).Position);
                 }
                 Assert.Equal(pickups + (byHost ? 0 : 2), host.Inbox.Received(75));
