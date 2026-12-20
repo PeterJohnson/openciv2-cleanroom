@@ -68,20 +68,21 @@ public sealed partial class CityCapture(GameState world, RuleState ruleState, St
     private CityCaptureServices Services => services;
     private void DispatchTaken(CitySlot city, int n, int o) => cityTaken(city, n, o);
 
-    private bool Incite(Operation op, CitySlot city, int n)
+    private Func<bool>? BeginIncitement(int n, MapPoint center)
     {
-        byte oldByte = City(city).Owner.Value;
-        int o = unchecked((sbyte)oldByte);
-        var center = City(city).Position;
-        if (n < 0)
-        { return false; }
+        world.NetworkDecisions?.BeginTileBatch();
         foreach (var offset in MapNeighborhoods.City)
         {
             var point = MapNeighborhoods.Offset(world.Map.Geometry, center, offset, world.Globals.Rules.FlatWorld);
             if (world.Map.Geometry.InBounds(point))
             { MapKnowledge.Explore(world, n, point); MapKnowledge.Remember(world, n, point); }
         }
-        if (!Autoplay && (Human(n) || Human(oldByte) || world.Civilizations[Local].Treaties[n].Embassy
+        return world.NetworkDecisions?.EndTileBatch();
+    }
+
+    private void FinishIncitement(Operation op, CitySlot city, int n, int o, MapPoint center)
+    {
+        if (!Autoplay && (Human(n) || Human(unchecked((byte)o)) || world.Civilizations[Local].Treaties[n].Embassy
             || Wonder(Local, WonderIds.UnitedNations) || Wonder(Local, WonderIds.MarcoPolo)
             || world.Civilizations[Local].Treaties[o].Embassy || Wonder(Local, WonderIds.UnitedNations)
             || Wonder(Local, WonderIds.MarcoPolo) || world.Globals.RevealMap != 0))
@@ -109,11 +110,13 @@ public sealed partial class CityCapture(GameState world, RuleState ruleState, St
             unit.MovesUsed = 0;
             if (unit.Orders is not (UnitOrder.Fortifying or UnitOrder.Fortified))
             { unit.Orders = UnitOrder.None; }
-            world.Map.TileAt(unit.Position).Owner = (byte)n;
+            if (world.NetworkMovement is { } network)
+            { network.ChangeOwner(unit.Position, n); }
+            else
+            { world.Map.TileAt(unit.Position).Owner = (byte)n; }
             if (distance != 0)
             { effects.Redraw(unit.Position); }
         }
-        return true;
     }
 
     private bool Prefix(Operation op, CitySlot originalCity, int n, int o, int mode)

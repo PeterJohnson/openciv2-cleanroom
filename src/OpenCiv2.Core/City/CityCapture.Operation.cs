@@ -80,8 +80,24 @@ public sealed partial class CityCapture
                     switch (stage)
                     {
                         case Stage.Initial:
-                            if (incited && !parent.Incite(this, city, newOwner))
-                            { stage = Stage.Completed; return null; }
+                            if (incited)
+                            {
+                                if (publishing == null)
+                                {
+                                    var previous = unchecked((sbyte)parent.City(city).Owner.Value);
+                                    var position = parent.City(city).Position;
+                                    if (newOwner < 0)
+                                    { stage = Stage.Completed; return null; }
+                                    oldOwner = previous;
+                                    center = position;
+                                    publishing = parent.BeginIncitement(newOwner, center);
+                                }
+                                if (publishing?.Invoke() == false)
+                                { return null; }
+                                publishing = null;
+                                parent.FinishIncitement(this, city, newOwner, oldOwner, center);
+                            }
+                            // C09 samples owner and coordinates again after the wrapper.
                             oldOwner = unchecked((sbyte)parent.City(city).Owner.Value);
                             center = parent.City(city).Position;
                             if (parent.Prefix(this, city, newOwner, oldOwner, mode))

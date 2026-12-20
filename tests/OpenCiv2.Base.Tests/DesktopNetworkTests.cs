@@ -727,10 +727,18 @@ public sealed partial class DesktopNetworkTests
     public void GeneratedWorldAndTurnsWithMovement(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false, int attack = 0, bool assets = false, bool diplomacy = false, bool retirement = false, bool? ballotHostLoss = null, bool apollo = false, bool setters = false) =>
         RunGeneratedWorld(simultaneous, opponents, interrupt, transfer, attack, assets, diplomacy, retirement, ballotHostLoss, apollo, setters);
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void IncitedTransfer(bool simultaneous, bool byHost) =>
+        RunGeneratedWorld(simultaneous, 0, attack: byHost ? 7 : 9, incite: true);
+
     private static void RunGeneratedWorld(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false,
         int attack = 0, bool assets = false, bool diplomacy = false, bool retirement = false,
         bool? ballotHostLoss = null, bool apollo = false, bool setters = false,
-        DiplomacyCase? placement = null, bool hostResponds = false)
+        DiplomacyCase? placement = null, bool hostResponds = false, bool incite = false)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
@@ -3071,7 +3079,7 @@ public sealed partial class DesktopNetworkTests
             if (device || attack is >= 7 and <= 12 or >= 17 and <= 32)
             {
                 bool byHost = attack <= 8 || attack == 11 || attack >= 17 && attack % 2 == 1;
-                bool spy = attack >= 11;
+                bool spy = incite || attack >= 11;
                 if (!byHost && !simultaneous)
                 {
                     Run(first, local, NetworkTurns.EndTurn);
@@ -3161,6 +3169,81 @@ public sealed partial class DesktopNetworkTests
                         state.Civilizations[winner].TotalCitySize = state.Civilizations[loser].TotalCitySize = 9;
                         state.Entities.Units.At(unit.Slot).Flags.Veteran = false;
                     }
+                }
+                if (incite)
+                {
+                    var center = destinations[direction];
+                    var ring = Enumerable.Range(0, 21).Select(i => LocalCityEconomy.Position(first.World, center, i))
+                        .Where(first.World.Map.Geometry.InBounds).ToArray();
+                    var guardSlot = AddUnit(loser, center);
+                    first.World.Entities.Units.At(guardSlot).Orders = UnitOrder.Fortified;
+                    foreach (var state in new[] { first.World, second.World })
+                    {
+                        BuildingQueries.SetBuilding(state, new(0), BuildingIds.Palace, false);
+                        BuildingQueries.SetBuilding(state, new(1), BuildingIds.Palace, true);
+                        state.Civilizations[winner].Gold = 20000;
+                        state.Civilizations[loser].Government = Government.Despotism;
+                        foreach (var tile in ring)
+                        {
+                            if (tile != from && tile != center)
+                            { state.Map.TileAt(tile).RevealedTo = state.Map.TileAt(tile).RevealedTo.With(winner, false); }
+                            state.Map.Remembered(winner, tile) = MapFeatures.Pollution;
+                        }
+                    }
+                    int revoltMarkers = guest.Inbox.Received(121);
+                    local.Synchronize();
+                    Assert.True(host.Inbox.Header(1, 121));
+                    Until(() => guest.Inbox.Received(121) > revoltMarkers);
+                    var beforeCount = activeRuntime.World.Civilizations[winner].SubversionCount;
+                    int? price = null;
+                    var revoltNotices = new List<bool>();
+                    receiver.Dispatch += (_, packet) =>
+                    {
+                        if (packet.Header.Kind == 106 && Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0] == 94)
+                        {
+                            var map = passiveRuntime.World.Map;
+                            revoltNotices.Add(ring.All(point => map.IsRevealedTo(point, winner) &&
+                                !map.Remembered(winner, point).HasFlag(MapFeatures.Pollution)));
+                        }
+                    };
+                    var answers = new Queue<int>([(int)CityMission.Incite, 1]);
+                    var player = acting.Player!;
+                    var request = player.Submit(new(PlayerMovementCommands.Move,
+                        new([new("unit", new CommandValue.Unit(unit)), new("direction", new CommandValue.Integer(direction))])));
+                    Until(() =>
+                    {
+                        activeRuntime.AdvanceOne();
+                        request = player.Result(request.Correlation.Command)!;
+                        if (request.Interaction is { } prompt)
+                        {
+                            if (MissionDisplay.Read(prompt.Spec)?.Price is int cost)
+                            { Assert.Null(price); price = cost; }
+                            var answer = answers.TryDequeue(out int choice) ? choice : prompt.Spec.Choices[0];
+                            Assert.True(prompt.Spec.Choices.Contains(answer), prompt.Spec.Prompt);
+                            Assert.True(player.Reply(prompt.Id, answer).Accepted);
+                            Assert.False(player.Reply(prompt.Id, answer).Accepted);
+                        }
+                        return request.Status.Terminal();
+                    });
+                    Assert.True(request.Status == CommandStatus.Completed, request.Code);
+                    Assert.Empty(answers);
+                    Assert.NotNull(price);
+                    acting.Synchronize();
+                    Until(() => passiveRuntime.World.Entities.Cities.Storage[0].Owner.Value == winner && receiver.Received(120) >= 2);
+                    Assert.True(Assert.Single(revoltNotices));
+                    foreach (var state in new[] { first.World, second.World })
+                    {
+                        Assert.Equal(22000 - price.Value, state.Civilizations[winner].Gold + state.Civilizations[loser].Gold);
+                        Assert.Equal(beforeCount + 2, state.Civilizations[winner].SubversionCount);
+                        Assert.Equal(activeRuntime.World.Civilizations[winner].Gold, state.Civilizations[winner].Gold);
+                        Assert.Equal(winner, state.Entities.Units.At(guardSlot).Owner.Value);
+                        Assert.Equal(new CitySlot(0), state.Entities.Units.At(guardSlot).Home);
+                        Assert.Equal(UnitOrder.Fortified, state.Entities.Units.At(guardSlot).Orders);
+                        Assert.Equal((byte)winner, state.Map.TileAt(center).Owner);
+                        Assert.All(ring, point => Assert.True(state.Map.IsRevealedTo(point, winner)));
+                        Assert.All(ring, point => Assert.False(state.Map.Remembered(winner, point).HasFlag(MapFeatures.Pollution)));
+                    }
+                    return;
                 }
                 if (!device && attack >= 29)
                 {
@@ -5588,7 +5671,7 @@ public sealed partial class DesktopNetworkTests
         var names = NativeCityContent.LoadNames(pack, definitions, TextComparison.AsciiNameEqual).Catalog;
         var world = runtime.World;
         return new SinglePlayerGameplayContent(names, new(), new(), GameplayContent.Builtin.Values,
-            new(world.Map), new SilentMedia(), lines => lines, () => NativeEspionageText.Missions(pack), () => null, "Food");
+            new(world.Map), new SilentMedia(), lines => lines, () => NativeEspionageText.Missions(pack), () => NativeEspionageText.Revolt(pack), "Food");
     }
 
     // Leave the host unpumped and control the exact arrival of replies on the guest.
