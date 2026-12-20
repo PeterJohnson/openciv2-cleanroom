@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using OpenCiv2.Base.Randomness;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 using OpenCiv2.Formats.Content;
 using OpenCiv2.Network;
@@ -82,9 +83,9 @@ public sealed partial class DesktopNetworkTests
         public SimulatedStream Output { get; } = new();
         public MessageInbox Inbox { get; }
         public NetworkLobby Lobby { get; }
-        public SimulatedPeer(bool host, string address = "127.0.0.2", string name = "Lee")
+        public SimulatedPeer(bool host, string address = "127.0.0.2", string name = "Lee", bool wholeFrames = false)
         {
-            Transport = new(host);
+            Transport = wholeFrames ? new(host, 50000) : new(host);
             Inbox = new(Transport, new());
             var services = new PollServices(() => false, () => Transport.InFlush, () => false,
                 () => { }, () => { }, () => { }, () => { }, () => { });
@@ -350,11 +351,22 @@ public sealed partial class DesktopNetworkTests
     public void JoinSucceedsWhenExistingPeerRejectsReady() =>
         RunProvider(false, rejectJoin: 156, rejectExisting: true);
 
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    public void RejectEventRelink(bool simultaneous, bool resync) =>
+        RunProvider(simultaneous, rejectRelink: resync);
+
     private static void RunProvider(bool simultaneous, bool timeout = false, bool missingScenario = false,
         WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false,
-        bool wonder = false, bool political = false, uint? rejectLaunch = null, uint? rejectJoin = null, bool rejectExisting = false)
+        bool wonder = false, bool political = false, uint? rejectLaunch = null, uint? rejectJoin = null, bool rejectExisting = false,
+        bool? rejectRelink = null)
     {
-        var host = new SimulatedPeer(true);
+        // Keep 37 on the immediate send path even after a large world
+        // image. A queued IsConnected has separate N05 retirement semantics.
+        var host = new SimulatedPeer(true, wholeFrames: rejectRelink.HasValue);
         var guest = new SimulatedPeer(false);
         using var first = new SessionRuntime(new(), new(9));
         using var second = new SessionRuntime(new(), new(10));
@@ -925,6 +937,69 @@ public sealed partial class DesktopNetworkTests
             if (signal != 0)
             { Assert.Equal(0, guest.Inbox.Received(signal)); }
             turns.Synchronize();
+        }
+        if (rejectRelink is { } resync)
+        {
+            host.Output.Immediate = true;
+            host.Output.RejectKind = 37;
+            void Install()
+            {
+                first.World.Events.Collection.Install(new([
+                    new(new(){Trigger=EventTrigger.Turn,Turn=resync ? 999 : 1,
+                        Actions=new(){ChangeMoney=true,JustOnce=true},
+                        MoneyReceiverCiv=a.LocalCivilization,MoneyAmount=37},new(new string?[35]))
+                ]));
+                first.World.Events.Loaded = true;
+            }
+            if (!resync)
+            { Install(); }
+            int attempts = 0;
+            Until(() =>
+            {
+                foreach (var (runtime, owner) in new[] { (first, local), (second, remote) })
+                {
+                    owner.PumpClock();
+                    if (local.Stopped)
+                    { return true; }
+                    var view = owner.Player!.ObserveSinglePlayer()!;
+                    Assert.True(view.Turn <= 3);
+                    if (owner == local && local.CanResynchronize)
+                    {
+                        Assert.True(resync);
+                        if (attempts == 0)
+                        { Install(); }
+                        else
+                        {
+                            Assert.Null(host.Output.RejectKind);
+                            Assert.False(second.World.Events.Loaded);
+                            Assert.Equal(simultaneous, local.ResynchronizationFailure != null);
+                        }
+                        Assert.Equal(simultaneous || attempts == 1, local.Resynchronize());
+                        attempts++;
+                        if (!simultaneous)
+                        { return attempts == 2; }
+                    }
+                    if (view.CanAct)
+                    { Advance(runtime, owner, NetworkTurns.EndTurn); }
+                    else if (view.CanAdvance)
+                    { Advance(runtime, owner, NetworkTurns.Advance); }
+                    if (attempts == 2 && !local.ResynchronizationPending)
+                    { return true; }
+                }
+                return false;
+            });
+            Assert.Null(host.Output.RejectKind);
+            Assert.Equal(!resync, local.Stopped);
+            if (resync)
+            {
+                Assert.Equal(2, attempts);
+                Assert.Null(local.ResynchronizationFailure);
+                Until(() => second.World.Events.Loaded);
+                Assert.Equal(999, second.World.Events.Collection.At(0).Values.Turn);
+            }
+            else
+            { Assert.True(first.World.Events.Collection.At(0).Values.Actions.Consumed); }
+            return;
         }
         if (autoplay)
         {

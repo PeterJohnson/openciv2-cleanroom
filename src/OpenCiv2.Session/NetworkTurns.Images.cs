@@ -27,11 +27,7 @@ public sealed partial class NetworkTurns
     {
         NetworkEvents.Capture(World.Events, events);
         image.Capture(runtime, events);
-        if (!image.SendFull(inbox, 255))
-        { return false; }
-        if (World.Events.Loaded)
-        { SendEvents(255); }
-        return true;
+        return image.SendFull(inbox, 255) && (!World.Events.Loaded || SendEvents(255));
     }
 
     // Local commands can synchronize between the host image and relink.

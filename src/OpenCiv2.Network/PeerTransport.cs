@@ -8,7 +8,16 @@ public sealed class PeerTransport
 {
     private bool host;
 
+    // N05 chunk capacity is local to the provider and shared by its streams.
+    private readonly SendLimits limits = new();
+
     public PeerTransport(bool host) => Initialize(host);
+
+    public PeerTransport(bool host, uint chunkCapacity) : this(host)
+    {
+        ArgumentOutOfRangeException.ThrowIfZero(chunkCapacity);
+        limits.ChunkCapacity = chunkCapacity;
+    }
 
     public void Initialize(bool asHost)
     {
@@ -21,9 +30,9 @@ public sealed class PeerTransport
         InFlush = false;
     }
 
-    private sealed class Link(ISocketTransport socket)
+    private sealed class Link(ISocketTransport socket, SendLimits limits)
     {
-        public SendDependencies Output { get; } = new(socket, new());
+        public SendDependencies Output { get; } = new(socket, limits);
         public SendQueue Queue { get; } = new();
         public FrameReceiver Receiver { get; } = new();
     }
@@ -49,7 +58,7 @@ public sealed class PeerTransport
             throw new InvalidOperationException();
         }
 
-        links[0] = new(stream);
+        links[0] = new(stream, limits);
         started = now;
         timeout = duration;
     }
@@ -67,7 +76,7 @@ public sealed class PeerTransport
             return -1;
         }
 
-        links[id] = new(stream);
+        links[id] = new(stream, limits);
         accepting = id;
         started = now;
         return id;

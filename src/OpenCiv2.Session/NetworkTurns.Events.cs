@@ -127,12 +127,10 @@ public sealed partial class NetworkTurns
         if (!events.AsSpan().SequenceEqual(image.Data[23].Backing))
         {
             image.Capture(runtime, events);
-            if (!image.SendFull(inbox, 255))
+            if (!image.SendFull(inbox, 255) || !SendEvents(255))
             {
                 RequestStop();
-                return null;
             }
-            SendEvents(255);
         }
         return null;
     }
