@@ -222,6 +222,7 @@ public sealed class GlobalTurn(GameState world, RuleTables rules, GameplayRandom
             if (!world.Multiplayer.Saved.AutoplayActive)
             {
                 // P07 presentation selection reuses the F04 draw without advancing any random stream.
+                world.NetworkDecisions?.Historian();
                 yield return new GlobalTurnDecision.History(HistorianReport.Prepare(world, (HistorianTopic)(draw % 5)));
             }
         }

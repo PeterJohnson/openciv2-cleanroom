@@ -16,6 +16,33 @@ public sealed partial class NetworkTurns
     private int[] Outcome(EndReason reason) =>
         [StateConversion.EncodeGameStatus(World.Globals.Status), (int)reason, World.SpaceshipWinner, 0, 0, 0];
 
+    void INetworkDecisions.Historian()
+    {
+        Synchronize();
+        SendText(255, 5, 0, 0, []);
+    }
+
+    // P07 chooses a local report topic. Only the host schedules the next report.
+    private sealed class RemoteHistory(NetworkTurns owner) : IContinuation
+    {
+        private InteractionSpec? prompt;
+
+        public OperationStep Resume(OperationContext context, OperationInput input)
+        {
+            if (OutcomeText.Acknowledged(input))
+            { return new(); }
+            if (prompt == null)
+            {
+                var topic = (HistorianTopic)owner.runtime.PresentationRandom.SecondaryRange("P07.history", 0, 4);
+                prompt = GlobalTurnOperation.Chronicle(context, HistorianReport.Prepare(context.World, topic),
+                    owner.recipient, owner.Reports.HistorianText);
+            }
+            return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
+        }
+
+        public void Dispose() { }
+    }
+
     void INetworkDecisions.UnlockNation(int owner) => lobby.RequestNation(owner, 0, unlock: true);
 
     void INetworkDecisions.PublishMap()

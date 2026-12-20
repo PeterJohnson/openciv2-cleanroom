@@ -493,6 +493,8 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 2, false, false, 47)]
     [InlineData(false, 2, false, false, 48)]
     [InlineData(true, 2, false, false, 48)]
+    [InlineData(true, 0, false, false, 72)]
+    [InlineData(false, 0, false, false, 72)]
     [InlineData(true, 0, false, false, 70)]
     [InlineData(false, 0, false, false, 70)]
     [InlineData(true, 0, false, false, 71)]
@@ -777,6 +779,7 @@ public sealed partial class DesktopNetworkTests
             first.World.Casualties[a.LocalCivilization].Count = 1;
         }
         int[] dispatched = new int[169];
+        var historians = new List<int>();
         void Count(ushort sender, Message packet) => dispatched[packet.Header.Kind]++;
         host.Inbox.Dispatch += Count;
         guest.Inbox.Dispatch += Count;
@@ -809,7 +812,14 @@ public sealed partial class DesktopNetworkTests
                 {
                     return true;
                 }
-                if (retirement && command.Interaction is { } report)
+                if (attack == 72 && command.Interaction is { } history && ScoreDisplay.Read(history.Spec) is ScoreDisplay.Chronicle chronicle)
+                {
+                    historians.Add(runtime.World.Multiplayer.LocalHuman);
+                    Assert.Single(chronicle.Rows, row => row.Local);
+                    Assert.True(player.Reply(history.Id, 0).Accepted);
+                    Assert.False(player.Reply(history.Id, 0).Accepted);
+                }
+                else if (retirement && command.Interaction is { } report)
                 {
                     outcomes.Add(report.Spec.Prompt);
                     Assert.True(outcomes.Count < 30);
@@ -1553,6 +1563,23 @@ public sealed partial class DesktopNetworkTests
                     Actions=new(){ChangeMoney=true,JustOnce=true},MoneyReceiverCiv=a.LocalCivilization,MoneyAmount=13},new(names))
             ]));
             first.World.Events.Loaded = true;
+        }
+        if (attack == 72)
+        {
+            first.World.Globals.NextHistoryTurn = 0;
+            hostRandom.RecordChoices(512);
+            ulong before = guestRandom.Draws;
+            ulong display = second.PresentationRandom.Draws;
+            Run(first, local, NetworkTurns.Advance);
+            Until(() => two.ObserveSinglePlayer()!.CanAdvance);
+            Run(second, remote, NetworkTurns.Advance);
+            Assert.Equal([a.LocalCivilization, b.LocalCivilization], historians);
+            Assert.Single(hostRandom.Capture().Trace!.Events, c => c.Key.Site == "F04.history");
+            Assert.Equal(before, guestRandom.Draws);
+            Assert.Equal(display + 1, second.PresentationRandom.Draws);
+            Assert.Equal(first.World.Globals.NextHistoryTurn, second.World.Globals.NextHistoryTurn);
+            Assert.InRange(first.World.Globals.NextHistoryTurn, 21, 60);
+            return;
         }
         for (int turn = 1; turn <= 3; turn++)
         {

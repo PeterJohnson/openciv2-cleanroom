@@ -100,7 +100,7 @@ public sealed class GlobalTurnOperation(GlobalTurn.Operation operation, Func<int
                 {
                     GlobalTurnDecision.Lifecycle choice => LifecycleInteraction.Prompt(context, choice.Choice, recipient, ref window, intelligence),
                     GlobalTurnDecision.Throne choice => window = ThroneInteraction.Prompt(context, choice.Upgrade, recipient, throneText),
-                    GlobalTurnDecision.History history => window ??= Chronicle(context, history.Report),
+                    GlobalTurnDecision.History history => window ??= Chronicle(context, history.Report, recipient, historianText),
                     GlobalTurnDecision.Landing landing => window ??= OutcomeText.Notice($"Spaceship landing\nThe {OutcomeText.Plural(context, landing.Arrival.Civilization)} spaceship has arrived.\n{OutcomeText.Date(context.World, context.World.Globals.Year)}"),
                     _ => throw new InvalidOperationException("Unknown global turn decision")
                 };
@@ -120,7 +120,8 @@ public sealed class GlobalTurnOperation(GlobalTurn.Operation operation, Func<int
         catch { faulted = true; operation.Dispose(); context.Publish(); throw; }
         finally { advancing = false; }
     }
-    private InteractionSpec Chronicle(OperationContext context, HistorianReport report)
+    internal static InteractionSpec Chronicle(OperationContext context, HistorianReport report, Func<int, ParticipantId> recipient,
+        Func<int, HistorianTopic, (string Author, string Subject)>? historianText)
     {
         int turn = context.World.Globals.Turn;
         var (author, subject) = historianText?.Invoke(turn, report.Topic) ?? ("", "");
