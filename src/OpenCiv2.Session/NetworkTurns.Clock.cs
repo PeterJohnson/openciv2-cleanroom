@@ -125,6 +125,7 @@ public sealed partial class NetworkTurns
         {
             return;
         }
+        Drag.Poll();
         if (turnWindow != null && unchecked(GameTicks - openedAt) > 1200)
         { runtime.ExpireTurnPrompt(turnWindow); }
         Parley.Poll();

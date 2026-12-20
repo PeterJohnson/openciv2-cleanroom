@@ -72,6 +72,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         transfers = new(World, runtime.Process.Rules.Definitions, Gameplay.Stacks, Gameplay.Combat.Cession, Gameplay.Lifecycle.Revelation);
         Parley = new(runtime, lobby, inbox, () => GameTicks, ExecuteOffer, transfers, Gameplay.Stacks);
         Chat = new(runtime, lobby, inbox);
+        Drag = new(this);
         this.image = image;
         this.recipient = recipient;
         this.inputs = inputs;
@@ -510,6 +511,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     }
     protected override void DisposeRounds()
     {
+        Drag.Stop();
         callbackFlush?.Dispose();
         callbackChild?.Dispose();
         callbackSteps?.Dispose();

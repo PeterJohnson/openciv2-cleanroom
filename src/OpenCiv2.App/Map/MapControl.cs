@@ -14,6 +14,7 @@ using Avalonia.VisualTree;
 using OpenCiv2.Contracts;
 using OpenCiv2.Formats.Graphics;
 using OpenCiv2.MapRendering;
+using OpenCiv2.Session;
 using SkiaSharp;
 
 namespace OpenCiv2.App.Map;
@@ -97,6 +98,7 @@ internal sealed partial class MapControl : Control
         StandardCursorType.BottomSide, StandardCursorType.BottomLeftCorner, StandardCursorType.LeftSide,
         StandardCursorType.TopLeftCorner, StandardCursorType.TopSide], type => new Cursor(type));
     private Point origin, last;
+    internal NetworkTurns.DragWatchdog? NetworkDrag { get; set; }
     private bool dragged, orderKeyDown, zoomGesture;
     private DrawReceipt? receipt, changedReceipt, firstReceipt;
     private long drawSequence;
@@ -555,6 +557,14 @@ internal sealed partial class MapControl : Control
         }
 
         hold.Stop();
+        if (!dragged)
+        { NetworkDrag?.Begin(action => Dispatcher.UIThread.Post(action), CancelGesture); }
+        else
+        {
+            NetworkDrag?.Input();
+            if (pointer == null)
+            { return; }
+        }
         dragged = true;
         Cursor = null;
         if (TraceLatency)
@@ -638,6 +648,7 @@ internal sealed partial class MapControl : Control
     {
         hold.Stop();
         pressedDirection = null;
+        NetworkDrag?.End();
         var captured = pointer;
         pointer = null;
         captured?.Capture(null);

@@ -133,6 +133,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     public void CancelVote() => turns!.CancelVote();
     public bool ReplyVote(NetworkQuestion question, bool accepted) => turns!.ReplyVote(question, accepted);
     public NetworkParley? Parley => turns?.Parley;
+    public NetworkTurns.DragWatchdog? Drag => turns?.Drag;
     public NetworkChat? Chat => turns?.Chat;
     public string TimerText => turns?.TimerText ?? "";
     public string? NetworkStatus => connection.Error ?? turns?.TransferMessage ?? (turns?.WaitingFor is { } name ? $"Waiting for {name}…" :

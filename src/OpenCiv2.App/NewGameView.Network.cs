@@ -32,6 +32,7 @@ public interface INetworkSetup : IDisposable
     void CancelVote();
     bool ReplyVote(NetworkQuestion question, bool accepted);
     NetworkParley? Parley { get; }
+    NetworkTurns.DragWatchdog? Drag { get; }
     NetworkChat? Chat { get; }
     bool TimerClosedWindows(InteractionSpec? current, out bool acknowledge);
     bool TakeCasualtyReview();

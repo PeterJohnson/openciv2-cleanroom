@@ -218,6 +218,7 @@ internal sealed partial class SinglePlayerView : UserControl
         wonderMovie = new(videoPlayer ?? SeamApp.Video, SeamApp.AudioDecoder, CompleteWonderMovie, icons);
         panel.Bind(boundPlayer = owner.Player);
         map = new(painter, clock: () => checked((long)SeamApp.Clock.Milliseconds)) { PlayInput = true, DismissGuide = DismissGuide };
+        map.NetworkDrag = (owner as INetworkSetup)?.Drag;
         map.Display = new(FollowActive: true);
         dialog = new(panel, pinnedFonts, consoleReplies: true, icons: icons, videoPlayer: videoPlayer ?? SeamApp.Video,
             preview: identity => owner is SinglePlayerDesktopGame local && local.Player?.Identity == identity.Client && previewCouncil == identity.Command.Command ? local.Game.PreviewCouncil(identity.Command.Command, identity.Interaction) : null,

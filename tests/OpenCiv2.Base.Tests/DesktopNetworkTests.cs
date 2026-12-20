@@ -419,6 +419,43 @@ public sealed class DesktopNetworkTests
         if (prompts)
         {
             local.ShowTurnPrompts = remote.ShowTurnPrompts = true;
+            var order = new List<string>();
+            Action? completion = null;
+            void Begin(NetworkTurns turns) => turns.Drag.Begin(
+                finish => { order.Add("post"); completion = finish; },
+                () => { order.Add("release"); Assert.True(turns.Drag.Active); turns.Drag.End(); });
+            Begin(local);
+            Until(() => { local.PumpClock(); return guest.Inbox.Received(93) == 1; });
+            now = 10334;
+            local.PumpClock();
+            Assert.True(local.Drag.Active);
+            now = 10350;
+            local.Drag.Input();
+            Assert.False(local.Drag.Active);
+            Assert.Equal(["post", "release"], order);
+            Assert.Equal(0, guest.Inbox.Received(94));
+            completion!();
+            Until(() => { local.PumpClock(); return guest.Inbox.Received(94) == 1; });
+            order.Clear();
+            Begin(remote);
+            now += 10500;
+            remote.PumpClock();
+            Assert.False(remote.Drag.Active);
+            Assert.Equal(["post", "release"], order);
+            completion!();
+            order.Clear();
+            Begin(remote);
+            var packet = Messages.Encode(new(new(94), new([])));
+            for (int n = 0; n < 33; n++)
+            { guest.Inbox.Secure(new(0, packet, [], [])); }
+            Assert.True(remote.Drag.Active);
+            guest.Inbox.Secure(new(0, packet, [], []));
+            Assert.False(remote.Drag.Active);
+            Assert.Equal(["post", "release"], order);
+            completion!();
+            Until(() => guest.Inbox.Priority == 0);
+            Assert.Equal(0, host.Inbox.Received(93));
+            Assert.Equal(0, host.Inbox.Received(94));
             local.CloseTimerWindows += () => closures++;
             first.World.Casualties[a.LocalCivilization].Count = 1;
         }
