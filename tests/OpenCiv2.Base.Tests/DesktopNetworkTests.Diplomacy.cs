@@ -17,7 +17,7 @@ public sealed partial class DesktopNetworkTests
     public enum DiplomacyCase
     {
         MilitaryGift, Withdrawal, CancelAlliance, OceanExpulsion, MercenaryBetrayal, AidRefused, EmissaryDismissed,
-        CallDeclined, EspionageIncident, ProposalSolidarity, OpeningSolidarity, JoinWar
+        CallDeclined, LateAlliance, EspionageIncident, ProposalSolidarity, OpeningSolidarity, JoinWar
     }
 
     public static TheoryData<DiplomacyCase, bool, bool> DiplomacyCases
@@ -162,6 +162,8 @@ public sealed partial class DesktopNetworkTests
         int reputation = world.Civilizations[actor].Reputation;
         int lifts = host.Inbox.Received(75), relocations = host.Inbox.Received(69);
         int reputationCost = 0;
+        int initialGold = world.Civilizations[actor].Gold;
+        int initialCredit = world.Civilizations[other].ReputationCredit[actor];
         switch (action)
         {
             case DiplomacyCase.OceanExpulsion:
@@ -177,7 +179,8 @@ public sealed partial class DesktopNetworkTests
                 EndAudience();
                 break;
             case DiplomacyCase.CallDeclined:
-                DeclineCall();
+            case DiplomacyCase.LateAlliance:
+                AnswerCall();
                 break;
             case DiplomacyCase.EspionageIncident:
                 ResolveIncident();
@@ -199,7 +202,14 @@ public sealed partial class DesktopNetworkTests
         foreach (var state in new[] { first.World, second.World })
         {
             Assert.Equal(reputation + reputationCost, state.Civilizations[actor].Reputation);
-            if (action is DiplomacyCase.EspionageIncident or DiplomacyCase.ProposalSolidarity or DiplomacyCase.OpeningSolidarity or DiplomacyCase.JoinWar)
+            if (action == DiplomacyCase.LateAlliance)
+            {
+                Assert.Equal(initialGold + 100, state.Civilizations[actor].Gold);
+                Assert.Equal(0, state.Civilizations[other].Gold);
+                Assert.Equal(initialCredit + 1, state.Civilizations[other].ReputationCredit[actor]);
+                Assert.True(state.Civilizations[other].Treaties[actor].Alliance);
+            }
+            if (action is DiplomacyCase.LateAlliance or DiplomacyCase.EspionageIncident or DiplomacyCase.ProposalSolidarity or DiplomacyCase.OpeningSolidarity or DiplomacyCase.JoinWar)
             {
                 Assert.True(state.Civilizations[ai].Treaties[actor].Vendetta);
                 Assert.False(state.Civilizations[actor].Treaties[ai].War);
@@ -424,17 +434,35 @@ public sealed partial class DesktopNetworkTests
             }
         }
 
-        void DeclineCall()
+        void AnswerCall()
         {
+            bool paid = action == DiplomacyCase.LateAlliance;
+            int ally = paid ? other : ai, enemy = paid ? ai : other;
             var receiver = byHost ? host.Inbox : guest.Inbox;
             foreach (var side in new[] { first.World, second.World })
             {
-                side.Civilizations[actor].Treaties[other] = new() { Contact = true };
-                side.Civilizations[ai].Gold = 0;
+                side.Civilizations[actor].Treaties[enemy] = new() { Contact = true };
+                side.Civilizations[enemy].Treaties[actor] = new() { Contact = true };
+                if (!paid) { side.Civilizations[ally].Gold = 0; }
+                if (paid)
+                {
+                    side.Civilizations[actor].Treaties[ally].Alliance = true;
+                    side.Civilizations[ally].Treaties[actor].Alliance = true;
+                    side.Civilizations[ally].ContinentCities[1] = 2;
+                    side.Civilizations[ally].ContinentMilitary[1] = 0;
+                    side.Civilizations[enemy].ContinentAttack[1] = 10;
+                }
                 side.Diplomacy.AskedEmissary = false;
             }
+            if (paid)
+            {
+                // Publish the starting balance so both N02 mirrors record the debit.
+                first.World.Civilizations[ally].Gold = 100;
+                local.Synchronize();
+                until(() => second.World.Civilizations[ally].Gold == 100);
+            }
             int calls = receiver.Received(126);
-            (byHost ? second : first).World.NetworkDecisions!.AskAlly(actor, ai, other);
+            (byHost ? second : first).World.NetworkDecisions!.AskAlly(actor, ally, enemy);
             until(() => receiver.Received(126) > calls);
             var player = acting.Player!;
             var reply = player.Submit(new(NetworkTurns.Advance, new([])));
@@ -455,7 +483,23 @@ public sealed partial class DesktopNetworkTests
             Assert.Contains("request help", reply.Interaction!.Spec.Prompt);
             world.Diplomacy.Attitude = 51;
             Assert.True(player.Reply(reply.Interaction.Id, 0).Accepted);
+            if (paid)
+            {
+                WaitForHelp(false);
+                Assert.Contains("100 gold", reply.Interaction!.Spec.Prompt);
+                // Target becomes an ally after V05 admission, before the private answer.
+                first.World.Civilizations[actor].Treaties[enemy] = new() { Peace = true, Alliance = true };
+                first.World.Civilizations[enemy].Treaties[actor] = new() { Peace = true, Alliance = true };
+                local.Synchronize();
+                until(() => second.World.Civilizations[actor].Treaties[enemy].Alliance &&
+                    second.World.Civilizations[enemy].Treaties[actor].Alliance);
+                Assert.True(player.Reply(reply.Interaction.Id, 1).Accepted);
+            }
             WaitForHelp(true);
+            if (paid)
+            {
+                reputationCost = world.Globals.Difficulty == Difficulty.Chieftain ? 0 : 1;
+            }
             Assert.Equal(CommandStatus.Completed, reply.Status);
             Assert.False(world.Diplomacy.MeetingActive);
             Assert.Equal(calls + 1, receiver.Received(126));

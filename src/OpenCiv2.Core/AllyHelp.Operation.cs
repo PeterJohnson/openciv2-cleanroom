@@ -12,7 +12,7 @@ public sealed partial class AllyHelp
         private readonly string call;
         private readonly List<Exception> failures = [];
         private AllyHelpPhase phase;
-        private IEnumerator<bool>? cancellation;
+        private IEnumerator<bool>? resolution;
         private int? local;
         private EmissaryReception.Operation? reception;
         private bool disposed, faulted, advancing;
@@ -52,19 +52,19 @@ public sealed partial class AllyHelp
                 advancing = true;
                 return Pending = Advance(answer, previous);
             }
-            catch { faulted = true; cancellation?.Dispose(); reception?.Dispose(); throw; }
+            catch { faulted = true; resolution?.Dispose(); reception?.Dispose(); throw; }
             finally { advancing = false; }
         }
         private AllyHelpDecision? Advance(int? answer, AllyHelpDecision? previous)
         {
             while (!Completed)
             {
-                if (cancellation != null)
+                if (resolution != null)
                 {
-                    if (cancellation.MoveNext())
+                    if (resolution.MoveNext())
                     { return null; }
-                    cancellation.Dispose();
-                    cancellation = null;
+                    resolution.Dispose();
+                    resolution = null;
                     Complete();
                     break;
                 }
@@ -124,22 +124,29 @@ public sealed partial class AllyHelp
             }
             return null;
         }
+        private IEnumerable<bool> AcceptCall(int recipient)
+        {
+            // The target may have become an ally while the offer was open.
+            foreach (bool wait in parent.War.DeclareSteps(recipient, enemy, ally))
+            { yield return wait; }
+            Helped = true;
+        }
+
         private void FinishReply(int answer)
         {
             int recipient = local!.Value;
             if (answer == 1)
-            { parent.War.Declare(recipient, enemy, ally); Helped = true; }
-            else
             {
-                parent.Effects.DidNotHelp(new(recipient, parent.Party(ally), parent.Party(enemy)));
-                if (World.Diplomacy.Attitude < 51)
-                { DiplomaticAttitudes.Adjust(World, ally, recipient, 100); }
-                else
-                {
-                    cancellation = parent.War.CancelAllianceSteps(recipient, ally).GetEnumerator();
-                    return;
-                }
+                resolution = AcceptCall(recipient).GetEnumerator();
+                return;
             }
+            parent.Effects.DidNotHelp(new(recipient, parent.Party(ally), parent.Party(enemy)));
+            if (World.Diplomacy.Attitude >= 51)
+            {
+                resolution = parent.War.CancelAllianceSteps(recipient, ally).GetEnumerator();
+                return;
+            }
+            DiplomaticAttitudes.Adjust(World, ally, recipient, 100);
             Complete();
         }
         private void Complete()
@@ -148,6 +155,6 @@ public sealed partial class AllyHelp
             { failures.Add(error); }
             phase = AllyHelpPhase.Completed;
         }
-        public void Dispose() { disposed = true; cancellation?.Dispose(); reception?.Dispose(); }
+        public void Dispose() { disposed = true; resolution?.Dispose(); reception?.Dispose(); }
     }
 }
