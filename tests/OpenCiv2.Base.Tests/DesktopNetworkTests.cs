@@ -349,7 +349,15 @@ public sealed partial class DesktopNetworkTests
             {
                 if (attempt == 1)
                 {
-                    client.Leave();
+                    using var runtime = new SessionRuntime(new(), new(9));
+                    using var setup = new NetworkStart(runtime, client.Inbox, client.Lobby, false,
+                        new(10, "guest"), new(NativeRules.Load(ClassicContent.Builtin.Load()).Input));
+                    setup.Leave(now);
+                    Until(() =>
+                    {
+                        setup.Poll(now);
+                        return !setup.Canceling && host.PlayerCount == 1;
+                    });
                 }
                 client.Dispose();
                 while (host.PlayerCount == 2)

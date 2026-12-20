@@ -32,6 +32,7 @@ def main():
     parser.add_argument('--retry', action='store_true', help='Join before the host starts listening, then retry the address')
     parser.add_argument('--expire', action='store_true', help='Wait for a LAN listing to expire, then rehost')
     parser.add_argument('--lan', action='store_true')
+    parser.add_argument('--rejoin', action='store_true', help='Leave before launch and register again in the same lobby')
     parser.add_argument('--registration', action='store_true')
     args = parser.parse_args()
     if args.large:
@@ -181,6 +182,19 @@ def main():
             click('join', 'network-retry')
             controls['host']('network-start')
 
+        if args.rejoin:
+            controls['host']('network-start')
+            click('join', 'back')
+            controls['join']('network-join')
+            deadline = time.monotonic() + 10
+            while time.monotonic() < deadline:
+                time.sleep(.2)
+                if not json.loads((root / 'host.json').read_text())['controls']['network-start']['enabled']:
+                    break
+            else:
+                raise TimeoutError('Player remained in the lobby after cancellation')
+            click('join', 'network-join')
+            controls['host']('network-start')
         if args.registration:
             for role, window in windows.items():
                 subprocess.run(['import', '-window', str(window), str(root / (role + '.png'))], check=True)

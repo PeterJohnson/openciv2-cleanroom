@@ -117,7 +117,10 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, false, false, WorldSize.Large)]
     [InlineData(true, false, false, null, true)]
     [InlineData(false, false, false, null, true)]
-    public void FragmentedProviderHandlesClaimAndPlay(bool simultaneous, bool timeout = false, bool missingScenario = false, WorldSize? preset = null, bool autoplay = false)
+    [InlineData(false, false, false, null, false, 1)]
+    [InlineData(false, false, false, null, false, 2)]
+    [InlineData(false, false, false, null, false, 3)]
+    public void FragmentedProviderHandlesClaimAndPlay(bool simultaneous, bool timeout = false, bool missingScenario = false, WorldSize? preset = null, bool autoplay = false, int cancelAt = 0)
     {
         var host = new SimulatedPeer(true);
         var guest = new SimulatedPeer(false);
@@ -142,6 +145,13 @@ public sealed partial class DesktopNetworkTests
             a.ConfigureWorld(preset.Value, Difficulty.Prince, 2, true, true);
         }
         uint tick = 0;
+        if (cancelAt == 1)
+        {
+            b.Leave(tick);
+            Assert.False(b.Canceling);
+            Assert.False(guest.Transport.InFlush);
+            return;
+        }
         guest.Transport.Connect(guest.Output, tick, 60000);
         Assert.Equal(1, host.Transport.BeginAccept(host.Output, tick));
         host.Transport.FinishAccept(499);
@@ -197,6 +207,40 @@ public sealed partial class DesktopNetworkTests
             return;
         }
         Until(() => b.Choosing);
+        if (cancelAt > 1)
+        {
+            if (cancelAt == 3)
+            {
+                b.Choose(b.Choices().First().Leader, "Lee");
+                Until(() => b.LocalCivilization > 0 && host.Lobby.Players[1].Civilization > 0);
+                Assert.True(first.World.Globals.HumanPlayers.Contains(b.LocalCivilization));
+            }
+            var order = new List<uint>();
+            host.Inbox.Dispatch += (_, packet) =>
+            {
+                if (packet.Header.Kind is 49 or 50)
+                { order.Add(packet.Header.Kind); }
+            };
+            guest.Output.Held = true;
+            b.Leave(tick);
+            b.Leave(tick);
+            for (int i = 0; i < 20; i++)
+            {
+                Pump();
+                b.Poll(tick);
+                Assert.True(b.Canceling);
+                Assert.True(guest.Transport.InFlush);
+                Assert.Empty(order);
+            }
+            guest.Output.Held = false;
+            Until(() => !b.Canceling && order.Count >= cancelAt - 1);
+            Assert.Equal(cancelAt == 3 ? new uint[] { 50, 49 } : new uint[] { 50 }, order);
+            Assert.False(guest.Transport.InFlush);
+            Assert.Equal(1, host.Lobby.Count);
+            Assert.Equal(0, first.World.Globals.HumanPlayers.Count);
+            Assert.Equal(0, host.Lobby.Claimed);
+            return;
+        }
         if (preset.HasValue)
         {
             Assert.Throws<InvalidOperationException>(() => a.ConfigureWorld(WorldSize.Small, Difficulty.King, 0, false, false));

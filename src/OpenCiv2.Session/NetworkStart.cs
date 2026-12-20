@@ -285,6 +285,29 @@ public sealed partial class NetworkStart : IDisposable
         return false;
     }
 
+    // N01 §6. After publishing PlayerInfo, cancellation must precede the
+    // unlock. Before the server assigns an ID there is nothing to send.
+    private bool leaving;
+    public void Leave(uint now)
+    {
+        if (leaving || ChoiceFailure != null)
+        { return; }
+        leaving = true;
+        flush?.Dispose();
+        flush = null;
+        if (host)
+        {
+            inbox.Header(255, 11);
+            return;
+        }
+        if (lobby.Connection <= 0)
+        { return; }
+        inbox.Header(0, 50);
+        if (localCivilization > 0 && !CheckingPassword)
+        { lobby.RequestNation(localCivilization, Restored ? 0 : selected, true); }
+        cancellation = inbox.BeginFlush(now, 180000);
+    }
+
     private void FailChoice(string reason)
     {
         ChoiceFailure = reason;
@@ -405,6 +428,17 @@ public sealed partial class NetworkStart : IDisposable
     {
         if (host)
         {
+            if (message.Header.Kind == 50 && Phase == 1)
+            {
+                // NetworkLobby has already removed the sender. The world also
+                // owns a human mask, populated by Apply before launch.
+                var world = runtime.World;
+                for (int civ = 1; civ <= 7; civ++)
+                {
+                    if (!lobby.Players.Any(p => p.Active == 1 && p.Civilization == civ))
+                    { world.Globals.HumanPlayers = world.Globals.HumanPlayers.With(civ, false); }
+                }
+            }
             if (message.Header.Kind == 46 && Phase == 1)
             {
                 var info = NetworkPlayerInfo.Decode(message);
@@ -420,7 +454,7 @@ public sealed partial class NetworkStart : IDisposable
             }
             return;
         }
-        if (sender != 0 || ChoiceFailure != null)
+        if (sender != 0 || leaving || ChoiceFailure != null)
         {
             return;
         }
@@ -500,6 +534,8 @@ public sealed partial class NetworkStart : IDisposable
             }
             return;
         }
+        if (leaving)
+        { return; }
         if (waiting)
         {
             CompleteChoice();

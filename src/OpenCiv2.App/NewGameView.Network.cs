@@ -17,6 +17,7 @@ public interface INetworkSetup : IDisposable
     void RetryAddress(string remote);
     bool Rejecting { get; }
     void Reject(ushort id);
+    bool Left { get; }
     void Leave();
     LocalPasswordChange BeginPasswordChange();
     bool CanResynchronize { get; }
@@ -381,11 +382,15 @@ internal sealed partial class NewGameView
                     setup.ReplyPassword(null);
                 });
                 controls["network-cancel-password"].IsVisible = controls["network-confirm"].IsVisible = false;
+                bool leaving = false;
                 Button("back", "Leave lobby", () =>
                 {
-                    if (setup.ChoiceFailure == null)
-                    { connection.Leave(); }
-                    NetworkPage();
+                    if (setup.ChoiceFailure != null || lobbyOwner == null)
+                    { NetworkPage(); return; }
+                    leaving = true;
+                    foreach (var control in controls.Values)
+                    { control.IsEnabled = false; }
+                    connection.Leave();
                 });
                 var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
                 lobbyTimer = timer;
@@ -400,6 +405,12 @@ internal sealed partial class NewGameView
                         if (connection.Pump(unchecked((uint)Environment.TickCount)) is { } text)
                         {
                             status.Text = message.Text = text;
+                            if (leaving)
+                            {
+                                if (connection.Left)
+                                { NetworkPage(); }
+                                return;
+                            }
                             if (controls.TryGetValue("network-retry", out var retry))
                             {
                                 bool focus = connection.CanRetryAddress && !target.IsVisible;

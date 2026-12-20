@@ -106,7 +106,7 @@ public sealed class DesktopLobby : IDisposable
                 {
                     MissingId();
                 }
-                else if (host && Phase == 0)
+                else if (host && (Phase == 0 || !lobby.Players.Any(p => p.Active == 1 && p.Connection == id)))
                 {
                     lobby.Remove(id);
                 }
@@ -182,21 +182,6 @@ public sealed class DesktopLobby : IDisposable
         rejected = connection;
         inbox.Header(connection, 5);
         reject = inbox.BeginFlush(now, 180000);
-    }
-
-    public void Leave()
-    {
-        if (!network.Peers.AcceptPending && error == null)
-        {
-            if (host)
-            {
-                inbox.Header(255, 11);
-            }
-            else if (network.Peers.LocalId > 0)
-            {
-                inbox.Header(0, 50);
-            }
-        }
     }
 
     public short Phase { get; set; }

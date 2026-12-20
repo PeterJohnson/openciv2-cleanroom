@@ -60,7 +60,9 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     public void RetryAddress(string remote) => connection.RetryAddress(remote, unchecked((uint)Environment.TickCount));
     public bool Rejecting => connection.Rejecting;
     public void Reject(ushort id) => connection.Reject(id, unchecked((uint)Environment.TickCount));
-    public void Leave() => connection.Leave();
+    private bool leaving;
+    public bool Left { get; private set; }
+    public void Leave() => leaving = true;
     public NetworkStart Setup { get; }
 
     public DesktopNetworkSession(string address, string name, string game, string? remote, uint now, bool lan, string directory, string? save, HashSet<string> chatProfiles,
@@ -118,6 +120,18 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     {
         connection.Phase = (short)Setup.Phase;
         string? status = connection.Pump(now);
+        if (leaving)
+        {
+            if (connection.Error != null)
+            { Left = true; }
+            else if (status != null && !connection.Rejecting)
+            {
+                Setup.Leave(now);
+                Setup.Poll(now);
+                Left = !Setup.Canceling;
+            }
+            return "Leaving lobby…";
+        }
         if (status == null || connection.Error != null)
         {
             return status;
