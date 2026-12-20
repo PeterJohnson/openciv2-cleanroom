@@ -1,6 +1,8 @@
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using OpenCiv2.Core;
 using OpenCiv2.Network;
 using OpenCiv2.Session;
 
@@ -12,6 +14,9 @@ public interface INetworkSetup : IDisposable
     bool Rejecting { get; }
     void Reject(ushort id);
     void Leave();
+    LocalPasswordChange BeginPasswordChange();
+    bool CanResynchronize { get; }
+    bool Resynchronize();
     bool CanTransfer { get; }
     bool ScheduleTransfer();
     NetworkChat? Chat { get; }
@@ -24,7 +29,7 @@ public interface INetworkSetup : IDisposable
 }
 
 public delegate INetworkSetup OpenDesktopLobby(
-    string address, string player, string game, string? host, uint now, bool lan);
+    string address, string player, string game, string? host, uint now, bool lan, string? save);
 
 public sealed partial class SeamApp
 {
@@ -75,6 +80,25 @@ internal sealed partial class NewGameView
         controls.Add("network-lan", lan);
         body.Children.Add(lan);
         Button("network-host", "Host", () => Enter(true, lan.IsChecked == true));
+        Button("network-load", "Host saved game…", async () =>
+        {
+            var storage = TopLevel.GetTopLevel(this)?.StorageProvider;
+            if (storage?.CanOpen != true)
+            {
+                status.Text = "File selection is unavailable.";
+                return;
+            }
+            var selected = await storage.OpenFilePickerAsync(new()
+            {
+                Title = "Choose a network save",
+                AllowMultiple = false,
+                FileTypeFilter = [new("Multiplayer game") { Patterns = ["*.NET", "*.net"] }]
+            });
+            if (selected.FirstOrDefault()?.TryGetLocalPath() is { } path && controls.ContainsKey("network-load"))
+            {
+                Enter(true, lan.IsChecked == true, path);
+            }
+        });
         Button("network-join", "Join", () => Enter(false));
         Button("network-find", "Find LAN games", Browse);
         Button("home", "Back", Home);
@@ -91,7 +115,7 @@ internal sealed partial class NewGameView
             {
                 search = SeamApp.Search!(address.Text?.Trim() ?? "", unchecked((uint)Environment.TickCount));
             }
-            catch (Exception e) when (e is FormatException or System.ComponentModel.Win32Exception or ArgumentException)
+            catch (Exception e) when (e is FormatException or System.ComponentModel.Win32Exception or ArgumentException or IOException or InvalidDataException or UnauthorizedAccessException)
             {
                 status.Text = e.Message;
                 return;
@@ -157,7 +181,7 @@ internal sealed partial class NewGameView
             timer.Start();
         }
 
-        void Enter(bool host, bool localNetwork = false)
+        void Enter(bool host, bool localNetwork = false, string? save = null)
         {
             string player = name.Text?.Trim() ?? "";
             string title = game.Text?.Trim() ?? "";
@@ -169,7 +193,7 @@ internal sealed partial class NewGameView
             try
             {
                 var connection = SeamApp.OpenLobby!(address.Text?.Trim() ?? "", player, title,
-                    host ? null : target.Text?.Trim() ?? "", unchecked((uint)Environment.TickCount), localNetwork);
+                    host ? null : target.Text?.Trim() ?? "", unchecked((uint)Environment.TickCount), localNetwork, save);
                 lobbyOwner = connection;
                 body.Children.Remove(status);
                 Reset(host ? title : "Joining game", localNetwork ? "TCP/IP · LAN" : "TCP/IP · Internet");
@@ -212,15 +236,27 @@ internal sealed partial class NewGameView
                 AutomationProperties.SetAutomationId(selection, "setup.network-tribes");
                 body.Children.Add(selection);
                 selection.IsVisible = false;
+                var password = new TextBox { IsUndoEnabled = false, MaxLength = 31, PasswordChar = '●', PlaceholderText = "Civilization password, if set", IsVisible = false };
+                body.Children.Add(password);
                 (int Leader, string Name)[] choices = [];
                 Button("network-confirm", "Confirm civilization", () =>
                 {
-                    if (selection.SelectedIndex is int index && index >= 0 && index < choices.Length)
+                    if (setup.CheckingPassword)
+                    {
+                        setup.ReplyPassword(password.Text ?? "");
+                        password.Text = "";
+                    }
+                    else if (selection.SelectedIndex is int index && index >= 0 && index < choices.Length)
                     {
                         setup.Choose(choices[index].Leader, player);
                     }
                 });
-                controls["network-confirm"].IsVisible = false;
+                Button("network-cancel-password", "Choose another civilization", () =>
+                {
+                    password.Text = "";
+                    setup.ReplyPassword(null);
+                });
+                controls["network-cancel-password"].IsVisible = controls["network-confirm"].IsVisible = false;
                 Button("back", "Leave lobby", () => { connection.Leave(); NetworkPage(); });
                 var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
                 lobbyTimer = timer;
@@ -264,7 +300,8 @@ internal sealed partial class NewGameView
                                         .Select(n => n == 1 ? "1 computer player" : $"{n} computer players").ToArray();
                                     opponents.SelectedIndex = selected;
                                 }
-                                controls["network-chat"].IsVisible = opponents.IsVisible = controls["network-time"].IsVisible = controls["network-simultaneous"].IsVisible = controls["network-start"].IsVisible = setup.Phase == 0;
+                                controls["network-chat"].IsVisible = opponents.IsVisible = controls["network-time"].IsVisible = controls["network-simultaneous"].IsVisible = setup.Phase == 0 && !setup.Restored;
+                                controls["network-start"].IsVisible = setup.Phase == 0;
                                 var current = connection.Guests.ToArray();
                                 if (!guests.SequenceEqual(current))
                                 {
@@ -277,7 +314,9 @@ internal sealed partial class NewGameView
                                 controls["network-reject"].IsEnabled = !connection.Rejecting;
                                 controls["network-start"].IsEnabled = setup.CanStart && !connection.Rejecting;
                             }
-                            selection.IsVisible = controls["network-confirm"].IsVisible = setup.Choosing;
+                            selection.IsVisible = setup.Choosing;
+                            controls["network-confirm"].IsVisible = setup.Choosing || setup.CheckingPassword;
+                            password.IsVisible = controls["network-cancel-password"].IsVisible = setup.CheckingPassword;
                             if (setup.Choosing)
                             {
                                 var available = setup.Choices().ToArray();
@@ -300,7 +339,7 @@ internal sealed partial class NewGameView
                 };
                 timer.Start();
             }
-            catch (Exception e) when (e is FormatException or System.ComponentModel.Win32Exception or ArgumentException)
+            catch (Exception e) when (e is FormatException or System.ComponentModel.Win32Exception or ArgumentException or IOException or InvalidDataException or UnauthorizedAccessException)
             {
                 CloseLobby();
                 status.Text = e.Message;

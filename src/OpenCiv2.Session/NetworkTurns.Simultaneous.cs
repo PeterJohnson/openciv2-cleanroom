@@ -109,6 +109,10 @@ public sealed partial class NetworkTurns
                 World.HumanWonders.Update(World);
                 next = 0;
                 stage = Stage.AIProduction;
+                if (resume != 0)
+                {
+                    goto case Stage.AIProduction;
+                }
                 return new GlobalTurnOperation(Global.Begin(0, Call), recipient, presentation.Intelligence,
                     Reports.Throne, Reports.HistorianText);
             case Stage.AIProduction:
@@ -145,6 +149,10 @@ public sealed partial class NetworkTurns
                 inbox.Header(255, 141);
                 next = 0;
                 stage = Stage.AIMovement;
+                if (resume != 0)
+                {
+                    goto case Stage.AIMovement;
+                }
                 return new UnitTurnResetOperation(reset.Begin(UnitTurnReset.All, Call + "/reset"),
                     recipient, presentation.Intelligence);
             case Stage.AIMovement:
@@ -170,6 +178,7 @@ public sealed partial class NetworkTurns
                 stage = Stage.Human;
                 return Step();
             case Stage.Finish:
+                ClearResume();
                 Synchronize();
                 World.Globals.TransientFlags.EndOfTurn = false;
                 if (Host)

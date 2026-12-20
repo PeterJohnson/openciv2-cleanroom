@@ -33,6 +33,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     private int actor, next;
     private bool stopped, granted, finished;
     private long rounds;
+    private int resume;
     public NetworkChat Chat { get; }
     private GameState World => runtime.World;
     private bool Host => World.Multiplayer.NetworkHost;
@@ -61,6 +62,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             new BufferedPreferenceWriter(), new(), hall, "network")
     {
         simultaneous = World.Multiplayer.Saved.Simultaneous;
+        resume = World.Multiplayer.ResumeCiv;
         this.inbox = inbox;
         this.milliseconds = milliseconds ?? (() => unchecked((uint)Environment.TickCount));
         heartbeat = new(inbox, this.milliseconds);
@@ -86,16 +88,25 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         World.Globals.PlayerCiv = (sbyte)Local;
         World.Globals.TurnCiv = (sbyte)Local;
         World.Multiplayer.PlayerCount = lobby.Count;
+        image.Data[23].Backing.AsSpan(0, events.Length).CopyTo(events);
         image.Capture(runtime, events);
         Sections.AllocateMirror(image.Mirror, image.Data, Host);
         if (Host)
         {
             UnitTurnReset.RebuildPresence(World);
+            if (resume > 0 && !simultaneous)
+            {
+                next = resume;
+                stage = Stage.Scan;
+            }
         }
         else
         {
             World.RemoteEntities = this;
-            Exhaust(Local, false);
+            if (resume != Local || simultaneous)
+            {
+                Exhaust(Local, false);
+            }
             stage = simultaneous ? Stage.ProductionBegin : Stage.Wait;
         }
         lobby.PlayingLoss = RecordLoss;
@@ -124,6 +135,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 break;
             case 56 or 58 or 60 or 62 when !Host && sender == 0:
                 ReceiveResult(Messages.DecodeArguments(Messages.Encode(packet)));
+                break;
+            case 7 or 8 when !Host && sender == 0:
+                ReceiveImage(packet);
                 break;
             case 14 when sender == 0 && !Host && transfer == Transfer.None:
                 AcceptTransfer();
@@ -266,6 +280,10 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 }
                 actor = next++;
                 stage = Stage.Announce;
+                if (actor == resume)
+                {
+                    goto case Stage.Announce;
+                }
                 return new UnitTurnResetOperation(reset.Begin(actor, Call + "/reset"), recipient, presentation.Intelligence);
             case Stage.Announce:
                 Synchronize();
@@ -287,12 +305,22 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                     goto case Stage.Finish;
                 }
                 granted = false;
+                inbox.ResetCount(22);
+                World.Globals.PlayerCiv = (sbyte)Local;
                 actor = Local;
                 World.Globals.TurnCiv = (sbyte)actor;
                 stage = Stage.Upkeep;
+                if (actor == resume)
+                {
+                    goto case Stage.Upkeep;
+                }
                 return new UnitTurnResetOperation(reset.Begin(actor, Call + "/reset"), recipient, presentation.Intelligence);
             case Stage.Upkeep:
                 stage = Stage.Movement;
+                if (actor == resume && World.Multiplayer.ResumeEvent == 0)
+                {
+                    goto case Stage.Movement;
+                }
                 return Civilization.Begin(actor, recipient, presentation.Intelligence, Call + "/upkeep");
             case Stage.Movement:
                 if (actor != Local)
@@ -320,6 +348,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 inputHandled = false;
                 return human.BeginSegment(handled);
             case Stage.Finish:
+                ClearResume();
                 if (Host)
                 {
                     Exhaust(actor, true);

@@ -41,7 +41,8 @@ internal sealed partial class SinglePlayerView
     private bool menuShift;
     private bool menuCancelledDrop;
 
-    private string? PlayControl(int id) => id == 0x1f3 && owner is INetworkSetup ? "network.transfer" :
+    private string? PlayControl(int id) => id == 0x1f4 && owner is INetworkSetup ? "network.sync" :
+        id == 0x1f3 && owner is INetworkSetup ? "network.transfer" :
         id == 0x507 && owner is INetworkSetup ? "chat" :
         id == 0x110 && gameCommands.ContainsKey("save-as") ? "save-as" : DesktopMenuActions.ClassicControl(id);
 
@@ -485,6 +486,7 @@ internal sealed partial class SinglePlayerView
 
         if (group.Section == "GAME" && owner is INetworkSetup && group.Items.All(e => e.Command != 0x1f3))
         {
+            yield return new ClassicMenuItem(0x1f4, "Resynchronize players");
             yield return new ClassicMenuItem(0x1f3, "End turn, transfer host and leave");
         }
         if (group.Section == "GAME" && owner is HotseatDesktopGame && group.Items.All(e => e.Command != 0x1f2))

@@ -28,10 +28,13 @@ public sealed class NetworkStart : IDisposable
     private Sent sent;
     private PeerTransport.Flush? flush;
     private string ruler = "";
+    public bool CheckingPassword { get; private set; }
+    public bool Restored { get; private set; }
+    public bool WrongPassword { get; private set; }
     private bool waiting, choosing, mapReceived, fullReceived;
     public int Phase { get; private set; }
     public bool Ready { get; private set; }
-    public bool Choosing => choosing && !waiting;
+    public bool Choosing => choosing && !waiting && !CheckingPassword;
     public bool CanStart => host && Phase == 0 && lobby.Count >= 2;
     public int LocalCivilization => localCivilization;
     public NetworkWorldImage Image => image;
@@ -64,9 +67,55 @@ public sealed class NetworkStart : IDisposable
         inbox.Dispatch += Dispatch;
     }
 
+    public void Load(string path, ClassicFileState files, CoreLoadServices services)
+    {
+        if (!host || Phase != 0 || lobby.Count != 1 || runtime.Active)
+        {
+            throw new InvalidOperationException("Select a save before admitting players.");
+        }
+        runtime.BeginClientSession(random, new PresentationRandom(0, "network/load"));
+        try
+        {
+            var status = ClassicGameFiles.Load(runtime, files, path, services, "network/load");
+            if (status != CoreLoadStatus.Success)
+            {
+                throw new InvalidDataException($"Cannot load this multiplayer save ({status}).");
+            }
+        }
+        finally
+        {
+            runtime.EndClientSession();
+        }
+        var world = runtime.World;
+        if (files.RecordBytes?.Globals?.Multiplayer is not (>= (byte)GameMode.Tcp and <= (byte)GameMode.Serial) || world.Multiplayer.ResumeCiv is < 1 or > 7 ||
+            world.Events.Loaded || world.Globals.CivsAlive.With(0, false).Count < 2)
+        {
+            throw new InvalidDataException("Choose a classic network save with at least two surviving civilizations and no scenario events.");
+        }
+        world.Globals.Multiplayer = GameMode.Tcp;
+        world.Globals.HumanPlayers = default;
+        world.Multiplayer.NetworkHost = true;
+        image = new(world.Map.Geometry, true);
+        Restored = true;
+    }
+
     public IEnumerable<(int Leader, string Name)> Choices()
     {
         var leaders = runtime.Process.Rules.Leaders;
+        if (Restored)
+        {
+            var world = runtime.World;
+            for (int civ = 1; civ <= 7; civ++)
+            {
+                if (world.Globals.CivsAlive.Contains(civ) && !world.Globals.HumanPlayers.Contains(civ) &&
+                    (lobby.Claimed & (1 << civ)) == 0)
+                {
+                    var tribe = leaders[world.Civilizations[civ].Tribe];
+                    yield return (civ, $"{tribe.Plural.Text} · {CivilizationText.Leader(world, runtime.Process.Rules, civ)} · {world.Civilizations[civ].CityCount} cities");
+                }
+            }
+            yield break;
+        }
         for (int i = 0; i < leaders.Length; i++)
         {
             int color = leaders[i].Color;
@@ -96,10 +145,13 @@ public sealed class NetworkStart : IDisposable
         {
             throw new ArgumentOutOfRangeException(nameof(computerPlayers));
         }
-        opponents = computerPlayers;
-        runtime.World.Multiplayer.Saved.ChatFromStart = chatFromStart;
-        runtime.World.Multiplayer.Saved.TurnTimeLimit = seconds * 1000;
-        runtime.World.Multiplayer.Saved.Simultaneous = simultaneous;
+        if (!Restored)
+        {
+            opponents = computerPlayers;
+            runtime.World.Multiplayer.Saved.ChatFromStart = chatFromStart;
+            runtime.World.Multiplayer.Saved.TurnTimeLimit = seconds * 1000;
+            runtime.World.Multiplayer.Saved.Simultaneous = simultaneous;
+        }
         lobby.PublishList();
         Phase = 1;
         Send(40, 1);
@@ -123,10 +175,11 @@ public sealed class NetworkStart : IDisposable
             throw new ArgumentException("Choose a ruler name of 1 to 23 classic characters.");
         }
         ruler = name;
+        WrongPassword = false;
         selected = leader;
         waiting = true;
         inbox.ResetCounts();
-        lobby.RequestNation(runtime.Process.Rules.Leaders[leader].Color, leader);
+        lobby.RequestNation(Restored ? leader : runtime.Process.Rules.Leaders[leader].Color, Restored ? 0 : leader);
     }
 
     private void CompleteChoice()
@@ -140,10 +193,23 @@ public sealed class NetworkStart : IDisposable
         {
             return;
         }
-        var leader = runtime.Process.Rules.Leaders[selected];
-        var info = new NetworkPlayerInfo(leader.Color, selected, 0, ruler, leader.CityStyle);
         var world = runtime.World;
-        localCivilization = leader.Color;
+        int tribe = Restored ? world.Civilizations[selected].Tribe : selected;
+        var leader = runtime.Process.Rules.Leaders[tribe];
+        localCivilization = Restored ? selected : leader.Color;
+        if (Restored)
+        {
+            world.Globals.TurnCiv = (sbyte)selected;
+            world.Globals.GameOptions.Tutorial = false;
+            if (world.Multiplayer.Passwords.Pending[selected])
+            {
+                CheckingPassword = true;
+                waiting = false;
+                return;
+            }
+        }
+        var info = new NetworkPlayerInfo(localCivilization, tribe, Restored && leader.Female ? 1 : 0, ruler,
+            Restored ? world.Names[selected].CityStyle : leader.CityStyle);
         world.Globals.PlayerCiv = (sbyte)localCivilization;
         world.Multiplayer.LocalHuman = localCivilization;
         Apply(info);
@@ -157,6 +223,29 @@ public sealed class NetworkStart : IDisposable
             inbox.ResetCounts();
         }
         choosing = waiting = false;
+    }
+
+    public void ReplyPassword(string? value)
+    {
+        if (!CheckingPassword)
+        {
+            throw new InvalidOperationException("No civilization password requested.");
+        }
+        var world = runtime.World;
+        switch (LocalPasswordCheck.Reply(world, selected, value != null, value))
+        {
+            case LocalPasswordResult.Incorrect:
+                WrongPassword = true;
+                return;
+            case LocalPasswordResult.Cancelled:
+                lobby.RequestNation(selected, 0, true);
+                localCivilization = 0;
+                break;
+            case LocalPasswordResult.Accepted:
+                CompleteChoice();
+                break;
+        }
+        CheckingPassword = WrongPassword = false;
     }
 
     private void Apply(NetworkPlayerInfo info)
@@ -212,6 +301,11 @@ public sealed class NetworkStart : IDisposable
                 }
                 if (message.Header.Kind == 9)
                 {
+                    Restored = runtime.World.Multiplayer.Saved.ResumeCiv != 0 || Phase >= 2;
+                    if (Restored)
+                    {
+                        MultiplayerOperations.RefreshPasswordFlags(ref runtime.World.Multiplayer);
+                    }
                     choosing = true;
                 }
                 if (message.Header.Kind == 7)
@@ -226,6 +320,7 @@ public sealed class NetworkStart : IDisposable
             case 22 when mapReceived && fullReceived && localCivilization > 0:
                 runtime.World.Globals.PlayerCiv = (sbyte)localCivilization;
                 runtime.World.Multiplayer.LocalHuman = localCivilization;
+                runtime.World.Multiplayer.ResumeCiv = runtime.World.Multiplayer.Saved.ResumeCiv;
                 inbox.ResetCounts();
                 inbox.SetupComplete = true;
                 break;
@@ -250,7 +345,7 @@ public sealed class NetworkStart : IDisposable
             FinishLaunch(now);
             return;
         }
-        if (Phase == 1 && localCivilization != 0 &&
+        if (Phase == 1 && localCivilization != 0 && !CheckingPassword &&
             !lobby.Players.Skip(1).Any(p => p.Active == 1 && p.Civilization == -1))
         {
             Phase = 2;
@@ -258,6 +353,11 @@ public sealed class NetworkStart : IDisposable
             lobby.PublishList();
             var world = runtime.World;
             world.Multiplayer.PlayerCount = lobby.Count;
+            if (Restored)
+            {
+                PublishWorld(now);
+                return;
+            }
             world.Globals.NumEnemies = (byte)Math.Min(6, lobby.Count + opponents - 1);
             HotseatRosterSetup.SelectMultiplayerOpponents(runtime, random, "network/roster",
                 HotseatRosterSetup.ChoosePlayerCount(runtime, 7, (_, _) => throw new InvalidOperationException()),
@@ -288,12 +388,17 @@ public sealed class NetworkStart : IDisposable
         {
             initialization.Dispose();
             initialization = null;
-            image.Capture(runtime, events);
-            inbox.Send(255, image.Packet(ImageKind.MapHeader));
-            inbox.Send(255, image.Packet(ImageKind.Full));
-            sent = Sent.World;
-            flush = inbox.BeginFlush(now, 5000);
+            PublishWorld(now);
         }
+    }
+
+    private void PublishWorld(uint now)
+    {
+        image.Capture(runtime, events);
+        inbox.Send(255, image.Packet(ImageKind.MapHeader));
+        inbox.Send(255, image.Packet(ImageKind.Full));
+        sent = Sent.World;
+        flush = inbox.BeginFlush(now, 5000);
     }
 
     // N01 §§7, 13. The desktop continues pumping the provider while ordinary

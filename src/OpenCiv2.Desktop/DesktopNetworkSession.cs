@@ -4,6 +4,7 @@ using OpenCiv2.Base.Randomness;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Formats.Content;
+using OpenCiv2.IO.Native;
 using OpenCiv2.Network;
 using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
@@ -13,6 +14,9 @@ using OpenCiv2.ViewModels;
 internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame
 {
     private readonly GameplayRandom random = new(unchecked((ulong)DateTime.UtcNow.Ticks), "network");
+    private readonly string directory;
+    private readonly ClassicFileState files = new();
+    private SinglePlayerDesktopPresentation? view;
     private NetworkTurns? turns;
     private DesktopClassicGameplayContent? resources;
     private readonly DesktopLobby connection;
@@ -23,8 +27,9 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame
     public void Leave() => connection.Leave();
     public NetworkStart Setup { get; }
 
-    public DesktopNetworkSession(string address, string name, string game, string? remote, uint now, bool lan)
+    public DesktopNetworkSession(string address, string name, string game, string? remote, uint now, bool lan, string directory, string? save)
     {
+        this.directory = directory;
         var rules = NativeRules.Load(ClassicContent.Builtin.Load()).Input;
         var content = SinglePlayerRules.Bind(GameplayContent.Builtin, new(rules));
         connection = new(address, name, game, remote, now,
@@ -34,6 +39,13 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame
         {
             Setup = new(runtime, connection.Inbox, connection.Lobby, remote == null,
                 random, content);
+            if (save != null)
+            {
+                var storage = new ClassicStorage(Path.GetDirectoryName(Path.GetFullPath(save))!);
+                files.Text.Home = files.Text.Search = files.Text.Working = ClassicStorage.ClassicPath(storage.Working);
+                Setup.Load(ClassicStorage.ClassicPath(save), files, new(storage, () => { }, storage.ChangeDirectory,
+                    storage.Exists, ClassicStorage.PathEqual, () => content));
+            }
         }
         catch
         {
@@ -57,6 +69,10 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame
             var world = runtime.World;
             return $"World received · Civilization {Setup.LocalCivilization} · {world.Map.Geometry.Width} × {world.Map.Geometry.Height} · {world.Entities.Units.End} units";
         }
+        if (Setup.CheckingPassword)
+        {
+            return Setup.WrongPassword ? "Incorrect password. Try again." : "Enter the civilization password.";
+        }
         if (Setup.Choosing)
         {
             return "Select a civilization and confirm your choice.";
@@ -69,6 +85,9 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame
         };
     }
 
+    public LocalPasswordChange BeginPasswordChange() => turns!.BeginPasswordChange();
+    public bool CanResynchronize => turns?.CanResynchronize == true;
+    public bool Resynchronize() => turns?.Resynchronize() == true;
     public bool CanTransfer => turns?.CanTransfer == true;
     public bool ScheduleTransfer() => turns?.ScheduleTransfer() == true;
     public NetworkChat? Chat => turns?.Chat;
@@ -80,14 +99,30 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame
     public bool Ready => turns != null;
     public bool Busy => runtime.HasPendingCommands;
     public bool Stopped => turns?.Stopped == true;
-    public bool CanSave => false;
-    public string SavePath => "";
+    public bool CanSave => turns?.CanSave == true;
+    public string SavePath => Path.Combine(directory, $"Network-{Setup.LocalCivilization}.NET");
+    public ManualSaveTarget ManualSave { get; } = new();
     public string ModeName => "TCP/IP Multiplayer";
     public int ScenarioScriptCount => 0;
     public bool ScenarioScriptsEnabled => false;
     private GameRuleIdentity? identity;
     public GameRuleIdentity RuleIdentity => identity ??= GameRuleIdentityContent.Create(GameplayContent.Builtin, runtime.Process.Rules.Definitions);
-    public CoreSaveStatus Save() => CoreSaveStatus.Output;
+    public CoreSaveStatus Save()
+    {
+        if (!CanSave)
+        {
+            return CoreSaveStatus.Output;
+        }
+        try
+        {
+            Directory.CreateDirectory(directory);
+            return turns!.SaveClassic(ManualSave.Resolve(SavePath), new ClassicStorage(directory), files, view!.Cursor);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            return CoreSaveStatus.Output;
+        }
+    }
     public bool RetireCommand(CommandId command) => runtime.RetireCommand(command);
     public void MarkInstalled() { }
     public IDesktopAutomation? AttachAutomation(SessionPanel panel, Func<SinglePlayerGame, SessionPanel, IDesktopAutomation?>? fallback) => null;
@@ -95,6 +130,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame
     public IDesktopGame Play(SinglePlayerDesktopPresentation presentation)
     {
         Setup.Dispose();
+        view = presentation;
         var pack = ClassicContent.Builtin.Load();
         string home = Environment.CurrentDirectory;
         resources = new(ClassicGameplayResources.WithoutClassicFiles(home, new(home, home, home), "GAME", home, home));

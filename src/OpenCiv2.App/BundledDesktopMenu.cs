@@ -28,7 +28,7 @@ internal static class BundledDesktopMenu
     // supplied suffix survives a round trip but never registers a shortcut.
     internal static string DisplayLabel(ClassicMenuItem item)
     {
-        if (item.Command is 0 or 0x1f2 or 0x1f3)
+        if (item.Command is 0 or 0x1f2 or 0x1f3 or 0x1f4)
         { return item.Label; }
         string standard = Label(item.Command);
         int divider = standard.IndexOf('|');

@@ -18,6 +18,9 @@ public sealed partial class NetworkWorldImage
     public void ReceiveDifferences(SessionRuntime runtime, Message packet, Action refreshCities)
     {
         var world = runtime.World;
+        // Difference processing protects the live local option and actor bytes. The
+        // previous wire image can predate a settings edit or a local turn transition.
+        ClassicRecords.Encode(StateConversion.ToStored(world.Globals)).CopyTo(Data[1].Backing, 0);
         Changes.Receive(packet, world.Multiplayer.NetworkHost, () => world.Globals.UnitEnd,
             id => Publish(runtime, id), refreshCities, () => world.Multiplayer.ResumeCiv = world.Globals.SavedCurrentCiv);
     }

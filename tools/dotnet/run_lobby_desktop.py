@@ -15,6 +15,7 @@ def main():
     parser.add_argument('--desktop', type=Path, default=Path('src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop'))
     parser.add_argument('--content', type=Path, default=Path('build/desktop/content'))
     parser.add_argument('--simultaneous', action='store_true')
+    parser.add_argument('--save', action='store_true')
     parser.add_argument('--transfer', action='store_true')
     parser.add_argument('--chat', action='store_true')
     parser.add_argument('--lan', action='store_true')
@@ -184,6 +185,11 @@ def main():
                             if predicate(snapshot):
                                 return snapshot
                         raise TimeoutError(f'{role} move menu')
+                    if args.save:
+                        driver.play_command(window, wait, 'save')
+                        wait(lambda s: any(p.stat().st_size > 0 for p in (root / role).glob('*.NET')))
+                        if role == 'host' and not args.simultaneous:
+                            driver.play_command(window, wait, 'network.sync')
                     if args.transfer and role == 'host':
                         driver.play_command(window, wait, 'network.transfer')
                         if args.simultaneous:

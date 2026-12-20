@@ -74,6 +74,12 @@ internal sealed partial class SinglePlayerView
         Register(CommandGroup.Reports, "encyclopedia", "Civilopedia…", OpenEncyclopedia);
         if (owner is INetworkSetup network)
         {
+            Register(CommandGroup.Session, "password", "Change password…", async () => await ChangeNetworkPassword(network));
+            Register(CommandGroup.Session, "network.sync", "Resynchronize players", () =>
+            {
+                feedback = network.Resynchronize() ? "Sent current world to players." : "Could not send the current world.";
+                Refresh();
+            });
             Register(CommandGroup.Session, "network.transfer", "End turn, transfer host and leave", () =>
             {
                 if (network.ScheduleTransfer())
@@ -235,6 +241,7 @@ internal sealed partial class SinglePlayerView
             {
                 CommandGroup.Session => id switch
                 {
+                    "network.sync" => acting && ready && owner is INetworkSetup { CanResynchronize: true },
                     "network.transfer" => acting && ready && owner is INetworkSetup { CanTransfer: true },
                     SinglePlayerSession.Quit => CanQuit,
                     "save-as" => (owner.CanSave || owner.CanSaveNative) && editor?.ContentSessionOpen != true,
@@ -243,7 +250,7 @@ internal sealed partial class SinglePlayerView
                     "new-game" or "load-game" => owner.Ready && (!owner.Busy || owner.CanSave) && editor?.ContentSessionOpen != true,
                     "exit-hotseat" or "profile" => local,
                     "toggle-mode" => local && seats!.Game.ModeStatus(boundPlayer!) is not null,
-                    "password" => local && seats!.CanSave,
+                    "password" => owner is INetworkSetup ? ready && owner.CanSave : local && seats!.CanSave,
                     "timer" => seats is { Stopped: false } && seats.Game.CanChangeTimer,
                     "join" => seats is { Stopped: false } && seats.Game.CanJoin,
                     "options.multiplayer" => options?.Multiplayer is not null,
