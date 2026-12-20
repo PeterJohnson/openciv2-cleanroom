@@ -165,7 +165,7 @@ public sealed partial class NetworkTurns
             BeginJoin();
             return;
         }
-        if (Stopped || Host && stage == Stage.Wait && finished)
+        if (Stopped || Host && stage == Stage.Wait && Finished)
         {
             return;
         }
@@ -190,14 +190,15 @@ public sealed partial class NetworkTurns
         }
         else if (heartbeat.Missed(destination))
         {
-            if (Host)
+            int watched = Host ? actor : lobby.Players[0].Civilization;
+            if (watched is >= 1 and <= 7)
+            { EndRemoteTurn(watched); }
+            if (!Host)
             {
-                finished = true;
-            }
-            else
-            {
-                LostHeartbeats++;
-                RequestStop();
+                LostHeartbeats = unchecked(LostHeartbeats + 1);
+                RecordLoss(0);
+                CheckPlayers();
+                return;
             }
             runtime.Publish();
         }

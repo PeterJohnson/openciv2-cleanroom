@@ -34,7 +34,10 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     private readonly HumanTurnNotices notices;
     private HumanMovementPhaseHost? human;
     private int actor, next;
-    private bool stopped, granted, finished;
+    private bool stopped, granted;
+    private readonly int[] turnEnded = new int[8];
+    private bool Finished => turnEnded[actor] != 0;
+    private void EndRemoteTurn(int civilization) => turnEnded[civilization] = unchecked(turnEnded[civilization] + 1);
     private long rounds;
     private int resume;
     public NetworkParley Parley { get; }
@@ -48,7 +51,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         Stage.WaitMovement => "AI movement",
         Stage.WaitHuman or Stage.CheckHuman => "other players",
         _ => null
-    } : stage == Stage.Wait && !Stopped && !granted && !finished
+    } : stage == Stage.Wait && !Stopped && !(Host ? Finished : granted)
         ? lobby.Players.FirstOrDefault(p => p.Active == 1 && p.Civilization == World.Multiplayer.NetworkTurnCiv)?.Name ?? "another player"
         : null;
     public override bool Stopped => stopped || failed;
@@ -282,14 +285,17 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 image.ReceiveDifferences(runtime, packet, () => RefreshCityWindow());
                 break;
             case 105 when !simultaneous && !Host && sender == 0 && packet.Body.Count == 4:
-                World.Multiplayer.NetworkTurnCiv = (sbyte)packet.Body[0];
+                ResetDrawings();
+                World.Multiplayer.NetworkTurnCiv = unchecked((sbyte)packet.Body[0]);
                 timer.Stop(true);
                 break;
             case 22 when !Transferring && !Host && sender == 0 && stage == Stage.Wait && World.Multiplayer.NetworkTurnCiv == Local:
                 granted = true;
                 break;
-            case 162 when Host && stage == Stage.Wait && !finished && sender == Destination:
-                finished |= Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0] == actor;
+            case 162 when Host:
+                int completed = Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0];
+                if (Owns(sender, completed))
+                { EndRemoteTurn(completed); }
                 break;
             default:
                 return;
@@ -299,7 +305,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
 
     private bool AuthorizedSender(ushort sender) => simultaneous ?
         lobby.Players.Any(p => p.Connection == sender && p.Active == 1 && p.Civilization > 0 && !pendingHumans.Contains(p.Civilization)) :
-        stage == Stage.Wait && !finished && sender == Destination;
+        stage == Stage.Wait && !Finished && sender == Destination;
 
     private ushort Destination => checked((ushort)lobby.Players[lobby.Mappings[actor]].Connection);
 
@@ -475,7 +481,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                     // new-player popup consults the live mapping afterwards.
                     int slot = lobby.Mappings[actor];
                     inbox.ResetCount(22);
-                    finished = false;
+                    turnEnded[actor] = 0;
                     stage = Stage.Wait;
                     Announce();
                     inbox.Header(checked((ushort)lobby.Players[slot].Connection), 22);
@@ -491,7 +497,6 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 {
                     inbox.ResetCount(22);
                     inbox.ResetCount(107);
-                    finished = false;
                     stage = Stage.Finish;
                     goto case Stage.Finish;
                 }

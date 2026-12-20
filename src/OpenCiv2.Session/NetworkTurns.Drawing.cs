@@ -47,15 +47,22 @@ public sealed partial class NetworkTurns
         }
         if (drawings.Count == 100)
         {
-            var head = drawings.Peek();
-            drawings.Clear();
-            if (drawing)
-            { drawings.Enqueue(head); }
-            drawings.Enqueue(new(new(163), new([])));
-            drawings.Enqueue(new(new(116), new([])));
+            ResetDrawings();
             return;
         }
         drawings.Enqueue(packet);
+    }
+
+    // N02 §§4,9. StartWhoseTurn and overflow both preserve a drawing
+    // in progress and supersede every waiting animation.
+    private void ResetDrawings()
+    {
+        var active = drawing ? drawings.Peek() : null;
+        drawings.Clear();
+        if (active != null)
+        { drawings.Enqueue(active); }
+        drawings.Enqueue(new(new(163), new([])));
+        drawings.Enqueue(new(new(116), new([])));
     }
 
     private UnitSoundEffect? Effect(int cue)

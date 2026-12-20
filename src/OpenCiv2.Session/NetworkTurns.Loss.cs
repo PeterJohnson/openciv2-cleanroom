@@ -83,7 +83,7 @@ public sealed partial class NetworkTurns
         lobby.ClearClaim(civilization, publish);
         if (stage == Stage.Wait && actor == civilization)
         {
-            finished = true;
+            EndRemoteTurn(civilization);
         }
         Parley.PlayerRemoved(civilization);
         locks.Release(civilization);

@@ -12,7 +12,6 @@ public sealed partial class NetworkTurns
     // the same eight counters but the host clears them at two separate barriers.
     private readonly bool simultaneous;
     private readonly int[] phaseDone = new int[8];
-    private bool production, aiMovement, humanMovement;
     private int completionIndex;
 
     // N03 §5 requires another normal poll after the idle wait returns.
@@ -51,12 +50,12 @@ public sealed partial class NetworkTurns
 
     private bool MayContinue => stage switch
     {
-        Stage.Wait => Host ? finished : granted,
-        Stage.ProductionBegin => production,
+        Stage.Wait => Host ? Finished : granted && inbox.Received(22) != 0,
+        Stage.ProductionBegin => inbox.Received(139) != 0,
         Stage.WaitProduction => !WaitForReceipt(140) && AllHumansDone(out _),
         Stage.WaitHuman => !WaitForReceipt(143) && (AllHumansDone(out _) || lobby.Count < 2),
-        Stage.WaitAI => aiMovement,
-        Stage.WaitMovement => humanMovement,
+        Stage.WaitAI => inbox.Received(141) != 0,
+        Stage.WaitMovement => inbox.Received(142) != 0,
         _ => true
     };
 
@@ -64,15 +63,8 @@ public sealed partial class NetworkTurns
     {
         switch (packet.Header.Kind)
         {
-            case 139 when !Host && sender == 0:
-                production = true;
-                break;
-            case 141 when !Host && sender == 0:
-                aiMovement = true;
-                break;
-            case 142 when !Host && sender == 0:
-                humanMovement = true;
-                break;
+            // 139, 141 and 142 are count-only signals. The waiting
+            // client consumes them when it enters the corresponding phase.
             case 140 or 143 when Host:
                 int civilization = Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0];
                 if (!Owns(sender, civilization))
@@ -164,7 +156,6 @@ public sealed partial class NetworkTurns
                 inbox.Header(255, 139);
                 goto case Stage.ProductionBegin;
             case Stage.ProductionBegin:
-                production = false;
                 if (!Host)
                 {
                     inbox.ResetCount(22);
@@ -249,7 +240,6 @@ public sealed partial class NetworkTurns
                 return StartNotices();
             case Stage.WaitAI:
                 inbox.ResetCount(141);
-                aiMovement = false;
                 // N03 §6 restores humans only after a successful AI pass.
                 if (autoplayRunning)
                 { return AutoplayMovement(); }
@@ -257,7 +247,6 @@ public sealed partial class NetworkTurns
                 return null;
             case Stage.WaitMovement:
                 inbox.ResetCount(142);
-                humanMovement = false;
                 StartActor(Local);
                 stage = Stage.Human;
                 return TurnPrompt() ?? Step();

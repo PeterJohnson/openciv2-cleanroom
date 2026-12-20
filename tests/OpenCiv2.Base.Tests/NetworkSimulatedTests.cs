@@ -199,7 +199,9 @@ public sealed partial class DesktopNetworkTests
     [InlineData(false, false, false, null, false, 1)]
     [InlineData(false, false, false, null, false, 2)]
     [InlineData(false, false, false, null, false, 3)]
-    public void FragmentedProviderHandlesClaimAndPlay(bool simultaneous, bool timeout = false, bool missingScenario = false, WorldSize? preset = null, bool autoplay = false, int cancelAt = 0)
+    [InlineData(false, false, false, null, false, 0, true)]
+    [InlineData(true, false, false, null, false, 0, true)]
+    public void FragmentedProviderHandlesClaimAndPlay(bool simultaneous, bool timeout = false, bool missingScenario = false, WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false)
     {
         var host = new SimulatedPeer(true);
         var guest = new SimulatedPeer(false);
@@ -424,13 +426,48 @@ public sealed partial class DesktopNetworkTests
         using var local = Play(first, host.Inbox, host.Lobby, a, hostRandom, () => tick);
         using var remote = Play(second, guest.Inbox, guest.Lobby, b, guestRandom, () => tick);
 
+        if (heartbeatLoss)
+        {
+            // N03 §9. Keep both transports connected but withhold delivery
+            // of the heartbeat until the waiting client checks for loss.
+            remote.PumpClock();
+            tick += 59970;
+            remote.PumpClock();
+            Assert.False(remote.Stopped);
+            tick += 60;
+            remote.PumpClock();
+            Assert.True(remote.Stopped);
+            Assert.Equal(1, remote.LostHeartbeats);
+            Assert.Equal("Lost connection to the host.", remote.ConnectionFailure);
+            Assert.False(second.World.TurnLoopActive);
+            Assert.False(local.Stopped);
+            return;
+        }
+
         int productionChecks = 0, movementChecks = 0;
+        var signals = new HashSet<uint>();
+        int aborted = 0;
+        remote.Draw += drawing => { if (drawing.Kind == 163) { aborted++; } };
         void Advance(SessionRuntime runtime, NetworkTurns turns, string command, params NamedValue[] args)
         {
             var player = turns.Player!;
             string? waiting = turns.WaitingFor;
             bool barrier = simultaneous && !autoplay && turns == local && waiting is "production" or "other players";
             uint receipt = waiting == "production" ? 140u : 143u;
+            uint signal = 0;
+            if (!autoplay && turns == remote && command == NetworkTurns.Advance)
+            {
+                signal = new uint[] { 22, 139, 141, 142 }.FirstOrDefault(k => guest.Inbox.Received(k) != 0);
+                if (signal != 0)
+                {
+                    signals.Add(signal);
+                    guest.Inbox.ResetCount(signal);
+                    Assert.False(player.ObserveSinglePlayer()!.CanAdvance);
+                    guest.Inbox.Increment(signal);
+                    guest.Inbox.Increment(signal);
+                    Assert.True(player.ObserveSinglePlayer()!.CanAdvance);
+                }
+            }
             if (barrier)
             {
                 Assert.Equal(1, host.Inbox.Received(receipt));
@@ -484,6 +521,8 @@ public sealed partial class DesktopNetworkTests
                 return false;
             });
             Assert.True(step.Status == CommandStatus.Completed, step.Code);
+            if (signal != 0)
+            { Assert.Equal(0, guest.Inbox.Received(signal)); }
             turns.Synchronize();
         }
         if (autoplay)
@@ -572,6 +611,8 @@ public sealed partial class DesktopNetworkTests
         Assert.Equal(new[] { 2, 2 }, ended);
         Assert.Equal(simultaneous ? 3 : 0, productionChecks);
         Assert.Equal(simultaneous ? 2 : 0, movementChecks);
+        Assert.Equal(simultaneous ? new uint[] { 139, 141, 142 } : [22], signals.Order());
+        Assert.Equal(simultaneous, aborted == 0);
         Assert.True(guest.Output.Blocks > 0);
         Assert.True(local.BeginTimerChange());
         Assert.False(local.SubmitTimer("-3"));
