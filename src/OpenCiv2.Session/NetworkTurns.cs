@@ -19,8 +19,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         Round, Events, Scan, Announce, Wait, Notice, Upkeep, Movement, Human, AutoplayEnd, Finish,
         BeginRound, AfterGlobal, Retirement, CheckOutcome, EndSent, Reports, Close, PublishActor, SentTurn, Global, AIProduction, BeginProduction,
         LocalProduction, ClientNotices, BeginAI, BeginHuman, SentMovement,
-        ProductionBegin, ProductionEnd, ReportProduction, WaitProduction,
-        AIMovement, WaitAI, WaitMovement, WaitHuman, FinishRound
+        ProductionBegin, ProductionEnd, ReportProduction, WaitProduction, CheckProduction,
+        AIMovement, WaitAI, WaitMovement, WaitHuman, CheckHuman, FinishRound
     }
     private Stage stage;
     private readonly MessageInbox inbox;
@@ -44,9 +44,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     private int Local => World.Multiplayer.LocalHuman;
     public string? WaitingFor => Joining ? "world transfer" : simultaneous ? stage switch
     {
-        Stage.ProductionBegin or Stage.WaitProduction or Stage.WaitAI => "production",
+        Stage.ProductionBegin or Stage.WaitProduction or Stage.CheckProduction or Stage.WaitAI => "production",
         Stage.WaitMovement => "AI movement",
-        Stage.WaitHuman => "other players",
+        Stage.WaitHuman or Stage.CheckHuman => "other players",
         _ => null
     } : stage == Stage.Wait && !Stopped && !granted && !finished
         ? lobby.Players.FirstOrDefault(p => p.Active == 1 && p.Civilization == World.Multiplayer.NetworkTurnCiv)?.Name ?? "another player"

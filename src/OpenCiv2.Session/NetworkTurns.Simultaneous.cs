@@ -15,13 +15,18 @@ public sealed partial class NetworkTurns
     private bool production, aiMovement, humanMovement;
     private int completionIndex;
 
-    private bool Complete(out int index)
+    // N03 §5 requires another normal poll after the idle wait returns.
+    // Yield to the dispatcher instead of running packet handlers inside a command.
+    private sealed class CompletionPoll(MessageInbox queue) : IContinuation
     {
-        index = completionIndex;
-        if (lobby.Count < 2)
-        {
-            return true;
-        }
+        private readonly ulong before = queue.OrdinaryPolls;
+        public OperationStep Resume(OperationContext context, OperationInput input) =>
+            queue.OrdinaryPolls == before ? new(CommandStatus.Pending) { ReadyToContinue = true } : new();
+        public void Dispose() { }
+    }
+
+    private bool AllHumansDone(out int index)
+    {
         for (index = 1; index < 8; index++)
         {
             if (World.Globals.CivsAlive.Contains(index) &&
@@ -33,11 +38,23 @@ public sealed partial class NetworkTurns
         return true;
     }
 
+    // §8 idle callbacks gate their own scan on the matching receipt count.
+    // The subsequent §5 poll uses the parent's retained index, even on loss.
+    private bool Complete() => lobby.Count < 2 || AllHumansDone(out completionIndex);
+
+    // Provisional N01 §8 / N03 §8 interaction (M6 ledger 64). If the only
+    // other connections are choosing or deferred until the next round,
+    // nobody can send the receipt that would dismiss the idle window.
+    private bool WaitForReceipt(uint kind) => inbox.Received(kind) == 0 && lobby.Count >= 2 &&
+        lobby.Players.Any(p => p.Connection != 0 && p.Active == 1 && p.Civilization > 0 &&
+            !pendingHumans.Contains(p.Civilization));
+
     private bool MayContinue => stage switch
     {
         Stage.Wait => Host ? finished : granted,
         Stage.ProductionBegin => production,
-        Stage.WaitProduction or Stage.WaitHuman => Complete(out _),
+        Stage.WaitProduction => !WaitForReceipt(140) && AllHumansDone(out _),
+        Stage.WaitHuman => !WaitForReceipt(143) && (AllHumansDone(out _) || lobby.Count < 2),
         Stage.WaitAI => aiMovement,
         Stage.WaitMovement => humanMovement,
         _ => true
@@ -186,7 +203,11 @@ public sealed partial class NetworkTurns
                 stage = Stage.WaitAI;
                 return null;
             case Stage.WaitProduction:
-                Complete(out completionIndex);
+                stage = Stage.CheckProduction;
+                return new CompletionPoll(inbox);
+            case Stage.CheckProduction:
+                if (!Complete())
+                { return new CompletionPoll(inbox); }
                 inbox.ResetCount(140);
                 Synchronize();
                 return Barrier(Stage.BeginAI);
@@ -265,8 +286,13 @@ public sealed partial class NetworkTurns
                 }
                 return null;
             case Stage.WaitHuman:
+                stage = Stage.CheckHuman;
+                return new CompletionPoll(inbox);
+            case Stage.CheckHuman:
+                if (!Complete())
+                { return new CompletionPoll(inbox); }
                 inbox.ResetCount(143);
-                Complete(out completionIndex);
+                CheckPlayers();
                 Exhaust(completionIndex, true);
                 if (ResynchronizationPending)
                 {

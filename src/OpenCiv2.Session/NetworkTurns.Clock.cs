@@ -155,8 +155,6 @@ public sealed partial class NetworkTurns
             PollVote();
             return;
         }
-        if (Host && stage is Stage.WaitProduction or Stage.WaitHuman)
-        { Complete(out completionIndex); }
         // A guest can complete its final reports after the host closes its socket.
         if (Finishing)
         { return; }

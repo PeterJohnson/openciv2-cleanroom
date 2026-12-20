@@ -44,6 +44,7 @@ public sealed class MessageInbox(PeerTransport transport, MessageSendState seque
     public int OrdinaryPeak { get; private set; }
     public int Depth { get; private set; }
     public int PeakDepth { get; private set; }
+    public ulong OrdinaryPolls { get; private set; }
     public bool SetupComplete { get; set; }
     public bool Congested => Priority >= 34 || Ordinary >= 301;
     public event Action<ushort, Message>? Dispatch;
@@ -170,6 +171,8 @@ public sealed class MessageInbox(PeerTransport transport, MessageSendState seque
         }
         finally
         {
+            if (!priorityOnly)
+            { OrdinaryPolls = unchecked(OrdinaryPolls + 1); }
             Depth--;
         }
     }

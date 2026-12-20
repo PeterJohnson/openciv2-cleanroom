@@ -424,10 +424,43 @@ public sealed partial class DesktopNetworkTests
         using var local = Play(first, host.Inbox, host.Lobby, a, hostRandom, () => tick);
         using var remote = Play(second, guest.Inbox, guest.Lobby, b, guestRandom, () => tick);
 
+        int productionChecks = 0, movementChecks = 0;
         void Advance(SessionRuntime runtime, NetworkTurns turns, string command, params NamedValue[] args)
         {
             var player = turns.Player!;
+            string? waiting = turns.WaitingFor;
+            bool barrier = simultaneous && !autoplay && turns == local && waiting is "production" or "other players";
+            uint receipt = waiting == "production" ? 140u : 143u;
+            if (barrier)
+            {
+                Assert.Equal(1, host.Inbox.Received(receipt));
+                host.Inbox.ResetCount(receipt);
+                Assert.False(player.ObserveSinglePlayer()!.CanAdvance);
+                host.Inbox.Increment(receipt);
+                Assert.True(player.ObserveSinglePlayer()!.CanAdvance);
+            }
             var step = player.Submit(new(command, new(args)));
+            if (barrier)
+            {
+                if (receipt == 140) { productionChecks++; } else { movementChecks++; }
+                for (int i = 0; i < 3; i++)
+                { runtime.AdvanceOne(); }
+                Assert.False(player.Result(step.Correlation.Command)!.Status.Terminal());
+                Assert.Equal(1, host.Inbox.Received(receipt));
+                // Change the live completion set between the idle wait and its
+                // required poll. The original two acknowledgments no longer suffice.
+                var humans = first.World.Globals.HumanPlayers;
+                var alive = first.World.Globals.CivsAlive;
+                int extra = Enumerable.Range(1, 7).First(i => !humans.Contains(i));
+                first.World.Globals.CivsAlive = alive.With(extra);
+                first.World.Globals.HumanPlayers = humans.With(extra);
+                Pump();
+                runtime.AdvanceOne();
+                Assert.False(player.Result(step.Correlation.Command)!.Status.Terminal());
+                Assert.Equal(1, host.Inbox.Received(receipt));
+                first.World.Globals.CivsAlive = alive;
+                first.World.Globals.HumanPlayers = humans;
+            }
             Until(() =>
             {
                 step = player.Result(step.Correlation.Command)!;
@@ -537,6 +570,8 @@ public sealed partial class DesktopNetworkTests
             return first.World.Globals.Turn == 3 && local.CanSave && (!simultaneous || remote.CanSave);
         });
         Assert.Equal(new[] { 2, 2 }, ended);
+        Assert.Equal(simultaneous ? 3 : 0, productionChecks);
+        Assert.Equal(simultaneous ? 2 : 0, movementChecks);
         Assert.True(guest.Output.Blocks > 0);
         Assert.True(local.BeginTimerChange());
         Assert.False(local.SubmitTimer("-3"));
