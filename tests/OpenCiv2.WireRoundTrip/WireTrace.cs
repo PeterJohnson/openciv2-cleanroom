@@ -7,7 +7,7 @@ using OpenCiv2.Network;
 // One direction only. Counters, queue order and gameplay state belong to the live peer.
 internal static class WireTrace
 {
-    public static int Write(byte[] bytes, bool state)
+    public static int Write(byte[] bytes, bool state, bool popups)
     {
         using var stream = StandardOutput.Open();
         using var writer = new Utf8JsonWriter(stream);
@@ -38,6 +38,8 @@ internal static class WireTrace
                     { writer.WriteNumber("fileKind", NetworkGamePath.Decode(message).Kind); }
                     if (state && header.Kind is 21 or 92)
                     { Changes(writer, message); }
+                    if (popups && header.Kind == 106)
+                    { Popup(writer, Messages.DecodeArguments(frame.Payload)); }
                     if (state && header.Kind == 51)
                     {
                         var args = Messages.DecodeArguments(frame.Payload).Arguments;
@@ -61,6 +63,32 @@ internal static class WireTrace
         writer.WriteEndObject();
         writer.Flush();
         return valid && position > 0 && result.Stop == ReceiveStop.Exhausted && position == bytes.Length ? 0 : 1;
+    }
+
+    // N02 §10. Retain the declared shape even for an incomplete payload.
+    // Never copy private string or numeric arguments to the report.
+    private static void Popup(Utf8JsonWriter writer, ArgumentMessage packet)
+    {
+        var args = packet.Arguments;
+        var bytes = packet.Payload.ToArray().AsSpan();
+        writer.WriteNumber("popupKind", args[0]);
+        writer.WriteNumber("stringCount", args[1]);
+        writer.WriteNumber("numberCount", args[2]);
+        writer.WriteNumber("auxA", args[3]);
+        writer.WriteNumber("auxB", args[4]);
+        writer.WriteNumber("extent", bytes.Length);
+        if (args[1] < 0 || args[2] < 0)
+        { throw new DecodeException(0, "Negative popup count"); }
+        for (int i = 0; i < args[1]; ++i)
+        {
+            int end = bytes.IndexOf((byte)0);
+            if (end < 0)
+            { throw new DecodeException(packet.Payload.Count - bytes.Length, "Missing popup terminator"); }
+            bytes = bytes[(end + 1)..];
+        }
+        if (args[2] > bytes.Length / 4)
+        { throw new DecodeException(packet.Payload.Count - bytes.Length, "Truncated popup numbers"); }
+        writer.WriteNumber("popupTrailing", bytes.Length - args[2] * 4);
     }
 
     private static void Changes(Utf8JsonWriter writer, Message message)

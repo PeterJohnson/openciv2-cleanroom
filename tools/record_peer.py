@@ -89,7 +89,9 @@ def handshakes(timelines, streams):
     return list(links.values())
 
 
-def replay(directory, checker, trace=False, expected=None, state_trace=False):
+def replay(directory, checker, trace=False, expected=None, state_trace=False, popup_trace=False):
+    popup_trace |= bool(expected and expected.get("popupTrace"))
+    state_trace |= popup_trace
     state_trace |= bool(expected and expected.get("stateTrace"))
     trace |= state_trace
     streams = sorted(directory.glob("*.bin"))
@@ -106,7 +108,7 @@ def replay(directory, checker, trace=False, expected=None, state_trace=False):
                             output=result.stdout.strip(), error=result.stderr.strip()))
         failed |= result.returncode != 0
         if trace and path.name.startswith("tcp-"):
-            mode = "--state-trace" if state_trace else "--trace"
+            mode = "--popup-trace" if popup_trace else "--state-trace" if state_trace else "--trace"
             report = subprocess.run([str(checker), mode, str(path)], capture_output=True, text=True)
             results[-1]["traceStatus"] = report.returncode
             results[-1]["trace"] = json.loads(report.stdout) if report.stdout else {"error": report.stderr.strip()}
@@ -120,6 +122,8 @@ def replay(directory, checker, trace=False, expected=None, state_trace=False):
             if other not in names:
                 missing.append(other)
     report = dict(streams=results, missing=missing)
+    if popup_trace:
+        report["popupTrace"] = True
     if state_trace:
         report["stateTrace"] = True
     if trace:
@@ -158,6 +162,7 @@ def main():
     parser.add_argument("--host", choices=["original", "cleanroom"])
     parser.add_argument("--trace", action="store_true", help="Include TCP frames, image checksums and local I/O timing")
     parser.add_argument("--state-trace", action="store_true", help="Also trace difference ranges and signed multiplayer settings")
+    parser.add_argument("--popup-trace", action="store_true", help="Add popup kinds, counts and extents to the state trace")
     parser.add_argument("--expect", type=Path, help="Compare a private capture to its previous replay JSON")
     args = parser.parse_args()
     if args.script and (not args.desktop or not args.script.is_file()):
@@ -196,7 +201,7 @@ def main():
         metadata["exit"] = subprocess.call(
             command, env=dict(os.environ, OPENCIV2_NETWORK_CAPTURE=str(directory)))
         (directory / "run.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
-    status = replay(directory, args.checker.resolve(), args.trace, expected, args.state_trace)
+    status = replay(directory, args.checker.resolve(), args.trace, expected, args.state_trace, args.popup_trace)
     return status or int(bool(args.desktop and metadata["exit"]))
 
 

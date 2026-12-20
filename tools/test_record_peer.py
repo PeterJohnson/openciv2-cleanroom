@@ -3,6 +3,8 @@ import contextlib
 import hashlib
 import io
 import json
+import os
+import struct
 from pathlib import Path
 import tempfile
 import unittest
@@ -121,6 +123,46 @@ class TimelineTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(record_peer.replay(self.root, "checker", True, baseline), 1)
         self.assertEqual(json.loads(out.getvalue())["changed"], ["timelines"])
+
+
+@unittest.skipUnless(os.environ.get("OC2_WIRE_CHECKER"), "Set OC2_WIRE_CHECKER to a built WireRoundTrip executable")
+class PopupTraceTests(unittest.TestCase):
+    @staticmethod
+    def popup(strings, numbers, payload):
+        # N02 G5 inside a 64-byte aligned N05 frame. Keep independent of the C# writer.
+        message = struct.pack("<4I7i", 0x66606660, 106, 44 + len(payload), 7,
+                              27, strings, numbers, -1, 3, 0, len(payload)) + payload
+        size = (len(message) + 75) & ~63
+        return (struct.pack("<III", size, 0x10000, len(message)) + message).ljust(size, b"\0")
+
+    def replay(self, frames, status, baseline=None):
+        with tempfile.TemporaryDirectory() as root, contextlib.redirect_stdout(io.StringIO()) as out:
+            for side in ("rx", "tx"):
+                (Path(root) / f"tcp-test-{side}.bin").write_bytes(frames)
+            result = record_peer.replay(Path(root), os.environ["OC2_WIRE_CHECKER"],
+                                        expected=baseline, popup_trace=baseline is None)
+        self.assertEqual(result, status, out.getvalue())
+        self.assertNotIn("private", out.getvalue())
+        self.assertNotIn("123456789", out.getvalue())
+        return json.loads(out.getvalue())
+
+    def test_private_arguments_and_unconsumed_tail(self):
+        data = b"private\0\0" + struct.pack("<i", 123456789) + b"xx"
+        frames = self.popup(2, 1, data) + self.popup(0, 0, b"")
+        baseline = self.replay(frames, 0)
+        self.assertTrue(baseline["popupTrace"] and baseline["stateTrace"])
+        first, second = baseline["streams"][0]["trace"]["frames"]
+        fields = ("popupKind", "stringCount", "numberCount", "auxA", "auxB", "extent", "popupTrailing")
+        self.assertEqual([first[key] for key in fields], [27, 2, 1, -1, 3, len(data), 2])
+        self.assertEqual(second["popupTrailing"], 0)
+        self.replay(frames, 0, baseline)
+
+    def test_invalid_counts_and_missing_data(self):
+        for strings, numbers, data in [(-1, 0, b""), (0, -1, b""), (1, 0, b"private"),
+                                       (0, 2147483647, b""), (1, 1, b"private\0abc")]:
+            with self.subTest(strings=strings, numbers=numbers):
+                report = self.replay(self.popup(strings, numbers, data), 1)
+                self.assertIn("error", report["streams"][0]["trace"]["frames"][0])
 
 
 if __name__ == "__main__":
