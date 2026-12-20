@@ -50,10 +50,14 @@ public static partial class FoundationSuite
         Equal(1, guest.LocalSlot);
         Equal(true, host.Players.SequenceEqual(guest.Players));
         guest.RequestNation(3, 2);
+        // N01 §8 puts leader before civilization on the wire.
+        BytesEqual(new byte[] { 2, 0, 0, 0, 3, 0, 0, 0 }, client.Upstream.Attempts[^1][28..36]);
         Exchange();
         Equal(1, replies.Received(38));
         Equal((ushort)8, guest.Claimed);
         guest.RequestNation(3, 2);
+        // N01 §8 puts leader before civilization on the wire.
+        BytesEqual(new byte[] { 2, 0, 0, 0, 3, 0, 0, 0 }, client.Upstream.Attempts[^1][28..36]);
         Exchange();
         Equal(1, replies.Received(39));
         Equal((ushort)8, host.Claimed);

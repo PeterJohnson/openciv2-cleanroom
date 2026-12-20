@@ -147,7 +147,7 @@ public sealed class NetworkLobby
     {
         if (!host)
         {
-            return inbox.Send(0, Messages.EncodeArguments(unlock ? 49u : 48u, [civilization, leader, 0, 0, 0, 0], [], 0));
+            return inbox.Send(0, Messages.EncodeArguments(unlock ? 49u : 48u, [leader, civilization, 0, 0, 0, 0], [], 0));
         }
         int mask = 1 << civilization;
         if (!unlock)
@@ -203,7 +203,7 @@ public sealed class NetworkLobby
                     inbox.Increment(48);
                     break;
                 case 48 when host && body.Length == 28:
-                    int mask = 1 << BinaryPrimitives.ReadInt32LittleEndian(body);
+                    int mask = 1 << BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(4));
                     if ((Claimed & mask) != 0)
                     {
                         inbox.Header(sender, 39);
@@ -215,7 +215,7 @@ public sealed class NetworkLobby
                     inbox.Increment(48);
                     break;
                 case 49 when host && body.Length == 28:
-                    Unlock(1 << BinaryPrimitives.ReadInt32LittleEndian(body), false);
+                    Unlock(1 << BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(4)), false);
                     break;
             }
         }

@@ -3143,6 +3143,8 @@ public static partial class FoundationSuite
         ("N01.discovery-exchange", DiscoveryExchange),
         ("N01.lobby-registration", NetworkLobbyRegistration),
         ("N02.poll-order", NetworkPollOrder),
+        ("N02.world-images", NetworkWorldImages),
+        ("N02.network-differences", NetworkDifferences),
         ("N05.peer-routing", PeerRouting),
         ("N05.peer-handshake-failures", PeerHandshakeFailures),
         ("N05.stream-frame-bytes", StreamFrameBytes),

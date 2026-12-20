@@ -1138,6 +1138,7 @@
       "publicSurface": "Classic section keys, scatter/gather and checksum byte images",
       "review": "Required backed extents, aligned/signed keys, last-block clipping, padding/opaque bytes and failure-prefix application.",
       "sharedGroups": [
+        "N02.network-differences",
         "N02.section-checksums",
         "N02.section-descriptor-and-image-bytes",
         "N02.section-image-application-extents",
@@ -1147,13 +1148,18 @@
         "N02.section-mirror-failure-prefixes",
         "N02.section-mirror-semantics",
         "N02.section-registration-and-sizes",
-        "N02.section-registration-failure-prefixes"
+        "N02.section-registration-failure-prefixes",
+        "N02.world-images"
       ],
       "status": "implemented",
       "sources": [
-        "src/OpenCiv2.Network/Sections.cs"
+        "src/OpenCiv2.Network/Differences.cs",
+        "src/OpenCiv2.Network/Sections.cs",
+        "src/OpenCiv2.Session/NetworkWorldImage.Publish.cs",
+        "src/OpenCiv2.Session/NetworkWorldImage.cs"
       ],
       "tests": [
+        "tests/OpenCiv2.FoundationCases/NetworkWorldCases.cs",
         "tests/OpenCiv2.FoundationCases/SectionCases.cs"
       ]
     },

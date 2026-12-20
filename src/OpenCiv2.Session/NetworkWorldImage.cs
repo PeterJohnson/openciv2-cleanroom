@@ -1,0 +1,179 @@
+using System.Buffers.Binary;
+using OpenCiv2.Core;
+using OpenCiv2.Formats;
+using OpenCiv2.IO;
+using OpenCiv2.Network;
+
+namespace OpenCiv2.Session;
+
+/// <summary>N02 §§5–7 and Appendix C. Session-owned classic bytes, separate from the diff mirror.
+/// The live event pool is caller-supplied. Never substitute a serialized save or native runtime snapshot.</summary>
+public sealed partial class NetworkWorldImage
+{
+    public StateSections Data { get; } = new();
+    public StateMirror Mirror { get; } = new();
+
+    public Differences Changes { get; }
+
+    public void ReceiveDifferences(SessionRuntime runtime, Message packet, Action refreshCities)
+    {
+        var world = runtime.World;
+        Changes.Receive(packet, world.Multiplayer.NetworkHost, () => world.Globals.UnitEnd,
+            id => Publish(runtime, id), refreshCities, () => world.Multiplayer.ResumeCiv = world.Globals.SavedCurrentCiv);
+    }
+
+    public NetworkWorldImage(Geometry geometry, bool host)
+    {
+        var sizes = Sections.ClassicSizes(geometry);
+        for (int id = 0; id < Sections.Count; id++)
+        {
+            Data[id].Descriptor = new(sizes[id]);
+            Data[id].Backing = new byte[(sizes[id] + 3) & ~3];
+        }
+        Changes = new(Data, Mirror);
+        Data[0].Backing[0] = 0x2c;
+        Sections.Register(Data);
+        Sections.AllocateMirror(Mirror, Data, host);
+    }
+
+    private bool Store(int id, ReadOnlySpan<byte> bytes)
+    {
+        if (bytes.Length > Data[id].Descriptor.Size)
+        {
+            throw new InvalidOperationException("Network section exceeds registered extent");
+        }
+        bytes.CopyTo(Data[id].Backing);
+        return true;
+    }
+
+    public void CaptureJoin(SessionRuntime runtime, ReadOnlySpan<byte> eventPool, RecordCompatibility? imported = null)
+    {
+        if (eventPool.Length != Data[23].Descriptor.Size)
+        {
+            throw new ArgumentException("Expected the complete locked event pool", nameof(eventPool));
+        }
+        var world = runtime.World;
+        int field = 0;
+        ClassicLive.WritePersistentItems(bytes => Store(++field, bytes), world.Globals, world.Names, world.Civilizations, imported);
+        var leaders = runtime.Process.Rules.Leaders;
+        for (int i = 0; i < leaders.Length; i++)
+        {
+            ClassicRecords.Encode(StateConversion.ToStored(leaders[i])).CopyTo(Data[7].Backing, 48 * i);
+        }
+        Store(9, ClassicRecords.Encode(StateConversion.ToStored(world.Scenario)));
+        var multiplayer = StateConversion.ToStored(world.Multiplayer.Saved);
+        if (imported?.Multiplayer is { } previous)
+        {
+            multiplayer = StateConversion.PreserveOpaque(multiplayer, previous);
+        }
+        Store(11, ClassicRecords.Encode(multiplayer));
+        Store(23, eventPool);
+    }
+
+    public void Capture(SessionRuntime runtime, ReadOnlySpan<byte> eventPool,
+        RecordCompatibility? imported = null, MapCompatibility? map = null)
+    {
+        var world = runtime.World;
+        if (world.Map.Geometry.Area != Data[15].Descriptor.Size ||
+            world.Globals.UnitEnd != world.Entities.Units.End || world.Globals.CityEnd != world.Entities.Cities.End)
+        {
+            throw new InvalidOperationException("Map or entity scan bounds disagree with the registered world");
+        }
+        CaptureJoin(runtime, eventPool, imported);
+        int[] mapIds = [12, 15, 16, 17, 18, 19, 20, 21, 22, 13, 14, 4];
+        int part = 0;
+        bool MapItem(ReadOnlySpan<byte> bytes) => Store(mapIds[part++], bytes);
+        ClassicLive.WriteMapItems(MapItem, MapStream.Embedded, world.Map, default, map);
+        ClassicLive.WriteMapSummaryItems(MapItem, world.Map, map);
+        int entity = world.Entities.Units.End == 0 ? 6 : 5;
+        ClassicLive.WriteEntityItems(bytes => Store(entity++, bytes), world.Entities, imported);
+        for (int sample = 0; sample < OpenCiv2.Core.State.GameState.PowerHistorySamples; sample++)
+        {
+            for (int civilization = 0; civilization < 8; civilization++)
+            {
+                Data[8].Backing[sample * 8 + civilization] = world.PowerHistory[sample][civilization];
+            }
+        }
+        Store(10, ClassicRecords.Encode(StateConversion.ToStored(world.Eliminations)));
+    }
+
+    public byte[] Packet(ImageKind kind)
+    {
+        var globals = ClassicRecords.DecodeStoredGlobals(Data[1].Backing.AsSpan(0, 330));
+        var bytes = Sections.BuildRawImage(Data, kind, globals.UnitEnd, globals.CityEnd);
+        CodecResult result;
+        if (kind == ImageKind.Full)
+        {
+            // N02 §6 retains the encoded prefix in the original allocation on failure.
+            int length = 0;
+            result = Compression.EncodeRuns(RunCode.Word, bytes.ToArray(), bytes, ref length);
+            if (result.Complete)
+            {
+                Array.Resize(ref bytes, length);
+            }
+            else if (result.Stop == CodecStop.OutputCapacity)
+            {
+                result = result with { Stop = CodecStop.NoGain };
+            }
+        }
+        else
+        {
+            result = Compression.CompressByteImage(ref bytes);
+        }
+        if (result.Stop is not (CodecStop.Complete or CodecStop.NoGain))
+        {
+            throw new InvalidOperationException($"Image compression failed: {result.Stop}");
+        }
+        uint type = kind switch
+        {
+            ImageKind.Full => 7,
+            ImageKind.Delta => 8,
+            ImageKind.Join => 9,
+            ImageKind.MapHeader => 10,
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
+        return Messages.EncodeArguments(type, [result.Complete ? 1 : 0, 0, 0, 0, 0, 0], bytes, 0);
+    }
+
+    public ImageApplyResult ReceiveShared(ArgumentMessage message, uint fullReceiptCount,
+        SessionRuntime? receiver = null)
+    {
+        if (message.Header.Kind is not (7 or 8 or 9))
+        {
+            throw new ArgumentException("Expected shared state image", nameof(message));
+        }
+        var bytes = message.Payload.ToArray();
+        var result = Compression.ExpandSharedImage(ref bytes, fullReceiptCount, message.Arguments[0] != 0);
+        if (!result.Complete && fullReceiptCount != 0)
+        {
+            return new(ImageApplyStop.InvalidSize);
+        }
+        var game = Data[1].Backing;
+        if (receiver != null)
+        {
+            var local = StateConversion.ToStored(receiver.World.Globals);
+            BinaryPrimitives.WriteUInt32LittleEndian(game.AsSpan(2), local.GameOptions);
+            BinaryPrimitives.WriteUInt16LittleEndian(game.AsSpan(10), local.MessageOptions);
+        }
+        uint options = BinaryPrimitives.ReadUInt32LittleEndian(game.AsSpan(2));
+        ushort messages = BinaryPrimitives.ReadUInt16LittleEndian(game.AsSpan(10));
+        var applied = Sections.ApplyRawImage(Data, bytes);
+        if (applied.Stop == ImageApplyStop.Complete)
+        {
+            BinaryPrimitives.WriteUInt16LittleEndian(game.AsSpan(10), messages);
+            BinaryPrimitives.WriteUInt32LittleEndian(game.AsSpan(2), options);
+        }
+        if (receiver != null)
+        {
+            // Only publish sections in the accepted prefix. Do not replay a local command.
+            int offset = 0;
+            for (int i = 0; i < applied.Applied; i++)
+            {
+                var block = Sections.DecodeDescriptor(bytes.AsSpan(offset, Sections.PrefixSize));
+                Publish(receiver, block.Id);
+                offset += Sections.PrefixSize + block.Size;
+            }
+        }
+        return applied;
+    }
+}
