@@ -1093,7 +1093,9 @@ public sealed partial class DesktopNetworkTests
                 new(new(){Trigger=EventTrigger.Turn,Turn=1,Actions=new(){ChangeMoney=true,JustOnce=true,Text=true},MoneyReceiverCiv=a.LocalCivilization,MoneyAmount=37},new(names)),
                 new(new(){Trigger=EventTrigger.Turn,Turn=999},new(names)),
                 new(new(){Trigger=EventTrigger.CityTaken,WhoCiv=a.LocalCivilization,WhomCiv=b.LocalCivilization,
-                    Actions=new(){ChangeMoney=true,JustOnce=true},MoneyReceiverCiv=b.LocalCivilization,MoneyAmount=17},new(names))
+                    Actions=new(){ChangeMoney=true,JustOnce=true},MoneyReceiverCiv=b.LocalCivilization,MoneyAmount=17},new(names)),
+                new(new(){Trigger=EventTrigger.CityTaken,WhoCiv=-2,WhomCiv=-2,
+                    Actions=new(){ChangeMoney=true,JustOnce=true},MoneyReceiverCiv=a.LocalCivilization,MoneyAmount=13},new(names))
             ]));
             first.World.Events.Loaded = true;
         }
@@ -1909,6 +1911,40 @@ public sealed partial class DesktopNetworkTests
             Assert.True(two.ObserveSinglePlayer()!.CanAct);
             Assert.NotNull(two.ObserveSinglePlayer()!.ActiveUnit);
             Assert.Equal(turn, second.World.Globals.Turn);
+            if (turn == 1 && assets)
+            {
+                int before = second.World.Civilizations[a.LocalCivilization].Gold;
+                var entry = first.World.Events.Collection.At(3);
+                Assert.False(entry.Values.Actions.Consumed);
+                using var guestAction = remote.Gameplay.Lifecycle.Triggers.BeginTaken(() => "Oak", b.LocalCivilization, a.LocalCivilization, "guest/taken");
+                Assert.Null(guestAction.Resume());
+                Assert.NotNull(guestAction.Result);
+                Assert.True(second.World.Events.Collection.At(3).Values.Actions.Consumed);
+                if (!transfer)
+                {
+                    // A mismatched definition must reject the entire event update,
+                    // including an otherwise valid consumption and wildcard binding.
+                    var changed = second.World.Events.Collection.At(2);
+                    int prior = host.Inbox.Received(37);
+                    changed.Values.MoneyAmount++;
+                    remote.Synchronize();
+                    Until(() => host.Inbox.Received(37) > prior);
+                    Assert.Equal(17, first.World.Events.Collection.At(2).Values.MoneyAmount);
+                    Assert.False(entry.Values.Actions.Consumed);
+                    Assert.Equal(-2, entry.Values.WhoCiv);
+                    changed.Values.MoneyAmount--;
+                    ((INetworkDecisions)remote).ScenarioStateChanged();
+                }
+                remote.Synchronize();
+                Until(() => entry.Values.Actions.Consumed);
+                Assert.Same(entry, first.World.Events.Collection.At(3));
+                Assert.Equal(b.LocalCivilization, entry.Values.WhoCiv);
+                Assert.Equal(a.LocalCivilization, entry.Values.WhomCiv);
+                Assert.Equal(before + 13, first.World.Civilizations[a.LocalCivilization].Gold);
+                using var repeated = local.Gameplay.Lifecycle.Triggers.BeginTaken(() => "Oak", b.LocalCivilization, a.LocalCivilization, "host/repeated");
+                Assert.Null(repeated.Resume());
+                Assert.Equal(before + 13, first.World.Civilizations[a.LocalCivilization].Gold);
+            }
             if (turn == 1)
             {
                 Move(second, remote, first);

@@ -226,10 +226,14 @@ public sealed class ScenarioTriggers(GameState world, GameplayRandom random, Fun
             default:
                 throw new InvalidOperationException("Unknown ordinary scenario trigger");
         }
-        if (entry.Values.WhoCiv == -2)
-        { entry.Values.WhoCiv = who; }
-        if (entry.Values.WhomCiv == -2)
-        { entry.Values.WhomCiv = whom; }
+        if (entry.Values.WhoCiv == -2 || entry.Values.WhomCiv == -2)
+        {
+            if (entry.Values.WhoCiv == -2)
+            { entry.Values.WhoCiv = who; }
+            if (entry.Values.WhomCiv == -2)
+            { entry.Values.WhomCiv = whom; }
+            world.NetworkDecisions?.ScenarioStateChanged();
+        }
         return true;
     }
     private static bool Selector(int stored, int actual) => stored == actual || stored == -2;

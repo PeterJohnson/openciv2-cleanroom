@@ -196,7 +196,10 @@ public sealed class ScenarioDispatcher(GameState world, ScenarioUnitActions unit
                 if (nextAction == ScenarioActions.Order.Count)
                 {
                     if (entry.Values.Actions.JustOnce)
-                    { entry.Values.Actions.Consumed = true; }
+                    {
+                        entry.Values.Actions.Consumed = true;
+                        parent.World.NetworkDecisions?.ScenarioStateChanged();
+                    }
                     Result = 1;
                     return null;
                 }

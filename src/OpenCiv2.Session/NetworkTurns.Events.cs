@@ -9,6 +9,47 @@ namespace OpenCiv2.Session;
 public sealed partial class NetworkTurns
 {
     private int eventPass;
+    private bool pendingEventChanges;
+    private readonly Dictionary<ushort, (LobbyPlayer Seat, byte[] Pool)> pendingPools = [];
+
+    void INetworkDecisions.ScenarioStateChanged()
+    {
+        if (!Host)
+        { pendingEventChanges = true; }
+    }
+
+    private void PublishGuestEvents()
+    {
+        if (!pendingEventChanges || Host)
+        { return; }
+        NetworkEvents.Capture(World.Events, events);
+        if (!image.SendEventPool(inbox, events) || !SendEvents(255))
+        { RequestStop(); }
+        pendingEventChanges = false;
+    }
+
+    // A guest can finish a reactive S02 action during its own turn. Stage
+    // only a standalone event section until the matching relink arrives.
+    private void ReceiveGuestEvents(ushort sender, Message packet)
+    {
+        pendingPools.Remove(sender, out var pending);
+        if (!World.Events.Loaded || Host && !AuthorizedSender(sender))
+        { return; }
+        var seat = lobby.Players.FirstOrDefault(p => p.Active == 1 && p.Connection == sender && p.Civilization > 0);
+        if (seat == null)
+        { return; }
+        var message = Messages.DecodeArguments(Messages.Encode(packet));
+        if (packet.Header.Kind == 7)
+        {
+            if (NetworkEvents.ReadPool(message) is { } pool)
+            { pendingPools[sender] = (seat, pool); }
+            return;
+        }
+        if (ReferenceEquals(pending.Seat, seat) && message.Arguments[0] == 1 &&
+            message.Arguments[1] == World.Events.Collection.Count)
+        { NetworkEvents.MergeGuestEvents(World.Events, pending.Pool); }
+    }
+
     void INetworkDecisions.ScenarioLines(IReadOnlyList<string> lines)
     {
         var bytes = new List<byte>();

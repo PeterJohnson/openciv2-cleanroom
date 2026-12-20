@@ -60,6 +60,60 @@ internal static class NetworkEvents
         }
     }
 
+    internal static byte[]? ReadPool(ArgumentMessage message)
+    {
+        var raw = message.Payload.ToArray();
+        const int extent = Size + Sections.PrefixSize;
+        if (!Compression.ExpandSharedImage(ref raw, 1, true, extent).Complete || raw.Length != extent)
+        { return null; }
+        var descriptor = Sections.DecodeDescriptor(raw.AsSpan(0, Sections.PrefixSize));
+        return descriptor is { Id: 23, Size: Size } ? raw[Sections.PrefixSize..] : null;
+    }
+
+    // Compare the complete canonical pool before changing anything. Keep
+    // local identities, active continuations and all previously consumed bits.
+    internal static void MergeGuestEvents(EventState state, byte[] received)
+    {
+        byte[] expected = new byte[Size];
+        Capture(state, expected);
+        var updates = new List<(int Index, int Who, int Whom, bool Consumed)>();
+        uint mask = StateConversion.EncodeEventActions(new() { Consumed = true });
+        for (int i = 0; i < state.Collection.Count; i++)
+        {
+            var local = state.Collection.At(i).Values;
+            if (local.Trigger is not (EventTrigger.CityTaken or EventTrigger.UnitKilled or
+                EventTrigger.Negotiation or EventTrigger.DenyNegotiation or EventTrigger.NoSchism))
+            { continue; }
+            int offset = i * Node;
+            var record = ClassicRecords.DecodeEventRecord(received.AsSpan(offset, Record));
+            bool bind = local.Trigger is EventTrigger.CityTaken or EventTrigger.UnitKilled;
+            int who = bind && local.WhoCiv == -2 && (uint)record.WhoCiv < 8 ? record.WhoCiv : local.WhoCiv;
+            int whom = bind && local.WhomCiv == -2 && (uint)record.WhomCiv < 8 ? record.WhomCiv : local.WhomCiv;
+            bool consumed = local.Actions.JustOnce && (record.Actions & mask) != 0;
+            if (bind && (consumed || who != local.WhoCiv || whom != local.WhomCiv) && (who == -2 || whom == -2))
+            { return; }
+            updates.Add((i, who, whom, consumed));
+            // Normalize only allowed S02 transitions. The following byte
+            // comparison includes every other operand, string and link.
+            var normalized = record with
+            {
+                Actions = local.Actions.JustOnce ? (record.Actions & ~mask) | (StateConversion.EncodeEventActions(local.Actions) & mask) : record.Actions,
+                WhoCiv = record.WhoCiv == who ? local.WhoCiv : record.WhoCiv,
+                WhomCiv = record.WhomCiv == whom ? local.WhomCiv : record.WhomCiv
+            };
+            ClassicRecords.Encode(normalized).CopyTo(received, offset);
+        }
+        if (!received.AsSpan().SequenceEqual(expected))
+        { return; }
+        foreach (var update in updates)
+        {
+            var entry = state.Collection.At(update.Index);
+            entry.Values.WhoCiv = update.Who;
+            entry.Values.WhomCiv = update.Whom;
+            entry.Values.Actions.Consumed |= update.Consumed;
+        }
+    }
+
     public static void Receive(EventState state, ReadOnlySpan<byte> pool, Message message)
     {
         var args = Messages.DecodeArguments(Messages.Encode(message)).Arguments;

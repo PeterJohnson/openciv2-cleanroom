@@ -138,6 +138,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         if (autoplayRunning)
         { image.Data[1].Backing[35] = StateConversion.EncodeCivilizations(savedHumans); }
         image.Changes.Send(lobby.Count, false, priority, 2, 0, () => 0, packet => inbox.Send(255, packet), _ => { });
+        PublishGuestEvents();
     }
 
     private void Receive(ushort sender, Message packet)
@@ -146,6 +147,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         {
             case >= 23 and <= 30 or >= 33 and <= 36 or 51 when !Host && sender == 0:
                 image.ReceiveRules(runtime, packet);
+                break;
+            case 7 or 37 when sender != 0:
+                ReceiveGuestEvents(sender, packet);
                 break;
             case 37 when !Host && sender == 0:
                 NetworkEvents.Receive(World.Events, events, packet);

@@ -27,6 +27,7 @@ public interface INetworkDecisions
     void PublishBribe();
     void BribeNotices(int target, int actor, int victim);
     void Defeat(int civilization);
+    void ScenarioStateChanged();
     void ScenarioLines(IReadOnlyList<string> lines);
     void Politics(int ai, int human, bool seekAlly);
     void Advance(int owner, int advance, int source, bool skipPedia);
