@@ -14,6 +14,7 @@ public sealed partial class DiplomaticProposals
         private DiplomaticProposalPhase phase;
         private TreatyNegotiation.Operation? treaty;
         private DiplomaticDemands.Operation? demand;
+        private IEnumerator<bool>? cancellation;
         private bool disposed, faulted, advancing;
         public bool Completed => phase == DiplomaticProposalPhase.Completed;
         public bool EndsAudience { get; private set; }
@@ -59,7 +60,8 @@ public sealed partial class DiplomaticProposals
                 switch (phase)
                 {
                     case DiplomaticProposalPhase.Initial:
-                        Present(parent.Effects.ClearActiveUnitBlink);
+                        if (cancellation == null)
+                        { Present(parent.Effects.ClearActiveUnitBlink); }
                         if (proposal is 1 or 2)
                         {
                             treaty = parent.Treaties.Begin(a, b, proposal == 1, call + "/treaty");
@@ -73,7 +75,13 @@ public sealed partial class DiplomaticProposals
                         else
                         {
                             if (proposal == 6)
-                            { parent.CancelAlliance(a, b, call); }
+                            {
+                                cancellation ??= parent.CancelAlliance(a, b, call);
+                                if (cancellation.MoveNext())
+                                { return null; }
+                                cancellation.Dispose();
+                                cancellation = null;
+                            }
                             phase = DiplomaticProposalPhase.Completed;
                         }
                         break;
@@ -105,7 +113,7 @@ public sealed partial class DiplomaticProposals
             }
             return null;
         }
-        private void DisposeChildren() { treaty?.Dispose(); demand?.Dispose(); }
+        private void DisposeChildren() { cancellation?.Dispose(); treaty?.Dispose(); demand?.Dispose(); }
         public void Dispose() { disposed = true; DisposeChildren(); }
     }
 }

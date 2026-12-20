@@ -83,13 +83,8 @@ public sealed partial class UnitExpulsion(GameState world, RuleState ruleState, 
             { stacks.RelocateStack(original.Value, step.From, true); }
             else
             {
-                for (int member = stacks.First(original.Value); member >= 0;)
-                {
-                    int next = stacks.Next(member);
-                    while (!client.Relocate(new(checked((ushort)member)), step.From))
-                    { yield return false; }
-                    member = next;
-                }
+                foreach (bool wait in stacks.RelocateRemoteStack(client, original.Value, step.From))
+                { yield return wait; }
             }
             world.NetworkMovement?.DrawArea(step.From, owner);
             if (world.NetworkMovement != null)

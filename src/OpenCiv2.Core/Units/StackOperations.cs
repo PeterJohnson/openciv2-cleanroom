@@ -259,6 +259,18 @@ public sealed class StackOperations
         Finish(PlacementOperation.Bottom, sync);
     }
 
+    // U01: capture the successor before the host changes this member's links.
+    internal IEnumerable<bool> RelocateRemoteStack(INetworkEntities client, int slot, MapPoint position)
+    {
+        for (int member = First(slot); member >= 0;)
+        {
+            int next = Next(member);
+            while (!client.Relocate(new(checked((ushort)member)), position))
+            { yield return false; }
+            member = next;
+        }
+    }
+
     public void RelocateStack(int slot, MapPoint position, bool sync)
     {
         int current = First(slot);

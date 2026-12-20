@@ -41,6 +41,18 @@ public sealed partial class DesktopNetworkTests
         Assert.Null(ParleyGoldEdit.Apply("1234567", 7, null));
     }
 
+    private sealed class AllianceEffects : IDiplomaticWarEffects, IDiplomaticProposalEffects, ITreatyNegotiationEffects
+    {
+        public List<string> Events { get; } = [];
+        public void Notice(DiplomaticWarNotice notice) => Events.Add(notice.Kind.ToString());
+        public void Notice(TreatyNegotiationNotice notice) => Assert.Fail();
+        public void RefreshStatus() => Assert.Fail();
+        public void ClearActiveUnitBlink() => Events.Add("blink");
+        public void RedrawMaps(int localHuman) => Events.Add("maps");
+        public void MoveCursor(MapPoint position) => Assert.Fail();
+        public void CancelledAlliance(int actor, DiplomaticParty other) => Events.Add("cancel");
+    }
+
     private sealed class WithdrawalEffects : IDiplomaticDemandEffects
     {
         public List<MapPoint> Redrawn { get; } = [];
@@ -567,6 +579,10 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 0, false, false, 8)]
     [InlineData(false, 0, false, false, 9)]
     [InlineData(true, 0, false, false, 9)]
+    [InlineData(true, 2, false, false, 131)]
+    [InlineData(false, 2, false, false, 131)]
+    [InlineData(true, 2, false, false, 132)]
+    [InlineData(false, 2, false, false, 132)]
     [InlineData(true, 2, false, false, 129)]
     [InlineData(false, 2, false, false, 129)]
     [InlineData(true, 2, false, false, 130)]
@@ -3010,7 +3026,7 @@ public sealed partial class DesktopNetworkTests
                 Assert.Equal(2, receiving.World.Civilizations[ai].TaxRate);
                 return;
             }
-            if (attack is 47 or 48 or >= 121 and <= 124 or >= 127 and <= 130)
+            if (attack is 47 or 48 or >= 121 and <= 124 or >= 127 and <= 132)
             {
                 bool byHost = attack % 2 == 1;
                 if (!byHost && !simultaneous)
@@ -3035,7 +3051,7 @@ public sealed partial class DesktopNetworkTests
                 };
                 var gameplay = (byHost ? local : remote).Gameplay;
                 var war = gameplay.Diplomacy.War;
-                if (attack is >= 127 and <= 130)
+                if (attack is >= 127 and <= 132)
                 {
                     var acting = byHost ? local : remote;
                     var origin = new MapPoint(10, 10);
@@ -3084,6 +3100,51 @@ public sealed partial class DesktopNetworkTests
                         var demands = new DiplomaticDemands(world, machine.Process.Rules, byHost ? hostRandom : guestRandom,
                             gameplay.Research.Stance, gameplay.Diplomacy.Technology, gameplay.Research.Grants,
                             gameplay.Stacks, war, display);
+                        if (attack >= 131)
+                        {
+                            var allianceEffects = new AllianceEffects();
+                            var relations = new DiplomaticWar(world, machine.Process.Rules, gameplay.Stacks, gameplay.Cargo,
+                                byHost ? hostRandom : guestRandom, allianceEffects);
+                            var treaties = new TreatyNegotiation(world, machine.Process.Rules, byHost ? hostRandom : guestRandom,
+                                gameplay.Research.Stance, gameplay.Research.Grants, gameplay.Diplomacy.Treaties, relations, allianceEffects);
+                            var proposals = new DiplomaticProposals(world, machine.Process.Rules, gameplay.Research.Stance,
+                                treaties, demands, relations, allianceEffects);
+                            world.Civilizations[actor].ContinentCities[world.Map.TileAt(border).Region] = 1;
+                            world.Civilizations[actor].Treaties[ai] = new() { Peace = true, Alliance = true };
+                            world.Civilizations[ai].Treaties[actor] = new() { Peace = true, Alliance = true };
+                            acting.Synchronize();
+                            Until(() => (byHost ? second : first).World.Civilizations[ai].Treaties[actor].Alliance);
+                            int reputation = world.Civilizations[actor].Reputation;
+                            int lifts = host.Inbox.Received(75), relocations = host.Inbox.Received(69);
+                            using var response = proposals.BeginResponse(actor, ai, 6, "network/cancel-alliance");
+                            Assert.Null(response.Resume());
+                            Assert.Equal(byHost, response.Completed);
+                            if (!byHost)
+                            {
+                                Assert.False(response.CanCapture);
+                                Until(() => { Assert.Null(response.Resume()); return response.Completed; });
+                            }
+                            Assert.True(response.CanCapture);
+                            Assert.Equal(lifts + (byHost ? 0 : 2), host.Inbox.Received(75));
+                            Assert.Equal(relocations + (byHost ? 0 : 2), host.Inbox.Received(69));
+                            Assert.Equal(["blink", "cancel", "maps", "AllianceCancelled"], allianceEffects.Events);
+                            acting.Synchronize();
+                            Until(() => new[] { first.World, second.World }.All(state =>
+                                state.Entities.Units.At(back).Orders == UnitOrder.None && state.Entities.Units.At(back).Position == destination));
+                            foreach (var state in new[] { first.World, second.World })
+                            {
+                                Assert.Equal(reputation + 1, state.Civilizations[actor].Reputation);
+                                Assert.True(state.Civilizations[ai].Treaties[actor].Peace);
+                                Assert.False(state.Civilizations[ai].Treaties[actor].Alliance);
+                                Assert.False(state.Civilizations[actor].Treaties[ai].Alliance);
+                                Assert.Equal(destination, state.Entities.Units.At(front).Position);
+                                Assert.Equal(UnitOrder.None, state.Entities.Units.At(front).Orders);
+                                Assert.Equal(front, state.Entities.Units.At(back).Next);
+                                Assert.Equal(back, state.Entities.Units.At(front).Previous);
+                            }
+                            Assert.Equal(before, observer.Draws);
+                            return;
+                        }
                         using var demand = demands.Begin(actor, ai, 5, "network/withdraw");
                         int requests = host.Inbox.Received(69);
                         Assert.Null(demand.Resume());

@@ -38,7 +38,7 @@ public sealed class DiplomaticWar(GameState world, RuleState ruleState, StackOpe
     private void AddCredit(int owner, int other, int delta) => world.Civilizations[owner].ReputationCredit[other]
         = unchecked((sbyte)(world.Civilizations[owner].ReputationCredit[other] + delta));
 
-    public void Expel(int intruder, int territoryOwner)
+    private IEnumerable<(int Slot, CitySlot Target)> Expulsions(int intruder, int territoryOwner)
     {
         RequireLocal();
         for (int slot = 0; slot < world.Entities.Units.End; ++slot)
@@ -76,12 +76,46 @@ public sealed class DiplomaticWar(GameState world, RuleState ruleState, StackOpe
             }
             if (destination is not { } target || unit.Owner != world.Entities.Cities.At(target).Owner)
             { continue; }
+            yield return (slot, target);
+        }
+    }
+
+    private void FinishExpulsion(int slot, CitySlot target)
+    {
+        if (world.MovementMode == MovementMode.MoveUnits && world.Globals.ActiveUnit == new UnitSlot((ushort)slot))
+        { effects.MoveCursor(world.Entities.Cities.At(target).Position); }
+        world.Entities.Units.Storage[slot].Orders = UnitOrder.None;
+    }
+
+    public void Expel(int intruder, int territoryOwner)
+    {
+        foreach (var (slot, target) in Expulsions(intruder, territoryOwner))
+        {
             cargo.Lift(slot, false);
             stacks.RelocateStack(slot, world.Entities.Cities.At(target).Position, true);
-            if (world.MovementMode == MovementMode.MoveUnits && world.Globals.ActiveUnit == new UnitSlot((ushort)slot))
-            { effects.MoveCursor(world.Entities.Cities.At(target).Position); }
-            unit.Orders = UnitOrder.None;
+            FinishExpulsion(slot, target);
         }
+    }
+
+    internal IEnumerable<bool> CancelAllianceSteps(int first, int second)
+    {
+        if (world.RemoteEntities is not { } client)
+        {
+            CancelAlliance(first, second);
+            yield break;
+        }
+        RequireLocal();
+        DiplomaticRelations.Clear(world, first, second, new() { Alliance = true });
+        foreach (var (slot, target) in Expulsions(first, second).Concat(Expulsions(second, first)))
+        {
+            world.NetworkDecisions?.PublishDiplomacy();
+            while (!client.Lift(new((ushort)slot)))
+            { yield return false; }
+            foreach (bool wait in stacks.RelocateRemoteStack(client, slot, world.Entities.Cities.At(target).Position))
+            { yield return wait; }
+            FinishExpulsion(slot, target);
+        }
+        FinishCancellation(first, second);
     }
 
     public void CancelAlliance(int first, int second)
@@ -90,6 +124,11 @@ public sealed class DiplomaticWar(GameState world, RuleState ruleState, StackOpe
         DiplomaticRelations.Clear(world, first, second, new() { Alliance = true });
         Expel(first, second);
         Expel(second, first);
+        FinishCancellation(first, second);
+    }
+
+    private void FinishCancellation(int first, int second)
+    {
         int local = world.Multiplayer.LocalHuman;
         effects.RedrawMaps(local);
         int? participant = local == first || local == second ? local : null;

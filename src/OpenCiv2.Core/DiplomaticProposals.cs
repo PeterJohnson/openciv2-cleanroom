@@ -48,13 +48,13 @@ public sealed partial class DiplomaticProposals(GameState world, RuleState rules
         return new(choices);
     }
     public Operation BeginResponse(int actor, int other, int proposal, string call) => new(this, actor, other, proposal, call);
-    private void CancelAlliance(int a, int b, string call)
+    private IEnumerator<bool> CancelAlliance(int a, int b, string call)
     {
         DiplomaticRelations.Clear(world, a, b, new() { Alliance = true });
         DiplomaticAttitudes.Adjust(world, b, a, 50);
         stance.Evaluate(a, b, call + "/stance");
         effects.CancelledAlliance(a, new(b, CivilizationText.Plural(world, rules, b), CivilizationText.Adjective(world, rules, b)));
         world.Civilizations[a].Reputation = unchecked((byte)(world.Civilizations[a].Reputation + 1));
-        war.CancelAlliance(a, b);
+        return war.CancelAllianceSteps(a, b).GetEnumerator();
     }
 }
