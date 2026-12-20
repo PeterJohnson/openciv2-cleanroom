@@ -13,7 +13,12 @@ namespace OpenCiv2.Session;
 /// <summary>N03 §§2–4. Each machine owns one player capability. Only the host advances global time.</summary>
 public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovement
 {
-    private enum Stage { Round, Scan, Announce, Wait, Upkeep, Movement, Human, Finish }
+    private enum Stage
+    {
+        Round, Scan, Announce, Wait, Upkeep, Movement, Human, Finish,
+        Global, AIProduction, ProductionBegin, ProductionEnd, ReportProduction, WaitProduction,
+        AIMovement, WaitAI, WaitMovement, WaitHuman
+    }
     private Stage stage;
     private readonly MessageInbox inbox;
     private readonly NetworkLobby lobby;
@@ -31,14 +36,20 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     private GameState World => runtime.World;
     private bool Host => World.Multiplayer.NetworkHost;
     private int Local => World.Multiplayer.LocalHuman;
-    public string? WaitingFor => stage == Stage.Wait && !Stopped && !granted && !finished
+    public string? WaitingFor => simultaneous ? stage switch
+    {
+        Stage.ProductionBegin or Stage.WaitProduction or Stage.WaitAI => "production",
+        Stage.WaitMovement => "AI movement",
+        Stage.WaitHuman => "other players",
+        _ => null
+    } : stage == Stage.Wait && !Stopped && !granted && !finished
         ? lobby.Players.FirstOrDefault(p => p.Active == 1 && p.Civilization == World.Multiplayer.NetworkTurnCiv)?.Name ?? "another player"
         : null;
     public override bool Stopped => stopped || failed;
     public override long CompletedRounds => rounds;
     protected override bool HasInputBoundary => human?.NeedsInput == true;
     internal override bool CanAdvance(CommandActor command) => base.CanAdvance(command) &&
-        (stage != Stage.Wait || (Host ? finished : granted));
+        MayContinue;
     private string Call => $"network/{World.Globals.Turn}/{actor}";
 
     public NetworkTurns(SessionRuntime runtime, GameplayRandom random, PresentationRandom cosmetic,
@@ -48,6 +59,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         : base(RequireMode(runtime, GameMode.Tcp), random, content, inputs, ransom, present, recipient,
             new BufferedPreferenceWriter(), new(), hall, "network")
     {
+        simultaneous = World.Multiplayer.Saved.Simultaneous;
         this.inbox = inbox;
         this.lobby = lobby;
         this.image = image;
@@ -78,7 +90,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         else
         {
             Exhaust(Local, false);
-            stage = Stage.Wait;
+            stage = simultaneous ? Stage.ProductionBegin : Stage.Wait;
         }
         inbox.Dispatch += Receive;
     }
@@ -94,19 +106,25 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     {
         switch (packet.Header.Kind)
         {
-            case 90 when Host && stage == Stage.Wait && sender == Destination:
+            case >= 81 and <= 85 when simultaneous:
+                ReceiveLock(sender, Messages.DecodeArguments(Messages.Encode(packet)));
+                break;
+            case >= 139 and <= 143 when simultaneous:
+                ReceivePhase(sender, packet);
+                break;
+            case 90 when Host && (simultaneous || stage == Stage.Wait && sender == Destination):
                 Stack(sender, Messages.DecodeArguments(Messages.Encode(packet)));
                 break;
             case 91 when !Host && sender == 0:
                 pendingStack = false;
                 break;
-            case 89 when Host && stage == Stage.Wait && sender == Destination:
+            case 89 when Host && (simultaneous || stage == Stage.Wait && sender == Destination):
                 ApplyTiles(Messages.DecodeArguments(Messages.Encode(packet)));
                 break;
             case 21 or 92:
                 image.ReceiveDifferences(runtime, packet, () => { });
                 break;
-            case 105 when !Host && sender == 0 && packet.Body.Count == 4:
+            case 105 when !simultaneous && !Host && sender == 0 && packet.Body.Count == 4:
                 World.Multiplayer.NetworkTurnCiv = (sbyte)packet.Body[0];
                 break;
             case 22 when !Host && sender == 0 && stage == Stage.Wait && World.Multiplayer.NetworkTurnCiv == Local:
@@ -176,6 +194,10 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
 
     private IContinuation? Step()
     {
+        if (simultaneous && stage != Stage.Human)
+        {
+            return SimultaneousStep();
+        }
         switch (stage)
         {
             case Stage.Round:

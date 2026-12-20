@@ -15,6 +15,27 @@ namespace OpenCiv2.Base.Tests;
 
 public sealed class DesktopNetworkTests
 {
+    [Fact]
+    public void MapLocksCheckBothEndpointsAndKeepReplyOrdering()
+    {
+        var locks = new MapLocks();
+        Assert.True(locks.TryAcquire(1, new(2, 2), new(4, 2)));
+        Assert.False(locks.TryAcquire(1, new(2, 2), new(2, 4)));
+        Assert.False(locks.TryAcquire(2, new(4, 2), new(6, 2)));
+        Assert.False(locks.TryAcquire(2, new(6, 2), new(2, 2)));
+        locks.Release(1);
+        Assert.True(locks.TryAcquire(2, new(4, 2), new(6, 2)));
+        locks.BeginRelease(2);
+        locks.Released(2);
+        Assert.Equal(1, locks[2].State);
+        locks.Synchronize(2, default, default);
+        Assert.Equal(0, locks[2].State);
+        locks.Released(2);
+        Assert.Equal(1, locks[2].State);
+        locks.Reset();
+        Assert.Equal(-1, locks[2].Source.X);
+    }
+
     // N05 §§3–7. Real sockets with an injected clock and ephemeral ports.
     [Fact]
     public void LoopbackHandshakeExchangeDiscoveryAndDisconnect()
@@ -92,8 +113,10 @@ public sealed class DesktopNetworkTests
     }
 
     // N01 §§6–8. Two independent runtimes with different local generators.
-    [Fact]
-    public void GeneratedWorldAndSequentialTurnsWithMovement()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GeneratedWorldAndTurnsWithMovement(bool simultaneous)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
@@ -126,7 +149,7 @@ public sealed class DesktopNetworkTests
             }
         }
         Until(() => guest.Answer != null);
-        a.Start();
+        a.Start(simultaneous);
         Until(() => b.Choosing);
         a.Choose(a.Choices().First().Leader, "Ada");
         Until(() => guest.Lobby.Claimed != 0);
@@ -144,6 +167,7 @@ public sealed class DesktopNetworkTests
         Assert.Equal(a.Image.Data[5].Backing, b.Image.Data[5].Backing);
         Assert.Equal(a.Image.Data[22].Backing, b.Image.Data[22].Backing);
 
+        Assert.Equal(simultaneous, second.World.Multiplayer.Saved.Simultaneous);
         a.Dispose();
         b.Dispose();
         using var local = Play(first, host, a, hostRandom);
@@ -196,17 +220,34 @@ public sealed class DesktopNetworkTests
         for (int turn = 1; turn <= 3; turn++)
         {
             Run(first, local, NetworkTurns.Advance);
+            if (simultaneous)
+            {
+                Assert.False(one.ObserveSinglePlayer()!.CanAct);
+                Until(() => two.ObserveSinglePlayer()!.CanAdvance);
+                Run(second, remote, NetworkTurns.Advance);
+                Assert.False(two.ObserveSinglePlayer()!.CanAct);
+                Until(() => one.ObserveSinglePlayer()!.CanAdvance);
+                Run(first, local, NetworkTurns.Advance);
+                Until(() => two.ObserveSinglePlayer()!.CanAdvance);
+                Run(second, remote, NetworkTurns.Advance);
+                Until(() => two.ObserveSinglePlayer()!.CanAdvance);
+                Run(second, remote, NetworkTurns.Advance);
+                Assert.True(two.ObserveSinglePlayer()!.CanAct);
+            }
             Assert.True(one.ObserveSinglePlayer()!.CanAct);
             Assert.NotNull(one.ObserveSinglePlayer()!.ActiveUnit);
-            Assert.False(two.ObserveSinglePlayer()!.CanAct);
+            Assert.Equal(simultaneous, two.ObserveSinglePlayer()!.CanAct);
             Assert.Equal(turn, first.World.Globals.Turn);
             if (turn == 1)
             {
                 Move(first, local, second);
             }
             Run(first, local, NetworkTurns.EndTurn);
-            Until(() => two.ObserveSinglePlayer()!.CanAdvance);
-            Run(second, remote, NetworkTurns.Advance);
+            if (!simultaneous)
+            {
+                Until(() => two.ObserveSinglePlayer()!.CanAdvance);
+                Run(second, remote, NetworkTurns.Advance);
+            }
             Assert.False(one.ObserveSinglePlayer()!.CanAct);
             Assert.True(two.ObserveSinglePlayer()!.CanAct);
             Assert.NotNull(two.ObserveSinglePlayer()!.ActiveUnit);

@@ -39,6 +39,10 @@ public sealed partial class NetworkTurns
                 pendingStack = false;
             }
             draining = draining && (pendingStack || inbox.Priority != 0 || inbox.Ordinary != 0);
+            if (!draining)
+            {
+                unlockPending = false;
+            }
             return draining;
         }
     }
@@ -50,8 +54,8 @@ public sealed partial class NetworkTurns
         int slot = a[2];
         var destination = new MapPoint(a[4], a[5]);
         var units = World.Entities.Units;
-        if (a[0] != actor || slot < 0 || slot >= units.End || !units.Scanned[slot].Token.Occupied ||
-            units.Scanned[slot].Owner.Value != actor || !World.Map.Geometry.InBounds(destination) || a[1] is < -1 or > 7)
+        if (!Owns(sender, a[0]) || slot < 0 || slot >= units.End || !units.Scanned[slot].Token.Occupied ||
+            units.Scanned[slot].Owner.Value != a[0] || !World.Map.Geometry.InBounds(destination) || a[1] is < -1 or > 7)
         {
             return;
         }
@@ -66,6 +70,10 @@ public sealed partial class NetworkTurns
         if (stacks.Next(slot) >= 0 && runtime.Process.Rules.Definitions.Units[units.Scanned[slot].Type.Value].Attack == 0)
         {
             stacks.MoveToBottom(slot, false);
+        }
+        if (simultaneous)
+        {
+            Release(a[0]);
         }
         Synchronize(true);
         inbox.Header(sender, 91);

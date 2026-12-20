@@ -14,6 +14,7 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--desktop', type=Path, default=Path('src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop'))
     parser.add_argument('--content', type=Path, default=Path('build/desktop/content'))
+    parser.add_argument('--simultaneous', action='store_true')
     parser.add_argument('--registration', action='store_true')
     args = parser.parse_args()
     root = args.output.resolve()
@@ -73,6 +74,8 @@ def main():
             for role, window in windows.items():
                 subprocess.run(['import', '-window', str(window), str(root / (role + '.png'))], check=True)
             return
+        if args.simultaneous:
+            click('host', 'network-simultaneous')
         click('host', 'network-start')
         click('host', 'network-confirm')
         time.sleep(1)
@@ -105,19 +108,27 @@ def main():
                     raise RuntimeError(f"{role} failed on turn {turn}: {state['message']}")
                 if play['CanAct'] and play['Turn'] == turn:
                     return state
-                interaction = (state.get('command') or {}).get('Interaction')
-                if interaction and interaction['Id']['Value'] not in answered:
-                    choices = state.get('choices') or {}
-                    if len(choices) == 1 and next(iter(choices.values())):
-                        answered.add(interaction['Id']['Value'])
-                        driver.click(windows[role], next(iter(choices.values())))
+                for peer in windows:
+                    observed = read(peer)
+                    interaction = (observed.get('command') or {}).get('Interaction')
+                    if not interaction:
+                        continue
+                    key = (peer, interaction['Id']['Value'])
+                    choices = observed.get('choices') or {}
+                    if key not in answered and len(choices) == 1 and next(iter(choices.values())):
+                        answered.add(key)
+                        driver.click(windows[peer], next(iter(choices.values())))
             raise TimeoutError(f"{role} turn {turn}: {state['message']}")
 
         for turn in (1, 2, 3):
             for role in windows:
                 state = ready(role, turn)
                 other = 'host' if role == 'join' else 'join'
-                assert not read(other)['play']['CanAct']
+                if args.simultaneous and role == 'host':
+                    ready(other, turn)
+                    assert read(role)['play']['CanAct']
+                else:
+                    assert not read(other)['play']['CanAct']
                 print(role, turn, state['play']['ActiveUnit'], flush=True)
                 (root / f'{role}-{turn}.json').write_text(json.dumps(state))
                 if turn == 3:

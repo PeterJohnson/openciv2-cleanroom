@@ -82,7 +82,10 @@ internal sealed partial class NewGameView
                 var setup = connection.Setup;
                 if (host)
                 {
-                    Button("network-start", "Choose civilizations", setup.Start);
+                    var simultaneous = new CheckBox { Content = "Simultaneous movement", Foreground = DesktopTheme.Ink };
+                    controls.Add("network-simultaneous", simultaneous);
+                    body.Children.Add(simultaneous);
+                    Button("network-start", "Choose civilizations", () => setup.Start(simultaneous.IsChecked == true));
                     controls["network-start"].IsEnabled = false;
                 }
                 var selection = new ListBox { Height = 195 };
@@ -134,7 +137,7 @@ internal sealed partial class NewGameView
                             }
                             if (host)
                             {
-                                controls["network-start"].IsVisible = setup.Phase == 0;
+                                controls["network-simultaneous"].IsVisible = controls["network-start"].IsVisible = setup.Phase == 0;
                                 controls["network-start"].IsEnabled = setup.CanStart;
                             }
                             selection.IsVisible = controls["network-confirm"].IsVisible = setup.Choosing;

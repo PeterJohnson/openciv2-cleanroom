@@ -16,6 +16,10 @@ public sealed record MovementRelocationResult(bool HasHut, bool LocalSeen, bool 
 public interface INetworkMovement
 {
     void SynchronizeMovement();
+    bool? Lock(int civilization, MapPoint from, MapPoint to);
+    void Cleanup(int civilization, MapPoint origin);
+    bool WaitingForUnlock { get; }
+    void Synchronize();
     void RequestStack(UnitSlot unit, MovementStep step);
     bool WaitingForStack { get; }
     void Remember(MapPoint point, int observer, MapFeatures features);

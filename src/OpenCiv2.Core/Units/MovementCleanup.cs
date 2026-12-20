@@ -11,6 +11,7 @@ public static class MovementCleanup
     public static int Apply(GameState world, RuleTables rules, MovementContinuation movement, int capturedOwner, int result)
     {
         MapKnowledge.RequireLocal(world);
+        world.NetworkMovement?.Cleanup(capturedOwner, movement.Origin);
         if (world.Entities.Units.End != movement.UnitBound)
         { return 0; }
         ref var unit = ref world.Entities.Units.At(movement.Unit);
@@ -32,6 +33,7 @@ public static class MovementCleanup
         }
         else
         { unit.Flags.Garrison = false; }
+        world.NetworkMovement?.Synchronize();
         return result;
     }
 }

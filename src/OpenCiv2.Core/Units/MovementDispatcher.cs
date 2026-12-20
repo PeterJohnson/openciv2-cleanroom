@@ -48,7 +48,7 @@ public sealed partial class MovementDispatcher(GameState world, RuleTables rules
         private bool faulted, disposed, advancing, restoredFinish;
         internal MovementCompletion.Operation? Finish { get; set; }
         public int? Result { get; internal set; }
-        public bool Completed => Result is not null;
+        public bool Completed => Result is not null && parent.World.NetworkMovement?.WaitingForUnlock != true;
         public MovementDecision? Pending { get; private set; }
         public MovementContinuation? Movement { get; internal set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
@@ -67,7 +67,7 @@ public sealed partial class MovementDispatcher(GameState world, RuleTables rules
             ObjectDisposedException.ThrowIf(disposed, this);
             if (faulted || advancing)
             { throw new InvalidOperationException("A failed or executing movement dispatcher cannot resume"); }
-            if (Completed)
+            if (Result != null)
             { return null; }
             advancing = true;
             try
@@ -137,6 +137,24 @@ public sealed partial class MovementDispatcher(GameState world, RuleTables rules
                     { UnitMovement.Exhaust(world, rules, ref Unit(original)); }
                     Stop(0);
                     yield break;
+                }
+                if (direction >= 0 && world.Multiplayer.Saved.Simultaneous && world.Globals.HumanPlayers.Contains(owner)
+                    && world.NetworkMovement is { } network)
+                {
+                    bool? granted;
+                    while ((granted = network.Lock(owner, from, to)) == null)
+                    {
+                        yield return null;
+                    }
+                    if (!granted.Value)
+                    {
+                        if (Unit(original).Flags.Automated)
+                        {
+                            UnitMovement.Exhaust(world, rules, ref Unit(original));
+                        }
+                        Stop(0);
+                        yield break;
+                    }
                 }
                 bool originOcean = world.Map.TileAt(from).Ocean;
                 var terrain = world.Map.TileAt(to).Terrain;

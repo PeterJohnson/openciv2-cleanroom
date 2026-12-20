@@ -76,12 +76,13 @@ public sealed class NetworkStart : IDisposable
     private void Send(uint kind, int a, int b = 0) =>
         inbox.Send(255, Messages.EncodeArguments(kind, [a, b, 0, 0, 0, 0], [], 0));
 
-    public void Start()
+    public void Start(bool simultaneous = false)
     {
         if (!CanStart)
         {
             throw new InvalidOperationException("Waiting for another player.");
         }
+        runtime.World.Multiplayer.Saved.Simultaneous = simultaneous;
         lobby.PublishList();
         Phase = 1;
         Send(40, 1);
