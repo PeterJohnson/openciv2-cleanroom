@@ -11,9 +11,10 @@ namespace OpenCiv2.Base.Tests;
 public sealed partial class DesktopNetworkTests
 {
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void PromotionTimeoutDistinguishesPartialArrival(bool partial)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void PromotionTimeoutDistinguishesPartialArrival(bool partial, bool loseGreeting)
     {
         uint now = 0;
         var rules = NativeRules.Load(ClassicContent.Builtin.Load()).Input;
@@ -22,6 +23,7 @@ public sealed partial class DesktopNetworkTests
         var random = new List<GameplayRandom>();
         var setup = new List<NetworkStart>();
         var turns = new List<NetworkTurns>();
+        bool closed = false;
         void Until(Func<bool> done, string phase)
         {
             var watch = Stopwatch.StartNew();
@@ -34,7 +36,19 @@ public sealed partial class DesktopNetworkTests
                     // of the non-promoted guests then stop before reconnecting.
                     if (i >= (partial ? 3 : 2) && turns.Count > i && turns[i].Transferring)
                     { continue; }
-                    if (sockets[i].Pump(now) != null && !setup[i].Ready)
+                    if (closed && i == 1)
+                    { continue; }
+                    var status = sockets[i].Pump(now);
+                    if (loseGreeting && i == 1 && runtime[1].World.Multiplayer.NetworkHost && status == null)
+                    {
+                        // Accept has installed the new TCP socket. Close before
+                        // the 500 ms delay expires and XDaemon sends the ID.
+                        Assert.Equal(-1, sockets[2].Lobby.Connection);
+                        sockets[i].Dispose();
+                        closed = true;
+                        continue;
+                    }
+                    if (status != null && !setup[i].Ready)
                     { setup[i].Poll(now); }
                     Assert.Null(sockets[i].Error);
                     if (turns.Count > i)
@@ -86,6 +100,16 @@ public sealed partial class DesktopNetworkTests
             Run(0, NetworkTurns.Advance);
             Assert.True(turns[0].ScheduleTransfer());
             Run(0, NetworkTurns.EndTurn);
+            if (loseGreeting)
+            {
+                Until(() => closed && sockets[2].Inbox.DisconnectedAndDrained, "closed during greeting");
+                Assert.True(turns[2].Stopped);
+                Assert.False(turns[2].Transferring);
+                Assert.False(runtime[2].World.PlayerPhaseActive);
+                Assert.False(runtime[2].World.TurnLoopActive);
+                Assert.Contains("new host", turns[2].TransferMessage);
+                return;
+            }
             Until(() => turns[0].Stopped && runtime[1].World.Multiplayer.NetworkHost &&
                 sockets[1].Lobby.Awaited == (partial ? 1 : 2), "rebind");
             Assert.True(turns[1].Transferring);

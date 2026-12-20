@@ -220,7 +220,12 @@ public sealed partial class NetworkTurns
                 transfer = Transfer.Greeting;
                 goto case Transfer.Greeting;
             case Transfer.Greeting:
-                if (lobby.Connection >= 0)
+                // The departing host may close during handoff, so ordinary loss
+                // callbacks are suppressed. Here the socket belongs to the new
+                // host. EOF removes the provider's ID timer along with the link.
+                if (inbox.DisconnectedAndDrained)
+                { FailTransfer("Lost connection to the new host during host transfer."); }
+                else if (lobby.Connection >= 0)
                 {
                     // The retained PlayerList count from the old host suffices
                     // under N01 §12. Do not require an extra list or query.
