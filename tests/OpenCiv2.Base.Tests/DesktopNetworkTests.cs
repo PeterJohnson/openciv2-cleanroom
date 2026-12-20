@@ -4660,15 +4660,23 @@ public sealed partial class DesktopNetworkTests
     public void PoliticalOfferDuringTransfer(bool promoteResponder, bool simultaneous) =>
         ThreePeers(TransferCase.PoliticalOffer, promoteResponder, simultaneous);
 
-    private enum TransferCase { GovernmentNotices, Government, AcceptAid, RefuseAid, AfterLift, PoliticalOffer }
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void PoliticalPlacementDuringTransfer(bool promoteResponder, bool simultaneous) =>
+        ThreePeers(TransferCase.PoliticalPlacement, promoteResponder, simultaneous);
+
+    private enum TransferCase { GovernmentNotices, Government, AcceptAid, RefuseAid, AfterLift, PoliticalOffer, PoliticalPlacement }
 
     private static void ThreePeers(TransferCase scenario, bool promoteDecidingPlayer, bool simultaneous)
     {
         bool governmentNotices = scenario == TransferCase.GovernmentNotices;
         bool paidHelp = scenario is not (TransferCase.Government or TransferCase.GovernmentNotices);
         bool refuse = scenario is TransferCase.RefuseAid or TransferCase.AfterLift;
-        bool afterLift = scenario == TransferCase.AfterLift;
-        bool political = scenario == TransferCase.PoliticalOffer;
+        bool afterLift = scenario is TransferCase.AfterLift or TransferCase.PoliticalPlacement;
+        bool political = scenario is TransferCase.PoliticalOffer or TransferCase.PoliticalPlacement;
         uint now = 0;
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Room", null, now, 0, 0);
         using var successor = new DesktopLobby("127.0.0.2", "Lee", "", "127.0.0.1", now, host.Port, 0);
@@ -4684,6 +4692,7 @@ public sealed partial class DesktopNetworkTests
         using var b = new NetworkStart(second, successor.Inbox, successor.Lobby, false, next, new(rules));
         using var c = new NetworkStart(third, other.Inbox, other.Lobby, false, last, new(rules));
         NetworkTurns[] turns = [];
+        NetworkTurns? paused = null;
         void Until(Func<bool> done, string phase)
         {
             var watch = Stopwatch.StartNew();
@@ -4696,7 +4705,16 @@ public sealed partial class DesktopNetworkTests
                 Assert.Null(host.Error);
                 Assert.Null(successor.Error);
                 Assert.Null(other.Error);
-                foreach (var turn in turns) { turn.PumpClock(); }
+                foreach (var turn in turns)
+                {
+                    // Deliver 76 but hold the responder's callback until 14 arrives.
+                    if (turn == paused)
+                    {
+                        if (!turn.Transferring) { continue; }
+                        paused = null;
+                    }
+                    turn.PumpClock();
+                }
                 now++;
                 Thread.Yield();
             }
@@ -4841,7 +4859,7 @@ public sealed partial class DesktopNetworkTests
             Until(() =>
             {
                 command = client.Result(command.Correlation.Command)!;
-                if (refuse && command.Interaction is { } research)
+                if ((refuse || afterLift) && command.Interaction is { } research)
                 {
                     Assert.Equal("Choose the next advance.", research.Spec.Prompt);
                     Assert.True(client.Reply(research.Id, research.Spec.Choices[0]).Accepted);
@@ -4967,28 +4985,34 @@ public sealed partial class DesktopNetworkTests
             original.Synchronize();
             Until(() => second.World.Civilizations[ally].Gold == 300 && third.World.Civilizations[ally].Gold == 300, "new treasury");
         }
+        int expelled = political ? enemy : ally;
         UnitSlot intruder = default, escort = default;
         MapPoint border = new(12, 10), home = new(20, 20);
-        if (refuse)
+        if (refuse || afterLift)
         {
             foreach (var state in new[] { first.World, second.World, third.World })
             {
-                PlaceDiplomaticCities(state, civ, ally, new(10, 10), home);
+                PlaceDiplomaticCities(state, civ, expelled, new(10, 10), home);
                 foreach (var site in new[] { new MapPoint(10, 10), border, home })
                 {
                     state.Map.TileAt(site).Terrain = Terrain.Grassland;
                     state.Map.TileAt(site).Region = 61;
                 }
                 state.Civilizations[civ].ContinentCities[61] = 1;
-                state.Civilizations[ally].ContinentCities[1] = 0;
-                state.Civilizations[ally].ContinentCities[61] = 1;
+                state.Civilizations[expelled].ContinentCities[1] = 0;
+                state.Civilizations[expelled].ContinentCities[61] = 1;
             }
-            intruder = PlaceWarrior(first, original, ally, border);
+            intruder = PlaceWarrior(first, original, expelled, border);
             first.World.Entities.Units.At(intruder).Orders = UnitOrder.Fortified;
             if (afterLift)
             {
-                escort = PlaceWarrior(first, original, ally, border);
+                escort = PlaceWarrior(first, original, expelled, border);
                 first.World.Entities.Units.At(escort).Orders = UnitOrder.Fortified;
+            }
+            if (political)
+            {
+                first.World.Civilizations[civ].Treaties[enemy].Alliance = true;
+                first.World.Civilizations[enemy].Treaties[civ].Alliance = true;
             }
             original.Synchronize();
             var lastIntruder = afterLift ? escort : intruder;
@@ -4999,19 +5023,23 @@ public sealed partial class DesktopNetworkTests
         Assert.Equal(otherRequests, bystander.Inbox.Received(kind));
         var priorGovernment = deciding.World.Civilizations[civ].Government;
         Assert.NotEqual(2, (int)priorGovernment);
+        // The callback can send a return as soon as its own rebind completes.
+        int lifts = successor.Inbox.Received(75), moves = successor.Inbox.Received(69);
         Assert.True(original.ScheduleTransfer());
         if (afterLift)
         {
             int priorLifts = destination.Inbox.Received(76);
             int requests = host.Inbox.Received(75), returns = host.Inbox.Received(69);
-            Assert.True(participant.Reply(pending, 0).Accepted);
+            if (political)
+            { paused = promoteDecidingPlayer ? promoted : remaining; }
+            Assert.True(participant.Reply(pending, political ? 1 : 0).Accepted);
             Until(() =>
             {
                 if (host.Inbox.Received(75) == requests)
                 { deciding.AdvanceOne(); }
                 return destination.Inbox.Received(76) > priorLifts;
             }, "original host lift");
-            Assert.Equal(UnitStaging.Lifted(ally), first.World.Entities.Units.At(intruder).Position);
+            Assert.Equal(UnitStaging.Lifted(expelled), first.World.Entities.Units.At(intruder).Position);
             Assert.Equal(border, first.World.Entities.Units.At(escort).Position);
             Assert.Equal(requests + 1, host.Inbox.Received(75));
             Assert.Equal(returns, host.Inbox.Received(69));
@@ -5035,7 +5063,8 @@ public sealed partial class DesktopNetworkTests
             deciding.AdvanceOne();
             Assert.Equal(treasury, deciding.World.Civilizations[civ].Gold);
             Assert.Equal(priorGovernment, deciding.World.Civilizations[civ].Government);
-            Assert.Equal(CommandStatus.Pending, participant.Result(decision.Correlation.Command)!.Status);
+            Assert.Equal(political && afterLift ? CommandStatus.Completed : CommandStatus.Pending,
+                participant.Result(decision.Correlation.Command)!.Status);
         }
         Until(() => original.Stopped && second.World.Multiplayer.NetworkHost &&
             !promoted.Transferring && !remaining.Transferring && other.Lobby.LocalSlot == 1, "reconnect");
@@ -5045,7 +5074,6 @@ public sealed partial class DesktopNetworkTests
         Assert.Equal(1, successor.Lobby.Mappings[c.LocalCivilization]);
         Assert.Equal(0, other.Lobby.Mappings[b.LocalCivilization]);
         Assert.True(other.Lobby.Connection > 0);
-        int lifts = successor.Inbox.Received(75), moves = successor.Inbox.Received(69);
         int ratePrompts = 0;
         Until(() =>
         {
@@ -5060,16 +5088,16 @@ public sealed partial class DesktopNetworkTests
         }, "resume private decision");
         Assert.Equal(CommandStatus.Completed, decision.Status);
         Assert.Equal(paidHelp ? 0 : 1, ratePrompts);
-        if (refuse)
+        if (refuse || afterLift)
         {
             bool Returned(GameState world) => world.Entities.Units.At(intruder).Position == home &&
                 world.Entities.Units.At(intruder).Orders == UnitOrder.None &&
                 (!afterLift || world.Entities.Units.At(escort).Position == home && world.Entities.Units.At(escort).Orders == UnitOrder.None) &&
-                !world.Civilizations[civ].Treaties[ally].Alliance && !world.Civilizations[ally].Treaties[civ].Alliance;
+                !world.Civilizations[civ].Treaties[expelled].Alliance && !world.Civilizations[expelled].Treaties[civ].Alliance;
             Until(() => Returned(second.World) && Returned(third.World), "expulsion replicated");
             Assert.Equal(lifts + (promoteDecidingPlayer ? 0 : 1), successor.Inbox.Received(75));
             Assert.Equal(moves + (promoteDecidingPlayer ? 0 : afterLift ? 2 : 1), successor.Inbox.Received(69));
-            Assert.Equal(afterLift ? UnitStaging.Lifted(ally) : border, first.World.Entities.Units.At(intruder).Position);
+            Assert.Equal(afterLift ? UnitStaging.Lifted(expelled) : border, first.World.Entities.Units.At(intruder).Position);
             foreach (var world in new[] { second.World, third.World })
             {
                 if (afterLift)
@@ -5077,12 +5105,13 @@ public sealed partial class DesktopNetworkTests
                     Assert.Equal(intruder, world.Entities.Units.At(escort).Next);
                     Assert.Equal(escort, world.Entities.Units.At(intruder).Previous);
                 }
+                if (political) { continue; }
                 Assert.Equal(300, world.Civilizations[ally].Gold);
                 Assert.Equal(treasury, world.Civilizations[civ].Gold);
                 Assert.False(world.Civilizations[civ].Treaties[enemy].War);
             }
         }
-        else if (paidHelp)
+        if (paidHelp && !refuse)
         {
             bool Settled(GameState world) => world.Civilizations[ally].Gold == 200 &&
                 world.Civilizations[civ].Gold == treasury + 100 && world.Civilizations[civ].Treaties[enemy].War;
@@ -5091,12 +5120,12 @@ public sealed partial class DesktopNetworkTests
             {
                 Assert.True(second.World.Civilizations[ally].Treaties[civ].Alliance);
                 Assert.True(third.World.Civilizations[ally].Treaties[civ].Alliance);
-                Assert.False(first.World.Civilizations[ally].Treaties[civ].Alliance);
+                Assert.Equal(afterLift, first.World.Civilizations[ally].Treaties[civ].Alliance);
             }
             Assert.Equal(300, first.World.Civilizations[ally].Gold);
             Assert.Equal(treasury, first.World.Civilizations[civ].Gold);
         }
-        else
+        else if (!refuse)
         {
             Until(() => (int)second.World.Civilizations[civ].Government == 2 &&
                 (int)third.World.Civilizations[civ].Government == 2, "government replicated");

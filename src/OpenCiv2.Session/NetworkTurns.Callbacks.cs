@@ -24,6 +24,10 @@ public sealed partial class NetworkTurns
 
     private void PollCallbacks()
     {
+        // A political reply may have started placement before the transfer.
+        // Keep its outstanding result until the new connection and role are live.
+        if ((Transferring || Joining) && callbackChild is DiplomacyTurnOperation)
+        { return; }
         if (!ExecutingCallback || callbackPrompt != null || callbackFlush != null && callbackFlush.Poll(milliseconds()) == null)
         { return; }
         callbackFlush?.Dispose();
