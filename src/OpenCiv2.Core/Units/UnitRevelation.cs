@@ -121,7 +121,7 @@ public sealed partial class UnitRevelation
                         case Stage.Extended:
                             RevealExtended();
                             // W03 §6, N02 §8. A host flushes even an empty turn-zero batch.
-                            parent.world.HostTileSynchronization?.Invoke();
+                            parent.world.FlushTileBatch?.Invoke();
                             stage = Stage.Complete;
                             break;
                     }

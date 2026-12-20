@@ -89,7 +89,7 @@ public abstract partial class LocalGameplaySession : IDisposable
         var world = runtime.World;
         var process = runtime.Process;
         var rules = process.Rules.Definitions;
-        if (world.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
+        if (world.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat or GameMode.Tcp))
         { throw new InvalidOperationException("This host requires a local game mode"); }
         this.runtime = runtime;
         EditorNames = content.Names;

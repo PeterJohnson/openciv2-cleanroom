@@ -16,6 +16,7 @@ internal sealed partial class SinglePlayerView
     {
         SinglePlayerDesktopGame single => single.Game,
         HotseatDesktopGame local => local.Game,
+        INetworkSetup network => network.Options,
         _ => null
     };
 

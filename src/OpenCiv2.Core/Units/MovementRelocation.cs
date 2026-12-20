@@ -13,6 +13,15 @@ public sealed record MovementLandingNotice(int Recipient, int MoverCivilization,
 public sealed record MovementSlide(UnitTarget Unit, MapPoint Origin, MapPoint Destination, int Direction);
 public sealed record MovementRelocationResult(bool HasHut, bool LocalSeen, bool LocalAnimated,
     int Unanimated, IReadOnlyList<Exception> PresentationFailures);
+public interface INetworkMovement
+{
+    void SynchronizeMovement();
+    void RequestStack(UnitSlot unit, MovementStep step);
+    bool WaitingForStack { get; }
+    void Remember(MapPoint point, int observer, MapFeatures features);
+    void Explore(MapPoint point, int observer);
+}
+
 public interface IMovementRelocationEffects
 {
     void MoveCursor(MapPoint point);
@@ -105,16 +114,33 @@ public sealed class MovementRelocation(GameState world, RuleTables rules, StackO
             }
         }
         effects.Publish();
-        cargo.Lift(slot.Value, false);
+        var network = world.NetworkMovement;
+        network?.SynchronizeMovement();
+        bool remote = network != null && !world.Multiplayer.NetworkHost && world.Globals.HumanPlayers.Contains(step.Owner);
+        bool hut = remote && world.Map.Hut(step.To);
+        if (remote)
+        {
+            network!.RequestStack(slot, step);
+        }
+        else
+        {
+            cargo.Lift(slot.Value, false);
+            network?.SynchronizeMovement();
+        }
         if (animate)
         { Present(() => effects.Slide(new(new(slot, world.Entities.Units.At(slot).Token), step.From, step.To, step.Direction))); }
         else if (seen)
         { Present(() => effects.Redraw(step.From)); }
+        if (remote)
+        {
+            return new(hut, seen, animate, unanimated, failures.AsReadOnly());
+        }
         stacks.ClearVisibility(slot.Value);
         if (step.DestinationTerrain != Terrain.Ocean)
         { stacks.MarkSeen(slot.Value, step.DestinationOwner ?? -1); }
-        bool hut = world.Map.Hut(step.To);
+        hut = world.Map.Hut(step.To);
         stacks.RelocateStack(slot.Value, step.To, false);
+        network?.SynchronizeMovement();
         effects.Publish();
         return new(hut, seen, animate, unanimated, failures.AsReadOnly());
     }

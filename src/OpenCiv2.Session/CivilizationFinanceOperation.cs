@@ -38,7 +38,7 @@ public sealed class CivilizationFinanceOperation(IPreferenceWriter preferences, 
         if (civilization.HasValue != (recipient is not null))
         { throw new ArgumentException("An explicit finance civilization and recipient resolver must be supplied together"); }
         string? error = civilization is null ? LocalPlayCommands.ValidatePhase(context.Actor, context.World, false)
-            : context.World.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat) ? "local_game_required" : null;
+            : !context.World.CanRunUpkeep(civilization.Value) ? "local_game_required" : null;
         if (error is not null)
         {
             return new(CommandStatus.Failed, Code: error);

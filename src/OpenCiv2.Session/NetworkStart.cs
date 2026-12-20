@@ -249,7 +249,7 @@ public sealed class NetworkStart : IDisposable
         {
             return;
         }
-        runtime.World.HostTileSynchronization = SynchronizeSetup;
+        runtime.World.FlushTileBatch = SynchronizeSetup;
         bool completed;
         try
         {
@@ -257,7 +257,7 @@ public sealed class NetworkStart : IDisposable
         }
         finally
         {
-            runtime.World.HostTileSynchronization = null;
+            runtime.World.FlushTileBatch = null;
         }
         if (completed)
         {

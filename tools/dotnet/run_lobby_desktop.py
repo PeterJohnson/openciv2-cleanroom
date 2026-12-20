@@ -1,4 +1,4 @@
-"""N01 direct TCP/IP. Run on an isolated Xwayland display with two native processes."""
+"""N01/N03 direct TCP/IP startup, movement and sequential turns. Run on an isolated Xwayland display with two native processes."""
 import argparse
 import ctypes
 import json
@@ -81,15 +81,76 @@ def main():
             deadline = time.monotonic() + 45
             while True:
                 try:
-                    status = json.loads((root / (role + '.json')).read_text()).get('message', '')
+                    snapshot = json.loads((root / (role + '.json')).read_text())
+                    status = snapshot.get('message', '')
                 except (FileNotFoundError, json.JSONDecodeError):
-                    status = ''
-                if status.startswith('World received'):
+                    snapshot = {}
+                    status = 'Observation unavailable'
+                if snapshot.get('kind') == 'network':
                     break
                 if time.monotonic() >= deadline:
                     raise TimeoutError(f'{role} did not receive the world, last status {status}')
                 time.sleep(.2)
-        time.sleep(.5)
+        def read(role):
+            return json.loads((root / (role + '.json')).read_text())
+
+        def ready(role, turn):
+            deadline = time.monotonic() + 45
+            answered = set()
+            while time.monotonic() < deadline:
+                time.sleep(.15)
+                state = read(role)
+                play = state['play']
+                if play['Stopped'] or (state.get('command') or {}).get('Status') == 5:
+                    raise RuntimeError(f"{role} failed on turn {turn}: {state['message']}")
+                if play['CanAct'] and play['Turn'] == turn:
+                    return state
+                interaction = (state.get('command') or {}).get('Interaction')
+                if interaction and interaction['Id']['Value'] not in answered:
+                    choices = state.get('choices') or {}
+                    if len(choices) == 1 and next(iter(choices.values())):
+                        answered.add(interaction['Id']['Value'])
+                        driver.click(windows[role], next(iter(choices.values())))
+            raise TimeoutError(f"{role} turn {turn}: {state['message']}")
+
+        for turn in (1, 2, 3):
+            for role in windows:
+                state = ready(role, turn)
+                other = 'host' if role == 'join' else 'join'
+                assert not read(other)['play']['CanAct']
+                print(role, turn, state['play']['ActiveUnit'], flush=True)
+                (root / f'{role}-{turn}.json').write_text(json.dumps(state))
+                if turn == 3:
+                    break
+                if turn == 1:
+                    window = windows[role]
+                    driver.x.XRaiseWindow(driver.display, window)
+                    driver.x.XSetInputFocus(driver.display, window, 1, 0)
+                    original = state['play']['Units']
+                    positions = [u['Unit']['Position'] for u in original]
+                    def wait(predicate):
+                        deadline = time.monotonic() + 12
+                        while time.monotonic() < deadline:
+                            time.sleep(.08)
+                            snapshot = read(role)
+                            if predicate(snapshot):
+                                return snapshot
+                        raise TimeoutError(f'{role} move menu')
+                    for key in [1, 5, 7, 3, 0, 2, 6, 4]:
+                        prior = read(role)['command']['Correlation']
+                        driver.play_command(window, wait, 'move.' + str(key))
+                        current = wait(lambda s: s['command']['Correlation'] != prior and
+                                       (not s['play']['CommandPending'] or s.get('prompt')))
+                        if positions != [u['Unit']['Position'] for u in current['play']['Units']]:
+                            print(role, 'moved', key, flush=True)
+                            break
+                    else:
+                        raise RuntimeError(f"{role} could not move: {current['message']}")
+                    time.sleep(1)
+                state = read(role)
+                if state['play']['CanAct'] and state['play']['Turn'] == turn:
+                    click(role, 'end')
+                time.sleep(.75)
         for role, window in windows.items():
             subprocess.run(['import', '-window', str(window), str(root / (role + '.png'))], check=True)
     finally:

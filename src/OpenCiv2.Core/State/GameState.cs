@@ -66,10 +66,14 @@ public sealed class GameState
     public CivilizationNames[] Names { get; } = Enumerable.Range(0, EntityLimits.Civilizations).Select(_ => new CivilizationNames()).ToArray();
     public sbyte[] PendingLeaderOverrides { get; } = Enumerable.Repeat((sbyte)-1, EntityLimits.Civilizations).ToArray();
     public MultiplayerState Multiplayer = new();
-    /// <summary>Scoped N02 host synchronization during W03 revelation. No callback is persisted.</summary>
-    public Action? HostTileSynchronization { get; set; }
+    /// <summary>Scoped N02 synchronization during W03 revelation. No callback is persisted.</summary>
+    public Action? FlushTileBatch { get; set; }
+    public Units.INetworkMovement? NetworkMovement { get; set; }
+    public bool CanRunUpkeep(int owner) => Globals.Multiplayer is GameMode.SinglePlayer or GameMode.Hotseat ||
+        (Globals.Multiplayer == GameMode.Tcp && NetworkMovement != null && Multiplayer.NetworkTurnCiv == owner &&
+            (owner == Multiplayer.LocalHuman || Multiplayer.NetworkHost && !Globals.HumanPlayers.Contains(owner)));
     public bool CanInitializeWorld => Globals.Multiplayer is GameMode.SinglePlayer or GameMode.Hotseat ||
-        (Globals.Multiplayer == GameMode.Tcp && Multiplayer.NetworkHost && HostTileSynchronization != null);
+        (Globals.Multiplayer == GameMode.Tcp && Multiplayer.NetworkHost && FlushTileBatch != null);
     public EventState Events { get; } = new();
     public ScenarioVariables ScenarioVariables { get; } = new();
     public PowerHistoryArray<CivilizationArray<byte>> PowerHistory;

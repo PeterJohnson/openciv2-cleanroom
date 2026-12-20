@@ -1,0 +1,331 @@
+using System.Buffers.Binary;
+using OpenCiv2.Base;
+using OpenCiv2.Base.Randomness;
+using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Core.City;
+using OpenCiv2.Core.State;
+using OpenCiv2.Core.Units;
+using OpenCiv2.Network;
+
+namespace OpenCiv2.Session;
+
+/// <summary>N03 §§2–4. Each machine owns one player capability. Only the host advances global time.</summary>
+public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovement
+{
+    private enum Stage { Round, Scan, Announce, Wait, Upkeep, Movement, Human, Finish }
+    private Stage stage;
+    private readonly MessageInbox inbox;
+    private readonly NetworkLobby lobby;
+    private readonly NetworkWorldImage image;
+    private readonly byte[] events = new byte[50000];
+    private readonly Func<int, ParticipantId> recipient;
+    private readonly UnitTurnReset reset;
+    private readonly StartingPositions starts;
+    private readonly MovementDispatchInputs inputs;
+    private readonly HumanTurnNotices notices;
+    private HumanMovementPhaseHost? human;
+    private int actor, next;
+    private bool stopped, granted, finished;
+    private long rounds;
+    private GameState World => runtime.World;
+    private bool Host => World.Multiplayer.NetworkHost;
+    private int Local => World.Multiplayer.LocalHuman;
+    public string? WaitingFor => stage == Stage.Wait && !Stopped && !granted && !finished
+        ? lobby.Players.FirstOrDefault(p => p.Active == 1 && p.Civilization == World.Multiplayer.NetworkTurnCiv)?.Name ?? "another player"
+        : null;
+    public override bool Stopped => stopped || failed;
+    public override long CompletedRounds => rounds;
+    protected override bool HasInputBoundary => human?.NeedsInput == true;
+    internal override bool CanAdvance(CommandActor command) => base.CanAdvance(command) &&
+        (stage != Stage.Wait || (Host ? finished : granted));
+    private string Call => $"network/{World.Globals.Turn}/{actor}";
+
+    public NetworkTurns(SessionRuntime runtime, GameplayRandom random, PresentationRandom cosmetic,
+        SinglePlayerGameplayContent content, MovementDispatchInputs inputs, IBarbarianRansomText ransom,
+        Func<Func<OperationContext>, SinglePlayerSessionPresentation> present, Func<int, ParticipantId> recipient,
+        HallOfFame hall, MessageInbox inbox, NetworkLobby lobby, NetworkWorldImage image)
+        : base(RequireMode(runtime, GameMode.Tcp), random, content, inputs, ransom, present, recipient,
+            new BufferedPreferenceWriter(), new(), hall, "network")
+    {
+        this.inbox = inbox;
+        this.lobby = lobby;
+        this.image = image;
+        this.recipient = recipient;
+        this.inputs = inputs;
+        starts = content.Starts;
+        notices = new(World, random, presentation.Rounds.CenterNotice);
+        var life = Gameplay.Lifecycle;
+        reset = new(World, runtime.Process.Rules.Definitions, life.Elimination, life.Incidents);
+        Register(Advance, false);
+        Register(EndTurn, true);
+        runtime.BeginClientSession(random, cosmetic);
+        runtime.AttachLocalGameplay(this);
+        World.TurnLoopActive = true;
+        World.MovementMode = MovementMode.MoveUnits;
+        World.PlayerPhaseActive = false;
+        World.NetworkMovement = this;
+        World.FlushTileBatch = FlushTiles;
+        World.Globals.PlayerCiv = (sbyte)Local;
+        World.Globals.TurnCiv = (sbyte)Local;
+        World.Multiplayer.PlayerCount = lobby.Count;
+        image.Capture(runtime, events);
+        Sections.AllocateMirror(image.Mirror, image.Data, Host);
+        if (Host)
+        {
+            UnitTurnReset.RebuildPresence(World);
+        }
+        else
+        {
+            Exhaust(Local, false);
+            stage = Stage.Wait;
+        }
+        inbox.Dispatch += Receive;
+    }
+
+    public void Synchronize() => Synchronize(false);
+    private void Synchronize(bool priority)
+    {
+        image.Capture(runtime, events);
+        image.Changes.Send(lobby.Count, false, priority, 2, 0, () => 0, packet => inbox.Send(255, packet), _ => { });
+    }
+
+    private void Receive(ushort sender, Message packet)
+    {
+        switch (packet.Header.Kind)
+        {
+            case 90 when Host && stage == Stage.Wait && sender == Destination:
+                Stack(sender, Messages.DecodeArguments(Messages.Encode(packet)));
+                break;
+            case 91 when !Host && sender == 0:
+                pendingStack = false;
+                break;
+            case 89 when Host && stage == Stage.Wait && sender == Destination:
+                ApplyTiles(Messages.DecodeArguments(Messages.Encode(packet)));
+                break;
+            case 21 or 92:
+                image.ReceiveDifferences(runtime, packet, () => { });
+                break;
+            case 105 when !Host && sender == 0 && packet.Body.Count == 4:
+                World.Multiplayer.NetworkTurnCiv = (sbyte)packet.Body[0];
+                break;
+            case 22 when !Host && sender == 0 && stage == Stage.Wait && World.Multiplayer.NetworkTurnCiv == Local:
+                granted = true;
+                break;
+            case 162 when Host && stage == Stage.Wait && sender == Destination:
+                finished |= Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0] == actor;
+                break;
+            default:
+                return;
+        }
+        runtime.Publish();
+    }
+
+    private ushort Destination => checked((ushort)lobby.Players[lobby.Mappings[actor]].Connection);
+
+    private void Announce()
+    {
+        World.Globals.TurnCiv = (sbyte)actor;
+        World.Multiplayer.NetworkTurnCiv = actor;
+        var packet = new byte[20];
+        Messages.InitializeHeader(packet, 105, 20);
+        BinaryPrimitives.WriteInt32LittleEndian(packet.AsSpan(16), actor);
+        inbox.Send(255, packet);
+    }
+
+    private void Exhaust(int civilization, bool cities)
+    {
+        foreach (ref var unit in World.Entities.Units.Scanned)
+        {
+            if (unit.Token.Occupied && unit.Owner.Value == civilization)
+            {
+                UnitMovement.Exhaust(World, runtime.Process.Rules.Definitions, ref unit);
+            }
+        }
+        if (cities)
+        {
+            var records = World.Entities.Cities.Scanned;
+            for (int i = records.Length - 1; i >= 0; i--)
+            {
+                if (records[i].Token.Occupied)
+                {
+                    records[i].Flags.Investigated = false;
+                }
+            }
+        }
+    }
+
+    private void Register(string name, bool end)
+    {
+        string? Validate(CommandActor command) => end ? PlayerAdmission(command) :
+            CanAdvance(command) ? null : "waiting_for_peer";
+        runtime.RegisterCommand(new(new(1, name, end ? "End your network turn." : "Continue network play.",
+            AccessClass.Player, new([]), SinglePlayerRoundHost.ResultSchema),
+            (command, _, _) => new(Validate(command)),
+            _ => new Scoped(this, context => Validate(context.Actor), context =>
+            {
+                if (end)
+                {
+                    UnitPlayerOrders.EndPlayerTurn(World, context.Process.Rules.Definitions);
+                    World.PlayerPhaseActive = false;
+                    inputHandled = true;
+                }
+                return new Segment(this);
+            }, false)));
+    }
+
+    private IContinuation? Step()
+    {
+        switch (stage)
+        {
+            case Stage.Round:
+                Synchronize();
+                World.HumanWonders.Update(World);
+                next = 0;
+                stage = Stage.Scan;
+                return new GlobalTurnOperation(Global.Begin(0, Call), recipient, presentation.Intelligence,
+                    Reports.Throne, Reports.HistorianText);
+            case Stage.Scan:
+                Synchronize();
+                while (next < 8 && !World.Globals.CivsAlive.Contains(next))
+                {
+                    next++;
+                }
+                if (next == 8)
+                {
+                    rounds++;
+                    stage = Stage.Round;
+                    return null;
+                }
+                actor = next++;
+                stage = Stage.Announce;
+                return new UnitTurnResetOperation(reset.Begin(actor, Call + "/reset"), recipient, presentation.Intelligence);
+            case Stage.Announce:
+                Synchronize();
+                Announce();
+                if (actor != Local && World.Globals.HumanPlayers.Contains(actor))
+                {
+                    finished = false;
+                    stage = Stage.Wait;
+                    inbox.Header(Destination, 22);
+                    return null;
+                }
+                stage = Stage.Upkeep;
+                goto case Stage.Upkeep;
+            case Stage.Wait:
+                if (Host)
+                {
+                    finished = false;
+                    stage = Stage.Finish;
+                    goto case Stage.Finish;
+                }
+                granted = false;
+                actor = Local;
+                World.Globals.TurnCiv = (sbyte)actor;
+                stage = Stage.Upkeep;
+                return new UnitTurnResetOperation(reset.Begin(actor, Call + "/reset"), recipient, presentation.Intelligence);
+            case Stage.Upkeep:
+                stage = Stage.Movement;
+                return Civilization.Begin(actor, recipient, presentation.Intelligence, Call + "/upkeep");
+            case Stage.Movement:
+                if (actor != Local)
+                {
+                    stage = Stage.Finish;
+                    return new AiUnitPassOperation(Units.Ai.Begin(starts, inputs, Call + "/ai"),
+                        recipient, presentation.Visit, presentation.Intelligence, presentation.Capture, presentation.Hut);
+                }
+                if (!Host)
+                {
+                    Synchronize();
+                }
+                stage = Stage.Human;
+                return new HumanTurnNoticesOperation(notices.Begin(actor, Call + "/notices"), recipient,
+                    c => Gameplay.BeginCouncil(c, recipient(c)));
+            case Stage.Human:
+                if (human == null)
+                {
+                    World.MovementMode = MovementMode.MoveUnits;
+                }
+                human ??= new(runtime, Units.Human.Begin(starts, inputs, Call + "/human"),
+                    presentation.View, recipient, presentation.Visit, presentation.Intelligence, presentation.Capture, presentation.Hut);
+                bool handled = inputHandled;
+                inputHandled = false;
+                return human.BeginSegment(handled);
+            case Stage.Finish:
+                if (Host)
+                {
+                    Exhaust(actor, true);
+                    World.Globals.TransientFlags.EndOfTurn = false;
+                    stage = Stage.Scan;
+                    goto case Stage.Scan;
+                }
+                Synchronize();
+                inbox.Send(0, Messages.EncodeArguments(162, [Local, 0, 0, 0, 0, 0], [], 0));
+                Exhaust(Local, false);
+                rounds++;
+                stage = Stage.Wait;
+                return null;
+            default:
+                throw new InvalidOperationException();
+        }
+    }
+
+    private sealed class Segment(NetworkTurns owner) : IContinuation
+    {
+        private IContinuation? child;
+        public OperationStep Resume(OperationContext context, OperationInput input)
+        {
+            while (!owner.Stopped)
+            {
+                child ??= owner.Step();
+                if (child == null)
+                {
+                    break;
+                }
+                var result = child.Resume(context, input);
+                if (!result.Status.Terminal())
+                {
+                    return result;
+                }
+                child.Dispose();
+                child = null;
+                input = new();
+                if (result.Status != CommandStatus.Completed)
+                {
+                    owner.RequestStop();
+                    return result;
+                }
+                if (owner.human is { } movement)
+                {
+                    if (movement.NeedsInput)
+                    {
+                        break;
+                    }
+                    movement.Dispose();
+                    owner.human = null;
+                    owner.stage = Stage.Finish;
+                }
+            }
+            context.Publish();
+            return new(CommandStatus.Completed, new([
+                new("input_required", new CommandValue.Boolean(owner.NeedsInput)),
+                new("round_complete", new CommandValue.Boolean(owner.stage == Stage.Round)),
+                new("session_stopped", new CommandValue.Boolean(owner.Stopped))]));
+        }
+        public void Dispose() => child?.Dispose();
+    }
+
+    public override void RequestStop()
+    {
+        stopped = true;
+        World.TurnLoopActive = false;
+        human?.RequestStop();
+    }
+    protected override void DisposeRounds()
+    {
+        inbox.Dispatch -= Receive;
+        World.FlushTileBatch = null;
+        World.NetworkMovement = null;
+        human?.Dispose();
+    }
+}

@@ -49,7 +49,8 @@ public static partial class LocalPlayCommands
         bool localControl = world.Globals.Multiplayer == GameMode.SinglePlayer && world.Globals.HumanPlayers.Count == 1
             && world.Globals.HumanPlayers.Contains(world.Multiplayer.LocalHuman);
         int owner = localControl ? world.Multiplayer.LocalHuman : world.Globals.TurnCiv;
-        if (world.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat) || actor.Source is not null
+        bool network = world.Globals.Multiplayer == GameMode.Tcp && world.NetworkMovement != null && world.Multiplayer.LocalHuman == owner && world.Multiplayer.NetworkTurnCiv == owner;
+        if (!network && world.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat) || actor.Source is not null
             || actor.Civilization.Value != owner
             || !world.Globals.HumanPlayers.Contains(actor.Civilization.Value) || !world.TurnLoopActive
             || world.PlayerPhaseActive != playerPhase)

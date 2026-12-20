@@ -1943,6 +1943,7 @@ internal sealed partial class SinglePlayerView : UserControl
         }
         message.Text = feedback.Length != 0 ? feedback : view.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error
             ? FailureMessage(error)
+            : owner is INetworkSetup { NetworkStatus: { } networkStatus } ? networkStatus
             : play?.Stopped == true ? "The game has stopped." : owner.Busy ? "Resolving command…" : "";
         RefreshSound(reboundMap);
         ShowBattles(reboundMap);
@@ -2111,7 +2112,7 @@ internal sealed partial class SinglePlayerView : UserControl
 
     private string GameplaySnapshot() => JsonSerializer.Serialize(new
     {
-        kind = owner is HotseatDesktopGame ? "hotseat" : "generated-single-player",
+        kind = owner is HotseatDesktopGame ? "hotseat" : owner is INetworkSetup ? "network" : "generated-single-player",
         handoff = hotseatGate?.IsVisible == true ? hotseatGate.Title : null,
         handoffFocused = hotseatGate?.IsKeyboardFocusWithin == true,
         handoffText = hotseatGate?.IsVisible == true ? hotseatGate.Detail : null,

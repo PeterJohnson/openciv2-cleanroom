@@ -23,7 +23,7 @@ public static class MapKnowledge
     internal static void RequireLocal(GameState world)
     {
         if (world.Globals.Multiplayer >= GameMode.Tcp &&
-            !(world.Globals.Multiplayer == GameMode.Tcp && world.Multiplayer.NetworkHost && world.HostTileSynchronization != null))
+            !(world.Globals.Multiplayer == GameMode.Tcp && world.FlushTileBatch != null))
         {
             throw new InvalidOperationException("Network revelation requires the owning tile synchronization service");
         }
@@ -41,6 +41,10 @@ public static class MapKnowledge
         var features = world.Map.TileAt(point).Features;
         bool changed = memory != features;
         memory = features;
+        if (changed)
+        {
+            world.NetworkMovement?.Remember(point, observer, features);
+        }
         return changed;
     }
 
@@ -50,6 +54,10 @@ public static class MapKnowledge
         ref var tile = ref world.Map.TileAt(point);
         bool changed = !tile.RevealedTo.Contains(observer);
         tile.RevealedTo = tile.RevealedTo.With(observer);
+        if (changed)
+        {
+            world.NetworkMovement?.Explore(point, observer);
+        }
         return changed;
     }
 

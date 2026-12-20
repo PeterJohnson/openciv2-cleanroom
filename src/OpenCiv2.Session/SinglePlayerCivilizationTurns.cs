@@ -97,8 +97,8 @@ public sealed class SinglePlayerCivilizationTurns
             {
                 if (!ReferenceEquals(context.World, World) || !ReferenceEquals(context.Process, services.process))
                 { throw new InvalidOperationException("Civilization upkeep belongs to its original world and rules"); }
-                if (World.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
-                { throw new InvalidOperationException("Civilization upkeep requires a supported local game"); }
+                if (!World.CanRunUpkeep(owner))
+                { throw new InvalidOperationException("Civilization upkeep requires civilization authority"); }
                 ArgumentOutOfRangeException.ThrowIfNegative(owner);
                 ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(owner, EntityLimits.Civilizations);
                 ArgumentException.ThrowIfNullOrEmpty(call);

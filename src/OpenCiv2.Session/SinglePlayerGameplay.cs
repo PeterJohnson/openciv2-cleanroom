@@ -101,7 +101,7 @@ public sealed class SinglePlayerGameplay
         var stackBudget = budget ?? new(5_000_000, 64);
         int sequence = 0;
         string Next(string operation) => FormattableString.Invariant($"{call}/{operation}/{sequence++}");
-        Stacks = new(world, stackBudget);
+        Stacks = new(world, stackBudget, synchronization: world.Globals.Multiplayer == GameMode.Tcp ? () => world.NetworkMovement!.SynchronizeMovement() : null);
         Cargo = new(world, rules, Stacks);
         SinglePlayerLifecycle? lifecycle = null;
         Deletion = new(world, rules, stackBudget, new DeletionEffects(effects.Deletion,

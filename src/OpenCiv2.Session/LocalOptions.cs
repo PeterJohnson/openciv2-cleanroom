@@ -70,6 +70,34 @@ public sealed partial class HotseatGame : ILocalOptions
         MayConfigure(player) ? session.FindCities(player.Identity.Observer) : new([]);
 }
 
+public sealed partial class NetworkTurns : ILocalOptions
+{
+    public IPlayerClient? Player { get; private set; }
+    public void BindFrontend(ParticipantId seat)
+    {
+        if (Player != null || runtime.Participant(seat).Civilization.Value != Local)
+        {
+            throw new InvalidOperationException("Expected the local network seat");
+        }
+        Player = runtime.Bind(seat, ControllerKind.Frontend);
+    }
+    internal bool WaitingForUnit => human?.WaitingForUnit == true;
+    private bool MayConfigure(IPlayerClient player) => Player is not null && ReferenceEquals(player, Player) && !runtime.HasPendingCommands && !Stopped;
+    string? ILocalOptions.CalendarDate(IPlayerClient player, int year) =>
+        ReferenceEquals(player, Player) ? CalendarDate(year) : null;
+    SaveDetails? ILocalOptions.ReadSaveDetails(IPlayerClient player) =>
+        ReferenceEquals(player, Player) ? SaveDetails(player.Identity.Observer) : null;
+    LocalOptions? ILocalOptions.ReadOptions(IPlayerClient player) => MayConfigure(player) ? ReadOptions() : null;
+    bool ILocalOptions.ApplyOptions(IPlayerClient player, OptionGroup group, LocalOptions expected, LocalOptions changed, IMusicControl music) =>
+        MayConfigure(player) ? ApplyOptions(group, expected, changed, music) : throw new InvalidOperationException("Game options are no longer available.");
+    MapCityClick? ILocalOptions.InspectMap(IPlayerClient player, MapPoint point) =>
+        MayConfigure(player) ? InspectMap(player.Identity.Observer, point) : null;
+    int? ILocalOptions.TerrainHelp(IPlayerClient player, MapPoint point) =>
+        MayConfigure(player) ? TerrainHelp(player.Identity.Observer, point) : null;
+    OwnedList<CityLocation> ILocalOptions.FindCities(IPlayerClient player) =>
+        MayConfigure(player) ? FindCities(player.Identity.Observer) : new([]);
+}
+
 public abstract partial class LocalGameplaySession
 {
     private bool Monthly => runtime.World.Globals.Status.Scenario && runtime.World.Scenario.YearIncrement < 0;
@@ -196,7 +224,7 @@ public abstract partial class LocalGameplaySession
     private bool ResumeMovement()
     {
         var world = runtime.World;
-        if (this is not SinglePlayerSession { WaitingForUnit: true } || !inputHandled || !world.PlayerPhaseActive || world.MovementMode != MovementMode.MoveUnits)
+        if (this is not (SinglePlayerSession { WaitingForUnit: true } or NetworkTurns { WaitingForUnit: true }) || !inputHandled || !world.PlayerPhaseActive || world.MovementMode != MovementMode.MoveUnits)
         {
             return false;
         }

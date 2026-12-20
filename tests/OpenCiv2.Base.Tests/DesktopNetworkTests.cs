@@ -1,5 +1,10 @@
 using System.Diagnostics;
 using System.Net;
+using OpenCiv2.Base;
+using OpenCiv2.Base.Randomness;
+using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Core.Units;
 using OpenCiv2.Formats.Content;
 using OpenCiv2.Network;
 using OpenCiv2.Platform.Native;
@@ -88,15 +93,17 @@ public sealed class DesktopNetworkTests
 
     // N01 §§6–8. Two independent runtimes with different local generators.
     [Fact]
-    public void GeneratedWorldIsTransferredAfterCivilizationClaims()
+    public void GeneratedWorldAndSequentialTurnsWithMovement()
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
         using var first = new SessionRuntime(new(), new(9));
         using var second = new SessionRuntime(new(), new(10));
         var rules = NativeRules.Load(ClassicContent.Builtin.Load()).Input;
-        using var a = new NetworkStart(first, host.Inbox, host.Lobby, true, new(45, "host"), new(rules));
-        using var b = new NetworkStart(second, guest.Inbox, guest.Lobby, false, new(96, "guest"), new(rules));
+        var hostRandom = new GameplayRandom(45, "host");
+        var guestRandom = new GameplayRandom(96, "guest");
+        using var a = new NetworkStart(first, host.Inbox, host.Lobby, true, hostRandom, new(rules));
+        using var b = new NetworkStart(second, guest.Inbox, guest.Lobby, false, guestRandom, new(rules));
         uint tick = 0;
         void Until(Func<bool> condition)
         {
@@ -136,5 +143,122 @@ public sealed class DesktopNetworkTests
         Assert.Equal(first.World.Entities.Units.End, second.World.Entities.Units.End);
         Assert.Equal(a.Image.Data[5].Backing, b.Image.Data[5].Backing);
         Assert.Equal(a.Image.Data[22].Backing, b.Image.Data[22].Backing);
+
+        a.Dispose();
+        b.Dispose();
+        using var local = Play(first, host, a, hostRandom);
+        using var remote = Play(second, guest, b, guestRandom);
+        var one = local.Player!;
+        var two = remote.Player!;
+        void Run(SessionRuntime runtime, NetworkTurns turns, string name, params NamedValue[] args)
+        {
+            var player = turns.Player!;
+            var command = player.Submit(new(name, new(args)));
+            Assert.NotEqual(CommandStatus.Rejected, command.Status);
+            Until(() =>
+            {
+                command = player.Result(command.Correlation.Command)!;
+                if (command.Status.Terminal())
+                {
+                    return true;
+                }
+                Assert.NotEqual(CommandStatus.AwaitingInteraction, command.Status);
+                runtime.AdvanceOne();
+                return false;
+            });
+            Assert.Equal(CommandStatus.Completed, command.Status);
+            turns.Synchronize();
+        }
+        void Move(SessionRuntime runtime, NetworkTurns turns, SessionRuntime peer)
+        {
+            var world = runtime.World;
+            var active = turns.Player!.ObserveSinglePlayer()!.ActiveUnit!;
+            var target = active.Value;
+            var from = world.Entities.Units.At(target.Slot).Position;
+            for (int i = 0; i < 8; i++)
+            {
+                (int x, int y)[] directions = [(1, -1), (2, 0), (1, 1), (0, 2), (-1, 1), (-2, 0), (-1, -1), (0, -2)];
+                var to = new MapPoint(from.X + directions[i].x, from.Y + directions[i].y);
+                if (!world.Map.Geometry.InBounds(to) || world.Map.TileAt(to).Terrain == Terrain.Ocean || world.Map.Hut(to))
+                {
+                    continue;
+                }
+                Run(runtime, turns, PlayerMovementCommands.Move, new("unit", new CommandValue.Unit(target)),
+                    new("direction", new CommandValue.Integer(i)));
+                Assert.Equal(to, world.Entities.Units.At(target.Slot).Position);
+                Until(() => peer.World.Entities.Units.At(target.Slot).Position == to);
+                Assert.Equal(target.Token, peer.World.Entities.Units.At(target.Slot).Token);
+                Assert.Equal(world.Entities.Units.At(target.Slot).MovesUsed, peer.World.Entities.Units.At(target.Slot).MovesUsed);
+                return;
+            }
+            throw new InvalidOperationException("No adjacent land for movement test.");
+        }
+        for (int turn = 1; turn <= 3; turn++)
+        {
+            Run(first, local, NetworkTurns.Advance);
+            Assert.True(one.ObserveSinglePlayer()!.CanAct);
+            Assert.NotNull(one.ObserveSinglePlayer()!.ActiveUnit);
+            Assert.False(two.ObserveSinglePlayer()!.CanAct);
+            Assert.Equal(turn, first.World.Globals.Turn);
+            if (turn == 1)
+            {
+                Move(first, local, second);
+            }
+            Run(first, local, NetworkTurns.EndTurn);
+            Until(() => two.ObserveSinglePlayer()!.CanAdvance);
+            Run(second, remote, NetworkTurns.Advance);
+            Assert.False(one.ObserveSinglePlayer()!.CanAct);
+            Assert.True(two.ObserveSinglePlayer()!.CanAct);
+            Assert.NotNull(two.ObserveSinglePlayer()!.ActiveUnit);
+            Assert.Equal(turn, second.World.Globals.Turn);
+            if (turn == 1)
+            {
+                Move(second, remote, first);
+            }
+            Run(second, remote, NetworkTurns.EndTurn);
+            Until(() => one.ObserveSinglePlayer()!.CanAdvance);
+            Run(first, local, NetworkTurns.Advance);
+            Assert.Equal(turn, local.CompletedRounds);
+            Assert.Equal(turn, remote.CompletedRounds);
+        }
+    }
+
+    private static NetworkTurns Play(SessionRuntime runtime, DesktopLobby lobby, NetworkStart setup, GameplayRandom random)
+    {
+        var pack = ClassicContent.Builtin.Load();
+        var definitions = NativeRules.Load(pack).Input.Definitions;
+        var names = NativeCityContent.LoadNames(pack, definitions, TextComparison.AsciiNameEqual).Catalog;
+        var world = runtime.World;
+        world.Globals.GameOptions.Tutorial = false;
+        var content = new SinglePlayerGameplayContent(names, new(), new(), GameplayContent.Builtin.Values,
+            new(world.Map), new SilentMedia(), lines => lines, () => null, () => null, "Food");
+        SinglePlayerSessionPresentation Present(Func<OperationContext> current)
+        {
+            var view = new SinglePlayerGameplayPresentation(current, () => setup.LocalCivilization,
+                _ => 197, _ => throw new InvalidOperationException(), () => { });
+            return new(view, view.Cities(() => false, (_, _) => { }, _ => { }, _ => { }),
+                new(current, () => setup.LocalCivilization, () => null, () => { }, _ => { }),
+                view.Turns.Civilization((_, _) => null, (_, _) => { }),
+                view.Turns.Rounds(() => { }, _ => { }, _ => { }, () => { }, _ => { }, () => { }),
+                () => new(new(0, 0), null), _ => throw new InvalidOperationException(),
+                _ => throw new InvalidOperationException(), _ => throw new InvalidOperationException(),
+                _ => throw new InvalidOperationException());
+        }
+        var owner = new NetworkTurns(runtime, random, new(42, "presentation"), content,
+            new(new(false), 0, 0, "", "Diplomat", ""), new NativeRansomText(pack), Present, c => new((ulong)c),
+            new(new BufferedHallStorage()), lobby.Inbox, lobby.Lobby, setup.Image);
+        owner.BindFrontend(runtime.AddParticipant(new((byte)setup.LocalCivilization)));
+        return owner;
+    }
+
+    private sealed class SilentMedia : IScenarioMedia
+    {
+        public string ScenarioDirectory => "";
+        public string HomeDirectory => "";
+        public bool WaveExists(string path) => false;
+        public void PlayWave(string path) { }
+        public int CdTrackCount() => 0;
+        public void CloseCd() { }
+        public void PlayCdTrack(int track, bool forced) { }
     }
 }

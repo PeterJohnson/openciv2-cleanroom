@@ -7,6 +7,9 @@ namespace OpenCiv2.App;
 
 public interface INetworkSetup : IDisposable
 {
+    string? NetworkStatus { get; }
+    ILocalOptions? Options { get; }
+    IDesktopGame Play(SinglePlayerDesktopPresentation presentation);
     NetworkStart Setup { get; }
     string? Pump(uint now);
 }
@@ -110,6 +113,25 @@ internal sealed partial class NewGameView
                         if (connection.Pump(unchecked((uint)Environment.TickCount)) is { } text)
                         {
                             status.Text = message.Text = text;
+                            if (setup.Ready)
+                            {
+                                var presentation = new SinglePlayerDesktopPresentation();
+                                timer.Stop();
+                                lobbyTimer = null;
+                                try
+                                {
+                                    var gameOwner = connection.Play(presentation);
+                                    lobbyOwner = null;
+                                    install(gameOwner, presentation);
+                                }
+                                catch (Exception error)
+                                {
+                                    connection.Dispose();
+                                    lobbyOwner = null;
+                                    status.Text = message.Text = error.Message;
+                                }
+                                return;
+                            }
                             if (host)
                             {
                                 controls["network-start"].IsVisible = setup.Phase == 0;

@@ -203,7 +203,7 @@ public sealed class GlobalTurn(GameState world, RuleTables rules, GameplayRandom
         }
 
         world.Globals.TransientFlags.EndOfTurn = false;
-        using (var child = reset.Begin(UnitTurnReset.All, call + "/reset"))
+        using (var child = reset.Begin(world.Globals.Multiplayer == GameMode.Tcp ? UnitTurnReset.ExhaustAll : UnitTurnReset.All, call + "/reset"))
         {
             while (!child.Completed)
             {
