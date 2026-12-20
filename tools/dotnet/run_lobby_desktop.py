@@ -23,7 +23,10 @@ def main():
     parser.add_argument('--world', action='store_true', help='Host a normal flat world at Prince with restless tribes')
     parser.add_argument('--options', action='store_true')
     parser.add_argument('--vote', action='store_true')
-    parser.add_argument('--lose-host', action='store_true', help='Stop the host with the timer question open')
+    ballot = parser.add_mutually_exclusive_group()
+    ballot.add_argument('--lose-host', action='store_true', help='Stop the host with the timer question open')
+    ballot.add_argument('--lose-guest', action='store_true', help='Stop the guest while the host awaits a timer vote')
+    ballot.add_argument('--vote-timeout', action='store_true', help='Let both visible timer ballot windows expire')
     parser.add_argument('--double', action='store_true')
     parser.add_argument('--script', action='store_true', help='Use the automation desktop and end turn two from the local player script')
     parser.add_argument('--save', action='store_true')
@@ -35,6 +38,7 @@ def main():
     parser.add_argument('--lan', action='store_true')
     parser.add_argument('--ruler', action='store_true', help='Edit the joining ruler, civilization and government title')
     parser.add_argument('--rejoin', action='store_true', help='Leave before launch and register again in the same lobby')
+    parser.add_argument('--reject', action='store_true', help='Reject the first registration and admit the second')
     parser.add_argument('--registration', action='store_true')
     args = parser.parse_args()
     if args.large:
@@ -45,7 +49,7 @@ def main():
         args.lan = True
     if args.retry and args.lan:
         parser.error('--retry requires a direct Internet join')
-    if args.lose_host:
+    if args.lose_host or args.lose_guest or args.vote_timeout:
         args.vote = True
     if args.scenario_rules and not args.scenario_from:
         parser.error('--scenario-rules requires --scenario-from')
@@ -195,8 +199,20 @@ def main():
             click('join', 'network-retry')
             controls['host']('network-start')
 
-        if args.rejoin:
+        if args.rejoin or args.reject:
             controls['host']('network-start')
+            if args.reject:
+                click('host', 'network-reject')
+                deadline = time.monotonic() + 10
+                while time.monotonic() < deadline:
+                    time.sleep(.2)
+                    result = json.loads((root / 'join.json').read_text())
+                    if result['message'] == 'The host declined your connection.':
+                        (root / 'rejected.json').write_text(json.dumps(result))
+                        subprocess.run(['import', '-window', str(windows['join']), str(root / 'rejected.png')], check=True)
+                        break
+                else:
+                    raise TimeoutError(f"Guest rejection message was {result['message']}")
             click('join', 'back')
             controls['join']('network-join')
             deadline = time.monotonic() + 10
@@ -476,6 +492,34 @@ def main():
                                         subprocess.run(['import', '-window', str(windows['join']), str(root / 'lost-host.png')], check=True)
                                         return
                             raise TimeoutError('Guest did not dismiss the ballot and report host loss')
+                        if args.lose_guest or args.vote_timeout:
+                            started = time.monotonic()
+                            initial = state['networkVote']['TimerSeconds']
+                            assert read('host')['networkVote']['Voting']
+                            if args.lose_guest:
+                                processes[1].terminate()
+                                processes[1].wait(timeout=10)
+                            peers = ['host'] if args.lose_guest else list(windows)
+                            while time.monotonic() - started < 55:
+                                time.sleep(.25)
+                                if not all(read(peer)['networkVote']['VoteNotice'] == 'Timer change rejected.'
+                                           for peer in peers):
+                                    continue
+                                if any(driver.window_for(processes[i].pid, excluding=windows[peer],
+                                                         visible=True, min_height=100)
+                                       for i, peer in enumerate(peers)):
+                                    continue
+                                for peer in peers:
+                                    result = read(peer)
+                                    assert result['networkVote']['TimerSeconds'] == initial
+                                    assert not result['networkVote']['Voting']
+                                    (root / f'{peer}-timeout.json').write_text(json.dumps(result))
+                                    subprocess.run(['import', '-window', str(windows[peer]),
+                                                    str(root / f'{peer}-timeout.png')], check=True)
+                                assert read('host')['play']['CanAct']
+                                print('Ballot rejected after', time.monotonic() - started, flush=True)
+                                return
+                            raise TimeoutError('Unanswered ballot did not restore the prior timer')
                         driver.x.XSetInputFocus(driver.display, dialog, 1, 0)
                         driver.click(dialog, dict(enabled=True, x=26, y=88, width=42, height=20))
                         deadline = time.monotonic() + 10
