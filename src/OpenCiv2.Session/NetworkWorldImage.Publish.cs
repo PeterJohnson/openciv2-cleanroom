@@ -57,7 +57,7 @@ public sealed partial class NetworkWorldImage
         world.Map.Allocate(geometry);
         world.Map.StoredTopology = header.Topology;
         world.Map.PatternSeed = header.Seed;
-        var replacement = new NetworkWorldImage(geometry, false);
+        var replacement = new NetworkWorldImage(geometry, false) { Rules = Rules };
         for (int i = 0; i < Sections.Count; i++)
         {
             if (i is < 13 or > 22)

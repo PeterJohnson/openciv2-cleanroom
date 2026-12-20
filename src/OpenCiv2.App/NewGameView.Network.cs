@@ -1,5 +1,6 @@
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using OpenCiv2.Core;
@@ -223,12 +224,22 @@ internal sealed partial class NewGameView
                     var chat = new CheckBox { Content = "Chat before contact", Foreground = DesktopTheme.Ink };
                     controls.Add("network-chat", chat);
                     body.Children.Add(chat);
+                    var movement = new CheckBox { Content = "Double land movement", Foreground = DesktopTheme.Ink };
+                    var production = new CheckBox { Content = "Double production", Foreground = DesktopTheme.Ink };
+                    var bonuses = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
+                    bonuses.Children.Add(movement);
+                    bonuses.Children.Add(production);
+                    controls.Add("network-bonuses", bonuses);
+                    controls.Add("network-movement", movement);
+                    controls.Add("network-production", production);
+                    body.Children.Add(bonuses);
                     var opponents = new ComboBox();
                     controls.Add("network-opponents", opponents);
                     body.Children.Add(opponents);
                     Button("network-start", "Choose civilizations", () =>
                         setup.Start(simultaneous.IsChecked == true, new[] { 0, 30, 60, 120, 180, 300 }[time.SelectedIndex],
-                            Math.Clamp(opponents.SelectedIndex, 0, setup.MaximumOpponents), chat.IsChecked == true));
+                            Math.Clamp(opponents.SelectedIndex, 0, setup.MaximumOpponents), chat.IsChecked == true,
+                            movement.IsChecked == true, production.IsChecked == true));
                     controls["network-start"].IsEnabled = false;
                 }
                 var selection = new ListBox { Height = 195 };
@@ -300,7 +311,7 @@ internal sealed partial class NewGameView
                                         .Select(n => n == 1 ? "1 computer player" : $"{n} computer players").ToArray();
                                     opponents.SelectedIndex = selected;
                                 }
-                                controls["network-chat"].IsVisible = opponents.IsVisible = controls["network-time"].IsVisible = controls["network-simultaneous"].IsVisible = setup.Phase == 0 && !setup.Restored;
+                                controls["network-bonuses"].IsVisible = controls["network-chat"].IsVisible = opponents.IsVisible = controls["network-time"].IsVisible = controls["network-simultaneous"].IsVisible = setup.Phase == 0 && !setup.Restored;
                                 controls["network-start"].IsVisible = setup.Phase == 0;
                                 var current = connection.Guests.ToArray();
                                 if (!guests.SequenceEqual(current))

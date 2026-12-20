@@ -4,8 +4,10 @@ using OpenCiv2.Base;
 using OpenCiv2.Base.Randomness;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.Units;
 using OpenCiv2.Formats;
+using OpenCiv2.Formats.Classic;
 using OpenCiv2.Formats.Content;
 using OpenCiv2.IO.Native;
 using OpenCiv2.Network;
@@ -17,6 +19,48 @@ namespace OpenCiv2.Base.Tests;
 
 public sealed class DesktopNetworkTests
 {
+    [Fact]
+    public void RuleBatchPreservesOpaqueBytesAndUsesInstalledNumericFields()
+    {
+        var input = NativeRules.Load(ClassicContent.Builtin.Load()).Input;
+        var host = new RuleState();
+        var guest = new RuleState();
+        new RuleInstaller(input, host).Load(true);
+        new RuleInstaller(input, guest).Load(true);
+        var encoder = new NetworkRuleTables(host, input);
+        var decoder = new NetworkRuleTables(guest, input);
+        uint[] kinds = [23, 24, 25, 26, 27, 28, 29, 30, 33, 34, 35, 36];
+        int[] sizes = [41, 1600, 536, 28, 1240, 792, 28, 56, 64, 104, 24, 36];
+        Assert.Equal(kinds, encoder.Kinds);
+        for (int i = 0; i < kinds.Length; i++)
+        {
+            uint kind = kinds[i];
+            var table = encoder.Encode(kind, host.Definitions);
+            Assert.Equal(sizes[i], table.Length);
+            switch (kind)
+            {
+                case 23: table[40] = 221; break;
+                case 24: table[8] = 172; table[10] = 254; break;
+                case 25: table[7] = 100; table[5] = 17; break;
+                case 26: table[2] = 255; break;
+                case 27: table[7] = 192; table[10] = 21; break;
+                case 28: table[16] = 5; table[23] = 10; table[32 * 24 + 15] = 201; break;
+                case 34: table[12] = (byte)'K'; table[13] = 55; break;
+                default: table[0] = 44; break;
+            }
+            decoder.Receive(kind, table, guest.Definitions);
+            Assert.Equal(table, decoder.Encode(kind, guest.Definitions));
+            Assert.Throws<InvalidDataException>(() => decoder.Receive(kind, table[..^1], guest.Definitions));
+        }
+        Assert.Equal(-2, guest.Definitions.Advances[0].AiValue);
+        Assert.Equal(17, guest.Definitions.Improvements[0].Upkeep);
+        Assert.Equal(AdvanceReference.None, guest.Definitions.WonderObsolescence[2]);
+        Assert.Equal(21, guest.Definitions.Units[0].Movement);
+        Assert.Equal(5, guest.Definitions.Terrain[0].Work!.Irrigation.YieldBonus);
+        Assert.Equal("K", guest.Definitions.Orders[1].Shortcut);
+        Assert.Equal(host.Definitions.Governments[0].Identity.Name, guest.Definitions.Governments[0].Identity.Name);
+    }
+
     [Fact]
     public void HeartbeatUsesF01TicksAndRetainsExpiredDeadline()
     {
@@ -634,7 +678,8 @@ public sealed class DesktopNetworkTests
             }
         }
         Until(() => successor.Answer != null, "registration");
-        a.Start(simultaneous, computerPlayers: reconnect ? 0 : 1);
+        a.Start(simultaneous, computerPlayers: reconnect ? 0 : 1,
+            doubleProduction: reconnect, doubleMovement: reconnect);
         Until(() => b.Choosing, "lobby");
         a.Choose(a.Choices().First().Leader, "Ada");
         Until(() => successor.Lobby.Claimed != 0, "claim");
@@ -689,6 +734,10 @@ public sealed class DesktopNetworkTests
         Assert.Equal(first.World.Entities.Units.End, third.World.Entities.Units.End);
         Assert.Equal(reconnect ? 2 : 3, third.World.Globals.HumanPlayers.Count);
         Assert.Equal(simultaneous, third.World.Multiplayer.Saved.Simultaneous);
+        Assert.Equal(reconnect, third.World.Multiplayer.Saved.DoubleProduction);
+        Assert.Equal(reconnect, third.Process.Rules.DoubleMovementApplied);
+        Assert.Equal(first.Process.Rules.Definitions.Units[0].Movement, third.Process.Rules.Definitions.Units[0].Movement);
+        Assert.Equal(first.Process.Rules.Definitions.Units[0].Movement, second.Process.Rules.Definitions.Units[0].Movement);
         Assert.False(host.Lobby.Describe().Selectable());
         local.Player!.Submit(new(NetworkTurns.EndTurn, new([])));
         if (!reconnect)

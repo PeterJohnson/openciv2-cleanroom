@@ -96,9 +96,7 @@ public sealed partial class NetworkTurns
         joiningPlayer = sender;
         inbox.Header(255, 101);
         Hold();
-        var settings = World.Multiplayer.Saved;
-        inbox.Send(sender, Messages.EncodeArguments(51,
-            [settings.DoubleProduction ? 1 : 0, settings.DoubleMovement ? 1 : 0, simultaneous ? 1 : 0, 0, 0, 0], [], 0));
+        NetworkWorldImage.SendOptions(runtime, inbox, sender);
         lobby.PublishList();
         joinStage = JoinStage.Roster;
         joinFlush = inbox.BeginFlush(milliseconds(), 5000);
@@ -123,6 +121,7 @@ public sealed partial class NetworkTurns
                 break;
             case JoinStage.Image:
                 inbox.Send(joiningPlayer, Messages.EncodeArguments(37, [0, 0, 0, 0, 0, 0], [], 0));
+                image.SendRules(runtime, inbox, joiningPlayer);
                 joinStage = JoinStage.Rules;
                 break;
             case JoinStage.Rules:

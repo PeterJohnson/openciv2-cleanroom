@@ -24,7 +24,7 @@ public sealed class NetworkStart : IDisposable
     private int selected = -1;
     private int localCivilization;
     private int opponents;
-    private enum Sent { World, Start, Ready }
+    private enum Sent { World, Start, Rules, Ready }
     private Sent sent;
     private PeerTransport.Flush? flush;
     private string ruler = "";
@@ -63,7 +63,7 @@ public sealed class NetworkStart : IDisposable
         installer = new RuleInstaller(content.Rules, runtime.Process.Rules);
         installer.Load(true);
         RuleCompatibility.InstallUnitFlags(runtime.Process.Rules.Definitions, content.Rules);
-        image = new(new(80, 50), host);
+        image = new(new(80, 50), host) { Rules = new(runtime.Process.Rules, content.Rules) };
         inbox.Dispatch += Dispatch;
     }
 
@@ -95,7 +95,7 @@ public sealed class NetworkStart : IDisposable
         world.Globals.Multiplayer = GameMode.Tcp;
         world.Globals.HumanPlayers = default;
         world.Multiplayer.NetworkHost = true;
-        image = new(world.Map.Geometry, true);
+        image = new(world.Map.Geometry, true) { Rules = image.Rules };
         Restored = true;
     }
 
@@ -131,7 +131,8 @@ public sealed class NetworkStart : IDisposable
 
     public int MaximumOpponents => 7 - lobby.Count;
 
-    public void Start(bool simultaneous = false, int seconds = 0, int computerPlayers = 0, bool chatFromStart = false)
+    public void Start(bool simultaneous = false, int seconds = 0, int computerPlayers = 0, bool chatFromStart = false,
+        bool doubleMovement = false, bool doubleProduction = false)
     {
         if (!CanStart)
         {
@@ -148,6 +149,8 @@ public sealed class NetworkStart : IDisposable
         if (!Restored)
         {
             opponents = computerPlayers;
+            runtime.World.Multiplayer.Saved.DoubleMovement = doubleMovement;
+            runtime.World.Multiplayer.Saved.DoubleProduction = doubleProduction;
             runtime.World.Multiplayer.Saved.ChatFromStart = chatFromStart;
             runtime.World.Multiplayer.Saved.TurnTimeLimit = seconds * 1000;
             runtime.World.Multiplayer.Saved.Simultaneous = simultaneous;
@@ -293,12 +296,8 @@ public sealed class NetworkStart : IDisposable
         }
         switch (message.Header.Kind)
         {
-            case 51:
-                var values = Messages.DecodeArguments(Messages.Encode(message)).Arguments;
-                ref var settings = ref runtime.World.Multiplayer.Saved;
-                settings.DoubleProduction = (short)values[0] != 0;
-                settings.DoubleMovement = (short)values[1] != 0;
-                settings.Simultaneous = (byte)values[2] != 0;
+            case >= 23 and <= 30 or >= 33 and <= 36 or 51:
+                image.ReceiveRules(runtime, message);
                 break;
             case 40:
                 Phase = BinaryPrimitives.ReadInt32LittleEndian(message.Body.ToArray());
@@ -380,7 +379,7 @@ public sealed class NetworkStart : IDisposable
             installer.Improvements(true);
             var hints = new StartingPositions();
             WorldGeneration.Generate(runtime, ref hints, random, "network/map", new(OpenCiv2.Base.Arithmetic.GameTicksFromMilliseconds(now)));
-            image = new(world.Map.Geometry, true);
+            image = new(world.Map.Geometry, true) { Rules = image.Rules };
             initialization = new(runtime, hints, random, "network/start", SynchronizeSetup);
         }
         if (initialization == null)
@@ -434,6 +433,14 @@ public sealed class NetworkStart : IDisposable
                 inbox.ResetCounts();
                 Phase = 3;
                 Send(40, Phase);
+                DoubleMovement.Apply(GameMode.Tcp, runtime.World.Multiplayer.Saved.DoubleMovement,
+                    runtime.Process.Rules, _ => { });
+                NetworkWorldImage.SendOptions(runtime, inbox, 255);
+                image.SendRules(runtime, inbox, 255);
+                sent = Sent.Rules;
+                flush = inbox.BeginFlush(now, 180000);
+                break;
+            case Sent.Rules:
                 inbox.SetupComplete = true;
                 inbox.Header(255, 156);
                 sent = Sent.Ready;

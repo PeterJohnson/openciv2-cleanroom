@@ -15,6 +15,7 @@ def main():
     parser.add_argument('--desktop', type=Path, default=Path('src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop'))
     parser.add_argument('--content', type=Path, default=Path('build/desktop/content'))
     parser.add_argument('--simultaneous', action='store_true')
+    parser.add_argument('--double', action='store_true')
     parser.add_argument('--save', action='store_true')
     parser.add_argument('--transfer', action='store_true')
     parser.add_argument('--chat', action='store_true')
@@ -86,6 +87,9 @@ def main():
             click('host', 'network-chat')
         if args.simultaneous:
             click('host', 'network-simultaneous')
+        if args.double:
+            click('host', 'network-movement')
+            click('host', 'network-production')
         click('host', 'network-start')
         click('host', 'network-confirm')
         time.sleep(1)

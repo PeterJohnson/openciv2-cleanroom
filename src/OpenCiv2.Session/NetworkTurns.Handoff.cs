@@ -202,9 +202,7 @@ public sealed partial class NetworkTurns
                     FinishTransfer();
                     return;
                 }
-                var saved = World.Multiplayer.Saved;
-                inbox.Send(255, Messages.EncodeArguments(51, [saved.DoubleProduction ? 1 : 0,
-                    saved.DoubleMovement ? 1 : 0, saved.Simultaneous ? 1 : 0, 0, 0, 0], [], 0));
+                NetworkWorldImage.SendOptions(runtime, inbox, 255);
                 lobby.PublishList();
                 transferFlush = inbox.BeginFlush(now, 60000);
                 transfer = Transfer.Publish;

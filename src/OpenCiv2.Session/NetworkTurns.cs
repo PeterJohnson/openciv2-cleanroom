@@ -126,6 +126,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     {
         switch (packet.Header.Kind)
         {
+            case >= 23 and <= 30 or >= 33 and <= 36 or 51 when !Host && sender == 0:
+                image.ReceiveRules(runtime, packet);
+                break;
             case 46 when Host:
                 QueueJoin(sender, NetworkPlayerInfo.Decode(packet));
                 break;
