@@ -3,6 +3,7 @@ import argparse
 import ctypes
 import json
 from pathlib import Path
+import socket
 import subprocess
 import time
 
@@ -39,6 +40,7 @@ def main():
     parser.add_argument('--chat', action='store_true')
     parser.add_argument('--chat-files', action='store_true', help='Reload private chat logs, use file macros and verify history on exit')
     parser.add_argument('--bad-address', action='store_true', help='Correct an invalid local address before hosting')
+    parser.add_argument('--restart', action='store_true', help='Recover from a busy host port, then cancel and reopen LAN discovery')
     parser.add_argument('--bad-rules', action='store_true', help='Try malformed rules before loading a valid campaign')
     parser.add_argument('--retry', action='store_true', help='Join before the host starts listening, then retry the address')
     parser.add_argument('--expire', action='store_true', help='Wait for a LAN listing to expire, then rehost')
@@ -54,7 +56,7 @@ def main():
         args.world = True
     if args.world:
         args.profile = True
-    if args.expire:
+    if args.expire or args.restart:
         args.lan = True
     if args.retry and args.lan:
         parser.error('--retry requires a direct Internet join')
@@ -185,6 +187,19 @@ def main():
             time.sleep(2)
 
         for name in steps:
+            if args.restart and name == 'network-host':
+                with socket.socket() as occupied:
+                    occupied.bind(('127.0.0.1', 4993))
+                    occupied.listen()
+                    driver.click(window, control(name))
+                    expect_failure('TCP port 4993 is already in use.', 'busy-port.png')
+                control('network-host')
+            if args.restart and name == 'network-find':
+                driver.click(window, control(name))
+                control('network-connect')
+                subprocess.run(['import', '-window', str(window), str(root / 'before-cancel.png')], check=True)
+                driver.click(window, control('back'))
+                control('network-find')
             if name == 'network-host' and args.bad_address:
                 driver.activate(window)
                 def address(value):

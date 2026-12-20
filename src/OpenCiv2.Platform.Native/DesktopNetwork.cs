@@ -107,9 +107,23 @@ public sealed class DesktopNetwork : IDisposable
 
     private void Listen(int port)
     {
-        listener = Tcp();
-        listener.Bind(new IPEndPoint(IPAddress.Any, port));
-        listener.Listen(6);
+        var socket = Tcp();
+        try
+        {
+            socket.Bind(new IPEndPoint(IPAddress.Any, port));
+            socket.Listen(6);
+            listener = socket;
+        }
+        catch (SocketException error) when (error.SocketErrorCode == Error.AddressAlreadyInUse)
+        {
+            socket.Dispose();
+            throw new IOException($"TCP port {port} is already in use. Close the other host or application using this port and try again.", error);
+        }
+        catch
+        {
+            socket.Dispose();
+            throw;
+        }
     }
 
     public void StopListening()

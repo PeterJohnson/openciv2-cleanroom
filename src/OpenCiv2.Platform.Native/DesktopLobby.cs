@@ -50,7 +50,7 @@ public sealed class DesktopLobby : IDisposable
                         queried = queryPending = false;
                         return true;
                     }
-                    catch (Exception e) when (e is System.Net.Sockets.SocketException or FormatException)
+                    catch (Exception e) when (e is System.Net.Sockets.SocketException or FormatException or IOException)
                     {
                         error = e.Message;
                         return false;

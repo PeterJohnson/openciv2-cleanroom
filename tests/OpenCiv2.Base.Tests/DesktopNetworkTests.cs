@@ -133,6 +133,32 @@ public sealed partial class DesktopNetworkTests
         Assert.Equal(-1, locks[2].Source.X);
     }
 
+    [Fact]
+    public void RetryHostPromotionAfterPortConflict()
+    {
+        using var previous = new DesktopNetwork(true, 0, 0);
+        int port = previous.Port;
+        using var candidate = new DesktopNetwork(false, discoveryPort: 0);
+        var conflict = Assert.Throws<IOException>(() => candidate.Reopen(null, 0, 5000, port));
+        Assert.Contains($"TCP port {port} is already in use.", conflict.Message);
+        candidate.Pump(1);
+        previous.StopListening();
+        candidate.Reopen(null, 2, 5000, port);
+        Assert.Equal(port, candidate.Port);
+        using var joining = new DesktopNetwork(false, discoveryPort: 0);
+        joining.Connect(IPAddress.Loopback, 3, 5000, port);
+        var watch = Stopwatch.StartNew();
+        while (joining.Peers.LocalId == -1)
+        {
+            Assert.True(watch.ElapsedMilliseconds < 5000, "No ID after reopening the listener");
+            uint now = 3 + (uint)watch.ElapsedMilliseconds;
+            candidate.Pump(now);
+            joining.Pump(now);
+            Thread.Yield();
+        }
+        Assert.Equal(1, joining.Peers.LocalId);
+    }
+
     // N05 §§3–7. Real sockets with an injected clock and ephemeral ports.
     [Fact]
     public void LoopbackHandshakeExchangeDiscoveryAndDisconnect()
