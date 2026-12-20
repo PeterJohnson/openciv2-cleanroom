@@ -2700,7 +2700,12 @@ public sealed partial class DesktopNetworkTests
             Assert.False(a.CheckingPassword);
         }
         Until(() => guest.Lobby.Claimed != 0);
-        b.Choose(b.Choices().First().Leader, guestFile ? "Ada" : "Lee");
+        int guestCiv = b.Choices().First().Leader;
+        byte portrait = first.World.Civilizations[guestCiv].LeaderPortrait;
+        var savedName = first.World.Names[guestCiv];
+        var takeover = b.RulerDefaults(guestCiv, true) with { Name = guestFile ? "Ada" : "Lee" };
+        Assert.Throws<ArgumentException>(() => b.ChooseRuler(guestCiv, takeover with { Style = takeover.Style + 1 }));
+        b.ChooseRuler(guestCiv, takeover);
         if (guestFile)
         {
             Until(() => b.CheckingPassword);
@@ -2708,6 +2713,16 @@ public sealed partial class DesktopNetworkTests
             Assert.False(b.CheckingPassword);
         }
         Until(() => a.Ready && b.Ready);
+        foreach (var peer in new[] { first, second })
+        {
+            var civ = peer.World.Civilizations[guestCiv];
+            Assert.Equal(portrait, civ.LeaderPortrait);
+            Assert.Equal(takeover.Leader, civ.Tribe);
+            Assert.True(civ.Flags.FemaleLeader);
+            Assert.Equal(takeover.Name, CivilizationText.Leader(peer.World, peer.Process.Rules, guestCiv));
+            Assert.Equal(savedName.CityStyle, peer.World.Names[guestCiv].CityStyle);
+            Assert.Equal(savedName.Tribe, peer.World.Names[guestCiv].Tribe);
+        }
         if (scenario)
         {
             foreach (var peer in new[] { first, second })

@@ -32,6 +32,7 @@ def main():
     parser.add_argument('--retry', action='store_true', help='Join before the host starts listening, then retry the address')
     parser.add_argument('--expire', action='store_true', help='Wait for a LAN listing to expire, then rehost')
     parser.add_argument('--lan', action='store_true')
+    parser.add_argument('--ruler', action='store_true', help='Edit the joining ruler, civilization and government title')
     parser.add_argument('--rejoin', action='store_true', help='Leave before launch and register again in the same lobby')
     parser.add_argument('--registration', action='store_true')
     args = parser.parse_args()
@@ -225,6 +226,15 @@ def main():
             controls['join']('network-profile')
             subprocess.run(['import', '-window', str(windows['join']), str(root / 'joining.png')], check=True)
         click('join', 'network-profile')
+        if args.ruler:
+            driver.activate(windows['join'])
+            click('join', 'network-custom-names')
+            for field, text in [('ruler', 'linn'), ('plural', 'rangers'), ('adjective', 'forest'), ('title-1', 'chief')]:
+                click('join', 'network-' + field)
+                driver.chord('Control_L', 'a')
+                for char in text:
+                    driver.key(char)
+            subprocess.run(['import', '-window', str(windows['join']), str(root / 'ruler.png')], check=True)
         click('join', 'network-confirm')
         for role in windows:
             deadline = time.monotonic() + 45
@@ -253,6 +263,8 @@ def main():
                 if play['Stopped'] or (state.get('command') or {}).get('Status') == 5:
                     raise RuntimeError(f"{role} failed on turn {turn}: {state['message']}")
                 if play['CanAct'] and play['Turn'] == turn:
+                    if args.ruler and role == 'join' and turn == 1:
+                        assert (play['Ruler'], play['Civilization'], play['RulerTitle']) == ('linn', 'rangers', 'chief'), play
                     return state
                 for peer in windows:
                     observed = read(peer)

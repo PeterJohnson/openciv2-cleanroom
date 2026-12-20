@@ -361,6 +361,7 @@ internal sealed partial class NewGameView
                 AutomationProperties.SetAutomationId(selection, "setup.network-tribes");
                 body.Children.Add(selection);
                 selection.IsVisible = false;
+                var ruler = new NetworkRuler(this, setup);
                 var password = new TextBox { IsUndoEnabled = false, MaxLength = 31, PasswordChar = '●', PlaceholderText = "Civilization password, if set", IsVisible = false };
                 body.Children.Add(password);
                 (int Leader, string Name)[] choices = [];
@@ -373,7 +374,7 @@ internal sealed partial class NewGameView
                     }
                     else if (selection.SelectedIndex is int index && index >= 0 && index < choices.Length)
                     {
-                        setup.Choose(choices[index].Leader, player);
+                        ruler.Confirm(choices[index].Leader);
                     }
                 });
                 Button("network-cancel-password", "Choose another civilization", () =>
@@ -483,6 +484,7 @@ internal sealed partial class NewGameView
                             if (setup.ChoiceFailure is { } reason)
                             {
                                 status.Text = message.Text = reason;
+                                ruler.Select(-1);
                                 selection.IsVisible = controls["network-confirm"].IsVisible = false;
                                 controls["back"].IsEnabled = !setup.Canceling;
                                 if (!setup.Canceling)
@@ -504,6 +506,7 @@ internal sealed partial class NewGameView
                                     selection.SelectedIndex = Math.Max(0, Array.FindIndex(choices, c => c.Leader == previous));
                                 }
                             }
+                            ruler.Select(setup.Choosing && selection.SelectedIndex is int row && row >= 0 && row < choices.Length ? choices[row].Leader : -1);
                         }
                     }
                     catch (Exception e) when (e is IOException or System.ComponentModel.Win32Exception or ArgumentException)

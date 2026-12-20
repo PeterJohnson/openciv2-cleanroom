@@ -29,7 +29,7 @@ public sealed partial class NetworkStart : IDisposable
     private enum Sent { World, Start, Rules, Ready }
     private Sent sent;
     private PeerTransport.Flush? flush;
-    private string ruler = "";
+    private NetworkPlayerInfo? ruler;
     public bool CheckingPassword { get; private set; }
     public bool Restored { get; private set; }
     public bool WrongPassword { get; private set; }
@@ -316,17 +316,43 @@ public sealed partial class NetworkStart : IDisposable
         cancellation = inbox.BeginFlush(latestPoll, 180000);
     }
 
+    public NetworkPlayerInfo RulerDefaults(int choice, bool? female = null, bool custom = false)
+    {
+        var world = runtime.World;
+        int tribe = Restored ? world.Civilizations[choice].Tribe : choice;
+        var leader = runtime.Process.Rules.Leaders[tribe];
+        int gender = (female ?? (Restored && leader.Female)) ? 1 : 0;
+        if (Restored)
+        {
+            return new(choice, tribe, gender, CivilizationText.Leader(world, runtime.Process.Rules, choice),
+                world.Names[choice].CityStyle);
+        }
+        return new(leader.Color, tribe, gender, leader.Names[gender].Text, leader.CityStyle)
+        {
+            Plural = custom ? leader.Plural.Text : null,
+            Adjective = custom ? leader.Adjective.Text : null,
+            Titles = custom ? new(leader.Titles.Select(row => row[gender].Text)) : null
+        };
+    }
+
     public void Choose(int leader, string name)
     {
+        if (Choosing && Choices().Any(c => c.Leader == leader))
+        { ChooseRuler(leader, RulerDefaults(leader) with { Name = name }); }
+    }
+
+    public void ChooseRuler(int leader, NetworkPlayerInfo info)
+    {
         if (!Choosing || !Choices().Any(c => c.Leader == leader))
-        {
-            return;
-        }
-        if (name.Length is < 1 or > 23 || name.Any(c => c is '\0' or > '\xff'))
-        {
-            throw new ArgumentException("Choose a ruler name of 1 to 23 classic characters.");
-        }
-        ruler = name;
+        { return; }
+        var original = RulerDefaults(leader);
+        if (info.Leader != original.Leader || info.Civilization != original.Civilization ||
+            info.Gender is < 0 or > 1 || info.Name.Length == 0 ||
+            (info.Plural == null) != (info.Adjective == null) || info.Titles != null && info.Plural == null ||
+            (Restored ? info.Plural != null || info.Style != original.Style : info.Style is < 0 or > 3))
+        { throw new ArgumentException("Invalid ruler or city style for this civilization."); }
+        _ = info.Packet();
+        ruler = info;
         WrongPassword = false;
         selected = leader;
         waiting = true;
@@ -356,9 +382,8 @@ public sealed partial class NetworkStart : IDisposable
             return;
         }
         var world = runtime.World;
-        int tribe = Restored ? world.Civilizations[selected].Tribe : selected;
-        var leader = runtime.Process.Rules.Leaders[tribe];
-        localCivilization = Restored ? selected : leader.Color;
+        var info = ruler!;
+        localCivilization = info.Civilization;
         if (Restored)
         {
             world.Globals.TurnCiv = (sbyte)selected;
@@ -370,11 +395,9 @@ public sealed partial class NetworkStart : IDisposable
                 return;
             }
         }
-        var info = new NetworkPlayerInfo(localCivilization, tribe, Restored && leader.Female ? 1 : 0, ruler,
-            Restored ? world.Names[selected].CityStyle : leader.CityStyle);
         world.Globals.PlayerCiv = (sbyte)localCivilization;
         world.Multiplayer.LocalHuman = localCivilization;
-        Apply(runtime, info);
+        Apply(runtime, info, Restored);
         if (host)
         {
             lobby.Assign(0, localCivilization);
@@ -410,18 +433,41 @@ public sealed partial class NetworkStart : IDisposable
         CheckingPassword = WrongPassword = false;
     }
 
-    internal static void Apply(SessionRuntime runtime, NetworkPlayerInfo info)
+    internal static void Apply(SessionRuntime runtime, NetworkPlayerInfo info, bool existing)
     {
         int civ = info.Civilization;
         var world = runtime.World;
         world.Globals.HumanPlayers = world.Globals.HumanPlayers.With(civ);
-        world.Civilizations[civ].Tribe = (short)info.Leader;
-        world.Civilizations[civ].LeaderPortrait = (byte)(info.Leader + info.Gender * 21);
-        var leader = runtime.Process.Rules.Leaders[info.Leader];
+        ref var names = ref world.Names[civ];
+        names.Leader = info.Name;
+        ref var civilization = ref world.Civilizations[civ];
+        var leader = runtime.Process.Rules.Leaders[existing ? civilization.Tribe : info.Leader];
         leader.Female = info.Gender != 0;
+        if (existing)
+        {
+            // N01 §8. Takeover changes the current ruler only.
+            civilization.Flags.FemaleLeader = leader.Female;
+            leader.LeaderName = leader.LeaderName with { Custom = true };
+            return;
+        }
+        civilization.Tribe = (short)info.Leader;
+        civilization.LeaderPortrait = (byte)(info.Leader + info.Gender * RuleLimits.Tribes);
         leader.LeaderName = leader.Names[info.Gender] with { Custom = true };
-        world.Names[civ].Leader = info.Name;
-        world.Names[civ].CityStyle = (short)info.Style;
+        names.CityStyle = unchecked((short)info.Style);
+        if (info.Plural == null)
+        { return; }
+        names.Tribe = info.Plural;
+        names.Adjective = info.Adjective!;
+        leader.Plural = leader.Plural with { Custom = true };
+        leader.Adjective = leader.Adjective with { Custom = true };
+        var titles = new string[RuleLimits.Governments];
+        for (int i = 0; i < titles.Length; i++)
+        {
+            var row = leader.Titles[i];
+            titles[i] = info.Titles?[i] ?? row[info.Gender].Text;
+            row[info.Gender] = row[info.Gender] with { Custom = true };
+        }
+        names.Titles = new(titles);
     }
 
     private void Dispatch(ushort sender, Message message)
@@ -442,7 +488,7 @@ public sealed partial class NetworkStart : IDisposable
             if (message.Header.Kind == 46 && Phase == 1)
             {
                 var info = NetworkPlayerInfo.Decode(message);
-                Apply(runtime, info);
+                Apply(runtime, info, Restored);
                 if (!lobby.Assign(sender, info.Civilization))
                 {
                     runtime.World.Globals.HumanPlayers = runtime.World.Globals.HumanPlayers.With(info.Civilization, false);

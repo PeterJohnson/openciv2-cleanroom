@@ -346,8 +346,35 @@ public sealed partial class DesktopNetworkTests
         Until(() => b.AlreadyClaimed && guest.Lobby.Claimed != 0);
         Assert.DoesNotContain(b.Choices(), candidate => candidate.Leader == shared);
         Assert.True(b.CheckAvailability());
-        b.Choose(b.Choices().First().Leader, "Lee");
+        var choice = b.Choices().First().Leader;
+        var defaults = b.RulerDefaults(choice, true, true);
+        var ruler = defaults with
+        {
+            Name = "Lenore",
+            Style = 3,
+            Plural = "Rangers",
+            Adjective = "Forest",
+            Titles = simultaneous ? null : new(Enumerable.Range(0, 7).Select(i => $"Chief {i}"))
+        };
+        Assert.Throws<ArgumentException>(() => b.ChooseRuler(choice, ruler with { Style = 4 }));
+        Assert.Throws<ArgumentException>(() => b.ChooseRuler(choice, ruler with { Plural = new string('x', 24) }));
+        b.ChooseRuler(choice, ruler);
         Until(() => a.Ready && b.Ready);
+        foreach (var peer in new[] { first, second })
+        {
+            int civ = b.LocalCivilization;
+            var nation = peer.World.Civilizations[civ];
+            Assert.False(nation.Flags.FemaleLeader);
+            Assert.True(peer.Process.Rules.Leaders[choice].Female);
+            Assert.Equal(choice + 21, nation.LeaderPortrait);
+            Assert.Equal(3, peer.World.Names[civ].CityStyle);
+            Assert.Equal("Lenore", CivilizationText.Leader(peer.World, peer.Process.Rules, civ));
+            Assert.Equal("Rangers", CivilizationText.Plural(peer.World, peer.Process.Rules, civ));
+            Assert.Equal("Forest", CivilizationText.Adjective(peer.World, peer.Process.Rules, civ));
+            var titles = ruler.Titles ?? defaults.Titles!;
+            Assert.Equal(titles.ToArray(), peer.World.Names[civ].Titles.ToArray());
+            Assert.All(peer.Process.Rules.Leaders[choice].Titles, row => Assert.True(row[1].Custom));
+        }
         Assert.True(host.Output.Partial > 0);
         Assert.True(host.Output.Blocks > 0);
         Assert.Equal(a.Image.Data[5].Backing, b.Image.Data[5].Backing);

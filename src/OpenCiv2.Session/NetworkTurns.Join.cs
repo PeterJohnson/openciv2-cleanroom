@@ -80,7 +80,7 @@ public sealed partial class NetworkTurns
             return;
         }
         LostPlayer = null;
-        NetworkStart.Apply(runtime, info);
+        NetworkStart.Apply(runtime, info, existing: true);
         World.Multiplayer.PlayerCount = lobby.Count;
         inbox.Increment(48);
         joiningPlayer = sender;
