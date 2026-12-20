@@ -18,8 +18,12 @@ public sealed partial class DesktopNetworkTests
     {
         MilitaryGift, Withdrawal, CancelAlliance, OceanExpulsion, MercenaryBetrayal, AidRefused, EmissaryDismissed,
         CallDeclined, LateAlliance, EspionageIncident, ProposalSolidarity, OpeningSolidarity, JoinWar,
-        PaidWarAlliance, UnpaidWarAlliance
+        PaidWarAlliance, UnpaidWarAlliance, BorderWithdrawal, BorderFight
     }
+
+    private static bool PoliticalRequest(DiplomacyCase action) =>
+        action is DiplomacyCase.PaidWarAlliance or DiplomacyCase.UnpaidWarAlliance
+            or DiplomacyCase.BorderWithdrawal or DiplomacyCase.BorderFight;
 
     public static TheoryData<DiplomacyCase, bool, bool> DiplomacyCases
     {
@@ -31,8 +35,8 @@ public sealed partial class DesktopNetworkTests
                 foreach (bool simultaneous in new[] { false, true })
                 {
                     cases.Add(action, simultaneous, false);
-                    // Kind 161 carries an AI request from the host to a remote human.
-                    if (action is not (DiplomacyCase.PaidWarAlliance or DiplomacyCase.UnpaidWarAlliance))
+                    // Kinds 160 and 161 carry AI requests from the host to a remote human.
+                    if (!PoliticalRequest(action))
                     { cases.Add(action, simultaneous, true); }
                 }
             }
@@ -82,9 +86,12 @@ public sealed partial class DesktopNetworkTests
         var acting = byHost ? local : remote;
         var origin = new MapPoint(10, 10);
         var destination = new MapPoint(20, 20);
+        bool fight = action == DiplomacyCase.BorderFight;
+        bool review = fight || action == DiplomacyCase.BorderWithdrawal;
+        int landowner = review ? ai : actor, intruder = review ? actor : ai;
         foreach (var state in new[] { first.World, second.World })
         {
-            PlaceDiplomaticCities(state, actor, ai, origin, destination);
+            PlaceDiplomaticCities(state, landowner, intruder, origin, destination);
             state.Civilizations[ai].Advances = default;
             state.Civilizations[ai].NumAdvances = 0;
             state.Civilizations[ai].MilitaryStrength = 0;
@@ -114,10 +121,23 @@ public sealed partial class DesktopNetworkTests
             state.Diplomacy.InitiallyAggressive = false;
             state.Diplomacy.DeclareWar = false;
         }
-        var front = addUnit(ai, border);
-        var back = addUnit(ai, border);
+        var front = addUnit(intruder, border);
+        var back = addUnit(intruder, border);
         foreach (var piece in new[] { front, back })
         { first.World.Entities.Units.At(piece).Orders = UnitOrder.Fortified; }
+        if (review)
+        {
+            first.World.Globals.Turn = 20;
+            foreach (var side in new[] { first.World, second.World })
+            {
+                // Only the two marked intruders should qualify for V04 expulsion.
+                side.Map.TileAt(border).Region = 61;
+                side.Civilizations[ai].ContinentCities[61] = 1;
+            }
+            first.World.Entities.Units.At(front).Flags.BorderWarned = true;
+            first.World.Civilizations[actor].Treaties[ai] = new() { Peace = true, Contact = true };
+            first.World.Civilizations[ai].Treaties[actor].Contact = true;
+        }
         if (ocean)
         {
             var units = first.World.Entities.Units;
@@ -130,6 +150,70 @@ public sealed partial class DesktopNetworkTests
         }
         local.Synchronize();
         until(() => second.World.Entities.Units.Live(back));
+        if (review)
+        {
+            int requests = guest.Inbox.Received(160), moves = host.Inbox.Received(69), pickups = host.Inbox.Received(75);
+            ulong answerDraws = 0;
+            if (!simultaneous && !fight)
+            {
+                // A friendly destination alone cannot authorize an off-turn move.
+                guest.Inbox.Send(0, Messages.EncodeArguments(69, [front.Value, destination.X, destination.Y, 0, 0, 0], [], 0));
+                until(() => host.Inbox.Received(69) > moves && host.Inbox.Priority == 0);
+                Assert.Equal(border, first.World.Entities.Units.At(front).Position);
+                moves++;
+            }
+            first.World.NetworkDecisions!.Politics(ai, actor, false);
+            var player = remote.Player!;
+            until(() => guest.Inbox.Received(160) > requests && player.ObserveSinglePlayer()!.CanAdvance);
+            var reply = player.Submit(new(NetworkTurns.Advance, new([])));
+            int prompts = 0;
+            until(() =>
+            {
+                remote.PumpClock();
+                second.AdvanceOne();
+                reply = player.Result(reply.Correlation.Command)!;
+                Assert.False(reply.Status is CommandStatus.Failed or CommandStatus.Rejected, reply.Code);
+                if (reply.Interaction is { } question)
+                {
+                    Assert.Contains("withdraw", question.Spec.Prompt);
+                    if (fight)
+                    {
+                        first.World.Civilizations[actor].Treaties[ai].Alliance = true;
+                        first.World.Civilizations[ai].Treaties[actor].Alliance = true;
+                        local.Synchronize();
+                        until(() => world.Civilizations[actor].Treaties[ai].Alliance && world.Civilizations[ai].Treaties[actor].Alliance);
+                    }
+                    answerDraws = guestRandom.Draws;
+                    Assert.True(player.Reply(question.Id, fight ? 1 : 0).Accepted);
+                    prompts++;
+                }
+                return reply.Status.Terminal() && first.World.Entities.Units.At(back).Orders == UnitOrder.None;
+            });
+            Assert.Equal(1, prompts);
+            Assert.Equal(moves + 2, host.Inbox.Received(69));
+            Assert.Equal(pickups + (fight ? 2 : 0), host.Inbox.Received(75));
+            Assert.Equal(answerDraws + (fight ? 1UL : 0UL), guestRandom.Draws);
+            Assert.Equal(before, observer.Draws);
+            foreach (var state in new[] { first.World, second.World })
+            {
+                foreach (var slot in new[] { front, back })
+                {
+                    var unit = state.Entities.Units.At(slot);
+                    Assert.Equal(destination, unit.Position);
+                    Assert.Equal(UnitOrder.None, unit.Orders);
+                    Assert.False(unit.Flags.BorderIntruder);
+                    Assert.True(unit.Flags.BorderWarned);
+                    if (!fight)
+                    { Assert.Equal(default(CivilizationSet), unit.Visibility); }
+                }
+                Assert.Equal(fight, state.Civilizations[ai].Treaties[actor].Vendetta);
+                Assert.False(state.Civilizations[actor].Treaties[ai].Alliance);
+                Assert.True(state.Civilizations[actor].Treaties[ai].Peace);
+                Assert.Equal(front, state.Entities.Units.At(back).Next);
+                Assert.Equal(back, state.Entities.Units.At(front).Previous);
+            }
+            return;
+        }
         var display = new WithdrawalEffects();
         var demands = new DiplomaticDemands(world, machine.Process.Rules, byHost ? hostRandom : guestRandom,
             gameplay.Research.Stance, gameplay.Diplomacy.Technology, gameplay.Research.Grants,

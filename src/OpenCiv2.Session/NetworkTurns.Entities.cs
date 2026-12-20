@@ -168,7 +168,7 @@ public sealed partial class NetworkTurns : INetworkEntities
     }
 
     // A private call for help can break an alliance during another player's turn.
-    // Limit off-turn placement to a V04 lift and return to a friendly city.
+    // A08 reviews can also return marked intruders to their nearest city.
     private bool ExpulsionRequest(ushort sender, ArgumentMessage message)
     {
         if (simultaneous || Finished || Transferring)
@@ -182,6 +182,9 @@ public sealed partial class NetworkTurns : INetworkEntities
         { return Gameplay.Diplomacy.War.CanExpel(new((ushort)slot), participant); }
         var unit = World.Entities.Units.Scanned[slot];
         var point = new MapPoint(message.Arguments[1], message.Arguments[2]);
+        if (unit.Owner.Value == participant && unit.Flags.BorderIntruder && unit.Position != point &&
+            World.Map.Geometry.InBounds(unit.Position) && CityQueries.Nearest(World, unit.Position, participant).Slot is { } home)
+        { return World.Entities.Cities.At(home).Position == point; }
         return unit.Position == UnitStaging.Lifted(unit.Owner.Value) && World.Map.Geometry.InBounds(point)
             && CityQueries.At(World, point) is { } city && World.Entities.Cities.At(city).Owner == unit.Owner;
     }

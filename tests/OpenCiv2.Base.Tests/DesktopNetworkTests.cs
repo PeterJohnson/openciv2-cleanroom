@@ -2957,7 +2957,7 @@ public sealed partial class DesktopNetworkTests
             {
                 // A call for help is answered during the other peer's turn.
                 bool offTurn = diplomaticAction is DiplomacyCase.CallDeclined or DiplomacyCase.LateAlliance
-                    or DiplomacyCase.PaidWarAlliance or DiplomacyCase.UnpaidWarAlliance;
+                    || PoliticalRequest(diplomaticAction);
                 if (!simultaneous && (offTurn ? hostResponds : !hostResponds))
                 {
                     Run(first, local, NetworkTurns.EndTurn);

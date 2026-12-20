@@ -35,7 +35,7 @@ public sealed partial class RelationReview(GameState world, RuleState rules, Gam
     public sealed class Operation : IDisposable
     {
         private readonly RelationReview parent;
-        private readonly IEnumerator<RelationReviewDecision> steps;
+        private readonly IEnumerator<RelationReviewDecision?> steps;
         private readonly List<Exception> failures = [];
         private int? answer;
         private bool faulted, disposed;
@@ -80,7 +80,7 @@ public sealed partial class RelationReview(GameState world, RuleState rules, Gam
         public void Dispose() { disposed = true; steps.Dispose(); }
     }
 
-    private IEnumerable<RelationReviewDecision> Execute(Operation operation, int owner, int other, string call)
+    private IEnumerable<RelationReviewDecision?> Execute(Operation operation, int owner, int other, string call)
     {
         foreach (var decision in Border(operation, owner, other, call))
         { yield return decision; }
@@ -93,7 +93,7 @@ public sealed partial class RelationReview(GameState world, RuleState rules, Gam
         DiplomaticAttitudes.Adjust(world, owner, other, operation.Delta);
     }
 
-    private IEnumerable<RelationReviewDecision> Border(Operation operation, int owner, int other, string call)
+    private IEnumerable<RelationReviewDecision?> Border(Operation operation, int owner, int other, string call)
     {
         int count = borders.Count(owner, other);
         var selected = world.Diplomacy.Intrusions.SelectedCity;
@@ -159,7 +159,8 @@ public sealed partial class RelationReview(GameState world, RuleState rules, Gam
         { operation.KeepMarkers = true; yield break; }
         if (reply == 0)
         {
-            Withdraw(other);
+            foreach (bool wait in Withdraw(other))
+            { yield return null; }
             operation.Present(() => effects.RedrawMaps(world.Multiplayer.LocalHuman));
             Notice(BorderNoticeKind.Withdrawn, owner, other, city);
         }
@@ -177,7 +178,8 @@ public sealed partial class RelationReview(GameState world, RuleState rules, Gam
                 governments.Change(other, (int)Government.Anarchy);
             }
             DiplomaticAttitudes.Adjust(world, owner, other, 50);
-            war.Declare(other, owner);
+            foreach (bool wait in war.DeclareSteps(other, owner))
+            { yield return null; }
             Notice(BorderNoticeKind.Violate, owner, other, city);
         }
         operation.Report(emissaries.Reset());
@@ -199,8 +201,11 @@ public sealed partial class RelationReview(GameState world, RuleState rules, Gam
         { operation.Present(() => effects.RedrawTile(position)); }
     }
 
-    private void Withdraw(int owner)
+    private IEnumerable<bool> Withdraw(int owner)
     {
+        // Publish the V04 markers before the first priority relocation.
+        if (world.RemoteEntities != null)
+        { world.NetworkMovement?.SynchronizeMovement(); }
         for (int i = 0; i < world.Entities.Units.End; ++i)
         {
             ref var unit = ref world.Entities.Units.Storage[i];
@@ -211,11 +216,19 @@ public sealed partial class RelationReview(GameState world, RuleState rules, Gam
             { continue; }
             if (CityQueries.Nearest(world, unit.Position, owner).Slot is not { } target)
             { continue; }
-            stacks.Relocate(i, world.Entities.Cities.At(target).Position, true);
-            unit.Visibility = default;
-            unit.Orders = UnitOrder.None;
-            if (rules.Definitions.Units[unit.Type.Value].Range != 0)
-            { unit.Counter = 0; }
+            var destination = world.Entities.Cities.At(target).Position;
+            if (world.RemoteEntities is { } client)
+            {
+                while (!client.Relocate(new((ushort)i), destination))
+                { yield return false; }
+            }
+            else
+            { stacks.Relocate(i, destination, true); }
+            ref var returned = ref world.Entities.Units.Storage[i];
+            returned.Visibility = default;
+            returned.Orders = UnitOrder.None;
+            if (rules.Definitions.Units[returned.Type.Value].Range != 0)
+            { returned.Counter = 0; }
         }
     }
 }

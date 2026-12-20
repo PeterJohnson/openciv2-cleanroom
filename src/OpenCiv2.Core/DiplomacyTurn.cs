@@ -240,8 +240,8 @@ public sealed class DiplomacyTurn(GameState world, RuleTables rules, GameplayRan
             while (!child.Completed)
             {
                 var decision = child.Resume(operation.TakeAnswer());
-                if (!child.Completed && decision is not null)
-                { yield return new DiplomacyTurnDecision.Review(decision); }
+                if (!child.Completed)
+                { yield return decision is null ? null : new DiplomacyTurnDecision.Review(decision); }
             }
             operation.Report(child.PresentationFailures);
             // A08 §7 completes the attitude update before the next review.
