@@ -130,10 +130,7 @@ public sealed class DesktopLobby : IDisposable
         }
     }
 
-    private static IPAddress ParseHost(string value) =>
-        IPAddress.TryParse(value, out var ip) && ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork
-            && !ip.Equals(IPAddress.Any) && !ip.Equals(IPAddress.Broadcast)
-            ? ip : throw new FormatException("Enter a host IPv4 address.");
+    private static IPAddress ParseHost(string value) => DesktopDiscovery.ParseAddress(value, "host");
 
     private void OpenInternet(string remote, uint now)
     {

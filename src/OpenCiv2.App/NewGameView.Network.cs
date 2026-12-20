@@ -171,7 +171,7 @@ internal sealed partial class NewGameView
             }
             catch (Exception e) when (e is FormatException or System.ComponentModel.Win32Exception or ArgumentException or IOException or InvalidDataException or UnauthorizedAccessException)
             {
-                status.Text = e.Message;
+                status.Text = message.Text = e.Message;
                 return;
             }
             lobbyOwner = search;
@@ -510,10 +510,10 @@ internal sealed partial class NewGameView
                             ruler.Select(setup.Choosing && selection.SelectedIndex is int row && row >= 0 && row < choices.Length ? choices[row].Leader : -1);
                         }
                     }
-                    catch (Exception e) when (e is IOException or System.ComponentModel.Win32Exception or ArgumentException)
+                    catch (Exception e) when (e is IOException or System.ComponentModel.Win32Exception or ArgumentException or InvalidDataException)
                     {
                         CloseLobby();
-                        status.Text = e.Message;
+                        status.Text = message.Text = e.Message;
                     }
                 };
                 timer.Start();
@@ -521,7 +521,7 @@ internal sealed partial class NewGameView
             catch (Exception e) when (e is FormatException or System.ComponentModel.Win32Exception or ArgumentException or IOException or InvalidDataException or UnauthorizedAccessException)
             {
                 CloseLobby();
-                status.Text = e.Message;
+                status.Text = message.Text = e.Message;
             }
         }
     }

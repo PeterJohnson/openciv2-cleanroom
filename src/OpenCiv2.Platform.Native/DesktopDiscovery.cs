@@ -11,12 +11,18 @@ public sealed class DesktopDiscovery : IGameSearch
     private readonly Discovery list;
     private uint next;
     public int Port => network.DiscoveryPort;
-    internal static string LocalAddress(string address)
+    internal static IPAddress ParseAddress(string address, string role)
     {
-        var ip = IPAddress.Parse(address);
-        return ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork
-            ? ip.ToString() : throw new FormatException("Enter a local IPv4 address.");
+        // The address is published to other machines for discovery and
+        // handoff. Do not turn abbreviated or octal input into another host.
+        if (!IPAddress.TryParse(address, out var ip) ||
+            ip.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork ||
+            ip.ToString() != address || ip.GetAddressBytes()[0] is 0 or >= 224)
+        { throw new FormatException($"Enter a {role} IPv4 address in dotted decimal form, such as 127.0.0.1."); }
+        return ip;
     }
+
+    internal static string LocalAddress(string address) => ParseAddress(address, "local").ToString();
 
     // A game advertising a loopback address is reachable only on this machine.
     internal static IPEndPoint? LocalBroadcast(string address, int port) =>

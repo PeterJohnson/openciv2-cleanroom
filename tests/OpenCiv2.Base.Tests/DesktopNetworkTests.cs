@@ -262,6 +262,23 @@ public sealed partial class DesktopNetworkTests
         Assert.Empty(search.Poll(16300)!);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("0.0.0.0")]
+    [InlineData("224.0.0.1")]
+    [InlineData("255.255.255.255")]
+    [InlineData("127.1")]
+    [InlineData("010.0.0.1")]
+    [InlineData("::1")]
+    public void InvalidLobbyAddressRejectedBeforeRegistration(string address)
+    {
+        Assert.Throws<FormatException>(() => new DesktopDiscovery(address, 0, 0));
+        Assert.Throws<FormatException>(() => new DesktopLobby(address, "Ada", "Game", null, 0, 0, 0));
+        Assert.Throws<FormatException>(() => new DesktopLobby("127.0.0.1", "Lee", "", address, 0, 0, 0));
+        using var host = new DesktopLobby("127.0.0.1", "Ada", "Game", null, 0, 0, 0);
+        Assert.True(host.Port > 0);
+    }
+
     [Fact]
     public void InternetWaitForIdAllowsFourAddressAttempts()
     {

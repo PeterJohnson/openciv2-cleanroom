@@ -83,9 +83,14 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
         {
             if (!storage.Exists(files.Text.Search, "RULES.TXT"))
             { return content; }
-            using var source = new OpenCiv2.Formats.Classic.TextReader(workspace, files.Text, text, TextCase.Ascii);
-            var input = new RuleLoader(source, TextCase.Ascii).Load("RULES");
-            return SinglePlayerRules.Bind(GameplayContent.Builtin, new(input));
+            try
+            {
+                using var source = new OpenCiv2.Formats.Classic.TextReader(workspace, files.Text, text, TextCase.Ascii);
+                var input = new RuleLoader(source, TextCase.Ascii).Load("RULES");
+                return SinglePlayerRules.Bind(GameplayContent.Builtin, new(input));
+            }
+            catch (Exception error) when (error is TextException or RuleLoadException or ContentException)
+            { throw new InvalidDataException($"Cannot install RULES.TXT. {error.Message}", error); }
         }
         NetworkScenarioContent? Resolve(NetworkGamePath request)
         {

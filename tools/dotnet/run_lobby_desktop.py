@@ -33,6 +33,8 @@ def main():
     parser.add_argument('--transfer', action='store_true')
     parser.add_argument('--parley', action='store_true')
     parser.add_argument('--chat', action='store_true')
+    parser.add_argument('--bad-address', action='store_true', help='Correct an invalid local address before hosting')
+    parser.add_argument('--bad-rules', action='store_true', help='Try malformed rules before loading a valid campaign')
     parser.add_argument('--retry', action='store_true', help='Join before the host starts listening, then retry the address')
     parser.add_argument('--expire', action='store_true', help='Wait for a LAN listing to expire, then rehost')
     parser.add_argument('--lan', action='store_true')
@@ -51,6 +53,8 @@ def main():
         parser.error('--retry requires a direct Internet join')
     if args.lose_host or args.lose_guest or args.vote_timeout:
         args.vote = True
+    if args.bad_rules:
+        args.scenario_rules = True
     if args.scenario_rules and not args.scenario_from:
         parser.error('--scenario-rules requires --scenario-from')
     root = args.output.resolve()
@@ -117,29 +121,61 @@ def main():
                      else ('network', 'network-find', 'network-connect'))
         if args.expire and role == 'join':
             steps = ('network', 'network-find')
+        def expect_failure(prefix, filename):
+            deadline = time.monotonic() + 10
+            while time.monotonic() < deadline:
+                time.sleep(.2)
+                current = json.loads(observation.read_text())
+                if current['message'].startswith(prefix):
+                    subprocess.run(['import', '-window', str(window), str(root / filename)], check=True)
+                    return
+            raise TimeoutError(f"Expected {prefix}, received {current['message']}")
+
+        def choose_scenario():
+            driver.activate(window)
+            driver.click(window, control('network-load'))
+            deadline = time.monotonic() + 12
+            while time.monotonic() < deadline:
+                dialog = driver.window_for(process.pid, excluding=window, visible=True, min_height=150)
+                if dialog:
+                    break
+                time.sleep(.1)
+            else:
+                raise RuntimeError('No native network file chooser')
+            driver.wait_placement(dialog)
+            driver.activate(dialog)
+            time.sleep(.6)
+            driver.x.XSetInputFocus(driver.display, dialog, 1, 0)
+            driver.chord('Control_L', 'l')
+            driver.chord('Control_L', 'a')
+            for char in str(scenario):
+                driver.key({'/': 'slash', '.': 'period', '-': 'minus'}.get(char, char))
+            time.sleep(.5)
+            driver.key('Return')
+            time.sleep(2)
+
         for name in steps:
-            if name == 'network-host' and args.scenario_from:
+            if name == 'network-host' and args.bad_address:
                 driver.activate(window)
-                driver.click(window, control('network-load'))
-                deadline = time.monotonic() + 12
-                while time.monotonic() < deadline:
-                    dialog = driver.window_for(process.pid, excluding=window, visible=True, min_height=150)
-                    if dialog:
-                        break
-                    time.sleep(.1)
-                else:
-                    raise RuntimeError('No native network file chooser')
-                driver.wait_placement(dialog)
-                driver.activate(dialog)
-                time.sleep(.6)
-                driver.x.XSetInputFocus(driver.display, dialog, 1, 0)
-                driver.chord('Control_L', 'l')
-                driver.chord('Control_L', 'a')
-                for char in str(scenario):
-                    driver.key({'/': 'slash', '.': 'period', '-': 'minus'}.get(char, char))
-                time.sleep(.5)
-                driver.key('Return')
-                time.sleep(2)
+                def address(value):
+                    driver.click(window, control('local-address'))
+                    driver.chord('Control_L', 'a')
+                    for char in value:
+                        driver.key('period' if char == '.' else char)
+                    time.sleep(.3)
+                address('0.0.0.0')
+                driver.click(window, control(name))
+                expect_failure('Enter a local IPv4 address', 'invalid-address.png')
+                address('127.0.0.1')
+            if name == 'network-host' and args.scenario_from:
+                if args.bad_rules:
+                    rules = scenario.parent / 'RULES.TXT'
+                    valid = rules.read_bytes()
+                    rules.write_text('@COSMIC\n3\n')
+                    choose_scenario()
+                    expect_failure('Cannot install RULES.TXT.', 'bad-rules.png')
+                    rules.write_bytes(valid)
+                choose_scenario()
                 control('network-scenario-level')
                 subprocess.run(['import', '-window', str(window), str(root / 'briefing.png')], check=True)
                 continue
