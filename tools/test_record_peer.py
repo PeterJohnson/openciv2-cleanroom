@@ -61,6 +61,31 @@ class TimelineTests(unittest.TestCase):
         self.tcp.unlink()
         self.assertEqual(self.read(), [])
 
+    def test_lobby_exchange(self):
+        for host, client in [("tx", "rx"), ("rx", "tx")]:
+            server = f"tcp-a-{host}.bin"
+            guest = f"tcp-a-{client}.bin"
+            streams = [
+                dict(file=server, trace=dict(frames=[dict(tag=0xfa000000, payload=2), dict(kind=43), dict(kind=19)])),
+                dict(file=guest, trace=dict(frames=[dict(kind=47), dict(kind=18)])),
+            ]
+            events = [dict(file=server, elapsedMs=2, completed=[0]),
+                      dict(file=guest, elapsedMs=3, completed=[0, 1])]
+            timeline = dict(file="clock", events=events)
+            stalled, = record_peer.handshakes([timeline], streams)
+            self.assertEqual(stalled, dict(link="tcp-a", timeline="clock", grantDirection=host,
+                                           grantMs=2, playerNodeMs=3, queryMs=3))
+            events.append(dict(file=server, elapsedMs=3, completed=[1]))
+            ping, = record_peer.handshakes([timeline], streams)
+            self.assertEqual(ping["firstHostFrameAfterQuery"], dict(index=1, kind=43, elapsedMs=3))
+            self.assertNotIn("answerMs", ping)
+            events.append(dict(file=server, elapsedMs=16, completed=[2]))
+            complete, = record_peer.handshakes([timeline], streams)
+            self.assertEqual(complete["queryToAnswerMs"], 13)
+            self.assertEqual(complete["answerMs"], 16)
+            with self.assertRaises(ValueError):
+                record_peer.handshakes([dict(file="a", events=events[:1]), dict(file="b", events=events[1:])], streams)
+
     def test_invalid(self):
         for bad in [self.data[:-1], self.data.replace("12", "16"), self.data.replace("6", "-1"),
                     self.data.replace("6", "5"), self.data.replace("6", "7"),

@@ -54,6 +54,41 @@ def read_timelines(directory, streams):
     return timelines
 
 
+def handshakes(timelines, streams):
+    """Locate the first N05 grant and N02 lobby exchange on each TCP link."""
+    frames = {row["file"]: row.get("trace", {}).get("frames", []) for row in streams}
+    links = {}
+    for timeline in timelines:
+        for event in timeline["events"]:
+            name = event["file"]
+            if not name.startswith("tcp-"):
+                continue
+            link, direction = Path(name).stem.rsplit("-", 1)
+            state = links.setdefault(link, dict(link=link, timeline=timeline["file"]))
+            if state["timeline"] != timeline["file"]:
+                raise ValueError(f"{link} has different clocks for receive and transmit")
+            now = event["elapsedMs"]
+            for index in event["completed"]:
+                frame = frames[name][index]
+                if frame.get("tag") == 0xfa000000 and frame.get("payload") == 2:
+                    state.setdefault("grantDirection", direction)
+                    state.setdefault("grantMs", now)
+                if "grantDirection" not in state:
+                    continue
+                from_host = direction == state["grantDirection"]
+                kind = frame.get("kind")
+                if from_host:
+                    if "queryMs" in state and "firstHostFrameAfterQuery" not in state:
+                        state["firstHostFrameAfterQuery"] = dict(index=index, kind=kind, elapsedMs=now)
+                    if kind == 19 and "queryMs" in state and "answerMs" not in state:
+                        state.update(answerMs=now, queryToAnswerMs=now - state["queryMs"])
+                elif kind == 47:
+                    state.setdefault("playerNodeMs", now)
+                elif kind == 18:
+                    state.setdefault("queryMs", now)
+    return list(links.values())
+
+
 def replay(directory, checker, trace=False, expected=None):
     streams = sorted(directory.glob("*.bin"))
     results = []
@@ -87,6 +122,7 @@ def replay(directory, checker, trace=False, expected=None):
             timelines = read_timelines(directory, results)
             if timelines:
                 report["timelines"] = timelines
+                report["handshakes"] = handshakes(timelines, results)
         except (ValueError, OSError) as error:
             report["timelineError"] = str(error)
             failed = True
@@ -98,6 +134,8 @@ def replay(directory, checker, trace=False, expected=None):
         changes = [name for name in sorted(previous.keys() | current.keys()) if previous.get(name) != current.get(name)]
         if report.get("timelines") != expected.get("timelines"):
             changes.append("timelines")
+        if "handshakes" in expected and report.get("handshakes") != expected["handshakes"]:
+            changes.append("handshakes")
         report["changed"] = changes
         failed |= bool(changes)
     print(json.dumps(report, indent=2))
