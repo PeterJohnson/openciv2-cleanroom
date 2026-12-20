@@ -10,11 +10,23 @@ using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
 using OpenCiv2.ViewModels;
 
+/// <summary>Optional desktop adapter. Only the local player can open a task lease.</summary>
+public interface INetworkPlayerTasks
+{
+    IPlayerClient Frontend { get; }
+    bool Busy { get; }
+    bool CanStartTask { get; }
+    IPlayerClient BindTask();
+    void ReleaseTask(ClientIdentity identity);
+    bool RetireCommand(CommandId command);
+}
+
 /// <summary>N01 Internet game. The native service, game runtime and generators belong to this process.</summary>
-internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame
+internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetworkPlayerTasks
 {
     private readonly GameplayRandom random = new(unchecked((ulong)DateTime.UtcNow.Ticks), "network");
     private readonly string directory;
+    private readonly Func<INetworkPlayerTasks, SessionPanel, IDesktopAutomation>? attachTask;
     private readonly ClassicFileState files = new();
     private SinglePlayerDesktopPresentation? view;
     private NetworkTurns? turns;
@@ -27,8 +39,10 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame
     public void Leave() => connection.Leave();
     public NetworkStart Setup { get; }
 
-    public DesktopNetworkSession(string address, string name, string game, string? remote, uint now, bool lan, string directory, string? save)
+    public DesktopNetworkSession(string address, string name, string game, string? remote, uint now, bool lan, string directory, string? save,
+        Func<INetworkPlayerTasks, SessionPanel, IDesktopAutomation>? attachTask)
     {
+        this.attachTask = attachTask;
         this.directory = directory;
         var rules = NativeRules.Load(ClassicContent.Builtin.Load()).Input;
         var content = SinglePlayerRules.Bind(GameplayContent.Builtin, new(rules));
@@ -136,7 +150,24 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame
     }
     public bool RetireCommand(CommandId command) => runtime.RetireCommand(command);
     public void MarkInstalled() { }
-    public IDesktopAutomation? AttachAutomation(SessionPanel panel, Func<SinglePlayerGame, SessionPanel, IDesktopAutomation?>? fallback) => null;
+    private IPlayerClient Frontend => Player ?? throw new InvalidOperationException("Network seat is unavailable.");
+    IPlayerClient INetworkPlayerTasks.Frontend => Frontend;
+    public bool CanStartTask => !Stopped && !Busy && Player?.ObserveSinglePlayer()?.CanAct == true;
+    public IPlayerClient BindTask()
+    {
+        if (!CanStartTask)
+        { throw new InvalidOperationException("Wait for local player input."); }
+        return runtime.Bind(Frontend.Identity.Participant, ControllerKind.Automation);
+    }
+    public void ReleaseTask(ClientIdentity identity)
+    {
+        var primary = Frontend.Identity;
+        if (identity.Kind == ControllerKind.Automation && identity.Runtime == primary.Runtime && identity.Session == primary.Session
+            && identity.Participant == primary.Participant && identity.Controller != primary.Controller)
+        { runtime.Revoke(identity.Controller); }
+    }
+    public IDesktopAutomation? AttachAutomation(SessionPanel panel, Func<SinglePlayerGame, SessionPanel, IDesktopAutomation?>? fallback) =>
+        attachTask?.Invoke(this, panel);
 
     public IDesktopGame Play(SinglePlayerDesktopPresentation presentation)
     {

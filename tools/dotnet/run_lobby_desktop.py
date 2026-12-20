@@ -17,6 +17,7 @@ def main():
     parser.add_argument('--simultaneous', action='store_true')
     parser.add_argument('--vote', action='store_true')
     parser.add_argument('--double', action='store_true')
+    parser.add_argument('--script', action='store_true', help='Use the automation desktop and end turn two from the local player script')
     parser.add_argument('--save', action='store_true')
     parser.add_argument('--transfer', action='store_true')
     parser.add_argument('--parley', action='store_true')
@@ -34,7 +35,8 @@ def main():
 
     def launch(role):
         observation = root / (role + '.json')
-        process = subprocess.Popen([str(args.desktop), '--checkout-content', str(args.content.resolve()),
+        script = ['--script', 'examples/automation/network-turn.lua'] if args.script else []
+        process = subprocess.Popen([str(args.desktop), *script, '--checkout-content', str(args.content.resolve()),
                                     '--storage-directory', str(root / role), '--game', 'new',
                                     '--map-renderer', 'cpu', '--observe', str(observation)])
         processes.append(process)
@@ -149,8 +151,16 @@ def main():
                 (root / f'{role}-{turn}.json').write_text(json.dumps(state))
                 if turn == 3:
                     break
+                window = windows[role]
+                def wait(predicate):
+                    deadline = time.monotonic() + 12
+                    while time.monotonic() < deadline:
+                        time.sleep(.08)
+                        snapshot = read(role)
+                        if predicate(snapshot):
+                            return snapshot
+                    raise TimeoutError(f'{role} move menu')
                 if turn == 1:
-                    window = windows[role]
                     driver.x.XRaiseWindow(driver.display, window)
                     driver.x.XSetInputFocus(driver.display, window, 1, 0)
                     if (args.chat or args.parley or args.vote) and role == 'host':
@@ -215,14 +225,6 @@ def main():
                         driver.x.XSetInputFocus(driver.display, window, 1, 0)
                     original = state['play']['Units']
                     positions = [u['Unit']['Position'] for u in original]
-                    def wait(predicate):
-                        deadline = time.monotonic() + 12
-                        while time.monotonic() < deadline:
-                            time.sleep(.08)
-                            snapshot = read(role)
-                            if predicate(snapshot):
-                                return snapshot
-                        raise TimeoutError(f'{role} move menu')
                     if args.vote and role == 'host':
                         driver.play_command(window, wait, 'timer')
                         dialog = child_window(0, 'host')
@@ -272,7 +274,24 @@ def main():
                     time.sleep(1)
                 state = read(role)
                 if state['play']['CanAct'] and state['play']['Turn'] == turn:
-                    click(role, 'end')
+                    if args.script and turn == 2:
+                        driver.x.XRaiseWindow(driver.display, window)
+                        driver.x.XSetInputFocus(driver.display, window, 1, 0)
+                        driver.play_command(window, wait, 'script.start')
+                        deadline = time.monotonic() + 15
+                        while time.monotonic() < deadline:
+                            time.sleep(.2)
+                            task = read(role)['automation']
+                            if task['Status'] == 'Completed':
+                                assert 'Turn submitted' in task['Detail']
+                                print(role, task['Detail'], flush=True)
+                                break
+                            if task['Status'] == 'Failed':
+                                raise RuntimeError(task['Detail'])
+                        else:
+                            raise TimeoutError(f'{role} script did not finish')
+                    else:
+                        click(role, 'end')
                 time.sleep(.75)
         for role, window in windows.items():
             subprocess.run(['import', '-window', str(window), str(root / (role + '.png'))], check=True)

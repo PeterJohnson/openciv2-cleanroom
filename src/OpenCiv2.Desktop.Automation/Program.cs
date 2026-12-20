@@ -113,7 +113,10 @@ internal static class Program
             (game, panel) => new DesktopScript(game, panel, source, Path.GetFileName(path)), fullRecorder, ruleHooks,
             (game, panel) => new DesktopScenarioScripts(game, panel), new DesktopScenarioPersistence(),
             (game, panel) => new DesktopHotseatScripts(game, panel, source, Path.GetFileName(path)),
-            new DesktopHotseatTaskPersistence(coroutine: source, coroutineName: Path.GetFileName(path)), typeof(Program).Assembly, typeof(ScriptTask).Assembly);
+            new DesktopHotseatTaskPersistence(coroutine: source, coroutineName: Path.GetFileName(path)),
+            record ? null : (game, panel) => new DesktopScript(() => game.Frontend, () => game.Busy, game.BindTask, game.ReleaseTask,
+                game.RetireCommand, panel, source, Path.GetFileName(path), () => game.CanStartTask),
+            typeof(Program).Assembly, typeof(ScriptTask).Assembly);
         if (result == 0 && recordPath is not null)
         {
             WriteNew(recordPath, fullRecorder is not null ? fullRecorder.Capture() : LocalReplayCodec.Encode(recorder!.Capture()));

@@ -27,7 +27,8 @@ public static class DesktopHost
         DesktopReplayRecording? singlePlayerReplay = null, IRuleHookCompiler? ruleHooks = null,
         Func<SinglePlayerGame, SessionPanel, IDesktopAutomation>? scenarioAutomation = null,
         IDesktopScenarioPersistence? scenarioPersistence = null,
-        Func<HotseatGame, SessionPanel, IHotseatDesktopAutomation>? hotseatAutomation = null, IDesktopHotseatPersistence? hotseatPersistence = null, params Assembly[] optionalAssemblies)
+        Func<HotseatGame, SessionPanel, IHotseatDesktopAutomation>? hotseatAutomation = null, IDesktopHotseatPersistence? hotseatPersistence = null,
+        Func<INetworkPlayerTasks, SessionPanel, IDesktopAutomation>? networkAutomation = null, params Assembly[] optionalAssemblies)
     {
         try
         {
@@ -351,7 +352,7 @@ public static class DesktopHost
                     }
                 }
                 SeamApp.ConfigureNetwork((address, name, game, remote, now, lan, save) =>
-                    new DesktopNetworkSession(address, name, game, remote, now, lan, saveDirectory, save),
+                    new DesktopNetworkSession(address, name, game, remote, now, lan, saveDirectory, save, networkAutomation),
                     (address, now) => new OpenCiv2.Platform.Native.DesktopDiscovery(address, now,
                         captureDirectory: Environment.GetEnvironmentVariable("OPENCIV2_NETWORK_CAPTURE")));
                 SeamApp.ConfigureSavePicker(path => new ClassicStorage(Path.GetDirectoryName(path)!).Exists("", path));
