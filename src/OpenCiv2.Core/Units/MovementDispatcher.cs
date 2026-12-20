@@ -274,6 +274,13 @@ public sealed partial class MovementDispatcher(GameState world, RuleTables rules
                         yield break;
                     }
                     var moved = services.Relocation.Apply(movement.Unit, step, originOcean, charged.Cost, inputs.Viewers with { Unanimated = 0 });
+                    if (moved.Continue is { } resumeRelocation)
+                    {
+                        MovementRelocationResult? completed;
+                        while ((completed = resumeRelocation()) == null)
+                        { yield return null; }
+                        moved = completed;
+                    }
                     while (world.NetworkMovement?.WaitingForStack == true)
                     {
                         yield return null;

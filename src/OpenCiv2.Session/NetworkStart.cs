@@ -191,6 +191,25 @@ public sealed class NetworkStart : IDisposable
     private void Send(uint kind, int a, int b = 0) =>
         inbox.Send(255, Messages.EncodeArguments(kind, [a, b, 0, 0, 0, 0], [], 0));
 
+    // N03 §11. A negative custom entry toggles autoplay immediately and
+    // leaves the timer chooser open, even if a preset is selected next.
+    public int? CustomTimer(string text)
+    {
+        if (!host || Phase != 0 || Restored)
+        { throw new InvalidOperationException("Timer setup is closed."); }
+        int seconds;
+        try
+        { seconds = Formats.Classic.TextReader.ParseInteger(ClassicText.EncodeWindows1252(text)); }
+        catch (ArgumentException) { return null; }
+        if (seconds < 0)
+        {
+            ref var settings = ref runtime.World.Multiplayer.Saved;
+            settings.AutoplayActive = !settings.AutoplayActive;
+            settings.AutoplayTurns = unchecked((short)-seconds);
+        }
+        return seconds is >= 10 and <= 3600 ? seconds : null;
+    }
+
     public int MaximumOpponents => 7 - lobby.Count;
 
     public void Start(bool simultaneous = false, int seconds = 0, int computerPlayers = 0, bool chatFromStart = false,

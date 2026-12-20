@@ -15,6 +15,7 @@ def main():
     parser.add_argument('--desktop', type=Path, default=Path('src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop'))
     parser.add_argument('--content', type=Path, default=Path('build/desktop/content'))
     parser.add_argument('--simultaneous', action='store_true')
+    parser.add_argument('--autoplay', action='store_true', help='Enable one turn of autoplay via the custom timer')
     parser.add_argument('--profile', action='store_true')
     parser.add_argument('--large', action='store_true', help='Use the large map in the world setup test')
     parser.add_argument('--world', action='store_true', help='Host a normal flat world at Prince with restless tribes')
@@ -158,6 +159,18 @@ def main():
         if args.double:
             click('host', 'network-movement')
             click('host', 'network-production')
+        if args.autoplay:
+            driver.activate(windows['host'])
+            click('host', 'network-time')
+            driver.key('End')
+            driver.key('Return')
+            click('host', 'network-custom-time')
+            driver.key('minus')
+            driver.key('1')
+            click('host', 'network-start')
+            click('host', 'network-custom-time')
+            for key in ('1', '8', '0'):
+                driver.key(key)
         click('host', 'network-start')
         click('host', 'network-confirm')
         time.sleep(1)
@@ -205,6 +218,32 @@ def main():
                         answered.add(key)
                         driver.click(windows[peer], next(iter(choices.values())))
             raise TimeoutError(f"{role} turn {turn}: {state['message']}")
+
+        if args.autoplay:
+            guest_ended = False
+            deadline = time.monotonic() + 50
+            while time.monotonic() < deadline:
+                for role in windows:
+                    state = read(role)
+                    if state['play']['Stopped']:
+                        raise RuntimeError(state['message'])
+                    if state['play']['CanAct']:
+                        # Sequential host expiration reaches the guest before
+                        # its first turn when the host civilization plays first.
+                        if not args.simultaneous and role == 'join' and state['play']['Turn'] == 1:
+                            if not guest_ended:
+                                click(role, 'end')
+                                guest_ended = True
+                            continue
+                        assert state['play']['Turn'] == 2, state['play']
+                        assert state['networkVote']['TimerSeconds'] == 180
+                        print('Autoplay complete', role, flush=True)
+                        return
+                    choices = state.get('choices') or {}
+                    if choices and (state['play']['Turn'] >= 2 or role == 'join' and not args.simultaneous):
+                        driver.click(windows[role], next(iter(choices.values())))
+                time.sleep(.3)
+            raise TimeoutError('No interactive turn after autoplay')
 
         for turn in (1, 2, 3):
             for role in windows:

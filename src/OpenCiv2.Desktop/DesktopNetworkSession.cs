@@ -145,6 +145,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     public MultiplayerOptionChoices CurrentOptions => turns!.CurrentOptions;
     public NetworkQuestion? Question => turns?.Question;
     public string? VoteNotice => turns?.VoteNotice;
+    public void AutoplayEscape() => turns?.AutoplayEscape();
     public bool ProposeTimer(int seconds) => turns!.ProposeTimer(seconds);
     public bool ProposeOptions(MultiplayerOptionChoices choices) => turns!.ProposeOptions(choices, preferences);
     public void CancelVote() => turns!.CancelVote();

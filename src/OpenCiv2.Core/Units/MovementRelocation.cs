@@ -12,7 +12,10 @@ public sealed record MovementViewerInputs(bool ShiftDown, int Unanimated = 0,
 public sealed record MovementLandingNotice(int Recipient, int MoverCivilization, CityTarget City, string CityName);
 public sealed record MovementSlide(UnitTarget Unit, MapPoint Origin, MapPoint Destination, int Direction);
 public sealed record MovementRelocationResult(bool HasHut, bool LocalSeen, bool LocalAnimated,
-    int Unanimated, IReadOnlyList<Exception> PresentationFailures);
+    int Unanimated, IReadOnlyList<Exception> PresentationFailures)
+{
+    internal Func<MovementRelocationResult?>? Continue { get; init; }
+}
 public interface INetworkMovement
 {
     void DrawArea(MapPoint point);
@@ -184,17 +187,56 @@ public sealed class MovementRelocation(GameState world, RuleTables rules, StackO
             });
             return new(hut, seen, animate, unanimated, failures.AsReadOnly());
         }
+        if (world.RemoteEntities is { } entities)
+        {
+            // U02 client AI uses the ordinary movement sequence. Each U01
+            // primitive still goes to the host, even with child sync disabled.
+            bool lifted = false;
+            int current = -1, next = -1;
+            MovementRelocationResult? Resume()
+            {
+                if (!lifted)
+                {
+                    if (!entities.Lift(slot))
+                    { return null; }
+                    lifted = true;
+                    PublishLift();
+                    current = stacks.First(slot.Value);
+                    if (current >= 0)
+                    { next = stacks.Next(current); }
+                }
+                while (current >= 0)
+                {
+                    if (!entities.Relocate(new(checked((ushort)current)), step.To))
+                    { return null; }
+                    current = next;
+                    if (current >= 0)
+                    { next = stacks.Next(current); }
+                }
+                return Complete();
+            }
+            return new(false, seen, animate, unanimated, failures.AsReadOnly()) { Continue = Resume };
+        }
         cargo.Lift(slot.Value, false);
-        network?.SynchronizeMovement();
-        SendViewers();
-        Animate();
-        stacks.ClearVisibility(slot.Value);
-        if (step.DestinationTerrain != Terrain.Ocean)
-        { stacks.MarkSeen(slot.Value, step.DestinationOwner ?? -1); }
-        hut = world.Map.Hut(step.To);
+        PublishLift();
         stacks.RelocateStack(slot.Value, step.To, false);
-        network?.SynchronizeMovement();
-        effects.Publish();
-        return new(hut, seen, animate, unanimated, failures.AsReadOnly());
+        return Complete();
+
+        void PublishLift()
+        {
+            network?.SynchronizeMovement();
+            SendViewers();
+            Animate();
+            stacks.ClearVisibility(slot.Value);
+            if (step.DestinationTerrain != Terrain.Ocean)
+            { stacks.MarkSeen(slot.Value, step.DestinationOwner ?? -1); }
+            hut = world.Map.Hut(step.To);
+        }
+        MovementRelocationResult Complete()
+        {
+            network?.SynchronizeMovement();
+            effects.Publish();
+            return new(hut, seen, animate, unanimated, failures.AsReadOnly());
+        }
     }
 }

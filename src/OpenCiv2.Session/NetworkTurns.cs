@@ -6,6 +6,7 @@ using OpenCiv2.Core;
 using OpenCiv2.Core.City;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
+using OpenCiv2.Formats;
 using OpenCiv2.Network;
 
 namespace OpenCiv2.Session;
@@ -15,7 +16,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
 {
     private enum Stage
     {
-        Round, Events, Scan, Announce, Wait, Notice, Upkeep, Movement, Human, Finish,
+        Round, Events, Scan, Announce, Wait, Notice, Upkeep, Movement, Human, AutoplayEnd, Finish,
         BeginRound, AfterGlobal, Retirement, CheckOutcome, EndSent, Reports, Close, PublishActor, SentTurn, Global, AIProduction, BeginProduction,
         LocalProduction, ClientNotices, BeginAI, BeginHuman, SentMovement,
         ProductionBegin, ProductionEnd, ReportProduction, WaitProduction,
@@ -129,6 +130,10 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     private void Synchronize(bool priority)
     {
         image.Capture(runtime, events);
+        // The zero human set is local to the autoplay helper. Do not transfer
+        // the other seats to the host AI while this peer is still in production.
+        if (autoplayRunning)
+        { image.Data[1].Backing[35] = StateConversion.EncodeCivilizations(savedHumans); }
         image.Changes.Send(lobby.Count, false, priority, 2, 0, () => 0, packet => inbox.Send(255, packet), _ => { });
     }
 
@@ -346,6 +351,36 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             }, false)));
     }
 
+    private CivilizationSet savedHumans;
+    private bool autoplayRunning, escapePressed;
+
+    public void AutoplayEscape()
+    {
+        if (World.Multiplayer.Saved.AutoplayActive || autoplayRunning)
+        { escapePressed = true; }
+    }
+
+    private void BeginAutoplay()
+    {
+        autoplayRunning = true;
+        savedHumans = World.Globals.HumanPlayers;
+        World.Globals.HumanPlayers = default;
+    }
+
+    private IContinuation AutoplayMovement()
+    {
+        StartTimer();
+        stage = Stage.AutoplayEnd;
+        return new AiUnitPassOperation(Units.Ai.Begin(starts, inputs with { Viewers = inputs.Viewers with { SavedHumans = savedHumans } }, Call + "/autoplay"),
+            recipient, presentation.Visit, presentation.Intelligence, presentation.Capture, presentation.Hut);
+    }
+
+    private void StopLocalTimer()
+    {
+        if (!Host || World.Multiplayer.Saved.TurnTimeLimit != 0)
+        { timer.Stop(true); }
+    }
+
     private IContinuation? Step()
     {
         if (stage is Stage.EndSent or Stage.Reports or Stage.Close ||
@@ -358,6 +393,25 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             if (World.PendingEndReason != EndReason.None)
             { return PublishOutcome(); }
             stage = Stage.Events;
+        }
+        if (stage == Stage.AutoplayEnd)
+        {
+            World.Globals.HumanPlayers = savedHumans;
+            autoplayRunning = false;
+            ref var settings = ref World.Multiplayer.Saved;
+            if (escapePressed)
+            {
+                settings.AutoplayTurns = 1;
+                escapePressed = false;
+            }
+            if (Host)
+            {
+                settings.AutoplayTurns = unchecked((short)(settings.AutoplayTurns - 1));
+                if (settings.AutoplayTurns == 0)
+                { settings.AutoplayActive = false; }
+            }
+            StopLocalTimer();
+            stage = Stage.Finish;
         }
         if (simultaneous && stage != Stage.Human)
         {
@@ -448,6 +502,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 { return prompt; }
                 goto case Stage.Upkeep;
             case Stage.Upkeep:
+                if (actor == Local && World.Multiplayer.Saved.AutoplayActive)
+                { BeginAutoplay(); }
                 stage = Stage.Movement;
                 if (actor == resume && World.Multiplayer.ResumeEvent == 0)
                 {
@@ -455,6 +511,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 }
                 return Civilization.Begin(actor, recipient, presentation.Intelligence, Call + "/upkeep");
             case Stage.Movement:
+                if (autoplayRunning)
+                { return AutoplayMovement(); }
                 if (actor != Local)
                 {
                     stage = Stage.Finish;
@@ -596,10 +654,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                     {
                         break;
                     }
-                    if (!owner.Host || owner.World.Multiplayer.Saved.TurnTimeLimit != 0)
-                    {
-                        owner.timer.Stop(true);
-                    }
+                    owner.StopLocalTimer();
                     movement.Dispose();
                     owner.human = null;
                     owner.stage = Stage.Finish;

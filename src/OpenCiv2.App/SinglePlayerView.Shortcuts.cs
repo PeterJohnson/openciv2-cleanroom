@@ -25,6 +25,7 @@ internal sealed partial class SinglePlayerView
 
             host = window;
             window.KeyDown += GameKeyDown;
+            window.AddHandler(KeyDownEvent, ObserveEscape, RoutingStrategies.Tunnel, handledEventsToo: true);
             window.AddHandler(KeyDownEvent, ChatShortcut, RoutingStrategies.Tunnel);
             window.AddHandler(KeyUpEvent, GameKeyUp, RoutingStrategies.Tunnel, handledEventsToo: true);
             window.Deactivated += ClearShortcuts;
@@ -38,11 +39,18 @@ internal sealed partial class SinglePlayerView
 
             host = null;
             window.KeyDown -= GameKeyDown;
+            window.RemoveHandler(KeyDownEvent, ObserveEscape);
             window.RemoveHandler(KeyDownEvent, ChatShortcut);
             window.RemoveHandler(KeyUpEvent, GameKeyUp);
             window.Deactivated -= ClearShortcuts;
             heldShortcuts.Clear();
         };
+    }
+
+    private void ObserveEscape(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && owner is INetworkSetup network)
+        { network.AutoplayEscape(); }
     }
 
     private void ClearShortcuts(object? sender, EventArgs e) { heldShortcuts.Clear(); map.CancelGesture(); }

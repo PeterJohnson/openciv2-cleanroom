@@ -32,6 +32,7 @@ public interface INetworkSetup : IDisposable
     MultiplayerOptionChoices CurrentOptions { get; }
     NetworkQuestion? Question { get; }
     string? VoteNotice { get; }
+    void AutoplayEscape();
     bool ProposeTimer(int seconds);
     bool ProposeOptions(MultiplayerOptionChoices choices);
     void CancelVote();
@@ -271,9 +272,20 @@ internal sealed partial class NewGameView
                     var simultaneous = new CheckBox { Content = "Simultaneous movement", Foreground = DesktopTheme.Ink };
                     controls.Add("network-simultaneous", simultaneous);
                     body.Children.Add(simultaneous);
-                    var time = new ComboBox { ItemsSource = new[] { "No time limit", "30 seconds", "1 minute", "2 minutes", "3 minutes", "5 minutes" }, SelectedIndex = 0 };
+                    var time = new ComboBox { ItemsSource = new[] { "No time limit", "30 seconds", "1 minute", "2 minutes", "3 minutes", "5 minutes", "Custom" }, SelectedIndex = 0 };
                     controls.Add("network-time", time);
-                    body.Children.Add(time);
+                    var custom = new TextBox { PlaceholderText = "10–3600 seconds", MaxLength = 11, IsVisible = false, Width = 160 };
+                    controls.Add("network-custom-time", custom);
+                    var timing = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
+                    timing.Children.Add(time);
+                    timing.Children.Add(custom);
+                    body.Children.Add(timing);
+                    time.SelectionChanged += (_, _) =>
+                    {
+                        custom.IsVisible = time.SelectedIndex == 6;
+                        if (custom.IsVisible)
+                        { custom.Focus(); }
+                    };
                     var chat = new CheckBox { Content = "Chat before contact", Foreground = DesktopTheme.Ink };
                     controls.Add("network-chat", chat);
                     body.Children.Add(chat);
@@ -290,9 +302,20 @@ internal sealed partial class NewGameView
                     controls.Add("network-opponents", opponents);
                     body.Children.Add(opponents);
                     Button("network-start", "Choose civilizations", () =>
-                        setup.Start(simultaneous.IsChecked == true, new[] { 0, 30, 60, 120, 180, 300 }[time.SelectedIndex],
+                    {
+                        int? seconds = time.SelectedIndex == 6 ? setup.CustomTimer(custom.Text ?? "") :
+                            new[] { 0, 30, 60, 120, 180, 300 }[time.SelectedIndex];
+                        if (seconds == null)
+                        {
+                            custom.Text = "";
+                            custom.Focus();
+                            return;
+                        }
+                        custom.IsVisible = false;
+                        setup.Start(simultaneous.IsChecked == true, seconds.Value,
                             Math.Clamp(opponents.SelectedIndex, 0, setup.MaximumOpponents), chat.IsChecked == true,
-                            movement.IsChecked == true, production.IsChecked == true));
+                            movement.IsChecked == true, production.IsChecked == true);
+                    });
                     controls["network-start"].IsEnabled = false;
                 }
                 if (!host && !localNetwork)

@@ -115,7 +115,9 @@ public sealed partial class DesktopNetworkTests
     [InlineData(false, false, true)]
     [InlineData(false, false, false, WorldSize.Normal)]
     [InlineData(true, false, false, WorldSize.Large)]
-    public void FragmentedProviderHandlesClaimAndPlay(bool simultaneous, bool timeout = false, bool missingScenario = false, WorldSize? preset = null)
+    [InlineData(true, false, false, null, true)]
+    [InlineData(false, false, false, null, true)]
+    public void FragmentedProviderHandlesClaimAndPlay(bool simultaneous, bool timeout = false, bool missingScenario = false, WorldSize? preset = null, bool autoplay = false)
     {
         var host = new SimulatedPeer(true);
         var guest = new SimulatedPeer(false);
@@ -173,6 +175,18 @@ public sealed partial class DesktopNetworkTests
         Assert.True(a.CanStart);
         if (missingScenario)
         { host.Lobby.GamePath = new(2, "Campaign.SCN", "Missing"); }
+        if (autoplay)
+        {
+            Assert.Null(a.CustomTimer("-32768"));
+            Assert.Equal(short.MinValue, first.World.Multiplayer.Saved.AutoplayTurns);
+            Assert.Null(a.CustomTimer("-1"));
+            Assert.False(first.World.Multiplayer.Saved.AutoplayActive);
+            Assert.Null(a.CustomTimer("-3"));
+            Assert.Null(a.CustomTimer("9"));
+            Assert.Null(a.CustomTimer("3601"));
+            Assert.Equal(10, a.CustomTimer("10"));
+            Assert.Equal(3600, a.CustomTimer("3600"));
+        }
         a.Start(simultaneous, chatFromStart: true);
         if (missingScenario)
         {
@@ -230,6 +244,15 @@ public sealed partial class DesktopNetworkTests
         b.Dispose();
         uint releaseAt = 0;
         int requests = 0, acknowledgments = 0;
+        int lifts = 0, relocations = 0;
+        if (autoplay)
+        {
+            host.Inbox.Dispatch += (_, message) =>
+            {
+                if (message.Header.Kind == 75) { lifts++; }
+                if (message.Header.Kind == 69) { relocations++; }
+            };
+        }
         host.Inbox.Dispatch += (_, message) =>
         {
             if (message.Header.Kind == 90)
@@ -262,12 +285,65 @@ public sealed partial class DesktopNetworkTests
                     { host.Output.Held = false; }
                 }
                 if (step.Status.Terminal()) { return true; }
-                Assert.Null(step.Interaction);
+                if (autoplay && step.Interaction is { } question && runtime.World.Globals.Turn == 3)
+                { Assert.True(player.Reply(question.Id, question.Spec.Choices[0]).Accepted); }
+                else { Assert.Null(step.Interaction); }
+                if (autoplay)
+                {
+                    local.PumpClock();
+                    remote.PumpClock();
+                }
                 runtime.AdvanceOne();
                 return false;
             });
             Assert.True(step.Status == CommandStatus.Completed, step.Code);
             turns.Synchronize();
+        }
+        if (autoplay)
+        {
+            Assert.True(second.World.Multiplayer.Saved.AutoplayActive);
+            var humans = first.World.Globals.HumanPlayers;
+            foreach (var runtime in new[] { first, second })
+            {
+                var world = runtime.World;
+                var units = world.Entities.Units;
+                int guestSlot = Array.FindIndex(units.Scanned.ToArray(), u => u.Owner.Value == b.LocalCivilization);
+                units.SetEnd(3);
+                world.Globals.UnitEnd = 3;
+                ref var original = ref units.Scanned[guestSlot];
+                ref var secondSettler = ref units.Scanned[2];
+                secondSettler = original;
+                secondSettler.Token = runtime.Process.Tokens.AssignUnit();
+                secondSettler.Previous = new((ushort)guestSlot);
+                original.Next = new(2);
+                world.UnitTotals[b.LocalCivilization]++;
+                world.Civilizations[b.LocalCivilization].UnitsActive[0]++;
+            }
+            Until(() =>
+            {
+                foreach (var (runtime, owner) in new[] { (first, local), (second, remote) })
+                {
+                    owner.PumpClock();
+                    Assert.False(owner.Stopped);
+                    var view = owner.Player!.ObserveSinglePlayer()!;
+                    if (view.Turn == 2 && runtime.World.Multiplayer.NetworkHost)
+                    { owner.AutoplayEscape(); }
+                    if (view.CanAct)
+                    { Assert.True(view.Turn >= 2, $"Unexpected input for host={runtime.World.Multiplayer.NetworkHost}"); }
+                    else if (view.CanAdvance)
+                    { Advance(runtime, owner, NetworkTurns.Advance); }
+                }
+                return local.CanSave || remote.CanSave && !simultaneous;
+            });
+            Assert.True(lifts > 0);
+            Assert.Equal(lifts, relocations);
+            Assert.Equal(0, requests);
+            Assert.Equal(3, first.World.Globals.Turn);
+            Assert.False(first.World.Multiplayer.Saved.AutoplayActive);
+            Assert.Equal(0, first.World.Multiplayer.Saved.AutoplayTurns);
+            Assert.Equal(humans, first.World.Globals.HumanPlayers);
+            Assert.Equal(humans, second.World.Globals.HumanPlayers);
+            return;
         }
         var ended = new int[2];
         Until(() =>

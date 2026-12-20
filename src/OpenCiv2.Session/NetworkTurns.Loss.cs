@@ -76,6 +76,8 @@ public sealed partial class NetworkTurns
     private void RemoveHuman(int civilization, bool publish)
     {
         World.Globals.HumanPlayers = World.Globals.HumanPlayers.With(civilization, false);
+        if (autoplayRunning)
+        { savedHumans = savedHumans.With(civilization, false); }
         lobby.ClearClaim(civilization, publish);
         if (stage == Stage.Wait && actor == civilization)
         {

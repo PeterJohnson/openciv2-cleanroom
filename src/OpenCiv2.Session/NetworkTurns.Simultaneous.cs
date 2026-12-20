@@ -154,11 +154,19 @@ public sealed partial class NetworkTurns
                 goto case Stage.LocalProduction;
             case Stage.LocalProduction:
                 StartActor(Local);
+                if (!Host && World.Multiplayer.Saved.AutoplayActive)
+                {
+                    BeginAutoplay();
+                    if (resume != 0 && World.Multiplayer.ResumeEvent == 0)
+                    { goto case Stage.ReportProduction; }
+                }
                 if (!Host && resume != 0 && World.Multiplayer.ResumeEvent == 0)
                 { return Barrier(Stage.ClientNotices); }
                 stage = Stage.ProductionEnd;
                 return Civilization.Begin(Local, recipient, presentation.Intelligence, Call + "/upkeep");
             case Stage.ProductionEnd:
+                if (autoplayRunning)
+                { goto case Stage.ReportProduction; }
                 Synchronize();
                 if (Host)
                 {
@@ -207,11 +215,19 @@ public sealed partial class NetworkTurns
                 { return prompt; }
                 goto case Stage.Notice;
             case Stage.Notice:
+                if (World.Multiplayer.Saved.AutoplayActive)
+                {
+                    BeginAutoplay();
+                    return AutoplayMovement();
+                }
                 stage = Stage.Human;
                 return StartNotices();
             case Stage.WaitAI:
                 inbox.ResetCount(141);
                 aiMovement = false;
+                // N03 §6 restores humans only after a successful AI pass.
+                if (autoplayRunning)
+                { return AutoplayMovement(); }
                 stage = Stage.WaitMovement;
                 return null;
             case Stage.WaitMovement:
