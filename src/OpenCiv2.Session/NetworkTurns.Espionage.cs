@@ -1,5 +1,6 @@
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.Units;
 using OpenCiv2.Network;
 
 namespace OpenCiv2.Session;
@@ -7,6 +8,65 @@ namespace OpenCiv2.Session;
 public sealed partial class NetworkTurns
 {
     private int bribeAnswer;
+
+    void INetworkDecisions.SpyRelocated(MapPoint origin, MapPoint destination)
+    {
+        Synchronize();
+        inbox.Send(255, Messages.EncodeArguments(115, [origin.X, origin.Y, destination.X, destination.Y, 0, 0], [], 0));
+    }
+
+    void INetworkDecisions.SpyNotice(SpyNotice notice)
+    {
+        int kind = notice.Fate switch
+        {
+            SpyFate.Survived => 38,
+            SpyFate.VeteranSurvived => 39,
+            SpyFate.Died => 40,
+            _ => throw new ArgumentOutOfRangeException(nameof(notice))
+        };
+        SendText(notice.Owner, kind, notice.Type.Value, 0, notice.Destination == null ? [] : [notice.Destination]);
+    }
+
+    void INetworkDecisions.UnitSabotage(UnitMissionSubject actor, UnitMissionSubject target)
+    {
+        if (World.Globals.HumanPlayers.Contains(target.Owner))
+        { SendText(target.Owner, 37, actor.Unit.Slot.Value, 0, [target.Adjective, target.Name, actor.Adjective, actor.Name]); }
+    }
+
+    void INetworkDecisions.SpyExplosion(MapPoint position) =>
+        inbox.Send(255, Messages.EncodeArguments(124, [position.X, position.Y, 0, 0, 0, 0], [], 0));
+
+    void INetworkDecisions.SabotageRedraw(MapPoint position)
+    {
+        Synchronize(true);
+        inbox.Send(255, Messages.EncodeArguments(114, [position.X, position.Y, 0, 0, 0, 0], [], 0));
+    }
+
+    private void SpyReport(ArgumentMessage packet)
+    {
+        var a = packet.Arguments;
+        string line;
+        if (a[0] == 37)
+        {
+            if (!ReadText(packet, 4, false, out var names, out _))
+            { return; }
+            line = $"A {names[2]} {names[3]} sabotaged your {names[1]}.";
+        }
+        else
+        {
+            if (a[1] is < 0 or > 1 || !ReadText(packet, a[1], false, out var values, out _))
+            { return; }
+            line = a[0] switch
+            {
+                38 => "Your spy escaped and will become a veteran.",
+                39 => "Your veteran spy escaped.",
+                _ => "Your spy died during the escape attempt."
+            };
+            if (values.Length == 1)
+            { line += $" Destination: {values[0]}."; }
+        }
+        decisions.Enqueue(() => new EventText(new(Local, new([line])), recipient));
+    }
 
     void INetworkDecisions.ChatSpySound() => SpySound?.Invoke();
 

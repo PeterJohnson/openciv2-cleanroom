@@ -53,8 +53,11 @@ public sealed partial class SpyEscape(GameState world, RuleTables rules, StackOp
     internal void CompleteCheck(CivilizationCheck check) => loss.CompleteCheck(check);
     internal void CompleteIncident(SpyIncidentRequest request) => incident(request.Actor, request.Victim);
 
-    private SpyEscapeState Start(SpyEscapeState state)
+    private sealed record Relocation(MapPoint Origin, CitySlot City, MapPoint Destination);
+
+    private SpyEscapeState Start(SpyEscapeState state, out Relocation? pending)
     {
+        pending = null;
         int slot = state.Slot, mode = state.Mode;
         string call = state.Call;
         MapKnowledge.RequireLocal(world);
@@ -89,31 +92,59 @@ public sealed partial class SpyEscape(GameState world, RuleTables rules, StackOp
             if (roll != 0)
             {
                 var origin = unit.Position;
-                string? destination = null;
                 if (CityQueries.Nearest(world, origin, owner).Slot is { } city)
                 {
-                    stacks.Relocate(slot, world.Entities.Cities.At(city).Position, false);
-                    UnitMovement.Exhaust(world, rules, ref unit);
-                    effects.Redraw(origin);
-                    effects.Redraw(world.Entities.Cities.At(city).Position);
-                    destination = world.Entities.Cities.At(city).Name;
+                    pending = new(origin, city, world.Entities.Cities.At(city).Position);
+                    return state;
                 }
-                if (mode >= 0)
-                {
-                    if (Human(owner) && !world.Multiplayer.Saved.AutoplayActive && owner == world.Multiplayer.LocalHuman)
-                    {
-                        effects.Notice(new(target, unit.Type, owner, unit.Flags.Veteran ? SpyFate.VeteranSurvived : SpyFate.Survived, destination));
-                    }
-                    unit.Flags.Veteran = true;
-                }
-                return state with { Phase = SpyEscapePhase.Completed, Result = new(false) };
+                return Survive(state, null);
             }
-            if (mode >= 0 && Human(owner) && !world.Multiplayer.Saved.AutoplayActive && owner == world.Multiplayer.LocalHuman)
+            if (mode >= 0 && Human(owner) && !world.Multiplayer.Saved.AutoplayActive)
             {
-                effects.Notice(new(target, unit.Type, owner, SpyFate.Died));
+                if (owner == world.Multiplayer.LocalHuman)
+                { effects.Notice(new(target, unit.Type, owner, SpyFate.Died)); }
+                else if (world.Globals.Multiplayer == GameMode.Tcp)
+                { world.NetworkDecisions?.SpyNotice(new(target, unit.Type, owner, SpyFate.Died)); }
             }
         }
         return state with { Phase = SpyEscapePhase.Loss };
+    }
+
+    private bool Relocate(SpyEscapeState state, Relocation move)
+    {
+        if (world.RemoteEntities is { } client)
+        { return client.Relocate(state.Identity!.Unit.Slot, move.Destination); }
+        stacks.Relocate(state.Slot, move.Destination, false);
+        return true;
+    }
+
+    private SpyEscapeState Survive(SpyEscapeState state, Relocation? move)
+    {
+        var identity = state.Identity!;
+        ref var unit = ref world.Entities.Units.Storage[state.Slot];
+        string? destination = null;
+        if (move != null)
+        {
+            UnitMovement.Exhaust(world, rules, ref unit);
+            effects.Redraw(move.Origin);
+            effects.Redraw(world.Entities.Cities.At(move.City).Position);
+            world.NetworkDecisions?.SpyRelocated(move.Origin, world.Entities.Cities.At(move.City).Position);
+            destination = world.Entities.Cities.At(move.City).Name;
+        }
+        if (state.Mode >= 0)
+        {
+            if (Human(identity.Owner) && !world.Multiplayer.Saved.AutoplayActive)
+            {
+                var notice = new SpyNotice(identity.Unit, unit.Type, identity.Owner,
+                    unit.Flags.Veteran ? SpyFate.VeteranSurvived : SpyFate.Survived, destination);
+                if (identity.Owner == world.Multiplayer.LocalHuman)
+                { effects.Notice(notice); }
+                else
+                { world.NetworkDecisions?.SpyNotice(notice); }
+            }
+            unit.Flags.Veteran = true;
+        }
+        return state with { Phase = SpyEscapePhase.Completed, Result = new(false) };
     }
 
     public bool Caught(int slot, int victim, string call)

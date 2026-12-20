@@ -287,12 +287,15 @@ public sealed partial class UnitEspionage(GameState world, RuleState ruleState, 
             if (w.Multiplayer.LocalHuman == unchecked((sbyte)w.Entities.Units.Storage[target].Owner.Value) || w.Multiplayer.LocalHuman == actor)
             { parent.Effects.Sound(UnitEspionageSound.SmallExplosion); }
             parent.Effects.Sabotaged(parent.Subject(actorUnit!.Value, actor), parent.Subject(target));
+            w.NetworkDecisions?.UnitSabotage(parent.Subject(actorUnit.Value, actor), parent.Subject(target));
             var position = w.Entities.Units.Storage[target].Position;
             parent.Effects.Explosion(position);
+            w.NetworkDecisions?.SpyExplosion(position);
             ref var unit = ref w.Entities.Units.Storage[target];
             int remaining = UnitMovement.RemainingHitPoints(w, parent.Rules, ref unit);
             unit.Damage = unchecked((byte)(unit.Damage + remaining / 2));
             parent.Effects.Redraw(position);
+            w.NetworkDecisions?.SabotageRedraw(position);
         }
 
         private UnitMissionDecision? Finish(int result) { Result = result; phase = Phase.Done; pending = null; escape?.Dispose(); escape = null; return null; }

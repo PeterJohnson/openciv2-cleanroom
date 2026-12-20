@@ -409,6 +409,14 @@ public sealed partial class DesktopNetworkTests
     [InlineData(false, 0, false, false, 6)]
     [InlineData(true, 0, false, false, 5)]
     [InlineData(true, 0, false, false, 6)]
+    [InlineData(false, 0, false, false, 13)]
+    [InlineData(false, 0, false, false, 14)]
+    [InlineData(false, 0, false, false, 15)]
+    [InlineData(false, 0, false, false, 16)]
+    [InlineData(true, 0, false, false, 13)]
+    [InlineData(true, 0, false, false, 14)]
+    [InlineData(true, 0, false, false, 15)]
+    [InlineData(true, 0, false, false, 16)]
     [InlineData(false, 0, false, false, 7)]
     [InlineData(true, 0, false, false, 7)]
     [InlineData(false, 0, false, false, 8)]
@@ -798,7 +806,9 @@ public sealed partial class DesktopNetworkTests
         void Attack()
         {
             bool byHost = attack % 2 == 1;
-            bool bribe = attack >= 5;
+            bool bribe = attack is 5 or 6;
+            bool sabotage = attack >= 13, survives = attack is 13 or 14;
+            var refuge = new MapPoint(20, 20);
             bool loses = attack is 3 or 4;
             var acting = byHost ? local : remote;
             var machine = byHost ? first : second;
@@ -829,6 +839,26 @@ public sealed partial class DesktopNetworkTests
                     rules[type] = rules[type] with { Attack = 0, Role = RuleRole.Diplomacy };
                     side.World.Civilizations[attacker].Gold = 1000;
                 }
+                if (sabotage)
+                {
+                    var state = side.World;
+                    state.Globals.Rules = GameRules.Normal;
+                    state.Entities.Units.At(unit.Slot).Type = new(UnitTypeIds.Spy);
+                    state.Entities.Units.At(unit.Slot).Flags.Veteran = false;
+                    state.Globals.CityEnd = 1;
+                    state.Entities.Cities.SetEnd(1);
+                    ref var city = ref state.Entities.Cities.Storage[0];
+                    city.Token = new(100);
+                    city.Position = refuge;
+                    state.Map.TileAt(refuge).Features |= MapFeatures.CitySite;
+                    state.Map.TileAt(refuge).Owner = (byte)attacker;
+                    city.Owner = city.Founder = new((byte)attacker);
+                    city.Size = 3;
+                    city.Name = "Refuge";
+                    city.KnownTo = state.Globals.HumanPlayers;
+                    state.Civilizations[attacker].CityCount = 1;
+                    state.Civilizations[attacker].TotalCitySize = 3;
+                }
                 if (loses) { rules[2] = rules[2] with { Defense = 90, Firepower = 10 }; }
                 side.World.Civilizations[attacker].LastContactTurn[defender] = world.Globals.Turn;
                 side.World.Civilizations[defender].LastContactTurn[attacker] = world.Globals.Turn;
@@ -842,6 +872,22 @@ public sealed partial class DesktopNetworkTests
             var observerRandom = byHost ? guestRandom : hostRandom;
             var attackerRandom = byHost ? hostRandom : guestRandom;
             ulong before = observerRandom.Draws, attackStart = attackerRandom.Draws;
+            if (sabotage)
+            {
+                // Pick the next low bit on the acting machine only, retaining
+                // the independent observer stream for the no-reroll assertion.
+                for (int attempt = 0; ; attempt++)
+                {
+                    Assert.True(attempt < 100);
+                    var checkpoint = attackerRandom.Capture();
+                    if (attackerRandom.PrimaryModulo(new ChoiceKey("test.spy", "fixture", attempt), 2) == (survives ? 1 : 0))
+                    {
+                        attackerRandom.Restore(checkpoint, checkpoint.Position.Draws);
+                        break;
+                    }
+                }
+                attackStart = attackerRandom.Draws;
+            }
             if (bribe && byHost)
             {
                 int prior = world.Civilizations[defender].Gold;
@@ -862,10 +908,38 @@ public sealed partial class DesktopNetworkTests
             int popups = dispatched[106];
             int subversions = world.Civilizations[attacker].SubversionCount;
             int active = world.Civilizations[attacker].UnitsActive[2];
-            if (bribe) { choices.Enqueue(1); }
+            int damage = UnitMovement.RemainingHitPoints(world, first.Process.Rules.Definitions, ref world.Entities.Units.At(slot)) / 2;
+            if (bribe || sabotage) { choices.Enqueue(1); }
             Run(machine, acting, PlayerMovementCommands.Move, new("unit", new CommandValue.Unit(unit)),
                 new("direction", new CommandValue.Integer(direction)));
             Assert.Equal(before, observerRandom.Draws);
+            if (sabotage)
+            {
+                Assert.Empty(choices);
+                Assert.Equal(attackStart + 1, attackerRandom.Draws);
+                Until(() => dispatched[106] > popups && dispatched[124] > 0 &&
+                    new[] { first.World, second.World }.All(state =>
+                        state.Entities.Units.At(slot).Damage == damage &&
+                        (survives ? state.Entities.Units.At(unit.Slot).Position == refuge &&
+                            state.Entities.Units.At(unit.Slot).Flags.Veteran : !state.Entities.Units.Live(unit.Slot))));
+                Assert.True(damage > 0);
+                Assert.Equal(byHost || !survives ? 0 : 1, host.Inbox.Received(69));
+                Assert.Equal(byHost || survives ? 0 : 1, host.Inbox.Received(79));
+                var observer = byHost ? remote : local;
+                var victim = observer.Player!;
+                var read = victim.Submit(new(NetworkTurns.Advance, new([])));
+                Until(() =>
+                {
+                    (byHost ? second : first).AdvanceOne();
+                    read = victim.Result(read.Correlation.Command)!;
+                    Assert.False(read.Status.Terminal(), read.Code);
+                    return read.Interaction != null;
+                });
+                Assert.Contains("sabotaged", read.Interaction!.Spec.Prompt);
+                Assert.True(victim.Reply(read.Interaction.Id, 0).Accepted);
+                Assert.Equal(before, observerRandom.Draws);
+                return;
+            }
             if (bribe)
             {
                 Assert.Empty(choices);

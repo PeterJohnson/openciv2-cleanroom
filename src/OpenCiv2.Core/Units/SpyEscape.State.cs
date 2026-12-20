@@ -49,6 +49,7 @@ public sealed partial class SpyEscape
         private readonly SpyEscape parent;
         private SpyEscapeState state;
         private UnitLoss.Operation? child;
+        private Relocation? relocation;
         private bool disposed, faulted, advancing;
         internal Operation(SpyEscape parent, SpyEscapeState saved)
         {
@@ -60,7 +61,7 @@ public sealed partial class SpyEscape
         public SpyEscapeResult? Result => state.Result;
         public bool Completed => state.Phase == SpyEscapePhase.Completed;
         public CivilizationCheck? Pending => child?.Pending;
-        public bool CanCapture => !disposed && !faulted && !advancing && state.Slot is >= 0 and < EntityLimits.Units
+        public bool CanCapture => relocation == null && (state.Phase != SpyEscapePhase.Loss || child != null) && !disposed && !faulted && !advancing && state.Slot is >= 0 and < EntityLimits.Units
             && !string.IsNullOrEmpty(state.Call) && state.Identity?.Owner is not (< 0 or >= EntityLimits.Civilizations)
             && (child?.CanCapture ?? true);
         public SpyEscapeState Capture()
@@ -84,15 +85,32 @@ public sealed partial class SpyEscape
             {
                 if (state.Phase == SpyEscapePhase.Initial)
                 {
-                    state = parent.Start(state);
+                    if (relocation == null)
+                    { state = parent.Start(state, out relocation); }
                     if (Completed)
                     { return null; }
-                    child = parent.Loss.BeginDestroyAndRedraw(state.Slot, true);
+                    if (relocation != null)
+                    {
+                        if (!parent.Relocate(state, relocation))
+                        { return null; }
+                        state = parent.Survive(state, relocation);
+                        relocation = null;
+                        return null;
+                    }
                 }
-                if (child!.Advance() is { } check)
-                { return check; }
-                child.Dispose();
-                child = null;
+                if (parent.World.RemoteEntities is { } client && child == null)
+                {
+                    if (!client.Destroy(state.Identity!.Unit.Slot))
+                    { return null; }
+                }
+                else
+                {
+                    child ??= parent.Loss.BeginDestroyAndRedraw(state.Slot, true);
+                    if (child.Advance() is { } check)
+                    { return check; }
+                    child.Dispose();
+                    child = null;
+                }
                 var identity = state.Identity!;
                 if (state.Caught && parent.Human(identity.Owner) && !parent.World.Multiplayer.Saved.AutoplayActive)
                 { parent.Effects.Notice(new(identity.Unit, identity.Type, identity.Owner, SpyFate.Caught)); }
@@ -114,6 +132,8 @@ public sealed partial class SpyEscape
                 {
                     if (Advance() is { } check)
                     { yield return check; }
+                    else if (!Completed)
+                    { throw new InvalidOperationException("Network escape requires the retained lifecycle operation."); }
                 }
             }
         }

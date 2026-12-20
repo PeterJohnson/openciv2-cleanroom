@@ -228,6 +228,9 @@ public sealed partial class CivilizationElimination
                     return new(Check: check);
                 }
 
+                if (!child.Completed)
+                { return new(Yield: true); }
+
                 if (child.Result!.Incident is { } request)
                 {
                     if (owner.synchronous)
