@@ -222,7 +222,7 @@ public sealed class DesktopNetworkTests
         Until(() => guest.Answer != null);
         Assert.Equal(5, a.MaximumOpponents);
         Assert.Throws<ArgumentOutOfRangeException>(() => a.Start(simultaneous, 30, 6));
-        a.Start(simultaneous, 30, opponents);
+        a.Start(simultaneous, 30, opponents, chatFromStart: opponents == 0);
         Until(() => b.Choosing);
         a.Choose(a.Choices().First().Leader, "Ada");
         Until(() => guest.Lobby.Claimed != 0);
@@ -248,6 +248,38 @@ public sealed class DesktopNetworkTests
         uint now = 0;
         using var local = Play(first, host, a, hostRandom, () => now);
         using var remote = Play(second, guest, b, guestRandom, () => now);
+        if (opponents == 0)
+        {
+            Assert.True(local.Chat.Show());
+            Assert.Empty(remote.Chat.History);
+            Assert.False(local.Chat.Send([], "No recipient"));
+            Assert.True(local.Chat.Send([b.LocalCivilization], "Hello, Lee!"));
+            Until(() => remote.Chat.Unread == 1);
+            Assert.EndsWith("Hello, Lee!", remote.Chat.History);
+            Assert.True(remote.Chat.Show());
+            Assert.Equal(0, remote.Chat.Unread);
+            local.Chat.Mute(b.LocalCivilization, true);
+            Assert.True(remote.Chat.Send([a.LocalCivilization], "Muted"));
+            remote.Chat.Anonymous = true;
+            Assert.True(remote.Chat.Send([a.LocalCivilization], "Anonymous reply"));
+            Until(() => local.Chat.History.EndsWith("Anonymous reply", StringComparison.Ordinal));
+            Assert.DoesNotContain("Muted", local.Chat.History);
+            Assert.Contains("From Anonymous", local.Chat.History);
+            local.Chat.MuteAnonymous = true;
+            Assert.True(remote.Chat.Send([a.LocalCivilization], "Suppressed"));
+            local.Chat.Mute(b.LocalCivilization, false);
+            remote.Chat.Anonymous = false;
+            Assert.True(remote.Chat.Send([a.LocalCivilization], "Named reply"));
+            Until(() => local.Chat.History.EndsWith("Named reply", StringComparison.Ordinal));
+            Assert.DoesNotContain("Suppressed", local.Chat.History);
+        }
+        else
+        {
+            Assert.Empty(local.Chat.Contacts());
+            second.World.Civilizations[a.LocalCivilization].Treaties[b.LocalCivilization].Contact = true;
+            Assert.Equal(a.LocalCivilization, Assert.Single(remote.Chat.Contacts()).Civilization);
+            second.World.Civilizations[a.LocalCivilization].Treaties[b.LocalCivilization].Contact = false;
+        }
         var one = local.Player!;
         var two = remote.Player!;
         bool cancel = false;

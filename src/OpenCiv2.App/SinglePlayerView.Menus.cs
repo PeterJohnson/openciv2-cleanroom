@@ -41,7 +41,8 @@ internal sealed partial class SinglePlayerView
     private bool menuShift;
     private bool menuCancelledDrop;
 
-    private string? PlayControl(int id) => id == 0x110 && gameCommands.ContainsKey("save-as") ? "save-as" : DesktopMenuActions.ClassicControl(id);
+    private string? PlayControl(int id) => id == 0x507 && owner is INetworkSetup ? "chat" :
+        id == 0x110 && gameCommands.ContainsKey("save-as") ? "save-as" : DesktopMenuActions.ClassicControl(id);
 
     private void AttachGameMenu(StackPanel toolbar)
     {

@@ -233,7 +233,7 @@ internal sealed partial class SinglePlayerView : UserControl
         throne = new(CloseThrone, icons);
         credits = new(CloseCredits);
         advisors = new(icons, OpenAdvisor, OpenAdvisorCity, CloseAdvisors, OpenAdvisorReference, RunAdvisorAction, LocateAdvisorCasualty);
-        DetachedFromVisualTree += (_, _) => { StopSound(); ConcealGameMenu(); ConcealAdvisors(); ConcealWonderMovies(); };
+        DetachedFromVisualTree += (_, _) => { chatWindow?.Close(); StopSound(); ConcealGameMenu(); ConcealAdvisors(); ConcealWonderMovies(); };
         dialog.ReferenceRequested += OpenEncyclopediaReference;
         AutomationProperties.SetAutomationId(this, "single-player");
         AutomationProperties.SetAutomationId(input, "single-player.command");
@@ -1600,6 +1600,7 @@ internal sealed partial class SinglePlayerView : UserControl
         }
 
         owner.NotifyExecutionBoundary();
+        RefreshChat();
         long start = Stopwatch.GetTimestamp();
         // Yield between operations even if the visible enemy step had no
         // animation. Keep rendering, private decisions and timer callbacks live.
@@ -2153,6 +2154,7 @@ internal sealed partial class SinglePlayerView : UserControl
         visiblePrompt = dialog.IsVisible ? dialog.VisiblePrompt : null,
         message = message.Text,
         turnTimer = boundPlayer is null ? null : TimerText,
+        chat = owner is INetworkSetup { Chat: { } chat } ? new { chat.Open, chat.Unread, contacts = chat.Contacts().Count() } : null,
         strip = boundPlayer is null ? null : turnMessage.Text,
         battles = boundPlayer is not null ? reports.Select(Summary).ToArray() : null,
         environment = boundPlayer is not null && tools.IsVisible && map.Scene is { } observed && observed.Map.Identity == boundPlayer.Identity

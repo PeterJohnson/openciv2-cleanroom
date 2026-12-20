@@ -1,0 +1,158 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+using OpenCiv2.Session;
+
+namespace OpenCiv2.App;
+
+internal sealed partial class SinglePlayerView
+{
+    private Window? chatWindow;
+    private TextBox? chatHistory;
+    private string draft = "";
+    private readonly HashSet<int> recipients = [];
+
+    private void RefreshChat()
+    {
+        if (owner is not INetworkSetup { Chat: { } chat })
+        {
+            return;
+        }
+        if (owner.Stopped)
+        {
+            chatWindow?.Close();
+            return;
+        }
+        if (chat.Unread > 0 && chatWindow == null && !dialog.IsVisible)
+        {
+            OpenChat();
+        }
+        if (chatHistory != null && chatHistory.Text != chat.History)
+        {
+            chatHistory.Text = chat.History;
+            chatHistory.CaretIndex = chat.History.Length;
+        }
+    }
+
+    private void OpenChat()
+    {
+        if (owner is not INetworkSetup { Chat: { } chat } || TopLevel.GetTopLevel(this) is not Window parent)
+        {
+            return;
+        }
+        if (chatWindow != null)
+        {
+            chatWindow.Activate();
+            return;
+        }
+        if (!chat.Show())
+        {
+            feedback = "No other human civilization is in contact.";
+            return;
+        }
+        var layout = new DockPanel { Margin = new Thickness(12) };
+        var settings = new StackPanel { Spacing = 4 };
+        DockPanel.SetDock(settings, Dock.Top);
+        layout.Children.Add(settings);
+        var all = new CheckBox { Content = "Send to all" };
+        var anonymous = new CheckBox { Content = "Anonymous", IsChecked = chat.Anonymous };
+        var suppress = new CheckBox { Content = "Mute anonymous", IsChecked = chat.MuteAnonymous };
+        anonymous.IsCheckedChanged += (_, _) => chat.Anonymous = anonymous.IsChecked == true;
+        suppress.IsCheckedChanged += (_, _) => chat.MuteAnonymous = suppress.IsChecked == true;
+        settings.Children.Add(new WrapPanel { Children = { all, anonymous, suppress } });
+        List<CheckBox> targets = [];
+        foreach (var (id, name) in chat.Contacts())
+        {
+            var target = new CheckBox { Content = name, IsChecked = recipients.Contains(id) };
+            var mute = new CheckBox { Content = "Mute", IsChecked = chat.Muted(id) };
+            targets.Add(target);
+            mute.IsCheckedChanged += (_, _) => chat.Mute(id, mute.IsChecked == true);
+            target.IsCheckedChanged += (_, _) =>
+            {
+                if (target.IsChecked == true)
+                {
+                    recipients.Add(id);
+                }
+                else
+                {
+                    all.IsChecked = false;
+                    recipients.Remove(id);
+                }
+            };
+            DockPanel.SetDock(mute, Dock.Right);
+            settings.Children.Add(new DockPanel { Children = { mute, target } });
+        }
+        all.IsCheckedChanged += (_, _) =>
+        {
+            if (all.IsChecked == true)
+            {
+                foreach (var target in targets)
+                {
+                    target.IsChecked = true;
+                }
+            }
+        };
+        var input = new TextBox { Text = draft, MaxLength = 256, PlaceholderText = "Write a message" };
+        var send = new Button { Content = "Send" };
+        var clear = new Button { Content = "Clear history" };
+        var hint = new TextBlock();
+        DockPanel.SetDock(send, Dock.Right);
+        DockPanel.SetDock(clear, Dock.Right);
+        var bottom = new StackPanel { Spacing = 5, Children = { hint, new DockPanel { Children = { send, clear, input } } } };
+        DockPanel.SetDock(bottom, Dock.Bottom);
+        layout.Children.Add(bottom);
+        chatHistory = new TextBox { IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap };
+        layout.Children.Add(chatHistory);
+        void SendMessage()
+        {
+            if (!chat.Send(recipients, input.Text ?? ""))
+            {
+                hint.Text = "Choose a recipient and enter up to 256 classic characters.";
+                return;
+            }
+            input.Text = hint.Text = "";
+            RefreshChat();
+            input.Focus();
+        }
+        send.Click += (_, _) => SendMessage();
+        clear.Click += (_, _) => { chat.Clear(); RefreshChat(); };
+        input.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter)
+            {
+                e.Handled = true;
+                SendMessage();
+            }
+        };
+        var window = new Window
+        {
+            Title = "Chat",
+            Width = 540,
+            Height = 540,
+            MinWidth = 420,
+            MinHeight = 380,
+            Content = layout,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+        window.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Escape)
+            {
+                window.Close();
+            }
+        };
+        window.Closed += (_, _) =>
+        {
+            chat.Close();
+            draft = input.Text ?? "";
+            chatWindow = null;
+            chatHistory = null;
+        };
+        chatWindow = window;
+        RefreshChat();
+        window.Show(parent);
+        input.Focus();
+    }
+}

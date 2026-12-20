@@ -33,6 +33,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     private int actor, next;
     private bool stopped, granted, finished;
     private long rounds;
+    public NetworkChat Chat { get; }
     private GameState World => runtime.World;
     private bool Host => World.Multiplayer.NetworkHost;
     private int Local => World.Multiplayer.LocalHuman;
@@ -65,6 +66,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         heartbeat = new(inbox, this.milliseconds);
         timer = CreateTimer();
         this.lobby = lobby;
+        Chat = new(runtime, lobby, inbox);
         this.image = image;
         this.recipient = recipient;
         this.inputs = inputs;
@@ -122,6 +124,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             case 56 or 58 or 60 or 62 when !Host && sender == 0:
                 ReceiveResult(Messages.DecodeArguments(Messages.Encode(packet)));
                 break;
+            case 104:
+                Chat.Receive(Messages.DecodeArguments(Messages.Encode(packet)));
+                return;
             case 93 or 94 when sender == 0:
                 heartbeat.Held = packet.Header.Kind == 93;
                 break;

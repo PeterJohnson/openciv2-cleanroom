@@ -79,7 +79,7 @@ public sealed class NetworkStart : IDisposable
 
     public int MaximumOpponents => 7 - lobby.Count;
 
-    public void Start(bool simultaneous = false, int seconds = 0, int computerPlayers = 0)
+    public void Start(bool simultaneous = false, int seconds = 0, int computerPlayers = 0, bool chatFromStart = false)
     {
         if (!CanStart)
         {
@@ -94,6 +94,7 @@ public sealed class NetworkStart : IDisposable
             throw new ArgumentOutOfRangeException(nameof(computerPlayers));
         }
         opponents = computerPlayers;
+        runtime.World.Multiplayer.Saved.ChatFromStart = chatFromStart;
         runtime.World.Multiplayer.Saved.TurnTimeLimit = seconds * 1000;
         runtime.World.Multiplayer.Saved.Simultaneous = simultaneous;
         lobby.PublishList();

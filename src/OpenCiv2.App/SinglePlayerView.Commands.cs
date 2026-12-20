@@ -72,6 +72,10 @@ internal sealed partial class SinglePlayerView
         { Register(CommandGroup.Reports, "media", "Media…", () => SeamApp.ShowMedia(this)); }
         Register(CommandGroup.Reports, "credits", "About…", OpenCredits);
         Register(CommandGroup.Reports, "encyclopedia", "Civilopedia…", OpenEncyclopedia);
+        if (owner is INetworkSetup)
+        {
+            Register(CommandGroup.Reports, "chat", "Chat…", OpenChat);
+        }
         Register(CommandGroup.Reports, "advisors", "Advisors…", () => OpenAdvisor(AdvisorKind.CityStatus));
         Register(CommandGroup.Production, "city.prepare", "Refresh selected city", PrepareCity);
         foreach (var (name, title) in new[] { (SinglePlayerSession.ChooseProduction, "Change production"), (SinglePlayerSession.Buy, "Buy production"),
@@ -246,6 +250,7 @@ internal sealed partial class SinglePlayerView
                     "options.game" or "options.graphics" or "options.messages" => options is not null,
                     _ => ready && acting
                 },
+                CommandGroup.Reports when id == "chat" => ready,
                 CommandGroup.Reports when id == "throne" => seats is null && ready && acting,
                 CommandGroup.Reports when id == SinglePlayerSession.Spaceship => ready && acting && options?.ShipsAllowed == true,
                 CommandGroup.Reports when IsAdvisorCommand(id) => ready && acting || switchAdvisor,

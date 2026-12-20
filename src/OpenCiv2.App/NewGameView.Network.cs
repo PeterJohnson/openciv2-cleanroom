@@ -8,6 +8,7 @@ namespace OpenCiv2.App;
 
 public interface INetworkSetup : IDisposable
 {
+    NetworkChat? Chat { get; }
     string TimerText { get; }
     string? NetworkStatus { get; }
     ILocalOptions? Options { get; }
@@ -177,12 +178,15 @@ internal sealed partial class NewGameView
                     var time = new ComboBox { ItemsSource = new[] { "No time limit", "30 seconds", "1 minute", "2 minutes", "3 minutes", "5 minutes" }, SelectedIndex = 0 };
                     controls.Add("network-time", time);
                     body.Children.Add(time);
+                    var chat = new CheckBox { Content = "Chat before contact", Foreground = DesktopTheme.Ink };
+                    controls.Add("network-chat", chat);
+                    body.Children.Add(chat);
                     var opponents = new ComboBox();
                     controls.Add("network-opponents", opponents);
                     body.Children.Add(opponents);
                     Button("network-start", "Choose civilizations", () =>
                         setup.Start(simultaneous.IsChecked == true, new[] { 0, 30, 60, 120, 180, 300 }[time.SelectedIndex],
-                            Math.Clamp(opponents.SelectedIndex, 0, setup.MaximumOpponents)));
+                            Math.Clamp(opponents.SelectedIndex, 0, setup.MaximumOpponents), chat.IsChecked == true));
                     controls["network-start"].IsEnabled = false;
                 }
                 var selection = new ListBox { Height = 195 };
@@ -242,7 +246,7 @@ internal sealed partial class NewGameView
                                         .Select(n => n == 1 ? "1 computer player" : $"{n} computer players").ToArray();
                                     opponents.SelectedIndex = selected;
                                 }
-                                opponents.IsVisible = controls["network-time"].IsVisible = controls["network-simultaneous"].IsVisible = controls["network-start"].IsVisible = setup.Phase == 0;
+                                controls["network-chat"].IsVisible = opponents.IsVisible = controls["network-time"].IsVisible = controls["network-simultaneous"].IsVisible = controls["network-start"].IsVisible = setup.Phase == 0;
                                 controls["network-start"].IsEnabled = setup.CanStart;
                             }
                             selection.IsVisible = controls["network-confirm"].IsVisible = setup.Choosing;

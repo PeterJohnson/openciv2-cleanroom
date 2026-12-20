@@ -15,6 +15,7 @@ def main():
     parser.add_argument('--desktop', type=Path, default=Path('src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop'))
     parser.add_argument('--content', type=Path, default=Path('build/desktop/content'))
     parser.add_argument('--simultaneous', action='store_true')
+    parser.add_argument('--chat', action='store_true')
     parser.add_argument('--lan', action='store_true')
     parser.add_argument('--registration', action='store_true')
     args = parser.parse_args()
@@ -79,6 +80,8 @@ def main():
             for role, window in windows.items():
                 subprocess.run(['import', '-window', str(window), str(root / (role + '.png'))], check=True)
             return
+        if args.chat:
+            click('host', 'network-chat')
         if args.simultaneous:
             click('host', 'network-simultaneous')
         click('host', 'network-start')
@@ -142,6 +145,34 @@ def main():
                     window = windows[role]
                     driver.x.XRaiseWindow(driver.display, window)
                     driver.x.XSetInputFocus(driver.display, window, 1, 0)
+                    if args.chat and role == 'host':
+                        def chat_window(index, peer):
+                            deadline = time.monotonic() + 10
+                            while time.monotonic() < deadline:
+                                time.sleep(.25)
+                                chat = driver.window_for(processes[index].pid, excluding=windows[peer], visible=True)
+                                if chat:
+                                    driver.wait_placement(chat)
+                                    return chat
+                            raise TimeoutError(f'{peer} did not open Chat')
+                        driver.click(window, dict(enabled=True, x=1110, y=170, width=4, height=4))
+                        time.sleep(.5)
+                        driver.chord('Control_L', 'c')
+                        time.sleep(.5)
+                        first = 'join' if read('join')['chat']['Open'] else 'host'
+                        second = 'join' if first == 'host' else 'host'
+                        sender = chat_window(int(first == 'join'), first)
+                        for y in (28, 510):
+                            driver.click(sender, dict(enabled=True, x=20, y=y, width=8, height=8))
+                        for key in ('h', 'i', 'Return'):
+                            driver.key(key)
+                        subprocess.run(['import', '-window', str(sender), str(root / 'sent.png')], check=True)
+                        receiver = chat_window(int(second == 'join'), second)
+                        subprocess.run(['import', '-window', str(receiver), str(root / 'received.png')], check=True)
+                        for chat in (receiver, sender):
+                            driver.x.XSetInputFocus(driver.display, chat, 1, 0)
+                            driver.key('Escape')
+                        driver.x.XSetInputFocus(driver.display, window, 1, 0)
                     original = state['play']['Units']
                     positions = [u['Unit']['Position'] for u in original]
                     def wait(predicate):

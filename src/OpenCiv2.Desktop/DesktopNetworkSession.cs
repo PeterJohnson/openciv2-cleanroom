@@ -64,6 +64,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame
         };
     }
 
+    public NetworkChat? Chat => turns?.Chat;
     public string TimerText => turns?.TimerText ?? "";
     public string? NetworkStatus => connection.Error ?? (turns?.WaitingFor is { } name ? $"Waiting for {name}…" : null);
     public ILocalOptions? Options => turns;
