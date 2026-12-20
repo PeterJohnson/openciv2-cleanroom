@@ -11,6 +11,7 @@ public sealed partial class NetworkTurns
     private ushort joiningPlayer;
     private LobbyPlayer? joiningSeat;
     private readonly bool[] newPlayer = new bool[8];
+    private CivilizationSet pendingHumans;
     private int joinStart;
     private PeerTransport.Flush? joinFlush;
     public bool Joining { get; private set; }
@@ -33,6 +34,16 @@ public sealed partial class NetworkTurns
         inbox.Send(sender, Messages.EncodeArguments(40, [3, 0, 0, 0, 0, 0], [], 0));
         lobby.PublishList();
         NetworkStart.SendProfile(runtime, inbox, image, events, lobby.GamePath, sender);
+    }
+
+    // N01 §8 and N03 §§3,5. A new seat can receive the world before
+    // acquiring a turn. Do not count it at a barrier already in progress.
+    private void ActivatePlayers(bool intersectClaims)
+    {
+        World.Globals.HumanPlayers = World.Globals.HumanPlayers.Union(pendingHumans);
+        pendingHumans = default;
+        if (intersectClaims)
+        { lobby.Humans = (byte)(lobby.Humans & lobby.Claimed); }
     }
 
     private void QueueJoin(ushort sender, NetworkPlayerInfo info)
@@ -73,13 +84,14 @@ public sealed partial class NetworkTurns
         { return; }
         ushort sender = checked((ushort)registration.Connection);
         int civ = info.Civilization;
-        if (!World.Globals.CivsAlive.Contains(civ) || World.Globals.HumanPlayers.Contains(civ) ||
+        if (!World.Globals.CivsAlive.Contains(civ) || World.Globals.HumanPlayers.Contains(civ) || pendingHumans.Contains(civ) ||
             !lobby.Assign(sender, civ))
         {
             inbox.Header(sender, 12);
             return;
         }
         LostPlayer = null;
+        pendingHumans = pendingHumans.With(civ);
         NetworkStart.Apply(runtime, info, existing: true);
         World.Multiplayer.PlayerCount = lobby.Count;
         inbox.Increment(48);
@@ -103,6 +115,13 @@ public sealed partial class NetworkTurns
         {
             inbox.Header(joiningPlayer, 11);
             lobby.Remove(joiningPlayer);
+        }
+        if (!SeatPresent && joiningSeat is { } departed)
+        {
+            RemoveHuman(departed.Civilization, true);
+            World.Multiplayer.PlayerCount = lobby.Count;
+            lobby.PublishList();
+            Synchronize();
         }
         joiningSeat = null;
         CheckPlayers();
@@ -193,14 +212,11 @@ public sealed partial class NetworkTurns
                 }
                 joinFlush = null;
                 inbox.Header(255, 102);
-                // The AI has already moved this round. Admit at the next production barrier.
                 var player = joiningSeat;
                 joiningSeat = null;
                 if (player?.Civilization is >= 1 and <= 7)
                 {
                     newPlayer[player.Civilization] = true;
-                    if (simultaneous)
-                    { phaseDone[player.Civilization] = 1; }
                 }
                 Continue();
                 return;

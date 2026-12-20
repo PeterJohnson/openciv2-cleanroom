@@ -1711,6 +1711,7 @@ public sealed partial class DesktopNetworkTests
                     Assert.Equal(a.LocalCivilization, saved.Multiplayer!.ResumeCiv);
                     Assert.Equal(first.World.Entities.Units.End, saved.Units.Count);
                     Assert.Equal(4, saved.CursorX);
+                    Assert.Equal((1 << a.LocalCivilization) | (1 << b.LocalCivilization), saved.Multiplayer.ClaimedHumans);
                     Reload(folder.FullName, saved, simultaneous);
                     if (prompts)
                     { Reload(folder.FullName, saved, simultaneous, scenario: true); }
@@ -1832,6 +1833,7 @@ public sealed partial class DesktopNetworkTests
                     Assert.Equal(CoreSaveStatus.Success, remote.SaveClassic("network.NET", storage, new(), new(6, 6)));
                     var saved = ClassicFiles.DecodeStoredSave(File.ReadAllBytes(Path.Combine(folder.FullName, "network.NET")));
                     Assert.Equal(b.LocalCivilization, saved.Multiplayer!.ResumeCiv);
+                    Assert.Equal((1 << a.LocalCivilization) | (1 << b.LocalCivilization), saved.Multiplayer.ClaimedHumans);
                     Reload(folder.FullName, saved, simultaneous, guestFile: true);
                 }
                 finally
@@ -2260,7 +2262,8 @@ public sealed partial class DesktopNetworkTests
             int seat = Assert.Single(attempt.Choices()).Leader;
             attempt.Choose(seat, "Pending");
             Until(() => local.Joining, "aborted join hold");
-            Assert.True(first.World.Globals.HumanPlayers.Contains(seat));
+            Assert.False(first.World.Globals.HumanPlayers.Contains(seat));
+            Assert.NotEqual(0, host.Lobby.Claimed & (1 << seat));
             Assert.False(local.CanSave);
             // Let the host queue MapStruct and the image before the
             // disconnect. A successful map send does not finish admission.
@@ -2351,7 +2354,9 @@ public sealed partial class DesktopNetworkTests
         playing.Add((third, late));
         Assert.Equal(first.World.Globals.Turn, third.World.Globals.Turn);
         Assert.Equal(first.World.Entities.Units.End, third.World.Entities.Units.End);
-        Assert.Equal(reconnect ? 2 : 3, third.World.Globals.HumanPlayers.Count);
+        Assert.Equal(reconnect ? 1 : 2, third.World.Globals.HumanPlayers.Count);
+        Assert.False(first.World.Globals.HumanPlayers.Contains(available));
+        Assert.NotEqual(0, other.Lobby.Claimed & (1 << available));
         Assert.Equal(simultaneous, third.World.Multiplayer.Saved.Simultaneous);
         Assert.Equal(reconnect, third.World.Multiplayer.Saved.DoubleProduction);
         Assert.Equal(reconnect, third.Process.Rules.DoubleMovementApplied);
@@ -2400,6 +2405,8 @@ public sealed partial class DesktopNetworkTests
         Assert.DoesNotContain(late, welcomed);
         Assert.Equal(!simultaneous, welcomed.Contains(local));
         Assert.Equal(simultaneous ? 2 : 1, third.World.Globals.Turn);
+        Assert.True(first.World.Globals.HumanPlayers.Contains(available));
+        Assert.True(third.World.Globals.HumanPlayers.Contains(available));
         Assert.True(late.Player!.ObserveSinglePlayer()!.CanAct);
     }
 
@@ -2677,6 +2684,8 @@ public sealed partial class DesktopNetworkTests
         a.Start(simultaneous, scenarioDifficulty: Difficulty.Prince);
         Until(() => b.Choosing);
         Assert.True(b.Restored);
+        Assert.Equal(0, host.Lobby.Claimed);
+        Assert.Equal(0, guest.Lobby.Claimed);
         if (scenario)
         {
             Assert.Contains("Two rivers", b.JoiningProfile());

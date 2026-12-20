@@ -32,6 +32,7 @@ public sealed partial class NetworkTurns
         scheduled = false;
         lobby.Handoff = World.Multiplayer.Handoff = true;
         DropFlagged();
+        ActivatePlayers(false);
         if (lobby.Count <= 1)
         {
             RequestStop();

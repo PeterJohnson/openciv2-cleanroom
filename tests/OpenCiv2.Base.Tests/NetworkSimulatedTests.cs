@@ -378,6 +378,10 @@ public sealed partial class DesktopNetworkTests
         Assert.True(host.Output.Partial > 0);
         Assert.True(host.Output.Blocks > 0);
         Assert.Equal(a.Image.Data[5].Backing, b.Image.Data[5].Backing);
+        ushort claimed = (ushort)((1 << a.LocalCivilization) | (1 << b.LocalCivilization));
+        Assert.Equal(claimed, host.Lobby.Claimed);
+        Assert.Equal(claimed, guest.Lobby.Claimed);
+        Assert.Equal(claimed, BinaryPrimitives.ReadUInt16LittleEndian(b.Image.Data[11].Backing.AsSpan(0x470)));
         if (preset.HasValue)
         {
             Assert.Equal(simultaneous ? 9000 : 4000, second.World.Map.Geometry.Area);

@@ -298,7 +298,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     }
 
     private bool AuthorizedSender(ushort sender) => simultaneous ?
-        lobby.Players.Any(p => p.Connection == sender && p.Active == 1 && p.Civilization > 0) :
+        lobby.Players.Any(p => p.Connection == sender && p.Active == 1 && p.Civilization > 0 && !pendingHumans.Contains(p.Civilization)) :
         stage == Stage.Wait && !finished && sender == Destination;
 
     private ushort Destination => checked((ushort)lobby.Players[lobby.Mappings[actor]].Connection);
@@ -446,6 +446,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 }
                 goto case Stage.Scan;
             case Stage.Scan:
+                ActivatePlayers(true);
                 Synchronize();
                 while (next < 8 && !World.Globals.CivsAlive.Contains(next))
                 {

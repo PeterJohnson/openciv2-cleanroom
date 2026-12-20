@@ -56,6 +56,7 @@ public sealed partial class NetworkStart : IDisposable
         this.host = host;
         this.random = random;
         runtime.PrepareNewGame();
+        lobby.Membership = new Membership(runtime);
         var world = runtime.World;
         world.Globals.Multiplayer = GameMode.Tcp;
         world.Multiplayer.NetworkHost = host;
@@ -81,6 +82,22 @@ public sealed partial class NetworkStart : IDisposable
                 Restored ? world.Map.Geometry.Height : world.WorldSetup.Height);
         }
         inbox.Dispatch += Dispatch;
+    }
+
+    // F06 records the same claim word that N01 updates and N02 section 11
+    // replaces. Keep the lobby bound across the transition into NetworkTurns.
+    private sealed class Membership(SessionRuntime runtime) : ILobbyMembership
+    {
+        public ushort Claimed
+        {
+            get => unchecked((ushort)runtime.World.Multiplayer.Saved.ClaimedHumans);
+            set => runtime.World.Multiplayer.Saved.ClaimedHumans = unchecked((short)value);
+        }
+        public byte Humans
+        {
+            get => StateConversion.EncodeCivilizations(runtime.World.Globals.HumanPlayers);
+            set => runtime.World.Globals.HumanPlayers = StateConversion.DecodeCivilizations(value);
+        }
     }
 
     private sealed class PresetSize(WorldSize size) : IWorldSizeInteraction
@@ -396,6 +413,7 @@ public sealed partial class NetworkStart : IDisposable
             }
         }
         world.Globals.PlayerCiv = (sbyte)localCivilization;
+        world.Globals.HumanPlayers = world.Globals.HumanPlayers.With(localCivilization);
         world.Multiplayer.LocalHuman = localCivilization;
         Apply(runtime, info, Restored);
         if (host)
@@ -437,7 +455,6 @@ public sealed partial class NetworkStart : IDisposable
     {
         int civ = info.Civilization;
         var world = runtime.World;
-        world.Globals.HumanPlayers = world.Globals.HumanPlayers.With(civ);
         ref var names = ref world.Names[civ];
         names.Leader = info.Name;
         ref var civilization = ref world.Civilizations[civ];
@@ -474,20 +491,10 @@ public sealed partial class NetworkStart : IDisposable
     {
         if (host)
         {
-            if (message.Header.Kind == 50 && Phase == 1)
-            {
-                // NetworkLobby has already removed the sender. The world also
-                // owns a human mask, populated by Apply before launch.
-                var world = runtime.World;
-                for (int civ = 1; civ <= 7; civ++)
-                {
-                    if (!lobby.Players.Any(p => p.Active == 1 && p.Civilization == civ))
-                    { world.Globals.HumanPlayers = world.Globals.HumanPlayers.With(civ, false); }
-                }
-            }
             if (message.Header.Kind == 46 && Phase == 1)
             {
                 var info = NetworkPlayerInfo.Decode(message);
+                runtime.World.Globals.HumanPlayers = runtime.World.Globals.HumanPlayers.With(info.Civilization);
                 Apply(runtime, info, Restored);
                 if (!lobby.Assign(sender, info.Civilization))
                 {

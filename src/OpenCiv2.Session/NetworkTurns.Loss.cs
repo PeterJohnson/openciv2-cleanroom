@@ -76,6 +76,7 @@ public sealed partial class NetworkTurns
     private void RemoveHuman(int civilization, bool publish)
     {
         World.Globals.HumanPlayers = World.Globals.HumanPlayers.With(civilization, false);
+        pendingHumans = pendingHumans.With(civilization, false);
         newPlayer[civilization] = false;
         if (autoplayRunning)
         { savedHumans = savedHumans.With(civilization, false); }
@@ -104,7 +105,7 @@ public sealed partial class NetworkTurns
         int removed = DropFlagged();
         for (int civ = 1; civ <= 7; civ++)
         {
-            if (World.Globals.CivsAlive.Contains(civ) && World.Globals.HumanPlayers.Contains(civ) &&
+            if (World.Globals.CivsAlive.Contains(civ) && (World.Globals.HumanPlayers.Contains(civ) || pendingHumans.Contains(civ)) &&
                 !lobby.Players.Any(p => p.Active != 0 && p.Civilization == civ))
             {
                 RemoveHuman(civ, true);

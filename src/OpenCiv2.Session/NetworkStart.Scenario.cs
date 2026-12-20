@@ -124,6 +124,7 @@ public sealed partial class NetworkStart
         NetworkEvents.Capture(world.Events, events);
         world.Globals.Multiplayer = GameMode.Tcp;
         world.Globals.HumanPlayers = default;
+        world.Multiplayer.Saved.ClaimedHumans = 0;
         world.Multiplayer.NetworkHost = true;
         image = new(world.Map.Geometry, true) { Rules = image.Rules };
         Restored = true;

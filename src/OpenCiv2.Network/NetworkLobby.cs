@@ -34,6 +34,13 @@ public sealed record LobbyPlayer(int Connection, string Address, string Name, in
     };
 }
 
+/// <summary>Live membership shared by the N01 lobby and the N02 section owner.</summary>
+public interface ILobbyMembership
+{
+    ushort Claimed { get; set; }
+    byte Humans { get; set; }
+}
+
 /// <summary>N01 §§3, 6–8, 10. TCP player registration and civilization claims.</summary>
 public sealed partial class NetworkLobby
 {
@@ -53,8 +60,15 @@ public sealed partial class NetworkLobby
     public int Connection { get; private set; } = -1;
     public int Maximum { get; init; } = 7;
     public bool Handoff { get; set; }
-    public ushort Claimed { get; private set; }
-    public byte Humans { get; set; }
+    private sealed class StandaloneMembership : ILobbyMembership
+    {
+        public ushort Claimed { get; set; }
+        public byte Humans { get; set; }
+    }
+
+    public ILobbyMembership Membership { private get; set; } = new StandaloneMembership();
+    public ushort Claimed { get => Membership.Claimed; private set => Membership.Claimed = value; }
+    public byte Humans { get => Membership.Humans; set => Membership.Humans = value; }
     public NetworkGamePath GamePath { get; set; } = new(0, "", "");
     public GameAdvertisement? Answer { get; private set; }
     public Func<GameAdvertisement>? Information { get; init; }

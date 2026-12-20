@@ -101,6 +101,7 @@ public sealed partial class NetworkTurns
         switch (stage)
         {
             case Stage.Round:
+                ActivatePlayers(false);
                 locks.Reset();
                 stage = Stage.Global;
                 return new UnitTurnResetOperation(reset.Begin(UnitTurnReset.ExhaustAll, Call + "/exhaust"),
@@ -132,6 +133,8 @@ public sealed partial class NetworkTurns
                 stage = Stage.AIProduction;
                 goto case Stage.AIProduction;
             case Stage.AIProduction:
+                if (next == 0)
+                { ActivatePlayers(true); }
                 Synchronize();
                 if (NextAI())
                 {
