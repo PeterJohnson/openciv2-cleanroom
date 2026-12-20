@@ -41,6 +41,15 @@ public sealed partial class DesktopNetworkTests
         Assert.Null(ParleyGoldEdit.Apply("1234567", 7, null));
     }
 
+    private sealed class WithdrawalEffects : IDiplomaticDemandEffects
+    {
+        public List<MapPoint> Redrawn { get; } = [];
+        public List<DiplomaticDemandNoticeKind> Notices { get; } = [];
+        public void Notice(DiplomaticDemandNotice notice) => Notices.Add(notice.Kind);
+        public void RefreshStatus() => Assert.Fail();
+        public void Redraw(MapPoint position) => Redrawn.Add(position);
+    }
+
     private sealed class GiftEffects : IDiplomaticGiftEffects
     {
         public List<CitySlot> Refreshed { get; } = [];
@@ -558,6 +567,10 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 0, false, false, 8)]
     [InlineData(false, 0, false, false, 9)]
     [InlineData(true, 0, false, false, 9)]
+    [InlineData(true, 2, false, false, 129)]
+    [InlineData(false, 2, false, false, 129)]
+    [InlineData(true, 2, false, false, 130)]
+    [InlineData(false, 2, false, false, 130)]
     [InlineData(true, 2, false, false, 127)]
     [InlineData(false, 2, false, false, 127)]
     [InlineData(true, 2, false, false, 128)]
@@ -2997,7 +3010,7 @@ public sealed partial class DesktopNetworkTests
                 Assert.Equal(2, receiving.World.Civilizations[ai].TaxRate);
                 return;
             }
-            if (attack is 47 or 48 or >= 121 and <= 124 or 127 or 128)
+            if (attack is 47 or 48 or >= 121 and <= 124 or >= 127 and <= 130)
             {
                 bool byHost = attack % 2 == 1;
                 if (!byHost && !simultaneous)
@@ -3022,7 +3035,7 @@ public sealed partial class DesktopNetworkTests
                 };
                 var gameplay = (byHost ? local : remote).Gameplay;
                 var war = gameplay.Diplomacy.War;
-                if (attack is 127 or 128)
+                if (attack is >= 127 and <= 130)
                 {
                     var acting = byHost ? local : remote;
                     var origin = new MapPoint(10, 10);
@@ -3048,6 +3061,62 @@ public sealed partial class DesktopNetworkTests
                         state.Civilizations[ai].MilitaryStrength = 0;
                         state.Globals.PowerRank[actor] = 7;
                         state.Diplomacy.Attitude = 0;
+                    }
+                    if (attack >= 129)
+                    {
+                        MapPoint border = new(12, 10);
+                        foreach (var state in new[] { first.World, second.World })
+                        {
+                            state.Map.TileAt(border).Terrain = Terrain.Grassland;
+                            state.Map.TileAt(border).Region = state.Map.TileAt(origin).Region;
+                            state.Civilizations[ai].Treaties[actor] = new() { Peace = true };
+                            state.Civilizations[ai].DiploRequestCount = 0;
+                            state.Diplomacy.InitiallyAggressive = false;
+                            state.Diplomacy.DeclareWar = false;
+                        }
+                        var front = AddUnit(ai, border);
+                        var back = AddUnit(ai, border);
+                        foreach (var piece in new[] { front, back })
+                        { first.World.Entities.Units.At(piece).Orders = UnitOrder.Fortified; }
+                        local.Synchronize();
+                        Until(() => second.World.Entities.Units.Live(back));
+                        var display = new WithdrawalEffects();
+                        var demands = new DiplomaticDemands(world, machine.Process.Rules, byHost ? hostRandom : guestRandom,
+                            gameplay.Research.Stance, gameplay.Diplomacy.Technology, gameplay.Research.Grants,
+                            gameplay.Stacks, war, display);
+                        using var demand = demands.Begin(actor, ai, 5, "network/withdraw");
+                        int requests = host.Inbox.Received(69);
+                        Assert.Null(demand.Resume());
+                        Assert.Equal(byHost, demand.Completed);
+                        if (!byHost)
+                        {
+                            Assert.False(demand.CanCapture);
+                            Until(() =>
+                            {
+                                Assert.Null(demand.Resume());
+                                Assert.Null(demand.Resume());
+                                return demand.Completed;
+                            });
+                        }
+                        Assert.True(demand.CanCapture);
+                        Assert.Equal(requests + (byHost ? 0 : 2), host.Inbox.Received(69));
+                        Assert.Equal([DiplomaticDemandNoticeKind.Apologize], display.Notices);
+                        Assert.Equal(new[] { border, border }, display.Redrawn);
+                        acting.Synchronize();
+                        Until(() => new[] { first.World, second.World }.All(state =>
+                            state.Entities.Units.At(back).Orders == UnitOrder.None && state.Entities.Units.At(back).Position == destination));
+                        foreach (var state in new[] { first.World, second.World })
+                        {
+                            Assert.Equal(1, state.Civilizations[ai].DiploRequestCount);
+                            Assert.Equal(destination, state.Entities.Units.At(front).Position);
+                            Assert.Equal(UnitOrder.None, state.Entities.Units.At(front).Orders);
+                            Assert.Equal(front, state.Entities.Units.At(back).Next);
+                            Assert.Equal(back, state.Entities.Units.At(front).Previous);
+                            Assert.Equal(0, state.Entities.Units.At(front).Visibility.Count);
+                            Assert.Equal(0, state.Entities.Units.At(back).Visibility.Count);
+                        }
+                        Assert.Equal(before, observer.Draws);
+                        return;
                     }
                     var guard = AddUnit(ai, destination);
                     var escort = AddUnit(actor, origin);

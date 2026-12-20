@@ -13,6 +13,7 @@ public sealed partial class DiplomaticDemands
         private readonly List<Exception> failures = [];
         private DiplomaticDemandPhase phase;
         private int moved;
+        private IEnumerator<bool>? starting;
         private DiplomaticTechnology.Operation? exchange;
         private ResearchGrants.Operation? grant;
         private bool disposed, faulted, advancing;
@@ -71,7 +72,11 @@ public sealed partial class DiplomaticDemands
                 switch (phase)
                 {
                     case DiplomaticDemandPhase.Initial:
-                        parent.Start(this, a, b, proposal, call);
+                        starting ??= parent.Start(this, a, b, proposal, call);
+                        if (starting.MoveNext())
+                        { return null; }
+                        starting.Dispose();
+                        starting = null;
                         break;
                     case DiplomaticDemandPhase.Exchange:
                         var exchanged = exchange!.Resume(reply);
@@ -106,7 +111,7 @@ public sealed partial class DiplomaticDemands
             return null;
         }
         internal void Complete() { phase = DiplomaticDemandPhase.Completed; moved = 0; }
-        private void DisposeChildren() { exchange?.Dispose(); grant?.Dispose(); }
+        private void DisposeChildren() { starting?.Dispose(); exchange?.Dispose(); grant?.Dispose(); }
         public void Dispose() { disposed = true; DisposeChildren(); }
     }
 }

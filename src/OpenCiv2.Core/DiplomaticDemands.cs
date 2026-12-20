@@ -48,12 +48,12 @@ public sealed partial class DiplomaticDemands(GameState world, RuleState rules, 
         return new(this, actor, other, proposal, call);
     }
 
-    private void Start(Operation op, int a, int b, int proposal, string call)
+    private IEnumerator<bool> Start(Operation op, int a, int b, int proposal, string call)
     {
         int capturedRequest = world.Civilizations[b].DiploRequestCount;
         world.Civilizations[b].DiploRequestCount = unchecked((sbyte)(proposal == 5 ? capturedRequest + 1 : stance.Patience(a, b)));
         if (E.DeclareWar || world.Civilizations[b].Treaties[a].HostileIntent || world.Civilizations[b].Treaties[a].BrokenTreaty)
-        { Provoke(op, a, b, proposal, call, true); op.Complete(); return; }
+        { Provoke(op, a, b, proposal, call, true); op.Complete(); yield break; }
         if (proposal == 3 && Rank(a) < Rank(b))
         { E.Fear = Rank(b) - Rank(a); }
         int tribute = unchecked(Arithmetic.ClampAB(E.Fear, 0, world.Civilizations[b].Gold / 50) * 50);
@@ -80,7 +80,22 @@ public sealed partial class DiplomaticDemands(GameState world, RuleState rules, 
                 && unchecked((byte)world.Civilizations[b].Government) < 5 + random.PrimaryModulo(new ChoiceKey("V05.withdraw-government", call), 2)
                 && !world.Civilizations[b].Treaties[a].ChangedThisTurn && E.Attitude > 25;
             if (!refuse)
-            { moved = Withdraw(op, a, b); }
+            {
+                foreach (var (slot, origin, destination) in Withdrawals(a, b))
+                {
+                    if (world.RemoteEntities is { } client)
+                    {
+                        while (!client.Relocate(slot, destination))
+                        { yield return false; }
+                    }
+                    else
+                    { stacks.Relocate(slot.Value, destination, true); }
+                    world.Entities.Units.At(slot).Visibility = default;
+                    world.Entities.Units.At(slot).Orders = UnitOrder.None;
+                    op.Present(() => effects.Redraw(origin));
+                    ++moved;
+                }
+            }
         }
         int adjustment = proposal == 5 ? 2 : 10;
         if (proposal == 3)
@@ -95,7 +110,7 @@ public sealed partial class DiplomaticDemands(GameState world, RuleState rules, 
         {
             Notice(DiplomaticDemandNoticeKind.Apologize, a, b, proposal);
             if (proposal == 5)
-            { op.Complete(); return; }
+            { op.Complete(); yield break; }
         }
         if (tribute == 0 && (E.WantedTechnology is null || E.Fear == 0) || proposal == 5)
         {
@@ -109,10 +124,10 @@ public sealed partial class DiplomaticDemands(GameState world, RuleState rules, 
                 else
                 { Provoke(op, a, b, proposal, call, false); }
                 op.Complete();
-                return;
+                yield break;
             }
             op.BeginExchange(2 + (capturedRequest < 2 ? 1 : 0), moved);
-            return;
+            yield break;
         }
         if (E.WantedTechnology is null || tribute != 0 && world.Civilizations[b].NumAdvances <= world.Civilizations[a].NumAdvances)
         {
@@ -125,7 +140,7 @@ public sealed partial class DiplomaticDemands(GameState world, RuleState rules, 
         {
             Notice(DiplomaticDemandNoticeKind.GiveTechnology, a, b, proposal, 2, advance: E.WantedTechnology);
             op.BeginGrant(Required(E.WantedTechnology));
-            return;
+            yield break;
         }
         FinishPayment(a, b);
         op.Complete();
@@ -165,9 +180,8 @@ public sealed partial class DiplomaticDemands(GameState world, RuleState rules, 
         { world.Civilizations[a].LastContactTurn[b] = world.Globals.Turn; }
         op.EndsAudience = true;
     }
-    private int Withdraw(Operation op, int a, int b)
+    private IEnumerable<(UnitSlot Slot, MapPoint Origin, MapPoint Destination)> Withdrawals(int a, int b)
     {
-        int moved = 0;
         for (int u = 0; u < world.Entities.Units.End; ++u)
         {
             var unit = world.Entities.Units.Storage[u];
@@ -177,12 +191,7 @@ public sealed partial class DiplomaticDemands(GameState world, RuleState rules, 
             var nearest = CityQueries.Nearest(world, unit.Position, a);
             if (nearest.Slot is null || nearest.Distance >= 3 || CityQueries.Nearest(world, unit.Position, b).Slot is not { } home)
             { continue; }
-            stacks.Relocate(u, world.Entities.Cities.At(home).Position, true);
-            world.Entities.Units.Storage[u].Visibility = default;
-            world.Entities.Units.Storage[u].Orders = UnitOrder.None;
-            op.Present(() => effects.Redraw(unit.Position));
-            ++moved;
+            yield return (new((ushort)u), unit.Position, world.Entities.Cities.At(home).Position);
         }
-        return moved;
     }
 }
