@@ -26,6 +26,7 @@ public sealed partial class DesktopNetworkTests
         public bool Broken { get; set; }
         public bool DelayedStack { get; private set; }
         public uint? RejectKind { get; set; }
+        public int Refusals { get; set; } = 1;
         public bool Immediate { get; set; }
 
         public SocketResult Transmit(ReadOnlySpan<byte> bytes)
@@ -34,7 +35,10 @@ public sealed partial class DesktopNetworkTests
                 BinaryPrimitives.ReadUInt32LittleEndian(bytes[12..]) == Messages.Magic &&
                 BinaryPrimitives.ReadUInt32LittleEndian(bytes[16..]) == kind)
             {
-                RejectKind = null;
+                if (Refusals > 1)
+                { --Refusals; }
+                else
+                { RejectKind = null; }
                 return new(0, SocketError.IsConnected);
             }
             // Stall the first kind 90 send, even if unrelated traffic changes.
@@ -394,6 +398,43 @@ public sealed partial class DesktopNetworkTests
     [InlineData(0)]
     public void RejectSuccessorPublication(int kind) =>
         RunProvider(false, rejectJoin: new((uint)kind, Successor: true));
+
+    [Fact]
+    public void RepeatedJoinReleaseRefusalDropsOnlyTheUnreachableLink()
+    {
+        var host = new PeerTransport(true);
+        var sequence = new MessageSendState { NextSequence = uint.MaxValue };
+        var inbox = new MessageInbox(host, sequence);
+        var refused = new SimulatedStream { RejectKind = 102, Refusals = 2 };
+        var blocked = new SimulatedStream();
+        Assert.Equal(1, host.BeginAccept(refused, 0));
+        host.FinishAccept(500);
+        Assert.Equal(2, host.BeginAccept(blocked, 500));
+        host.FinishAccept(1000);
+        var guest = new SimulatedPeer(false);
+        guest.Transport.Connect(guest.Output, 0, 60000);
+        blocked.Deliver(guest.Transport, 0, 1000);
+        guest.Inbox.SetupComplete = true;
+        var losses = new List<int>();
+        host.Lost += losses.Add;
+        blocked.Held = true;
+        inbox.BroadcastControl(Messages.Encode(new(new(102), new([]))));
+        Assert.Equal([1], losses);
+        Assert.Null(refused.RejectKind);
+        Assert.True(host.Pending(2));
+        Assert.Equal(1u, sequence.NextSequence);
+        blocked.Held = false;
+        host.Writable(2);
+        blocked.Deliver(guest.Transport, 0, 1001);
+        guest.Lobby.PollMessages!(10);
+        Assert.Equal(1, guest.Inbox.Received(102));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RejectedJoinReleaseResumesExistingPeer(bool simultaneous) =>
+        RunProvider(simultaneous, rejectJoin: new(102, Existing: true));
 
     [Fact]
     public void JoinSucceedsWhenExistingPeerRejectsReady() =>
@@ -820,7 +861,14 @@ public sealed partial class DesktopNetworkTests
             }
             if (rejectJoin.Existing)
             {
-                Assert.Equal(ready, guest.Inbox.Received(156));
+                if (rejectJoin.Kind == 102)
+                {
+                    JoinUntil(() => candidate.Inbox.Received(102) != 0);
+                    Assert.Equal(1, candidate.Inbox.Received(102));
+                    Assert.Equal(ready + 1, guest.Inbox.Received(156));
+                }
+                else
+                { Assert.Equal(ready, guest.Inbox.Received(156)); }
                 Assert.Equal(0, candidate.Inbox.Received(11));
                 Assert.Equal(3, host.Lobby.Count);
                 Assert.Equal(2, host.Lobby.Mappings[seat]);

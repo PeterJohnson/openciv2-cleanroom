@@ -115,11 +115,12 @@ public sealed class PeerTransport
     }
 
     public int Send(ushort destination, ReadOnlySpan<byte> payload, uint flags = 0) =>
-        Send(destination, payload, flags, 0, out _);
+        Send(destination, payload, flags, 0, out _, out _);
 
-    internal int Send(ushort destination, ReadOnlySpan<byte> payload, uint flags, ushort observe, out bool accepted)
+    internal int Send(ushort destination, ReadOnlySpan<byte> payload, uint flags, ushort observe, out bool accepted, out int refused)
     {
         accepted = false;
+        refused = 0;
         if (AcceptPending)
         {
             throw new InvalidOperationException();
@@ -140,6 +141,8 @@ public sealed class PeerTransport
                 int sent = Send(i, payload, flags);
                 if (i == observe)
                 { accepted = sent >= 0; }
+                if (sent == -3)
+                { refused |= 1 << i; }
                 failed |= sent < 0;
             }
 

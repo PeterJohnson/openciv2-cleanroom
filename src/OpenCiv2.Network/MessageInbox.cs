@@ -81,8 +81,23 @@ public sealed class MessageInbox(PeerTransport transport, MessageSendState seque
     {
         bool accepted = false;
         Messages.SendDirected(Messages.Encode(new(new(156), new([]))), 255, sequence,
-            (recipient, bytes, _) => transport.Send(recipient, bytes, 0, joiningPlayer, out accepted));
+            (recipient, bytes, size) => transport.Send(recipient, bytes, 0, joiningPlayer, out accepted, out _));
         return accepted;
+    }
+
+    // For host control packets with no receiver timeout. Only an immediate
+    // IsConnected means zero bytes accepted on a still-live link. Never
+    // replay an accepted or queued frame to other broadcast recipients.
+    public void BroadcastControl(byte[] packet)
+    {
+        int refused = 0;
+        Messages.SendDirected(packet, 255, sequence,
+            (recipient, bytes, size) => transport.Send(recipient, bytes, 0, 0, out _, out refused));
+        for (ushort id = 1; id < 7; ++id)
+        {
+            if ((refused & (1 << id)) != 0 && !Send(id, packet))
+            { transport.Disconnect(id); }
+        }
     }
 
     public void Secure(FrameView frame)

@@ -129,7 +129,7 @@ public sealed partial class NetworkTurns
         }
         joiningSeat = null;
         CheckPlayers();
-        inbox.Header(255, 102);
+        inbox.BroadcastControl(Messages.Encode(new(new(102), new([]))));
         Continue();
     }
 
@@ -217,7 +217,7 @@ public sealed partial class NetworkTurns
                     { break; }
                 }
                 joinFlush = null;
-                inbox.Header(255, 102);
+                inbox.BroadcastControl(Messages.Encode(new(new(102), new([]))));
                 var player = joiningSeat;
                 joiningSeat = null;
                 if (player?.Civilization is >= 1 and <= 7)
