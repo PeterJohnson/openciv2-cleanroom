@@ -21,6 +21,44 @@ public sealed partial class NetworkTurns
             new([SinglePlayerCombatPresentation.TreatyText(Current(), kind, text[0])])), recipient));
     }
 
+    void INetworkDecisions.CombatAlert(CombatFinalNoticeKind kind, int viewer, string defender, string attacker)
+    {
+        int popup = kind switch
+        {
+            CombatFinalNoticeKind.CancelPeace => 58,
+            CombatFinalNoticeKind.AllyUnderAttack => 59,
+            CombatFinalNoticeKind.AllyAttacking => 60,
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
+        SendText(viewer, popup, 0, 0, [defender, attacker]);
+    }
+
+    void INetworkDecisions.AskAlly(int viewer, int ally, int enemy) =>
+        CombatPacket(viewer, 126, [ally, enemy, 0, 0, 0, 0]);
+
+    private void ReceiveAllyHelp(ArgumentMessage message)
+    {
+        int ally = message.Arguments[0], enemy = message.Arguments[1];
+        if ((uint)ally >= 8 || (uint)enemy >= 8 || ally == enemy)
+        { return; }
+        decisions.Enqueue(() => new AllyHelpOperation(Gameplay.Diplomacy.Allies.Begin(ally, enemy,
+            Call + "/remote-help"), recipient, presentation.Intelligence));
+    }
+
+    private void ReceiveCombatAlert(ArgumentMessage message)
+    {
+        if (!ReadText(message, 2, false, out var names, out _))
+        { return; }
+        var kind = message.Arguments[0] switch
+        {
+            58 => CombatFinalNoticeKind.CancelPeace,
+            59 => CombatFinalNoticeKind.AllyUnderAttack,
+            _ => CombatFinalNoticeKind.AllyAttacking
+        };
+        QueuePopup(() => new EventText(new(Local, new([SinglePlayerCombatPresentation.AlertText(
+            Current(), kind, names[0], names[1])])), recipient));
+    }
+
     private void CombatPacket(int viewer, uint kind, int[] fields, byte[]? payload = null)
     {
         int slot = lobby.Mappings[viewer];

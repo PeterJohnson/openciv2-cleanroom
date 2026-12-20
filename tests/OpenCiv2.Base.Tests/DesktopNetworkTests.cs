@@ -480,6 +480,12 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 0, false, false, 8)]
     [InlineData(false, 0, false, false, 9)]
     [InlineData(true, 0, false, false, 9)]
+    [InlineData(true, 1, false, false, 41)]
+    [InlineData(false, 1, false, false, 42)]
+    [InlineData(false, 1, false, false, 37)]
+    [InlineData(true, 1, false, false, 38)]
+    [InlineData(true, 1, false, false, 39)]
+    [InlineData(false, 1, false, false, 40)]
     [InlineData(false, 0, false, false, 33)]
     [InlineData(true, 0, false, false, 34)]
     [InlineData(false, 0, false, false, 36)]
@@ -890,7 +896,12 @@ public sealed partial class DesktopNetworkTests
             var machine = byHost ? first : second;
             var world = first.World;
             int attacker = byHost ? a.LocalCivilization : b.LocalCivilization;
-            int defender = byHost ? b.LocalCivilization : a.LocalCivilization;
+            int otherSeat = byHost ? b.LocalCivilization : a.LocalCivilization;
+            bool allied = attack is >= 37 and <= 42;
+            bool help = attack is 41 or 42;
+            bool underAttack = attack is 37 or 38 || help;
+            int defender = allied ? Enumerable.Range(1, 7).Single(c => world.Globals.CivsAlive.Contains(c) &&
+                !world.Globals.HumanPlayers.Contains(c)) : otherSeat;
             var unit = acting.Player!.ObserveSinglePlayer()!.ActiveUnit!.Value;
             var from = world.Entities.Units.At(unit.Slot).Position;
             (int x, int y)[] directions = [(1, -1), (2, 0), (1, 1), (0, 2), (-1, 1), (-2, 0), (-1, -1), (0, -2)];
@@ -943,6 +954,18 @@ public sealed partial class DesktopNetworkTests
                 side.World.Civilizations[attacker].Treaties[defender].War = true;
                 side.World.Civilizations[defender].Treaties[attacker].War = !treaty;
                 side.World.Civilizations[defender].Treaties[attacker].Ceasefire = attack is 35 or 36;
+                if (allied)
+                {
+                    side.World.Globals.RevealMap = 1;
+                    side.World.Civilizations[defender].Treaties[attacker].Peace = true;
+                    // Without prior contact the ally does not enter the war
+                    // automatically. The recipient can still hear the appeal.
+                    if (underAttack)
+                    { side.World.Civilizations[otherSeat].Treaties[attacker].Contact = false; }
+                    int ally = underAttack ? defender : attacker;
+                    side.World.Civilizations[otherSeat].Treaties[ally].Alliance = true;
+                    side.World.Civilizations[ally].Treaties[otherSeat].Alliance = true;
+                }
             }
             local.Synchronize();
             Until(() => second.World.Entities.Units.Live(slot));
@@ -984,6 +1007,17 @@ public sealed partial class DesktopNetworkTests
             }
             int popups = dispatched[106];
             int subversions = world.Civilizations[attacker].SubversionCount;
+            List<int> alerts = [];
+            if (allied)
+            {
+                (byHost ? guest : host).Inbox.Dispatch += (_, packet) =>
+                {
+                    if (packet.Header.Kind == 126)
+                    { alerts.Add(126); }
+                    if (packet.Header.Kind == 106)
+                    { alerts.Add(Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0]); }
+                };
+            }
             int active = world.Civilizations[attacker].UnitsActive[2];
             int damage = UnitMovement.RemainingHitPoints(world, first.Process.Rules.Definitions, ref world.Entities.Units.At(slot)) / 2;
             if (bribe || sabotage) { choices.Enqueue(1); }
@@ -1039,6 +1073,81 @@ public sealed partial class DesktopNetworkTests
                     Assert.Null(side.World.Entities.Units.At(slot).Home);
                     Assert.Equal(UnitOrder.None, side.World.Entities.Units.At(slot).Orders);
                     Assert.Equal((byte?)attacker, side.World.Map.UnitOwner(target));
+                }
+                return;
+            }
+            if (allied)
+            {
+                var state = acting.Gameplay.Combat.State;
+                Assert.True(state.TreatyNotices[otherSeat]);
+                Assert.Equal(underAttack ? 1 : 2, state.AllyWarnings[otherSeat]);
+                Until(() => alerts.Count >= (underAttack ? 3 : 2));
+                Assert.Equal(underAttack ? new[] { 58, 59, 126 } : [58, 60], alerts);
+                var player = (byHost ? remote : local).Player!;
+                var receiving = byHost ? second : first;
+                foreach (var phrase in new[] { "peace agreement", underAttack ? "under attack" : "attacking" })
+                {
+                    var command = player.Submit(new(NetworkTurns.Advance, new([])));
+                    Until(() =>
+                    {
+                        receiving.AdvanceOne();
+                        command = player.Result(command.Correlation.Command)!;
+                        Assert.False(command.Status.Terminal(), command.Code);
+                        return command.Interaction != null;
+                    });
+                    Assert.Contains(phrase, command.Interaction!.Spec.Prompt);
+                    Assert.True(player.Reply(command.Interaction.Id, 0).Accepted);
+                    Until(() =>
+                    {
+                        receiving.AdvanceOne();
+                        return player.Result(command.Correlation.Command)!.Status.Terminal();
+                    });
+                    Assert.Equal(CommandStatus.Completed, player.Result(command.Correlation.Command)!.Status);
+                }
+                if (underAttack)
+                {
+                    var request = player.Submit(new(NetworkTurns.Advance, new([])));
+                    Until(() =>
+                    {
+                        receiving.AdvanceOne();
+                        request = player.Result(request.Correlation.Command)!;
+                        Assert.False(request.Status.Terminal(), request.Code);
+                        return request.Interaction != null;
+                    });
+                    var dialog = request.Interaction!;
+                    Assert.Contains("emissary", dialog.Spec.Prompt);
+                    Assert.True(player.Reply(dialog.Id, help ? 0 : 1).Accepted);
+                    Assert.False(player.Reply(dialog.Id, 0).Accepted);
+                    if (help)
+                    {
+                        Until(() =>
+                        {
+                            receiving.AdvanceOne();
+                            request = player.Result(request.Correlation.Command)!;
+                            Assert.False(request.Status.Terminal(), request.Code);
+                            return request.Interaction != null;
+                        });
+                        Assert.Contains("request help", request.Interaction!.Spec.Prompt);
+                        Assert.True(player.Reply(request.Interaction.Id, 1).Accepted);
+                        Assert.False(player.Reply(request.Interaction.Id, 0).Accepted);
+                    }
+                    Until(() =>
+                    {
+                        receiving.AdvanceOne();
+                        return player.Result(request.Correlation.Command)!.Status.Terminal();
+                    });
+                    Assert.Equal(CommandStatus.Completed, player.Result(request.Correlation.Command)!.Status);
+                    Assert.Equal(0, receiving.World.Diplomacy.EmissaryResponse);
+                    Assert.False(receiving.World.Diplomacy.AskedEmissary);
+                    if (help)
+                    {
+                        Until(() => first.World.Civilizations[otherSeat].Treaties[attacker].War &&
+                            second.World.Civilizations[otherSeat].Treaties[attacker].War);
+                        return;
+                    }
+                    Until(() => DiplomaticAttitudes.Get(first.World, defender, otherSeat) == 100 &&
+                        DiplomaticAttitudes.Get(second.World, defender, otherSeat) == 100);
+                    Assert.False(receiving.World.Civilizations[otherSeat].Treaties[attacker].War);
                 }
                 return;
             }

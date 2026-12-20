@@ -220,6 +220,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             case 119:
                 palaceAnswer = Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0];
                 break;
+            case 126:
+                ReceiveAllyHelp(Messages.DecodeArguments(Messages.Encode(packet)));
+                break;
             case 120 or 121 or 127:
                 break;
             case 107 when !Host && sender == 0:
@@ -239,6 +242,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 { ReceiveBribeQuestion(sender, popup); }
                 else if (popup.Arguments[0] is >= 37 and <= 40)
                 { SpyReport(popup); }
+                else if (popup.Arguments[0] is >= 58 and <= 60)
+                { ReceiveCombatAlert(popup); }
                 else if (popup.Arguments[0] is 45 or 46)
                 { ReceiveCombatTreaty(popup); }
                 else if (popup.Arguments[0] == 34)

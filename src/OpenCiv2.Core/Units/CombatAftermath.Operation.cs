@@ -12,6 +12,7 @@ public sealed partial class CombatAftermath
         private readonly bool forceWar;
         private readonly string call;
         private CombatAftermathPhase phase;
+        internal int NextViewer = EntityLimits.Civilizations;
         private AllyHelp.Operation? request;
         private readonly List<Exception> failures = [];
         private bool disposed, faulted, advancing;
@@ -48,8 +49,11 @@ public sealed partial class CombatAftermath
                     request = parent.Start(this, combat, resolved, forceWar, call);
                     phase = CombatAftermathPhase.Help;
                 }
-                if (request is not null)
+                while (request != null || NextViewer < EntityLimits.Civilizations)
                 {
+                    request ??= parent.NetworkNotices(combat, call, ref NextViewer);
+                    if (request == null)
+                    { break; }
                     while (!request.Completed)
                     {
                         var decision = request.Resume(answer);

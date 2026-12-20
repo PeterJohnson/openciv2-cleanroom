@@ -61,6 +61,12 @@ public sealed partial class CombatAftermath(GameState world, RuleState ruleState
         { war.ActivateAllies(combat.DefenderOwner, combat.AttackerOwner); }
         if (!world.Multiplayer.Saved.AutoplayActive)
         {
+            if (world.NetworkDecisions != null)
+            {
+                if (state.AggregateTreatyNotice || state.AggregateAllyWarning != 0)
+                { operation.NextViewer = 1; }
+                return null;
+            }
             if (state.AggregateTreatyNotice)
             { Notice(CombatFinalNoticeKind.CancelPeace, combat); }
             else if (state.AggregateAllyWarning == 1)
@@ -73,6 +79,42 @@ public sealed partial class CombatAftermath(GameState world, RuleState ruleState
         }
         return null;
     }
+    // U06. Each viewer can receive both notices. Continue after a local
+    // ally decision using the live workspace and the next viewer.
+    private AllyHelp.Operation? NetworkNotices(PreparedCombat combat, string call, ref int next)
+    {
+        while (next < EntityLimits.Civilizations)
+        {
+            int viewer = next++;
+            if (state.TreatyNotices[viewer])
+            { Alert(viewer, CombatFinalNoticeKind.CancelPeace, combat); }
+            if (world.Multiplayer.Saved.AutoplayActive)
+            { continue; }
+            if (state.AllyWarnings[viewer] == 1)
+            {
+                Alert(viewer, CombatFinalNoticeKind.AllyUnderAttack, combat);
+                if (viewer == world.Multiplayer.LocalHuman)
+                { return help.Begin(combat.DefenderOwner, combat.AttackerOwner, call + "/help"); }
+                if (!world.Globals.HumanPlayers.Contains(combat.DefenderOwner))
+                { world.NetworkDecisions!.AskAlly(viewer, combat.DefenderOwner, combat.AttackerOwner); }
+            }
+            else if (state.AllyWarnings[viewer] == 2)
+            { Alert(viewer, CombatFinalNoticeKind.AllyAttacking, combat); }
+        }
+        return null;
+    }
+
+    private void Alert(int viewer, CombatFinalNoticeKind kind, PreparedCombat combat)
+    {
+        if (viewer == world.Multiplayer.LocalHuman)
+        { Notice(kind, combat); }
+        else
+        {
+            world.NetworkDecisions!.CombatAlert(kind, viewer, CivilizationText.Plural(world, ruleState, combat.DefenderOwner),
+            CivilizationText.Plural(world, ruleState, combat.AttackerOwner));
+        }
+    }
+
     private CombatWorkspace Workspace => state;
     private AllyHelp Help => help;
     private void Finish(Operation operation) => operation.Present(effects.RefreshMilitaryAdvisor);

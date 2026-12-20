@@ -158,11 +158,15 @@ public sealed partial class SinglePlayerCombatPresentation(
         CombatFinalNoticeKind.MultipleLoss => MovementText.Read(Current, MovementTextKind.CombatMultipleLoss, $"You lost {notice.Count} units in the battle between the {notice.AttackerName} and the {notice.DefenderName}.", new(Number: MovementText.Number(notice.Count), Winner: notice.AttackerName, Loser: notice.DefenderName)),
         CombatFinalNoticeKind.MultipleWin => MovementText.Read(Current, MovementTextKind.CombatMultipleWin, $"You defeated {notice.Count} units in the battle between the {notice.AttackerName} and the {notice.DefenderName}.", new(Number: MovementText.Number(notice.Count), Winner: notice.AttackerName, Loser: notice.DefenderName)),
         CombatFinalNoticeKind.Ransom => MovementText.Read(Current, MovementTextKind.CombatRansom, $"You received {notice.Gold} gold in ransom for the captured barbarian leader.", new(Number: MovementText.Number(notice.Gold))),
-        CombatFinalNoticeKind.CancelPeace => MovementText.Read(Current, MovementTextKind.CombatCancelPeace, $"The battle between the {notice.AttackerName} and the {notice.DefenderName} has ended their peace agreement.", new(Winner: notice.AttackerName, Loser: notice.DefenderName)),
-        CombatFinalNoticeKind.AllyUnderAttack => MovementText.Read(Current, MovementTextKind.CombatAllyUnderAttack, $"Your allies, the {notice.DefenderName}, are under attack by the {notice.AttackerName}.", new(Loser: notice.DefenderName, Winner: notice.AttackerName)),
-        CombatFinalNoticeKind.AllyAttacking => MovementText.Read(Current, MovementTextKind.CombatAllyAttacking, $"Your allies, the {notice.AttackerName}, are attacking the {notice.DefenderName}.", new(Winner: notice.AttackerName, Loser: notice.DefenderName)),
-        _ => throw new ArgumentOutOfRangeException(nameof(notice))
+        _ => AlertText(Current, notice.Kind, notice.DefenderName, notice.AttackerName)
     });
+    internal static string AlertText(OperationContext context, CombatFinalNoticeKind kind, string defender, string attacker) => kind switch
+    {
+        CombatFinalNoticeKind.CancelPeace => MovementText.Read(context, MovementTextKind.CombatCancelPeace, $"The battle between the {attacker} and the {defender} has ended their peace agreement.", new(Winner: attacker, Loser: defender)),
+        CombatFinalNoticeKind.AllyUnderAttack => MovementText.Read(context, MovementTextKind.CombatAllyUnderAttack, $"Your allies, the {defender}, are under attack by the {attacker}.", new(Loser: defender, Winner: attacker)),
+        CombatFinalNoticeKind.AllyAttacking => MovementText.Read(context, MovementTextKind.CombatAllyAttacking, $"Your allies, the {attacker}, are attacking the {defender}.", new(Winner: attacker, Loser: defender)),
+        _ => throw new ArgumentOutOfRangeException(nameof(kind))
+    };
 }
 
 

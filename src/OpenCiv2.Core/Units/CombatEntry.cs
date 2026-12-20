@@ -136,7 +136,24 @@ public sealed partial class CombatEntry(GameState world, RuleState ruleState, Co
         }
         else if (world.Civilizations[c].Treaties[e].Peace || world.Civilizations[e].Treaties[c].Peace)
         {
-            if (Human(c) || Human(e))
+            if (world.NetworkDecisions != null)
+            {
+                for (int viewer = 1; viewer < EntityLimits.Civilizations; viewer++)
+                {
+                    if (Human(viewer) && (viewer == c || viewer == e || world.Globals.RevealMap != 0))
+                    { state.TreatyNotices[viewer] = state.AggregateTreatyNotice = true; }
+                }
+                for (int viewer = 1; viewer < EntityLimits.Civilizations; viewer++)
+                {
+                    if (!Human(viewer))
+                    { continue; }
+                    if (viewer != e && world.Civilizations[viewer].Treaties[e].Alliance)
+                    { state.AllyWarnings[viewer] = state.AggregateAllyWarning = 1; }
+                    else if (viewer != c && world.Civilizations[viewer].Treaties[c].Alliance)
+                    { state.AllyWarnings[viewer] = state.AggregateAllyWarning = 2; }
+                }
+            }
+            else if (Human(c) || Human(e))
             { state.AggregateTreatyNotice = true; }
             else
             {
