@@ -29,6 +29,7 @@ def main():
     ballot.add_argument('--vote-timeout', action='store_true', help='Let both visible timer ballot windows expire')
     parser.add_argument('--double', action='store_true')
     parser.add_argument('--script', action='store_true', help='Use the automation desktop and end turn two from the local player script')
+    parser.add_argument('--script-transfer', action='store_true', help='Pause guest automation across a planned host change')
     parser.add_argument('--save', action='store_true')
     parser.add_argument('--transfer', action='store_true')
     parser.add_argument('--parley', action='store_true')
@@ -83,7 +84,9 @@ def main():
 
     def launch(role):
         observation = root / (role + '.json')
-        script = ['--script', 'examples/automation/network-turn.lua'] if args.script else []
+        script = ['--script', 'examples/automation/network-turn.lua'] if args.script or args.script_transfer else []
+        if args.script_transfer and role == 'join':
+            script = ['--script', 'examples/automation/network-handoff.lua']
         process = subprocess.Popen([str(args.desktop), *script, '--checkout-content', str(args.content.resolve()),
                                     '--storage-directory', str(root / role), '--game', 'new',
                                     '--map-renderer', 'cpu', '--observe', str(observation)])
@@ -341,6 +344,45 @@ def main():
                         answered.add(key)
                         driver.click(windows[peer], next(iter(choices.values())))
             raise TimeoutError(f"{role} turn {turn}: {state['message']}")
+
+        if args.script_transfer:
+            def wait_for(role, predicate):
+                deadline = time.monotonic() + 20
+                while time.monotonic() < deadline:
+                    time.sleep(.1)
+                    state = read(role)
+                    task = state.get('automation') or {}
+                    if task.get('Status') == 'Failed':
+                        raise RuntimeError(task['Detail'])
+                    if predicate(state):
+                        return state
+                raise TimeoutError(f"{role} transfer: {task} {state['message']}")
+
+            def action(role, command):
+                driver.activate(windows[role])
+                driver.play_command(windows[role], lambda predicate: wait_for(role, predicate), command)
+
+            ready('host', 1)
+            if not args.simultaneous:
+                click('host', 'end')
+            original = ready('join', 1)
+            action('join', 'script.start')
+            wait_for('join', lambda s: 'Submitted turn 1' in s['automation']['Detail'])
+            action('join', 'script.pause')
+            paused = wait_for('join', lambda s: s['automation']['Paused'])
+            (root / 'paused.json').write_text(json.dumps(paused))
+            ready('host', 1 if args.simultaneous else 2)
+            action('host', 'network.transfer')
+            promoted = ready('join', 2)
+            assert promoted['automation']['Paused']
+            assert promoted['play']['Civilization'] == original['play']['Civilization']
+            (root / 'promoted.json').write_text(json.dumps(promoted))
+            action('join', 'script.pause')
+            finished = wait_for('join', lambda s: s['automation']['Status'] == 'Completed')
+            assert finished['automation']['Detail'].splitlines() == ['Submitted turn 1', 'Submitted turn 2']
+            continued = ready('join', 3)
+            (root / 'continued.json').write_text(json.dumps(continued))
+            return
 
         if args.scenario_from:
             for role in windows:
