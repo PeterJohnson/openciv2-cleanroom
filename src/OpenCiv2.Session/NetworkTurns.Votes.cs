@@ -25,7 +25,11 @@ public sealed partial class NetworkTurns
     private void BroadcastVote(int kind, params string[] text)
     {
         byte[] bytes = Encoding.Latin1.GetBytes(string.Concat(text.Select(t => t + "\0")));
-        inbox.Send(255, Messages.EncodeArguments(106, [kind, text.Length, 0, 0, 0, 0], bytes, 0));
+        var packet = Messages.EncodeArguments(106, [kind, text.Length, 0, 0, 0, 0], bytes, 0);
+        if (kind is >= 64 and <= 69)
+        { inbox.BroadcastControl(packet); }
+        else
+        { inbox.Send(255, packet); }
     }
 
     private void ReceiveVote(ArgumentMessage message)
@@ -96,10 +100,10 @@ public sealed partial class NetworkTurns
         public void Dispose() { }
         public void Rejected() => owner.BroadcastVote(68);
         public void Accepted() => owner.BroadcastVote(69);
-        public void Units() => owner.inbox.Send(255, Messages.EncodeArguments(27, [0, 0, 0, 0, 0, 0],
+        public void Units() => owner.inbox.BroadcastControl(Messages.EncodeArguments(27, [0, 0, 0, 0, 0, 0],
             owner.image.Rules!.Encode(27, owner.runtime.Process.Rules.Definitions), 0));
         public void Options(bool production, bool movement, bool simultaneous) =>
-            NetworkWorldImage.SendOptions(owner.runtime, owner.inbox, 255);
+            owner.inbox.BroadcastControl(NetworkWorldImage.OptionsPacket(owner.runtime));
     }
 
     public bool ProposeOptions(MultiplayerOptionChoices choices, IFileStorage preferences)
@@ -200,7 +204,7 @@ public sealed partial class NetworkTurns
             timer.Shown = limit != 0;
             if (timer.Shown)
             { timer.Start(true); }
-            inbox.Send(255, Messages.EncodeArguments(108, [limit, 0, 0, 0, 0, 0], [], 0));
+            inbox.BroadcastControl(Messages.EncodeArguments(108, [limit, 0, 0, 0, 0, 0], [], 0));
         }
         else
         { timer.Resume(true); }

@@ -471,14 +471,24 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true)]
     public void RetryRejectedVoteReply(bool simultaneous) => RunProvider(simultaneous, rejectReply: true);
 
+    [Theory]
+    [InlineData(false, 27)]
+    [InlineData(true, 51)]
+    [InlineData(false, 108)]
+    [InlineData(true, 108)]
+    [InlineData(false, 106)]
+    [InlineData(true, 106)]
+    public void RefusedVotePublication(bool simultaneous, int kind) =>
+        RunProvider(simultaneous, rejectPublication: (uint)kind);
+
     private static void RunProvider(bool simultaneous, bool timeout = false, bool missingScenario = false,
         WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false,
         bool wonder = false, bool political = false, uint? rejectLaunch = null, RejectedJoin? rejectJoin = null,
-        bool? rejectRelink = null, uint? rejectTransfer = null, bool rejectReply = false)
+        bool? rejectRelink = null, uint? rejectTransfer = null, bool rejectReply = false, uint? rejectPublication = null)
     {
         // Keep 37 on the immediate send path even after a large world
         // image. A queued IsConnected has separate N05 retirement semantics.
-        var host = new SimulatedPeer(true, wholeFrames: rejectRelink.HasValue);
+        var host = new SimulatedPeer(true, wholeFrames: rejectRelink.HasValue || rejectPublication.HasValue);
         var guest = new SimulatedPeer(false);
         using var first = new SessionRuntime(new(), new(9));
         using var second = new SessionRuntime(new(), new(10));
@@ -1325,6 +1335,33 @@ public sealed partial class DesktopNetworkTests
         Assert.Equal(simultaneous ? new uint[] { 139, 141, 142 } : [22], signals.Order());
         Assert.Equal(simultaneous, aborted == 0);
         Assert.True(guest.Output.Blocks > 0);
+        if (rejectPublication is { } publication)
+        {
+            host.Output.Immediate = true;
+            bool clock = publication == 108;
+            byte movement = first.Process.Rules.Definitions.Units[0].Movement;
+            if (clock)
+            { Assert.True(local.ProposeTimer(60)); }
+            else
+            { Assert.True(local.ProposeOptions(local.CurrentOptions with { DoubleMovement = true }, new BufferedHallStorage())); }
+            Until(() => remote.Question != null);
+            int count = guest.Inbox.Received(publication);
+            host.Output.RejectKind = publication;
+            Assert.True(remote.ReplyVote(remote.Question!, true));
+            Until(() => { local.PumpClock(); return !local.Voting; });
+            Assert.Null(host.Output.RejectKind);
+            int marker = guest.Inbox.Received(121);
+            Assert.True(host.Inbox.Header(1, 121));
+            Until(() => guest.Inbox.Received(121) > marker);
+            Assert.Equal(count + 1, guest.Inbox.Received(publication));
+            Assert.Contains("approved", remote.VoteNotice);
+            Assert.Equal(clock ? 60 : local.TimerSeconds, remote.TimerSeconds);
+            Assert.Equal(!clock, remote.CurrentOptions.DoubleMovement);
+            Assert.Equal(!clock, second.Process.Rules.DoubleMovementApplied);
+            Assert.Equal(clock ? movement : 2 * movement, second.Process.Rules.Definitions.Units[0].Movement);
+            Assert.False(local.Stopped || remote.Stopped);
+            return;
+        }
         if (rejectReply)
         {
             guest.Output.Immediate = true;

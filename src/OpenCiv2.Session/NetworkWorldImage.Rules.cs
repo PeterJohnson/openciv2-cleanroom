@@ -7,11 +7,14 @@ public sealed partial class NetworkWorldImage
 {
     internal NetworkRuleTables? Rules { get; set; }
 
-    internal static bool SendOptions(SessionRuntime runtime, MessageInbox inbox, ushort destination)
+    internal static bool SendOptions(SessionRuntime runtime, MessageInbox inbox, ushort destination) =>
+        inbox.Send(destination, OptionsPacket(runtime));
+
+    internal static byte[] OptionsPacket(SessionRuntime runtime)
     {
         var saved = runtime.World.Multiplayer.Saved;
-        return inbox.Send(destination, Messages.EncodeArguments(51, [saved.DoubleProductionWord,
-            saved.DoubleMovementWord, saved.SimultaneousWord, 0, 0, 0], [], 0));
+        return Messages.EncodeArguments(51, [saved.DoubleProductionWord,
+            saved.DoubleMovementWord, saved.SimultaneousWord, 0, 0, 0], [], 0);
     }
 
     internal bool SendRules(SessionRuntime runtime, MessageInbox inbox, ushort destination)
