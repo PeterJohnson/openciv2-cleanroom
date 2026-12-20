@@ -54,8 +54,13 @@ public sealed partial class NetworkTurns
                 callbackChild = callbackSteps.Current;
                 if (callbackChild == null)
                 {
-                    callbackFlush = inbox.BeginFlush(milliseconds(), 5000);
-                    return null;
+                    uint now = milliseconds();
+                    callbackFlush = inbox.BeginFlush(now, 5000);
+                    if (callbackFlush.Poll(now) == null)
+                    { return null; }
+                    callbackFlush.Dispose();
+                    callbackFlush = null;
+                    continue;
                 }
             }
             var step = callbackChild.Resume(context, input);

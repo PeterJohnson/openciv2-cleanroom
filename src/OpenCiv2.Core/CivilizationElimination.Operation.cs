@@ -162,11 +162,42 @@ public sealed partial class CivilizationElimination
         }
         private sealed class LossFrame(string call, UnitLoss.Operation child) : Frame(call)
         {
-            public override int? Result => child.Completed ? 1 : null;
-            public override bool CanCapture => child.CanCapture;
+            private bool remoteDone;
+            private int? member;
+            private int? next;
+            public override int? Result => remoteDone || child.Completed ? 1 : null;
+            public override bool CanCapture => child.CanCapture && member == null;
             public override CivilizationEliminationFrame Capture() => new EliminationLossFrame(Call, child.Capture());
             public override Step Advance(Operation owner, ResearchReply? reply)
-            { ArgumentException.ThrowIfNullOrEmpty(Call); return new(Check: child.Advance()); }
+            {
+                ArgumentException.ThrowIfNullOrEmpty(Call);
+                var world = owner.parent.World;
+                if (world.RemoteEntities is not { } client)
+                { return new(Check: child.Advance()); }
+                var state = child.Capture();
+                if (state.Kind == UnitLossKind.Stack)
+                {
+                    member ??= child.First;
+                    while (member >= 0)
+                    {
+                        // The host's deletion may detach this record. Read its successor first.
+                        next ??= child.Next(member.Value);
+                        if (!client.DeleteUnit(new(checked((ushort)member.Value))))
+                        { return new(Yield: true); }
+                        member = next;
+                        next = null;
+                    }
+                    if (state.Sync)
+                    { world.NetworkMovement?.Synchronize(); }
+                    remoteDone = true;
+                }
+                else
+                {
+                    var slot = new UnitSlot(checked((ushort)state.Slot));
+                    remoteDone = state.Kind == UnitLossKind.Cargo ? client.EraseCargo(slot) : client.Destroy(slot);
+                }
+                return new(Yield: !remoteDone);
+            }
             public override void Dispose() => child.Dispose();
         }
         private sealed class CityFrame(string call, CityRemoval.Operation child) : Frame(call)

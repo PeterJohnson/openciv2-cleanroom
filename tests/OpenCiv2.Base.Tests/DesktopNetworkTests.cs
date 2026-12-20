@@ -909,6 +909,78 @@ public sealed class DesktopNetworkTests
                 if (assets)
                 {
                     int donor = a.LocalCivilization, receiver = b.LocalCivilization;
+                    var life = remote.Gameplay.Lifecycle;
+                    var client = second.World.RemoteEntities!;
+                    int Request(Func<int?> action)
+                    {
+                        int? result = null;
+                        Until(() =>
+                        {
+                            local.PumpClock();
+                            result = action();
+                            return result != null;
+                        });
+                        return result!.Value;
+                    }
+                    using var existing = life.Create(receiver, "existing");
+                    Assert.Equal(0, existing.Advance(64));
+                    Assert.Equal(0, host.Inbox.Received(95));
+                    var citySlot = new CitySlot(0);
+                    var center = second.World.Entities.Cities.At(citySlot).Position;
+                    using var check = life.Elimination.Begin(receiver, donor, "check", life.Incidents);
+                    Assert.Equal(0, Request(() => { Assert.Null(check.Resume()); return check.Result; }));
+                    Assert.Equal(1, guest.Inbox.Received(98));
+                    second.World.Entities.Cities.At(citySlot).ShieldBox = 250;
+                    int Claim() => Request(() => client.AcquireWonder(receiver, citySlot, WonderIds.Pyramids, 200, 39));
+                    Assert.Equal(1, Claim());
+                    Assert.Equal(0, Claim());
+                    Assert.Equal(2, guest.Inbox.Received(72));
+                    foreach (var state in new[] { first.World, second.World })
+                    {
+                        Assert.Equal(0, state.Globals.WonderCity[WonderIds.Pyramids]);
+                        Assert.True(state.Entities.Cities.At(citySlot).Flags.WonderBuilt);
+                        Assert.Equal(0, state.Entities.Cities.At(citySlot).ShieldBox);
+                    }
+                    UnitSlot Create()
+                    {
+                        using var op = life.Units.Begin(new(2), new((byte)receiver), center, "create");
+                        int created = Request(() => { Assert.Null(op.Resume()); return op.Result?.Value; });
+                        var id = new UnitSlot((ushort)created);
+                        Assert.Equal(first.World.Entities.Units.At(id).Token, second.World.Entities.Units.At(id).Token);
+                        Assert.Equal(receiver, second.World.Entities.Units.At(id).Owner.Value);
+                        return id;
+                    }
+                    void Remove(CivilizationElimination.Operation op, params UnitSlot[] removed)
+                    {
+                        using (op)
+                        {
+                            Assert.Equal(1, Request(() => { Assert.Null(op.Resume()); return op.Result; }));
+                            foreach (var id in removed)
+                            {
+                                Assert.False(first.World.Entities.Units.Live(id));
+                                Assert.False(second.World.Entities.Units.Live(id));
+                            }
+                        }
+                    }
+                    var fighter = Create();
+                    Remove(life.Elimination.BeginDestroy(life.Loss, fighter.Value, "destroy", life.Incidents), fighter);
+                    Assert.Equal(1, guest.Inbox.Received(80));
+                    Assert.True(guest.Inbox.Received(114) > 0);
+                    fighter = Create();
+                    Remove(life.Elimination.BeginEraseCargo(life.Loss, fighter.Value, "cargo", life.Incidents), fighter);
+                    Assert.Equal(1, guest.Inbox.Received(78));
+                    var firstMember = Create();
+                    var secondMember = Create();
+                    Request(() => client.Bottom(secondMember) ? 1 : null);
+                    Assert.Equal(firstMember, second.World.Entities.Units.At(secondMember).Previous);
+                    Request(() => client.Detach(secondMember) ? 1 : null);
+                    Assert.Null(second.World.Entities.Units.At(secondMember).Previous);
+                    Request(() => client.Attach(secondMember, center) ? 1 : null);
+                    Assert.Equal(firstMember, second.World.Entities.Units.At(secondMember).Next);
+                    Assert.Equal(0, Request(() => client.Gather(secondMember, false)));
+                    int deletes = guest.Inbox.Received(56);
+                    Remove(life.Elimination.BeginEraseStack(life.Loss, firstMember.Value, "stack", life.Incidents), firstMember, secondMember);
+                    Assert.Equal(deletes + 2, guest.Inbox.Received(56));
                     var world = first.World;
                     var point = Enumerable.Range(0, world.Map.Geometry.Area).Select(world.Map.Geometry.Coordinates)
                         .First(p => !world.Map.TileAt(p).Ocean && world.Map.CityOrUnitOwner(p) == null);
@@ -971,6 +1043,11 @@ public sealed class DesktopNetworkTests
                     }
                     local.Parley.Close();
                     Until(() => !remote.Parley.Active);
+                    using var retire = life.Civilizations.Begin(receiver, 1, 1, "retire");
+                    Request(() => { Assert.Null(retire.Resume()); return retire.Completed ? 1 : null; });
+                    Assert.Equal(1, guest.Inbox.Received(53));
+                    Assert.False(first.World.Globals.HumanPlayers.Contains(receiver));
+                    Assert.True(first.World.Entities.Units.Live(spare));
                     return;
                 }
             }

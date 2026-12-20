@@ -146,14 +146,14 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             case 4 when !Host && sender == 0:
                 World.Multiplayer.PlayerCount = lobby.Count;
                 break;
-            case 55 or 57 or 59 or 61 or 63 or 65 or 67 or 69 or 73 or 75 or 77 or 79 when Host && AuthorizedSender(sender):
-                ExecuteEntity(sender, Messages.DecodeArguments(Messages.Encode(packet)));
+            case 52 or 95 or 96 or 55 or 57 or 59 or 61 or 63 or 65 or 67 or 69 or 71 or 73 or 75 or 77 or 79 when Host && AuthorizedSender(sender):
+                DispatchOperations(ExecuteEntity(sender, Messages.DecodeArguments(Messages.Encode(packet))));
                 break;
-            case 64 or 66 or 68 or 70 or 76 or 78 or 80 when !Host && sender == 0:
+            case 53 or 64 or 66 or 68 or 70 or 76 or 78 or 80 when !Host && sender == 0:
                 results[packet.Header.Kind] = 1;
                 break;
-            case 74 when !Host && sender == 0:
-                results[74] = Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0];
+            case 72 or 74 or 97 or 98 when !Host && sender == 0:
+                results[packet.Header.Kind] = Messages.DecodeArguments(Messages.Encode(packet)).Arguments[0];
                 break;
             case 56 or 58 or 60 or 62 when !Host && sender == 0:
                 ReceiveResult(Messages.DecodeArguments(Messages.Encode(packet)));
@@ -173,7 +173,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             case >= 128 and <= 134:
                 Parley.Receive(sender, packet);
                 break;
-            case 116 or 117 or 121 when !Host && sender == 0:
+            case 114 or 116 or 117 or 121 when !Host && sender == 0:
                 runtime.Publish();
                 break;
             case 106:

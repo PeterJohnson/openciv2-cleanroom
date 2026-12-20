@@ -1,5 +1,7 @@
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.City;
+using OpenCiv2.Core.Units;
 using OpenCiv2.Formats;
 using OpenCiv2.Network;
 
@@ -11,40 +13,54 @@ public sealed partial class NetworkTurns : INetworkEntities
     // replies still update the shared result while the remaining queues drain.
     private uint requested;
     private int sentAt;
-    private readonly int?[] results = new int?[81];
+    private readonly int?[] results = new int?[99];
+    int? INetworkEntities.NewCivilization(int civilization) => Request(95, civilization);
+    int? INetworkEntities.CheckCivilization(int civilization, int killer) => Request(96, civilization, killer);
+    bool INetworkEntities.Retire(int civilization) => Request(52, civilization) != null;
 
     int? INetworkEntities.CreateCity(MapPoint position, int civilization) =>
         Request(59, position.X, position.Y, civilization);
     int? INetworkEntities.CreateUnit(UnitType type, CivilizationSlot owner, MapPoint position) =>
         Request(61, type.Value, owner.Value, position.X, position.Y);
+    bool INetworkEntities.Detach(UnitSlot unit) => Request(63, unit.Value) != null;
+    bool INetworkEntities.Attach(UnitSlot unit, MapPoint position) => Request(65, unit.Value, position.X, position.Y) != null;
+    bool INetworkEntities.Bottom(UnitSlot unit) => Request(67, unit.Value) != null;
+    int? INetworkEntities.Gather(UnitSlot unit, bool lift) => Request(73, unit.Value, lift ? 1 : 0);
     bool INetworkEntities.Lift(UnitSlot unit) => Request(75, unit.Value) != null;
     bool INetworkEntities.Relocate(UnitSlot unit, MapPoint position) => Request(69, unit.Value, position.X, position.Y) != null;
+    bool INetworkEntities.EraseCargo(UnitSlot unit) => Request(77, unit.Value) != null;
+    bool INetworkEntities.Destroy(UnitSlot unit) => Request(79, unit.Value) != null;
+    int? INetworkEntities.AcquireWonder(int owner, CitySlot city, int wonder, int cost, int improvement) =>
+        Request(71, owner, city.Value, wonder, cost, improvement);
     bool INetworkEntities.DeleteUnit(UnitSlot unit) => Request(55, unit.Value) != null;
     bool INetworkEntities.DeleteCity(CitySlot city) => Request(57, city.Value) != null;
 
-    private int? Request(uint kind, int a, int b = 0, int c = 0, int d = 0)
+    private int? Request(uint kind, int a, int b = 0, int c = 0, int d = 0, int e = 0)
     {
+        uint ack = kind is 95 or 96 ? kind + 2 : kind + 1;
         if (requested == 0)
         {
             // Publish the attacker's loss counter and damage before the host
             // deletes the unit and synchronizes the owning civilization.
-            if (kind == 55)
+            if (kind is 55 or 71 or 77 or 79)
             { Synchronize(true); }
             requested = kind;
-            results[kind + 1] = null;
-            inbox.Send(0, Messages.EncodeArguments(kind, [a, b, c, d, 0, 0], [], 0));
+            results[ack] = null;
+            inbox.Send(0, Messages.EncodeArguments(kind, [a, b, c, d, e, 0], [], 0));
             sentAt = GameTicks;
         }
         if (requested != kind)
         {
             throw new InvalidOperationException("Another entity operation is still waiting");
         }
-        if (results[kind + 1] == null)
+        if (results[ack] == null || kind is 95 or 96 && results[ack] == -27 || kind == 52 && results[ack] == -2)
         {
             if (unchecked(GameTicks - sentAt) < 3600)
             {
                 return null;
             }
+            if (kind == 71)
+            { requested = 0; return 0; }
             RequestStop();
         }
         if (inbox.Priority != 0 || inbox.Ordinary != 0)
@@ -52,7 +68,7 @@ public sealed partial class NetworkTurns : INetworkEntities
             return null;
         }
         requested = 0;
-        return results[kind + 1] ?? -1;
+        return results[ack] ?? -1;
     }
 
     private void ReceiveResult(ArgumentMessage message)
@@ -104,90 +120,139 @@ public sealed partial class NetworkTurns : INetworkEntities
         inbox.Send(sender, Messages.EncodeArguments(kind, [slot, count, 0, 0, 0, 0], payload, 0));
     }
 
-    private void ExecuteEntity(ushort sender, ArgumentMessage message)
+    // The same nested contact continuation is used for unit creation and a
+    // city creation that supplies defenders. The request owns no local player.
+    private sealed class Creating(NetworkTurns owner, Func<ResearchReply?, DiplomaticContactDecision?> resume,
+        Func<bool> complete, Action release) : IContinuation
     {
-        if (current != null)
+        private DiplomaticContactDecision? pending;
+        private InteractionSpec? window;
+        public OperationStep Resume(OperationContext context, OperationInput input)
         {
-            throw new InvalidOperationException("Cannot enter a second gameplay operation");
+            var previous = pending;
+            pending = resume(DiplomaticContactInteraction.Reply(previous, input));
+            if (!ReferenceEquals(previous, pending))
+            { window = null; }
+            if (pending != null)
+            {
+                context.Publish();
+                return new(CommandStatus.AwaitingInteraction, Interaction: DiplomaticContactInteraction.Prompt(context, pending, owner.recipient, owner.presentation.Intelligence, ref window));
+            }
+            return complete() ? new() : new(CommandStatus.Pending) { ReadyToContinue = true };
         }
+        public void Dispose() => release();
+    }
+
+    private IEnumerable<IContinuation?> ExecuteEntity(ushort sender, ArgumentMessage message)
+    {
         var a = message.Arguments;
         int slot = a[0];
         var units = World.Entities.Units;
         var cities = World.Entities.Cities;
-        if (message.Header.Kind is >= 63 and <= 79 && (slot < 0 || slot >= units.End || !units.Scanned[slot].Token.Occupied))
+        uint kind = message.Header.Kind;
+        if (kind is 55 or 63 or 65 or 67 or 69 or 73 or 75 or 77 or 79 &&
+            (slot < 0 || slot >= units.End || !units.Scanned[slot].Token.Occupied))
+        { yield break; }
+        var life = Gameplay.Lifecycle;
+        void Reply(uint id, int value) => inbox.Send(sender, Messages.EncodeArguments(id, [value, 0, 0, 0, 0, 0], [], 0));
+        switch (kind)
         {
-            return;
+            case 52 when slot is >= 1 and <= 7:
+                yield return new CivilizationRemovalOperation(life.Civilizations.Begin(slot, 0, 0, Call + "/retire"), recipient, presentation.Intelligence);
+                Synchronize();
+                inbox.Header(sender, 53);
+                break;
+            case 95 when slot is >= 1 and <= 7:
+                var created = life.Create(slot, Call + "/new-civ");
+                yield return new CivilizationCreationOperation(created, recipient, presentation.Intelligence);
+                Synchronize();
+                Reply(97, created.Result!.Value);
+                break;
+            case 96 when slot is >= 0 and <= 7 && a[1] is >= -1 and <= 7:
+                var check = life.Elimination.Begin(slot, a[1], Call + "/check-civ", life.Incidents);
+                yield return new CivilizationEliminationOperation(check, recipient, presentation.Intelligence);
+                Synchronize();
+                Reply(98, check.Result!.Value);
+                break;
+            case 71 when slot is >= 0 and <= 7 && a[1] >= 0 && a[1] < cities.End && cities.Scanned[a[1]].Token.Occupied &&
+                a[2] is >= 0 and < RuleLimits.Wonders && a[4] == 39 + a[2]:
+                int won = CityProduction.AcquireWonder(World, slot, new((ushort)a[1]), a[2], a[4]);
+                if (won != 0)
+                { yield return null; }
+                Reply(72, won);
+                break;
+            case 63:
+                Gameplay.Stacks.Detach(slot, true);
+                yield return null;
+                inbox.Header(sender, 64);
+                break;
+            case 65:
+                Gameplay.Stacks.AttachAtFront(slot, new(a[1], a[2]), true);
+                yield return null;
+                inbox.Header(sender, 66);
+                break;
+            case 67:
+                bool changed = units.Scanned[slot].Next != null;
+                Gameplay.Stacks.MoveToBottom(slot, true);
+                if (changed)
+                { yield return null; }
+                inbox.Header(sender, 68);
+                break;
+            case 69:
+                Gameplay.Stacks.Relocate(slot, new(a[1], a[2]), true);
+                yield return null;
+                inbox.Header(sender, 70);
+                break;
+            case 73:
+                int gathered = Gameplay.Cargo.Gather(slot, a[1] != 0, true);
+                yield return null;
+                inbox.Send(sender, Messages.EncodeArguments(74, [gathered, 0, 0, 0, 0, 0], [], 0));
+                break;
+            case 75:
+                Gameplay.Cargo.Lift(slot, true);
+                yield return null;
+                inbox.Header(sender, 76);
+                break;
+
+            case 55 or 77 or 79:
+                var position = units.Scanned[slot].Position;
+                var loss = kind switch
+                {
+                    55 => life.Elimination.BeginDelete(slot, true, Call + "/delete", life.Incidents),
+                    77 => life.Elimination.BeginEraseCargo(life.Loss, slot, Call + "/cargo", life.Incidents),
+                    _ => life.Elimination.BeginDestroy(life.Loss, slot, Call + "/destroy", life.Incidents)
+                };
+                yield return new CivilizationEliminationOperation(loss, recipient, presentation.Intelligence);
+                if (kind == 79)
+                {
+                    inbox.Send(255, Messages.EncodeArguments(114, [position.X, position.Y, 0, 0, 0, 0], [], 0));
+                }
+                else
+                { yield return null; }
+                if (kind == 55)
+                { EntityReply(sender, 56, slot); }
+                else
+                { inbox.Header(sender, kind + 1); }
+                break;
+            case 57 when slot >= 0 && slot < cities.End && cities.Scanned[slot].Token.Occupied:
+                yield return new CivilizationEliminationOperation(life.Elimination.BeginRemoveCity(life.Cities, slot, Call + "/remove-city", life.Incidents), recipient, presentation.Intelligence);
+                EntityReply(sender, 58, slot);
+                break;
+            case 59 when a[2] is >= 0 and <= 7 && World.Map.Geometry.InBounds(new(a[0], a[1])):
+                var city = Gameplay.Movement.Cities.Begin(new((byte)a[2]), new(a[0], a[1]), Call + "/create-city");
+                yield return new Creating(this, city.Resume, () => city.Completed, city.Dispose);
+                EntityReply(sender, 60, city.Result is { } target ? target.Value : -1);
+                break;
+            case 61 when slot >= 0 && slot < runtime.Process.Rules.Definitions.Units.Length && a[1] is >= 0 and <= 7:
+                var unit = life.Units.Begin(new((byte)slot), new((byte)a[1]), new(a[2], a[3]), Call + "/create-unit");
+                yield return new Creating(this, unit.Resume, () => unit.Completed, unit.Dispose);
+                yield return null;
+                EntityReply(sender, 62, unit.Result is { } result ? result.Value : -1);
+                break;
+            default:
+                yield break;
         }
-        // Use a separate context for the remote operation. Preserve the local player's command and dialogs.
-        current = runtime.NetworkContext();
-        try
-        {
-            switch (message.Header.Kind)
-            {
-                case 63:
-                    Gameplay.Stacks.Detach(slot, true);
-                    inbox.Header(sender, 64);
-                    break;
-                case 65:
-                    Gameplay.Stacks.AttachAtFront(slot, new(a[1], a[2]), true);
-                    inbox.Header(sender, 66);
-                    break;
-                case 67:
-                    Gameplay.Stacks.MoveToBottom(slot, true);
-                    inbox.Header(sender, 68);
-                    break;
-                case 69:
-                    Gameplay.Stacks.Relocate(slot, new(a[1], a[2]), true);
-                    inbox.Header(sender, 70);
-                    break;
-                case 73:
-                    int gathered = Gameplay.Cargo.Gather(slot, a[1] != 0, true);
-                    inbox.Send(sender, Messages.EncodeArguments(74, [gathered, 0, 0, 0, 0, 0], [], 0));
-                    break;
-                case 75:
-                    Gameplay.Cargo.Lift(slot, true);
-                    inbox.Header(sender, 76);
-                    break;
-                case 77:
-                    Gameplay.Lifecycle.Loss.EraseWithCargo(slot, true);
-                    inbox.Header(sender, 78);
-                    break;
-                case 79:
-                    Gameplay.Lifecycle.Loss.DestroyAndRedraw(slot, true);
-                    inbox.Header(sender, 80);
-                    break;
-                case 55 when slot >= 0 && slot < units.End && units.Scanned[slot].Token.Occupied:
-                    Gameplay.Deletion.Erase(slot, true);
-                    EntityReply(sender, 56, slot);
-                    break;
-                case 57 when slot >= 0 && slot < cities.End && cities.Scanned[slot].Token.Occupied:
-                    Gameplay.Lifecycle.Cities.Delete(slot);
-                    EntityReply(sender, 58, slot);
-                    break;
-                case 59 when a[2] is >= 0 and <= 7 && World.Map.Geometry.InBounds(new(a[0], a[1])):
-                    var city = Gameplay.Movement.Cities.Create(new((byte)a[2]), new(a[0], a[1]));
-                    EntityReply(sender, 60, city is { } target ? target.Value : -1);
-                    break;
-                case 61 when slot >= 0 && slot < runtime.Process.Rules.Definitions.Units.Length && a[1] is >= 0 and <= 7:
-                    using (var operation = Gameplay.Lifecycle.Units.Begin(new((byte)slot), new((byte)a[1]),
-                        new(a[2], a[3]), Call + "/create"))
-                    {
-                        while (!operation.Completed)
-                        {
-                            if (operation.Resume() != null)
-                            {
-                                RequestStop();
-                                return;
-                            }
-                        }
-                        EntityReply(sender, 62, operation.Result is { } unit ? unit.Value : -1);
-                    }
-                    break;
-            }
-        }
-        finally
-        {
-            current = null;
-        }
+        if (kind is >= 55 and <= 71)
+        { yield return null; }
     }
 }

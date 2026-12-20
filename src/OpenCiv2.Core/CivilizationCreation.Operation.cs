@@ -27,7 +27,15 @@ public sealed partial class CivilizationCreation
             { answer = null; }
             Pending = null;
             if (phase == CivilizationCreationPhase.Initial)
-            { Begin(); }
+            {
+                if (world.RemoteEntities is { } client && !(world.Globals.HumanPlayers.Contains(civilization) && world.Globals.Turn != 0))
+                {
+                    if (client.NewCivilization(civilization) is { } result)
+                    { Complete(result); }
+                    return Result;
+                }
+                Begin();
+            }
             if (phase == CivilizationCreationPhase.Catchup && !Catchup(answer))
             { return null; }
             // A reply consumed by a catch-up grant must never answer placement contact.

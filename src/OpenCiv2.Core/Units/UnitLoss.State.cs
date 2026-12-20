@@ -73,6 +73,8 @@ public sealed partial class UnitLoss
             if (saved.Child is { } nested)
             { child = parent.Restore(nested); }
         }
+        internal int First => parent.Stacks.First(state.Slot);
+        internal int Next(int member) => parent.Stacks.Next(member);
         public bool Completed => state.Phase == UnitLossPhase.Completed;
         public CivilizationCheck? Pending => deletion?.Pending ?? child?.Pending;
         public bool CanCapture => !disposed && !faulted && !advancing && state.Slot < EntityLimits.Units

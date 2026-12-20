@@ -67,6 +67,12 @@ public sealed class CivilizationRemoval(GameState world, RuleTables rules, Stack
 
     private IEnumerable<LifecycleDecision?> Execute(Operation op, int owner, bool kill, bool recreate, string call)
     {
+        if (world.RemoteEntities is { } client)
+        {
+            while (!client.Retire(owner))
+            { yield return null; }
+            yield break;
+        }
         world.Globals.HumanPlayers = world.Globals.HumanPlayers.With(owner, false);
         if (world.Multiplayer.Saved.KillOnRetirement || kill)
         {

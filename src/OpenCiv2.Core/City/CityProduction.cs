@@ -75,10 +75,28 @@ public sealed class CityProduction
         return new(this, city, call, lifecycle, incidents);
     }
 
+    /// <summary>C06. Owner and location are captured independently. The supplied cost is not charged again.</summary>
+    public static int AcquireWonder(GameState world, int owner, CitySlot slot, int wonder, int improvement)
+    {
+        if (world.RemoteEntities != null)
+        { throw new InvalidOperationException("A guest must request wonder acquisition"); }
+        if (world.Globals.WonderCity[wonder] != BuildingQueries.Unbuilt)
+        { return 0; }
+        world.Globals.WonderCity[wonder] = unchecked((short)slot.Value);
+        ref var city = ref world.Entities.Cities.At(slot);
+        city.Flags.WonderBuilt = true;
+        BuildingQueries.SetBuilding(world, slot, improvement, true);
+        if (world.Globals.HumanPlayers.Contains(owner) || improvement > 34)
+        { city.ShieldBox = 0; }
+        world.NetworkMovement?.Synchronize();
+        return 1;
+    }
+
     public sealed class Operation(CityProduction production, CitySlot slot, string call,
         CivilizationElimination? lifecycle = null, EspionageIncidents? incidents = null) : IDisposable
     {
-        private enum Phase { Begin, Unit, Part, FirstResearch, SecondResearch, AfterEffects, Finish, Done }
+        private bool acquired;
+        private enum Phase { Begin, Acquire, Unit, Part, FirstResearch, SecondResearch, AfterEffects, Finish, Done }
         private Phase phase;
         private bool faulted, disposed;
         private int owner, net, cost;
@@ -144,6 +162,20 @@ public sealed class CityProduction
                             break;
                         }
                         StartNonunit();
+                        break;
+                    case Phase.Acquire:
+                        int item = improvement!.Value;
+                        int? result = World.RemoteEntities is { } client
+                            ? client.AcquireWonder(owner, slot, wonder!.Value, cost, item)
+                            : AcquireWonder(World, owner, slot, wonder!.Value, item);
+                        if (result == null)
+                        { return null; }
+                        acquired = result.Value != 0;
+                        phase = Phase.Finish;
+                        if (acquired)
+                        { Complete(item); }
+                        else
+                        { LoseWonder(); }
                         break;
                     case Phase.Unit:
                         UnitDecision = unit!.ResumeDecision(reply);
@@ -270,15 +302,14 @@ public sealed class CityProduction
                         { outcome = CityProductionOutcome.HumanWonderPriority; phase = Phase.Done; return; }
                     }
                 }
+                if (World.NetworkMovement != null)
+                {
+                    phase = Phase.Acquire;
+                    return;
+                }
                 if (World.Globals.WonderCity[identity] != BuildingQueries.Unbuilt)
                 {
-                    improvement = wonder = null;
-                    outcome = CityProductionOutcome.LostWonder;
-                    if (!production.Human(owner))
-                    {
-                        production.orders.Set(slot, 99);
-                    }
-
+                    LoseWonder();
                     return;
                 }
                 // Local production acquisition differs from the standalone host acquisition:
@@ -303,6 +334,14 @@ public sealed class CityProduction
                 }
             }
             Complete(item);
+        }
+
+        private void LoseWonder()
+        {
+            improvement = wonder = null;
+            outcome = CityProductionOutcome.LostWonder;
+            if (!production.Human(owner))
+            { production.orders.Set(slot, 99); }
         }
 
         private void Complete(int item)
@@ -331,8 +370,11 @@ public sealed class CityProduction
                     }
                 }
             }
-            BuildingQueries.SetBuilding(World, slot, item, true);
-            City.ShieldBox = unchecked((short)(City.ShieldBox - (short)cost));
+            if (!acquired)
+            {
+                BuildingQueries.SetBuilding(World, slot, item, true);
+                City.ShieldBox = unchecked((short)(City.ShieldBox - (short)cost));
+            }
             if (!production.Human(owner) && item < BuildingIds.Structural)
             {
                 if (item == BuildingIds.Palace)
@@ -449,7 +491,8 @@ public sealed class CityProduction
                 World.Production.CompletedImprovement = item;
             }
 
-            City.ShieldBox = 0;
+            if (!acquired)
+            { City.ShieldBox = 0; }
             if (City.Flags.Autobuild || !production.Human(owner))
             {
                 production.orders.Set(slot, 99);

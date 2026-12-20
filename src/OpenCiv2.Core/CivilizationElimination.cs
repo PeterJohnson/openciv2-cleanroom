@@ -27,6 +27,8 @@ public sealed partial class CivilizationElimination(GameState world, RuleState r
 
     public int Check(int civilization, int killer, string call)
     {
+        if (civilization != 0 && world.RemoteEntities != null)
+        { throw new InvalidOperationException("Guest destruction checks require Begin"); }
         using var operation = Operation.ForCheck(this, civilization, killer, call, null, 256, synchronous: true);
         while (operation.Result is null)
         { operation.Resume(); }

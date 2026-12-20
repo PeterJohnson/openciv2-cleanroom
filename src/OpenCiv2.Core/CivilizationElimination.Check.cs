@@ -25,6 +25,13 @@ public sealed partial class CivilizationElimination
                     if (civilization == 0)
                     { Finish(0); return default; }
                     parent.RequireLocal();
+                    if (world.RemoteEntities is { } client)
+                    {
+                        if (client.CheckCivilization(civilization, state.Killer) is not { } result)
+                        { return new(Yield: true); }
+                        Finish(result);
+                        return default;
+                    }
                     ArgumentOutOfRangeException.ThrowIfNegative(civilization);
                     ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(civilization, EntityLimits.Civilizations);
                     ArgumentException.ThrowIfNullOrEmpty(Call);

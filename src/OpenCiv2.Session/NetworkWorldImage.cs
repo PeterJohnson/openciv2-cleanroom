@@ -23,6 +23,12 @@ public sealed partial class NetworkWorldImage
         ClassicRecords.Encode(StateConversion.ToStored(world.Globals)).CopyTo(Data[1].Backing, 0);
         Changes.Receive(packet, world.Multiplayer.NetworkHost, () => world.Globals.UnitEnd,
             id => Publish(runtime, id), refreshCities, () => world.Multiplayer.ResumeCiv = world.Globals.SavedCurrentCiv);
+        // Removing the last record can change only the global scan bound.
+        // Keep unscanned wire bytes intact for the next delta on slot reuse.
+        if (world.Entities.Units.End != world.Globals.UnitEnd)
+        { Publish(runtime, 5); }
+        if (world.Entities.Cities.End != world.Globals.CityEnd)
+        { Publish(runtime, 6); }
     }
 
     public NetworkWorldImage(Geometry geometry, bool host)

@@ -4,7 +4,7 @@ using OpenCiv2.Core.City;
 
 namespace OpenCiv2.Core.Units;
 
-public enum MovementCompletionPhase { Initial, Capture, Revelation, Aircraft, Coast, Hut, LongMove, Completed }
+public enum MovementCompletionPhase { Initial, Capture, Revelation, Aircraft, Coast, Hut, LongMove, Completed, Bottom }
 /// <summary>U02 accepted arrival and common-finish work, shared operands and one actual pending child.</summary>
 public sealed record MovementCompletionState(MovementContinuationState Movement, MovementStep Step, MovementFinishInputs Inputs,
     string Call, MovementCompletionPhase Phase, UnitSlot? Finishing, int? Result, OwnedList<string> PresentationFailures)

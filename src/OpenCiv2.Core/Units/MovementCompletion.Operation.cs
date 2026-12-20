@@ -113,6 +113,11 @@ public sealed partial class MovementCompletion
                             capture = null;
                             BeginRevelation();
                             break;
+                        case MovementCompletionPhase.Bottom:
+                            if (!World.RemoteEntities!.Bottom(Finishing))
+                            { return null; }
+                            Reveal();
+                            break;
                         case MovementCompletionPhase.Revelation:
                             var contact = revelation!.Resume(answer);
                             answer = null;
@@ -224,9 +229,18 @@ public sealed partial class MovementCompletion
             movement.Unit = Finishing;
             if (parent.Unit(Finishing).Next is not null && parent.Rule(Finishing).Attack == 0)
             {
+                if (World.RemoteEntities != null)
+                {
+                    phase = MovementCompletionPhase.Bottom;
+                    return;
+                }
                 parent.Stacks.MoveToBottom(Finishing.Value, false);
             }
 
+            Reveal();
+        }
+        private void Reveal()
+        {
             revelation = parent.Services.Revelation.Begin(Finishing.Value, true, call + "/revelation");
             phase = MovementCompletionPhase.Revelation;
         }
