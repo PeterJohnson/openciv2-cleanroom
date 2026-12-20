@@ -332,7 +332,11 @@ public sealed class DesktopNetworkTests
     [InlineData(true, 1, false, false, 0, false, true)]
     [InlineData(false, 0, false, false, 0, false, false, true)]
     [InlineData(true, 0, false, false, 0, false, false, true)]
-    public void GeneratedWorldAndTurnsWithMovement(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false, int attack = 0, bool assets = false, bool diplomacy = false, bool retirement = false)
+    [InlineData(false, 0, false, false, 0, false, false, false, true)]
+    [InlineData(true, 0, false, false, 0, false, false, false, true)]
+    [InlineData(false, 0, false, false, 0, false, false, false, false)]
+    [InlineData(true, 0, false, false, 0, false, false, false, false)]
+    public void GeneratedWorldAndTurnsWithMovement(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false, int attack = 0, bool assets = false, bool diplomacy = false, bool retirement = false, bool? ballotHostLoss = null)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
@@ -1138,6 +1142,52 @@ public sealed class DesktopNetworkTests
             {
                 if (!transfer && opponents == 0)
                 {
+                    if (ballotHostLoss is bool loseHost)
+                    {
+                        Assert.True(local.ProposeTimer(90));
+                        Until(() => remote.Question != null);
+                        if (!loseHost)
+                        {
+                            disconnected = true;
+                            guest.Dispose();
+                            bool lost = false;
+                            host.Lobby.PlayingLoss += _ => lost = true;
+                            Until(() => lost);
+                            now += 40000;
+                            local.PumpClock();
+                            Assert.True(local.Voting);
+                            now += 20;
+                            local.PumpClock();
+                            Assert.False(local.Voting);
+                            Assert.Equal("Timer change rejected.", local.VoteNotice);
+                            Assert.Equal(30, local.TimerSeconds);
+                            Until(() =>
+                            {
+                                local.PumpClock();
+                                return local.LostPlayer != null;
+                            });
+                            Assert.False(first.World.Globals.HumanPlayers.Contains(b.LocalCivilization));
+                            Assert.True(one.ObserveSinglePlayer()!.CanAct);
+                            return;
+                        }
+                        var pending = remote.Question!;
+                        host.Dispose();
+                        var watchdog = Stopwatch.StartNew();
+                        while (!remote.Stopped)
+                        {
+                            Assert.True(watchdog.ElapsedMilliseconds < 10000);
+                            guest.Pump(tick++);
+                            remote.PumpClock();
+                            Thread.Yield();
+                        }
+                        Assert.Null(guest.Error);
+                        Assert.False(second.World.TurnLoopActive);
+                        Assert.Null(remote.Question);
+                        Assert.False(remote.ReplyVote(pending, true));
+                        Assert.Equal("Lost connection to the host.", remote.ConnectionFailure);
+                        Assert.False(second.World.Multiplayer.NetworkHost);
+                        return;
+                    }
                     var proposer = local.Parley;
                     var reviewer = remote.Parley;
                     int initial = reviewer.Balance;

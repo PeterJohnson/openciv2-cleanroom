@@ -1962,7 +1962,8 @@ internal sealed partial class SinglePlayerView : UserControl
                 feedback = stop.Reason;
             }
         }
-        message.Text = feedback.Length != 0 ? feedback : view.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error
+        message.Text = owner.Stopped && owner is INetworkSetup { NetworkStatus: { } reason } ? reason
+            : feedback.Length != 0 ? feedback : view.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error
             ? FailureMessage(error)
             : owner is INetworkSetup { NetworkStatus: { } networkStatus } ? networkStatus
             : play?.Stopped == true ? "The game has stopped." : owner.Busy ? "Resolving command…" : "";

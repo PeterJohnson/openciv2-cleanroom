@@ -125,6 +125,13 @@ public sealed partial class NetworkTurns
         {
             return;
         }
+        // Unexpected server loss also ends the guest's running-join wait.
+        // A planned handoff replaces the connection, and final reports can finish offline.
+        if (!Host && lostTotal != 0 && !Transferring && !Finishing)
+        {
+            CheckPlayers();
+            return;
+        }
         Drag.Poll();
         if (turnWindow != null && unchecked(GameTicks - openedAt) > 1200)
         { runtime.ExpireTurnPrompt(turnWindow); }

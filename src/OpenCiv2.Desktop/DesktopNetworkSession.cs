@@ -148,7 +148,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     public NetworkTurns.DragWatchdog? Drag => turns?.Drag;
     public NetworkChat? Chat => turns?.Chat;
     public string TimerText => turns?.TimerText ?? "";
-    public string? NetworkStatus => connection.Error ?? turns?.ConnectionFailure ?? turns?.TransferMessage ?? turns?.ResynchronizationFailure ?? (turns?.WaitingFor is { } name ? $"Waiting for {name}…" :
+    public string? NetworkStatus => turns?.ConnectionFailure ?? connection.Error ?? turns?.TransferMessage ?? turns?.ResynchronizationFailure ?? (turns?.WaitingFor is { } name ? $"Waiting for {name}…" :
         turns?.LostPlayer is { } player ? $"{player} disconnected." : null);
     public ILocalOptions? Options => turns;
     public IPlayerClient? Player => turns?.Player;

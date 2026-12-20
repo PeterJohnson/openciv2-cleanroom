@@ -91,6 +91,8 @@ public sealed partial class NetworkTurns
         {
             if (lostTotal != 0)
             {
+                ConnectionFailure = "Lost connection to the host.";
+                Question = null;
                 RequestStop();
                 runtime.Publish();
             }

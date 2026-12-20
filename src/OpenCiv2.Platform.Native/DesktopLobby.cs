@@ -87,7 +87,7 @@ public sealed class DesktopLobby : IDisposable
                 {
                     return;
                 }
-                if (host && lobby.PlayingLoss is { } loss)
+                if (lobby.PlayingLoss is { } loss)
                 {
                     loss(id);
                 }

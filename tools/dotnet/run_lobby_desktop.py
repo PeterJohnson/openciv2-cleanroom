@@ -18,6 +18,7 @@ def main():
     parser.add_argument('--profile', action='store_true')
     parser.add_argument('--options', action='store_true')
     parser.add_argument('--vote', action='store_true')
+    parser.add_argument('--lose-host', action='store_true', help='Stop the host with the timer question open')
     parser.add_argument('--double', action='store_true')
     parser.add_argument('--script', action='store_true', help='Use the automation desktop and end turn two from the local player script')
     parser.add_argument('--save', action='store_true')
@@ -27,6 +28,8 @@ def main():
     parser.add_argument('--lan', action='store_true')
     parser.add_argument('--registration', action='store_true')
     args = parser.parse_args()
+    if args.lose_host:
+        args.vote = True
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=False)
     driver = X11()
@@ -264,6 +267,18 @@ def main():
                             driver.key(key)
                         dialog = child_window(1, 'join')
                         subprocess.run(['import', '-window', str(dialog), str(root / 'vote.png')], check=True)
+                        if args.lose_host:
+                            processes[0].terminate()
+                            processes[0].wait(timeout=10)
+                            deadline = time.monotonic() + 15
+                            while time.monotonic() < deadline:
+                                time.sleep(.2)
+                                guest = read('join')
+                                if guest['message'] == 'Lost connection to the host.' and not guest['play']['CanAct']:
+                                    if not driver.window_for(processes[1].pid, excluding=windows['join'], visible=True, min_height=100):
+                                        subprocess.run(['import', '-window', str(windows['join']), str(root / 'lost-host.png')], check=True)
+                                        return
+                            raise TimeoutError('Guest did not dismiss the ballot and report host loss')
                         driver.x.XSetInputFocus(driver.display, dialog, 1, 0)
                         driver.click(dialog, dict(enabled=True, x=26, y=88, width=42, height=20))
                         deadline = time.monotonic() + 10
