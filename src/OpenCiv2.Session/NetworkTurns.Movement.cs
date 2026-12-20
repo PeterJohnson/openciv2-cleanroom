@@ -11,6 +11,7 @@ public sealed partial class NetworkTurns
 {
     private bool pendingStack, draining;
     private int stackStart;
+    private Func<bool>? stackTimeout;
     private readonly byte[] tiles = new byte[1024];
     private int used = 1;
     private int records;
@@ -45,9 +46,12 @@ public sealed partial class NetworkTurns
         {
             if (inbox.WaitingForFlush)
             { return true; }
-            if (pendingStack && unchecked(GameTicks - stackStart) >= 3600)
+            if (stackTimeout != null || pendingStack && unchecked(GameTicks - stackStart) >= 3600)
             {
-                ServerTimeout();
+                stackTimeout ??= BeginServerTimeout(drain: true);
+                if (!stackTimeout())
+                { return true; }
+                stackTimeout = null;
                 pendingStack = false;
             }
             draining = draining && (pendingStack || inbox.Priority != 0 || inbox.Ordinary != 0);

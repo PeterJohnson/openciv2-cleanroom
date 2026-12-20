@@ -34,6 +34,7 @@ public interface INetworkSetup : IDisposable
     MultiplayerOptionChoices CurrentOptions { get; }
     NetworkQuestion? Question { get; }
     string? VoteNotice { get; }
+    Action? DismissServerTimeout { get; }
     void AutoplayEscape();
     bool BeginTimerChange();
     bool SubmitTimer(string text);

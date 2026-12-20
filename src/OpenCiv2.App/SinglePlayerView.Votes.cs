@@ -8,7 +8,7 @@ namespace OpenCiv2.App;
 
 internal sealed partial class SinglePlayerView
 {
-    private Window? timerDialog, voteDialog;
+    private Window? timerDialog, voteDialog, serverTimeoutDialog;
     private NetworkQuestion? displayedQuestion;
     private string? displayedNotice;
 
@@ -103,7 +103,28 @@ internal sealed partial class SinglePlayerView
         if (owner is not INetworkSetup network || TopLevel.GetTopLevel(this) is not Window parent)
         { return; }
         if (owner.Stopped)
-        { timerDialog?.Close(); }
+        {
+            timerDialog?.Close();
+            serverTimeoutDialog?.Close();
+        }
+        else if (serverTimeoutDialog == null && network.DismissServerTimeout is { } dismiss)
+        {
+            var ok = new Button { Content = "OK", IsDefault = true, HorizontalAlignment = HorizontalAlignment.Center };
+            var notice = VoteWindow("Server connection", new StackPanel
+            {
+                Margin = new Thickness(16),
+                Spacing = 12,
+                Children = { new TextBlock { Text = "Timed out waiting for the server." }, ok }
+            });
+            serverTimeoutDialog = notice;
+            ok.Click += (_, _) => notice.Close();
+            notice.Closed += (_, _) =>
+            {
+                serverTimeoutDialog = null;
+                dismiss();
+            };
+            _ = notice.ShowDialog(parent);
+        }
         if (displayedNotice != network.VoteNotice)
         {
             displayedNotice = network.VoteNotice;

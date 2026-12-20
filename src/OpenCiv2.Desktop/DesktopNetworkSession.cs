@@ -219,6 +219,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     public int TimerSeconds => turns!.TimerSeconds;
     public MultiplayerOptionChoices CurrentOptions => turns!.CurrentOptions;
     public NetworkQuestion? Question => turns?.Question;
+    public Action? DismissServerTimeout { get; private set; }
     public string? VoteNotice => turns?.VoteNotice;
     public void AutoplayEscape() => turns?.AutoplayEscape();
     public bool BeginTimerChange() => turns?.BeginTimerChange() == true;
@@ -333,6 +334,11 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
         turns.MediumExplosion += () => presentation.PlayMediumExplosion(Setup.LocalCivilization);
         turns.SpySound += () => presentation.PlaySpy(Setup.LocalCivilization);
         turns.TurnAnnounced += () => presentation.AnnounceTurn(Setup.LocalCivilization);
+        turns.ShowServerTimeout = done => DismissServerTimeout = () =>
+        {
+            DismissServerTimeout = null;
+            done();
+        };
         turns.CloseTimerWindows += () => closeRequested = true;
         seat = runtime.AddParticipant(new((byte)Setup.LocalCivilization));
         turns.BindFrontend(seat.Value);

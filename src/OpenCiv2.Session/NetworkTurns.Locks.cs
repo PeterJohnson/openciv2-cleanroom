@@ -9,6 +9,7 @@ public sealed partial class NetworkTurns
     private readonly MapLocks locks = new();
     private bool acquiring, releasing, unlockPending;
     private int lockStart;
+    private Func<bool>? lockTimeout;
 
     private bool TimedOut() => unchecked(GameTicks - lockStart) > 3599;
 
@@ -28,15 +29,17 @@ public sealed partial class NetworkTurns
         if (inbox.WaitingForFlush)
         { return null; }
         int result = locks[civilization].Replies;
-        if (result == 0 && !TimedOut())
+        if (result == 0 || lockTimeout != null)
         {
-            return null;
+            if (lockTimeout == null && !TimedOut())
+            { return null; }
+            lockTimeout ??= BeginServerTimeout();
+            if (!lockTimeout())
+            { return null; }
+            lockTimeout = null;
+            result = 0;
         }
         acquiring = false;
-        if (result == 0)
-        {
-            ServerTimeout();
-        }
         return unlockPending = result == 1;
     }
 
@@ -100,11 +103,14 @@ public sealed partial class NetworkTurns
                 lockStart = GameTicks;
             }
         }
-        if (releasing && locks[civilization].State == 0)
+        if (releasing && (locks[civilization].State == 0 || lockTimeout != null))
         {
-            if (!TimedOut())
+            if (lockTimeout == null && !TimedOut())
             { return false; }
-            ServerTimeout();
+            lockTimeout ??= BeginServerTimeout();
+            if (!lockTimeout())
+            { return false; }
+            lockTimeout = null;
         }
         releasing = false;
         if (!redrawing)

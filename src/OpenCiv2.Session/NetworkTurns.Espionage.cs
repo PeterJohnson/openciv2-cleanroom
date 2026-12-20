@@ -112,14 +112,17 @@ public sealed partial class NetworkTurns
     {
         inbox.Send(0, Messages.EncodeArguments(99, [target, actor, price, 0, 0, 0], [], 0));
         int start = GameTicks;
+        Func<bool>? timeout = null;
         return () =>
         {
+            if (timeout != null)
+            { return timeout(); }
             if (World.Entities.Units.Storage[target].Owner.Value == actor)
             { return true; }
             if (unchecked(GameTicks - start) < 3600)
             { return false; }
-            ServerTimeout();
-            return true;
+            timeout = BeginServerTimeout();
+            return timeout();
         };
     }
 

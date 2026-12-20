@@ -13,6 +13,8 @@ public sealed partial class NetworkTurns : INetworkEntities
     // replies still update the shared result while the remaining queues drain.
     private uint requested;
     private int sentAt;
+    private bool drainingEntity;
+    private Func<bool>? entityTimeout;
     private readonly int?[] results = new int?[99];
     int? INetworkEntities.NewCivilization(int civilization) => Request(95, civilization);
     int? INetworkEntities.CheckCivilization(int civilization, int killer) => Request(96, civilization, killer);
@@ -38,6 +40,7 @@ public sealed partial class NetworkTurns : INetworkEntities
     private int? Request(uint kind, int a, int b = 0, int c = 0, int d = 0, int e = 0)
     {
         uint ack = kind is 95 or 96 ? kind + 2 : kind + 1;
+        int pending = kind is 95 or 96 ? -27 : -2;
         if (requested == 0)
         {
             // Publish the attacker's loss counter and damage before the host
@@ -45,7 +48,8 @@ public sealed partial class NetworkTurns : INetworkEntities
             if (kind is 55 or 71 or 77 or 79)
             { Synchronize(true); }
             requested = kind;
-            results[ack] = null;
+            results[ack] = pending;
+            drainingEntity = false;
             inbox.Send(0, Messages.EncodeArguments(kind, [a, b, c, d, e, 0], [], 0));
             sentAt = GameTicks;
         }
@@ -53,22 +57,25 @@ public sealed partial class NetworkTurns : INetworkEntities
         {
             throw new InvalidOperationException("Another entity operation is still waiting");
         }
-        if (results[ack] == null || kind is 95 or 96 && results[ack] == -27 || kind == 52 && results[ack] == -2)
+        // U01, C01 and V01 leave the wait once. During the notice and drain
+        // later replies can overwrite even a previously acknowledged result.
+        if (!drainingEntity)
         {
-            if (unchecked(GameTicks - sentAt) < 3600)
+            if (results[ack] == pending)
             {
-                return null;
+                if (unchecked(GameTicks - sentAt) < 3600)
+                { return null; }
+                if (kind == 71)
+                { requested = 0; return 0; }
+                entityTimeout = BeginServerTimeout(drain: true);
             }
-            if (kind == 71)
-            { requested = 0; return 0; }
-            ServerTimeout();
+            drainingEntity = true;
         }
-        if (inbox.Priority != 0 || inbox.Ordinary != 0)
-        {
-            return null;
-        }
+        if (entityTimeout != null ? !entityTimeout() : inbox.Priority != 0 || inbox.Ordinary != 0)
+        { return null; }
+        entityTimeout = null;
         requested = 0;
-        return results[ack] ?? -1;
+        return results[ack];
     }
 
     private void ReceiveResult(ArgumentMessage message)

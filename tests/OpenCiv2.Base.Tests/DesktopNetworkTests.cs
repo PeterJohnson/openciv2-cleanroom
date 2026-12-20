@@ -519,6 +519,16 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 2, false, false, 47)]
     [InlineData(false, 2, false, false, 48)]
     [InlineData(true, 2, false, false, 48)]
+    [InlineData(true, 0, false, false, 96)]
+    [InlineData(false, 0, false, false, 97)]
+    [InlineData(true, 0, false, false, 98)]
+    [InlineData(true, 0, false, false, 99)]
+    [InlineData(true, 0, false, false, 90)]
+    [InlineData(false, 0, false, false, 91)]
+    [InlineData(true, 0, false, false, 92)]
+    [InlineData(false, 0, false, false, 93)]
+    [InlineData(true, 0, false, false, 94)]
+    [InlineData(false, 0, false, false, 95)]
     [InlineData(true, 0, false, true, 88)]
     [InlineData(false, 0, false, true, 88)]
     [InlineData(true, 0, false, true, 89)]
@@ -714,6 +724,11 @@ public sealed partial class DesktopNetworkTests
         int windowRefreshes = 0;
         using var remote = Play(second, guest.Inbox, guest.Lobby, b, guestRandom, () => now, () => openCity,
             city => { Assert.Equal(openCity, city); windowRefreshes++; });
+        if (attack is >= 90 and <= 99)
+        {
+            CheckServerWait(attack, second, remote, guest, b.LocalCivilization, tick, ref now);
+            return;
+        }
         if (opponents == 0)
         {
             Assert.True(local.Chat.Show());
@@ -4504,6 +4519,120 @@ public sealed partial class DesktopNetworkTests
         var world = runtime.World;
         return new SinglePlayerGameplayContent(names, new(), new(), GameplayContent.Builtin.Values,
             new(world.Map), new SilentMedia(), lines => lines, () => NativeEspionageText.Missions(pack), () => null, "Food");
+    }
+
+    // Leave the host unpumped and control the exact arrival of replies on the guest.
+    private static void CheckServerWait(int attack, SessionRuntime second, NetworkTurns remote,
+        DesktopLobby guest, int civ, uint tick, ref uint now)
+    {
+        var client = second.World.RemoteEntities!;
+        Action? dismiss = null;
+        int timeoutNotices = 0;
+        remote.ShowServerTimeout = done => { timeoutNotices++; dismiss = done; };
+        if (attack >= 96)
+        {
+            var movement = second.World.NetworkMovement!;
+            void Grant()
+            {
+                Assert.True(guest.Inbox.Enqueue(0, Messages.EncodeArguments(83, [civ, 1, 0, 0, 0, 0], [], 0)));
+                guest.Lobby.PollMessages!(1);
+            }
+            Func<bool> complete;
+            if (attack == 98)
+            {
+                int actor = 1 + second.World.Entities.Units.Storage[0].Owner.Value % 7;
+                complete = second.World.NetworkDecisions!.RequestBribe(0, actor, 10);
+            }
+            else if (attack == 97)
+            {
+                movement.RequestStack(new(0), new(civ, default, new(0, 0), new(2, 0), default, 2), () => { });
+                complete = () => !movement.WaitingForStack;
+            }
+            else
+            {
+                bool? Acquire() => movement.Lock(civ, new(0, 0), new(2, 0));
+                Assert.Null(Acquire());
+                guest.Pump(tick++);
+                if (attack == 99)
+                {
+                    Grant();
+                    Assert.True(Acquire());
+                    complete = () => movement.Cleanup(civ, new(0, 0));
+                }
+                else
+                { complete = () => Acquire() == false; }
+            }
+            guest.Pump(tick++);
+            Assert.False(complete());
+            now += 61000;
+            Assert.False(complete());
+            Assert.NotNull(dismiss);
+            if (attack == 96)
+            { Grant(); }
+            Assert.False(complete());
+            Assert.True(second.World.TurnLoopActive);
+            dismiss();
+            bool finished = complete();
+            Assert.True(remote.Stopped);
+            Assert.Equal(1, timeoutNotices);
+            if (attack != 99)
+            { Assert.True(finished); }
+            return;
+        }
+        int? RequestEntity() => attack switch
+        {
+            90 => client.CreateCity(new(2, 2), civ),
+            91 => client.CheckCivilization(1, 0),
+            92 => client.AcquireWonder(1, new(0), 0, 2, 39),
+            93 => client.Gather(new(0), true),
+            _ => client.NewCivilization(7)
+        };
+        void QueueReply(int value) =>
+            Assert.True(guest.Inbox.Enqueue(0, Messages.EncodeArguments(97, [value, 0, 0, 0, 0, 0], [], 0)));
+        Assert.Null(RequestEntity());
+        if (attack == 95)
+        {
+            QueueReply(1);
+            QueueReply(-27);
+            guest.Lobby.PollMessages!(1);
+            Assert.Null(RequestEntity());
+            now += 61000;
+            guest.Lobby.PollMessages!(1);
+            Assert.Equal(-27, RequestEntity());
+            Assert.Equal(0, timeoutNotices);
+            Assert.False(remote.Stopped);
+            return;
+        }
+        now += 59000;
+        Assert.Null(RequestEntity());
+        now += 2000;
+        if (attack == 92)
+        {
+            Assert.Equal(0, RequestEntity());
+            Assert.Equal(0, timeoutNotices);
+            Assert.False(remote.Stopped);
+            return;
+        }
+        Assert.Null(RequestEntity());
+        Assert.NotNull(dismiss);
+        Assert.Null(RequestEntity());
+        Assert.True(second.World.TurnLoopActive);
+        Assert.False(remote.Stopped);
+        dismiss();
+        if (attack == 94)
+        {
+            QueueReply(1);
+            Assert.Null(RequestEntity());
+            Assert.False(second.World.TurnLoopActive);
+            Assert.False(remote.Stopped);
+            guest.Lobby.PollMessages!(1);
+            Assert.Equal(1, RequestEntity());
+        }
+        else
+        { Assert.Equal(attack == 91 ? -27 : -2, RequestEntity()); }
+        Assert.True(remote.Stopped);
+        Assert.Equal(1, timeoutNotices);
+        Assert.NotNull(remote.ConnectionFailure);
     }
 
     private static NetworkTurns Play(SessionRuntime runtime, DesktopLobby lobby, NetworkStart setup, GameplayRandom random, Func<uint> clock) =>

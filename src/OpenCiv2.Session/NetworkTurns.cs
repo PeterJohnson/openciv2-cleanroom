@@ -758,10 +758,27 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
 
     public string? ConnectionFailure { get; private set; }
 
-    private void ServerTimeout()
+    public Action<Action>? ShowServerTimeout { get; set; }
+
+    // Keep polling the provider while the desktop notice is up. The caller
+    // retains this continuation even if an acknowledgement arrives meanwhile.
+    private Func<bool> BeginServerTimeout(bool drain = false)
     {
-        ConnectionFailure = "Timed out waiting for the server.";
-        RequestStop();
+        const string message = "Timed out waiting for the server.";
+        System.Diagnostics.Trace.TraceWarning(message);
+        bool dismissed = ShowServerTimeout == null;
+        ShowServerTimeout?.Invoke(() => dismissed = true);
+        return () =>
+        {
+            if (!dismissed)
+            { return false; }
+            World.TurnLoopActive = false;
+            if (drain && (inbox.Priority != 0 || inbox.Ordinary != 0))
+            { return false; }
+            ConnectionFailure = message;
+            RequestStop();
+            return true;
+        };
     }
 
     public override void RequestStop()
