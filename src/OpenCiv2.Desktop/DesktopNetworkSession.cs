@@ -30,6 +30,24 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     private readonly ClassicFileState files = new();
     private SinglePlayerDesktopPresentation? view;
     private NetworkTurns? turns;
+    private bool closeRequested;
+    private InteractionSpec? intelligence;
+    public bool TimerClosedWindows(InteractionSpec? current, out bool acknowledge)
+    {
+        acknowledge = false;
+        if (!closeRequested)
+        { return false; }
+        closeRequested = false;
+        acknowledge = current != null && (current.CityReport != null || ReferenceEquals(current, intelligence));
+        return true;
+    }
+    public bool TakeCasualtyReview()
+    {
+        if (turns?.ReviewCasualties != true)
+        { return false; }
+        turns.ReviewedCasualties();
+        return true;
+    }
     private DesktopClassicGameplayContent? resources;
     private readonly DesktopLobby connection;
     private readonly SessionRuntime runtime;
@@ -189,8 +207,18 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
             ? seat.Value : throw new InvalidOperationException("No local player for this decision.");
         turns = new(runtime, random, new(unchecked((ulong)DateTime.UtcNow.Ticks), "network/view"), gameplay,
             new(new(false), 0, 0, "", "Diplomat", ""), gameplay.Ransom,
-            current => presentation.Create(runtime, current, Recipient, () => turns!.Gameplay), Recipient,
+            current =>
+            {
+                var original = presentation.Create(runtime, current, Recipient, () => turns!.Gameplay);
+                return original with
+                {
+                    Intelligence = visit => intelligence = original.Intelligence(visit),
+                    Visit = visit => visit.Kind == CityEspionageVisitKind.Intelligence ? (intelligence = original.Visit(visit)) : original.Visit(visit)
+                };
+            }, Recipient,
             new(new BufferedHallStorage()), connection.Inbox, connection.Lobby, Setup.Image);
+        turns.TurnAnnounced += () => presentation.AnnounceTurn(Setup.LocalCivilization);
+        turns.CloseTimerWindows += () => closeRequested = true;
         seat = runtime.AddParticipant(new((byte)Setup.LocalCivilization));
         turns.BindFrontend(seat.Value);
         foreach (ref var unit in runtime.World.Entities.Units.Scanned)

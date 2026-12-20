@@ -33,6 +33,8 @@ public interface INetworkSetup : IDisposable
     bool ReplyVote(NetworkQuestion question, bool accepted);
     NetworkParley? Parley { get; }
     NetworkChat? Chat { get; }
+    bool TimerClosedWindows(InteractionSpec? current, out bool acknowledge);
+    bool TakeCasualtyReview();
     string TimerText { get; }
     string? NetworkStatus { get; }
     ILocalOptions? Options { get; }

@@ -171,6 +171,11 @@ public sealed partial class NetworkTurns
                 Synchronize();
                 inbox.Header(255, 142);
                 StartActor(Local);
+                stage = Stage.Notice;
+                if (TurnPrompt() is { } prompt)
+                { return prompt; }
+                goto case Stage.Notice;
+            case Stage.Notice:
                 stage = Stage.Human;
                 return StartNotices();
             case Stage.WaitAI:
@@ -181,7 +186,7 @@ public sealed partial class NetworkTurns
                 humanMovement = false;
                 StartActor(Local);
                 stage = Stage.Human;
-                return Step();
+                return TurnPrompt() ?? Step();
             case Stage.Finish:
                 ClearResume();
                 Synchronize();

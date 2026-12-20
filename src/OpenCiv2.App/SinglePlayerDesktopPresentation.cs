@@ -15,6 +15,8 @@ public sealed class SinglePlayerDesktopPresentation
     // Cosmetic only. Coalesce within a pump and discard at the observer boundary.
     internal (int Viewer, OpenCiv2.Core.Units.MovementSlide Move, int Duration)? Slide { get; private set; }
     internal (int Observer, string Reason)? Interruption { get; set; }
+    public void AnnounceTurn(int observer) => TurnSound = observer;
+    internal int? TurnSound { get; set; }
     internal (int Observer, UnitSoundEffect Effect)? Sound { get; set; }
     internal Func<string, OwnedList<byte>?>? Wave { get; private set; }
     internal sealed record Incident(int Observer, MapPoint Target, BattleDisplay? Battle);
@@ -71,6 +73,7 @@ public sealed class SinglePlayerDesktopPresentation
         ClearSlide();
         Interruption = null;
         Sound = null;
+        TurnSound = null;
         battles.Clear();
         pendingPause = activePause = null;
     }

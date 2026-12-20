@@ -414,6 +414,14 @@ public sealed class DesktopNetworkTests
         var one = local.Player!;
         var two = remote.Player!;
         bool cancel = false;
+        bool prompts = opponents == 0 && !interrupt && !transfer && attack == 0 && !assets && !diplomacy;
+        int notices = 0, closures = 0;
+        if (prompts)
+        {
+            local.ShowTurnPrompts = remote.ShowTurnPrompts = true;
+            local.CloseTimerWindows += () => closures++;
+            first.World.Casualties[a.LocalCivilization].Count = 1;
+        }
         Queue<int> choices = new();
         void Run(SessionRuntime runtime, NetworkTurns turns, string name, params NamedValue[] args)
         {
@@ -427,7 +435,28 @@ public sealed class DesktopNetworkTests
                 {
                     return true;
                 }
-                if (command.Interaction is { } question && choices.TryDequeue(out int answer))
+                if (prompts && command.Interaction is { } notice && notice.Spec.Prompt.Contains("it is your turn.", StringComparison.Ordinal))
+                {
+                    Assert.Equal(simultaneous, notice.Spec.Prompt.Contains("at the same time", StringComparison.Ordinal));
+                    notices++;
+                    if (notice.Spec.Choices.Count == 2)
+                    {
+                        Assert.Contains("one unit", notice.Spec.Prompt);
+                        Assert.True(player.Reply(notice.Id, 1).Accepted);
+                    }
+                    else if (notices == 2)
+                    {
+                        now += 20000;
+                        turns.PumpClock();
+                        Assert.Equal(notice.Id, player.Result(command.Correlation.Command)!.Interaction!.Id);
+                        now += 17;
+                        turns.PumpClock();
+                        Assert.Null(player.Result(command.Correlation.Command)!.Interaction);
+                        Assert.False(player.Reply(notice.Id, 0).Accepted);
+                    }
+                    else { Assert.True(player.Reply(notice.Id, 0).Accepted); }
+                }
+                else if (command.Interaction is { } question && choices.TryDequeue(out int answer))
                 {
                     Assert.Contains(answer, question.Spec.Choices);
                     Assert.True(player.Reply(question.Id, answer).Accepted);
@@ -606,6 +635,13 @@ public sealed class DesktopNetworkTests
             Assert.NotNull(one.ObserveSinglePlayer()!.ActiveUnit);
             Assert.Equal(simultaneous, two.ObserveSinglePlayer()!.CanAct);
             Assert.Equal(turn, first.World.Globals.Turn);
+            if (prompts)
+            {
+                Assert.Equal(turn == 1, local.ReviewCasualties);
+                local.ReviewedCasualties();
+                Assert.Equal(1, first.World.Casualties[a.LocalCivilization].Reported);
+                Assert.True(closures > 0);
+            }
             if (assets)
             {
                 Until(() => second.World.Events.Loaded);
@@ -903,8 +939,10 @@ public sealed class DesktopNetworkTests
             if (turn == 3)
             {
                 Assert.EndsWith("0:30", local.TimerText);
+                int previous = closures;
                 now += 30000;
                 local.PumpClock();
+                if (prompts) { Assert.Equal(previous + 1, closures); }
                 Assert.False(one.ObserveSinglePlayer()!.CanAct);
                 Run(first, local, NetworkTurns.Advance);
             }
@@ -1489,6 +1527,7 @@ public sealed class DesktopNetworkTests
         var owner = new NetworkTurns(runtime, random, new(42, "presentation"), content,
             new(new(false), 0, 0, "", "Diplomat", ""), new NativeRansomText(pack), Present, _ => new(1),
             new(new BufferedHallStorage()), lobby.Inbox, lobby.Lobby, setup.Image, clock);
+        owner.ShowTurnPrompts = false;
         owner.BindFrontend(runtime.AddParticipant(new((byte)setup.LocalCivilization)));
         return owner;
     }

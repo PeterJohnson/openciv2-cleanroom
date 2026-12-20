@@ -22,9 +22,11 @@ internal sealed partial class SinglePlayerView
     // while restoring, behind a handoff or for a new observer.
     private void RefreshSound(bool rebound)
     {
+        var turn = presentation.TurnSound;
+        presentation.TurnSound = null;
         var pending = presentation.Sound;
         presentation.Sound = null;
-        if (pending is null && sound is null)
+        if (turn is null && pending is null && sound is null)
         {
             return;
         }
@@ -33,6 +35,13 @@ internal sealed partial class SinglePlayerView
             Settings?.ReadOptions(player)?.Game.Sound == false || hotseatGate?.IsVisible == true)
         {
             StopSound();
+            return;
+        }
+        if (turn == player.Identity.Observer.Value)
+        {
+            StopSound();
+            sound = new();
+            _ = PlayEffect("NEWONDER.WAV", sound);
             return;
         }
         if (pending is not { } cue || cue.Observer != player.Identity.Observer.Value)

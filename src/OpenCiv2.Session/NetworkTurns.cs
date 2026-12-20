@@ -15,7 +15,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
 {
     private enum Stage
     {
-        Round, Events, Scan, Announce, Wait, Upkeep, Movement, Human, Finish,
+        Round, Events, Scan, Announce, Wait, Notice, Upkeep, Movement, Human, Finish,
         Global, AIProduction, ProductionBegin, ProductionEnd, ReportProduction, WaitProduction,
         AIMovement, WaitAI, WaitMovement, WaitHuman
     }
@@ -350,8 +350,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                     inbox.Header(Destination, 22);
                     return null;
                 }
-                stage = Stage.Upkeep;
-                goto case Stage.Upkeep;
+                stage = Stage.Notice;
+                goto case Stage.Notice;
             case Stage.Wait:
                 if (Host)
                 {
@@ -364,12 +364,17 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 World.Globals.PlayerCiv = (sbyte)Local;
                 actor = Local;
                 World.Globals.TurnCiv = (sbyte)actor;
-                stage = Stage.Upkeep;
+                stage = Stage.Notice;
                 if (actor == resume)
                 {
-                    goto case Stage.Upkeep;
+                    goto case Stage.Notice;
                 }
                 return new UnitTurnResetOperation(reset.Begin(actor, Call + "/reset"), recipient, presentation.Intelligence);
+            case Stage.Notice:
+                stage = Stage.Upkeep;
+                if (actor == Local && TurnPrompt() is { } prompt)
+                { return prompt; }
+                goto case Stage.Upkeep;
             case Stage.Upkeep:
                 stage = Stage.Movement;
                 if (actor == resume && World.Multiplayer.ResumeEvent == 0)

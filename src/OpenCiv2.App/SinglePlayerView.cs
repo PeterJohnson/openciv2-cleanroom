@@ -753,6 +753,21 @@ internal sealed partial class SinglePlayerView : UserControl
         main.IsVisible = true;
         Refresh();
     }
+    private void CheckNetworkWindows()
+    {
+        if (owner is not INetworkSetup network)
+        { return; }
+        panel.Refresh();
+        if (network.TimerClosedWindows(panel.View.Command?.Interaction?.Spec, out bool acknowledge))
+        {
+            CloseCityForTimer();
+            suppressDialogMovies = false;
+            if (acknowledge)
+            { panel.Reply(0); RefreshTimerDecision(); }
+        }
+        if (panel.View.SinglePlayer?.CanAct == true && network.TakeCasualtyReview())
+        { OpenAdvisor(AdvisorKind.Casualties); }
+    }
     internal void CloseCityForTimer()
     { ConcealGameMenu(); suppressDialogMovies = true; dialog.StopMovies(); cityOpen = false; presentation.ZoomCity = presentation.PendingCity = null; cityManagement.Close(); ConcealEncyclopedia(); ConcealThrone(); ConcealCredits(); ConcealAdvisors(); ConcealWonderMovies(); }
     internal void RefreshTimerDecision()
@@ -1600,6 +1615,7 @@ internal sealed partial class SinglePlayerView : UserControl
         }
 
         owner.NotifyExecutionBoundary();
+        CheckNetworkWindows();
         RefreshChat();
         RefreshVote();
         RefreshParley();
@@ -1617,6 +1633,7 @@ internal sealed partial class SinglePlayerView : UserControl
             }
         }
         owner.NotifyExecutionBoundary();
+        CheckNetworkWindows();
         if (owner is HotseatDesktopGame { Decision: { } decision })
         { panel.Follow(decision.Correlation.Command); }
         panel.Refresh();
