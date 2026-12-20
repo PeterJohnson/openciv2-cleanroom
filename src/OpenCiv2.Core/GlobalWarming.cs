@@ -31,7 +31,7 @@ public sealed class GlobalWarming(GameState world, Action<WarmingNotice> notice,
         pressure = unchecked((sbyte)(pressure + Math.Sign(target - pressure)));
         world.Globals.WarmingCounter = (sbyte)Math.Clamp(pressure, 0, 99);
         if (world.Globals.WarmingCounter == 12 && pollution > 6 && !world.Multiplayer.Saved.AutoplayActive)
-        { Present(() => notice(WarmingNotice.FearWarming), failures); }
+        { Announce(WarmingNotice.FearWarming, failures); }
         int severity = world.Globals.GlobalWarmings;
         if (world.Globals.WarmingCounter > 16)
         {
@@ -54,7 +54,8 @@ public sealed class GlobalWarming(GameState world, Action<WarmingNotice> notice,
     private void Transform(int severity, List<Exception> failures)
     {
         if (!world.Multiplayer.Saved.AutoplayActive)
-        { Present(() => notice(WarmingNotice.GlobalWarming), failures); }
+        { Announce(WarmingNotice.GlobalWarming, failures); }
+        // F04 runs on the host. Its tile batch is a single diff after the scan.
         for (int i = 0; i < world.Map.Tiles.Length; ++i)
         {
             var point = world.Map.Geometry.Coordinates(i);
@@ -96,7 +97,15 @@ public sealed class GlobalWarming(GameState world, Action<WarmingNotice> notice,
             else if (world.Map.IsRevealedTo(point, world.Multiplayer.LocalHuman))
             { Present(() => redraw(point), failures); }
         }
+        world.FlushTileBatch?.Invoke();
     }
+
+    private void Announce(WarmingNotice kind, List<Exception> failures)
+    {
+        world.NetworkDecisions?.Warming(kind);
+        Present(() => notice(kind), failures);
+    }
+
     private static void Present(Action action, List<Exception> failures)
     {
         try

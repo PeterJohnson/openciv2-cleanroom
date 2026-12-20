@@ -493,6 +493,8 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 2, false, false, 47)]
     [InlineData(false, 2, false, false, 48)]
     [InlineData(true, 2, false, false, 48)]
+    [InlineData(true, 0, false, false, 65)]
+    [InlineData(false, 0, false, false, 65)]
     [InlineData(true, 0, false, false, 61)]
     [InlineData(true, 0, false, false, 62)]
     [InlineData(false, 0, false, false, 61)]
@@ -1747,6 +1749,37 @@ public sealed partial class DesktopNetworkTests
                 Assert.Equal(0, staying.World.Globals.HumanPlayers.Count);
                 Assert.Equal(beforeUnlock + 2, lastPeer.Inbox.Received(42));
                 Assert.True(staying.World.Globals.CivsAlive.Contains(staying.World.Multiplayer.LocalHuman));
+                return;
+            }
+            if (attack == 65)
+            {
+                var world = first.World;
+                var point = new MapPoint(10, 10);
+                world.Map.TileAt(point).Terrain = Terrain.Grassland;
+                var packets = new List<int>();
+                guest.Inbox.Dispatch += (_, packet) =>
+                {
+                    if (packet.Header.Kind != 106) { return; }
+                    var popup = Messages.DecodeArguments(Messages.Encode(packet));
+                    Assert.Empty(popup.Payload);
+                    Assert.Equal([0, 0, 0, 0, 0], popup.Arguments.Skip(1));
+                    packets.Add(popup.Arguments[0]);
+                };
+                var warnings = new List<WarmingNotice>();
+                var warming = new GlobalWarming(world, warnings.Add, _ => { });
+                ulong before = guestRandom.Draws;
+                world.Globals.PollutedTiles = 40;
+                world.Globals.WarmingCounter = 11;
+                Assert.Empty(warming.Update());
+                world.Globals.WarmingCounter = 16;
+                Assert.Empty(warming.Update());
+                Assert.Equal([WarmingNotice.FearWarming, WarmingNotice.GlobalWarming], warnings);
+                Until(() => second.World.Globals.GlobalWarmings == 1 &&
+                    second.World.Map.TileAt(point).Terrain == world.Map.TileAt(point).Terrain);
+                Assert.NotEqual(Terrain.Grassland, world.Map.TileAt(point).Terrain);
+                Assert.Equal([4, 3], packets);
+                CheckAlerts(true, "Scientists warn", "changing the world's terrain");
+                Assert.Equal(before, guestRandom.Draws);
                 return;
             }
             if (attack is 61 or 62)

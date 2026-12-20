@@ -151,6 +151,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         PublishReactiveEvents();
     }
 
+    void INetworkDecisions.Warming(WarmingNotice notice) =>
+        SendText(255, notice == WarmingNotice.FearWarming ? 4 : 3, 0, 0, []);
+
     private void Receive(ushort sender, Message packet)
     {
         switch (packet.Header.Kind)
@@ -244,6 +247,12 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 { ReceiveBribeQuestion(sender, popup); }
                 else if (popup.Arguments[0] is >= 37 and <= 40)
                 { SpyReport(popup); }
+                else if (popup.Arguments[0] is 3 or 4 && sender == 0 && !Host && ReadText(popup, 0, false, out _, out _))
+                {
+                    var warming = popup.Arguments[0] == 4 ? WarmingNotice.FearWarming : WarmingNotice.GlobalWarming;
+                    QueuePopup(() => new EventText(new(Local,
+                        new([SinglePlayerTurnPresentation.WarmingText(Current(), warming)])), recipient));
+                }
                 else if (popup.Arguments[0] is 6 or >= 11 and <= 13)
                 { ReceiveShip(popup); }
                 else if (popup.Arguments[0] is 0 or 1)

@@ -19,6 +19,11 @@ public sealed class SinglePlayerTurnPresentation(Func<OperationContext> current,
         ArgumentOutOfRangeException.ThrowIfNegative(recipient);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(recipient, EntityLimits.Civilizations);
         string message = Current.TurnNoticeText is { } authored ? authored(kind, values ?? new()) : text;
+        PublishText(recipient, message, site);
+    }
+
+    private void PublishText(int recipient, string message, MapPoint? site = null)
+    {
         if (site is { } point)
         {
             SiteNoticeLink.Publish(Current, recipient, point, message);
@@ -49,17 +54,16 @@ public sealed class SinglePlayerTurnPresentation(Func<OperationContext> current,
         $"The war between the {OutcomeText.Plural(Current, first)} and the {OutcomeText.Plural(Current, second)} has ended.",
         TurnNoticeTextKind.WarEnded, new(First: OutcomeText.Plural(Current, first), Second: OutcomeText.Plural(Current, second)));
 
-    public void Notice(WarmingNotice notice) => Tell(viewer(), notice switch
-    {
-        WarmingNotice.FearWarming => "Scientists warn that pollution may cause global warming.",
-        WarmingNotice.GlobalWarming => "Global warming is changing the world's terrain.",
-        _ => throw new ArgumentOutOfRangeException(nameof(notice))
-    }, notice switch
-    {
-        WarmingNotice.FearWarming => TurnNoticeTextKind.FearWarming,
-        WarmingNotice.GlobalWarming => TurnNoticeTextKind.GlobalWarming,
-        _ => throw new ArgumentOutOfRangeException(nameof(notice))
-    });
+    public void Notice(WarmingNotice notice) => PublishText(viewer(), WarmingText(Current, notice));
+
+    internal static string WarmingText(OperationContext context, WarmingNotice notice) =>
+        context.TurnNoticeText?.Invoke(notice == WarmingNotice.FearWarming
+            ? TurnNoticeTextKind.FearWarming : TurnNoticeTextKind.GlobalWarming, new()) ?? notice switch
+            {
+                WarmingNotice.FearWarming => "Scientists warn that pollution may cause global warming.",
+                WarmingNotice.GlobalWarming => "Global warming is changing the world's terrain.",
+                _ => throw new ArgumentOutOfRangeException(nameof(notice))
+            };
 
     public void Notice(BarbarianUprisingNotice notice)
     {
