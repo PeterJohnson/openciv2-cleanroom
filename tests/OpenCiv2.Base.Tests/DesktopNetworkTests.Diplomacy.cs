@@ -16,7 +16,7 @@ public sealed partial class DesktopNetworkTests
 {
     public enum DiplomacyCase
     {
-        MilitaryGift, Withdrawal, CancelAlliance, MercenaryBetrayal, AidRefused, EmissaryDismissed,
+        MilitaryGift, Withdrawal, CancelAlliance, OceanExpulsion, MercenaryBetrayal, AidRefused, EmissaryDismissed,
         CallDeclined, EspionageIncident, ProposalSolidarity, OpeningSolidarity, JoinWar
     }
 
@@ -87,11 +87,20 @@ public sealed partial class DesktopNetworkTests
         if (action == DiplomacyCase.MilitaryGift)
         { GiveUnit(); return; }
 
+        bool ocean = action == DiplomacyCase.OceanExpulsion;
         MapPoint border = new(12, 10);
         foreach (var state in new[] { first.World, second.World })
         {
             state.Map.TileAt(border).Terrain = Terrain.Grassland;
             state.Map.TileAt(border).Region = state.Map.TileAt(origin).Region;
+            if (ocean)
+            {
+                foreach (var water in new[] { border, new MapPoint(19, 19) })
+                {
+                    state.Map.TileAt(water).Terrain = Terrain.Ocean;
+                    state.Map.TileAt(water).Region = 7;
+                }
+            }
             state.Civilizations[ai].Treaties[actor] = new() { Peace = true };
             state.Civilizations[ai].DiploRequestCount = 0;
             state.Diplomacy.InitiallyAggressive = false;
@@ -101,6 +110,16 @@ public sealed partial class DesktopNetworkTests
         var back = addUnit(ai, border);
         foreach (var piece in new[] { front, back })
         { first.World.Entities.Units.At(piece).Orders = UnitOrder.Fortified; }
+        if (ocean)
+        {
+            var units = first.World.Entities.Units;
+            units.At(front).Type = new(UnitTypeIds.Trireme);
+            first.World.Civilizations[ai].UnitsActive[2]--;
+            first.World.Civilizations[ai].UnitsActive[UnitTypeIds.Trireme]++;
+            units.At(back).Orders = UnitOrder.Sleeping;
+            units.At(back).Carrier = front;
+            units.At(back).Destination = new((short)front.Value, -1);
+        }
         local.Synchronize();
         until(() => second.World.Entities.Units.Live(back));
         var display = new WithdrawalEffects();
@@ -140,6 +159,7 @@ public sealed partial class DesktopNetworkTests
         int reputationCost = 0;
         switch (action)
         {
+            case DiplomacyCase.OceanExpulsion:
             case DiplomacyCase.CancelAlliance:
                 CancelAlliance();
                 reputationCost = 1;
@@ -165,11 +185,12 @@ public sealed partial class DesktopNetworkTests
             default:
                 throw new ArgumentOutOfRangeException(nameof(action));
         }
-        Assert.Equal(lifts + (byHost ? 0 : 2), host.Inbox.Received(75));
+        Assert.Equal(lifts + (byHost ? 0 : ocean ? 1 : 2), host.Inbox.Received(75));
         Assert.Equal(relocations + (byHost ? 0 : 2), host.Inbox.Received(69));
         acting.Synchronize();
         until(() => new[] { first.World, second.World }.All(state =>
-            state.Entities.Units.At(back).Orders == UnitOrder.None && state.Entities.Units.At(back).Position == destination));
+            state.Entities.Units.At(front).Orders == UnitOrder.None && state.Entities.Units.At(back).Position == destination &&
+            state.Entities.Units.At(back).Orders == (ocean ? UnitOrder.Sleeping : UnitOrder.None)));
         foreach (var state in new[] { first.World, second.World })
         {
             Assert.Equal(reputation + reputationCost, state.Civilizations[actor].Reputation);
@@ -183,8 +204,18 @@ public sealed partial class DesktopNetworkTests
             Assert.False(state.Civilizations[actor].Treaties[ai].Alliance);
             Assert.Equal(destination, state.Entities.Units.At(front).Position);
             Assert.Equal(UnitOrder.None, state.Entities.Units.At(front).Orders);
-            Assert.Equal(front, state.Entities.Units.At(back).Next);
-            Assert.Equal(back, state.Entities.Units.At(front).Previous);
+            if (ocean)
+            {
+                Assert.Equal(front, state.Entities.Units.At(back).Carrier);
+                Assert.False(state.UnitStacks.LiftActive);
+                Assert.False(state.UnitStacks.CargoActive);
+            }
+            // A single lifted stack is reversed on return. Separate lifts arrive in slot order.
+            var (top, bottom) = ocean ? (front, back) : (back, front);
+            Assert.Null(state.Entities.Units.At(top).Previous);
+            Assert.Equal(bottom, state.Entities.Units.At(top).Next);
+            Assert.Equal(top, state.Entities.Units.At(bottom).Previous);
+            Assert.Null(state.Entities.Units.At(bottom).Next);
         }
         if (!simultaneous && !byHost && action == DiplomacyCase.CallDeclined)
         {
