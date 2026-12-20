@@ -19,7 +19,7 @@ using Xunit;
 
 namespace OpenCiv2.Base.Tests;
 
-public sealed class DesktopNetworkTests
+public sealed partial class DesktopNetworkTests
 {
     [Fact]
     public void OfferLayoutRetainsRightThenLeftAndRejectsBadItemSize()
@@ -2259,7 +2259,10 @@ public sealed class DesktopNetworkTests
         { Assert.Equal(3, second.World.Globals.Turn); }
     }
 
-    private static NetworkTurns Play(SessionRuntime runtime, DesktopLobby lobby, NetworkStart setup, GameplayRandom random, Func<uint> clock)
+    private static NetworkTurns Play(SessionRuntime runtime, DesktopLobby lobby, NetworkStart setup, GameplayRandom random, Func<uint> clock) =>
+        Play(runtime, lobby.Inbox, lobby.Lobby, setup, random, clock);
+
+    private static NetworkTurns Play(SessionRuntime runtime, MessageInbox inbox, NetworkLobby lobby, NetworkStart setup, GameplayRandom random, Func<uint> clock)
     {
         var pack = ClassicContent.Builtin.Load();
         var definitions = NativeRules.Load(pack).Input.Definitions;
@@ -2283,7 +2286,7 @@ public sealed class DesktopNetworkTests
         }
         var owner = new NetworkTurns(runtime, random, new(42, "presentation"), content,
             new(new(false), 0, 0, "", "Diplomat", ""), new NativeRansomText(pack), Present, _ => new(1),
-            new(new BufferedHallStorage()), lobby.Inbox, lobby.Lobby, setup.Image, clock);
+            new(new BufferedHallStorage()), inbox, lobby, setup.Image, clock);
         owner.ShowTurnPrompts = false;
         owner.BindFrontend(runtime.AddParticipant(new((byte)setup.LocalCivilization)));
         return owner;

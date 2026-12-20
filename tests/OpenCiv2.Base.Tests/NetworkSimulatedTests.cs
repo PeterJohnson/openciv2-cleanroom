@@ -1,0 +1,247 @@
+using OpenCiv2.Base.Randomness;
+using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Core.Units;
+using OpenCiv2.Formats.Content;
+using OpenCiv2.Network;
+using OpenCiv2.Session;
+using Xunit;
+
+namespace OpenCiv2.Base.Tests;
+
+public sealed partial class DesktopNetworkTests
+{
+    // A provider event moves only the prefix accepted by the sending socket.
+    // The receiver gets separate events even for the split length and ID fields.
+    private sealed class SimulatedStream : ISocketTransport
+    {
+        private readonly Queue<byte[]> accepted = new();
+        private int calls;
+        public int Blocks { get; private set; }
+        public int Partial { get; private set; }
+        public bool Held { get; set; }
+        public bool BreakAfterPrefix { get; set; }
+        private bool broken;
+
+        public SocketResult Transmit(ReadOnlySpan<byte> bytes)
+        {
+            if (broken)
+            { return new(0, SocketError.Fatal); }
+            if (Held || ++calls % 7 == 0)
+            {
+                Blocks++;
+                return new(0, SocketError.WouldBlock);
+            }
+            broken = BreakAfterPrefix;
+            int count = Math.Min(bytes.Length, broken ? 5 : 997);
+            if (count != bytes.Length)
+            { Partial++; }
+            accepted.Enqueue(bytes[..count].ToArray());
+            return new(count);
+        }
+
+        public void Deliver(PeerTransport to, int id, uint now)
+        {
+            if (accepted.TryDequeue(out var bytes))
+            {
+                int split = Math.Min(bytes.Length, 3);
+                Assert.Equal(ReceiveStop.Exhausted, to.Receive(id, bytes.AsSpan(0, split), now).Stop);
+                if (split < bytes.Length)
+                { Assert.Equal(ReceiveStop.Exhausted, to.Receive(id, bytes.AsSpan(split), now).Stop); }
+            }
+        }
+    }
+
+    private sealed class SimulatedPeer
+    {
+        public PeerTransport Transport { get; }
+        public SimulatedStream Output { get; } = new();
+        public MessageInbox Inbox { get; }
+        public NetworkLobby Lobby { get; }
+        public SimulatedPeer(bool host)
+        {
+            Transport = new(host);
+            Inbox = new(Transport, new());
+            var services = new PollServices(() => false, () => Transport.InFlush, () => false,
+                () => { }, () => { }, () => { }, () => { }, () => { });
+            Lobby = new(Inbox, host, host ? "127.0.0.1" : "127.0.0.2", host ? "Ada" : "Lee")
+            {
+                PollMessages = count => Inbox.Poll(count, false, services),
+                Information = () => new("127.0.0.1", "Simulated game", "Ada") { Open = 1, Width = 80, Height = 50 }
+            };
+            Inbox.Dispatch += Lobby.Dispatch;
+            Transport.Secure += Inbox.Secure;
+            Transport.Lost += id => Lobby.PlayingLoss?.Invoke(id);
+            Transport.Connected += id =>
+            {
+                Lobby.Connected(id);
+                Assert.True(Lobby.Query());
+            };
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FragmentedProviderRunsTwoRounds(bool simultaneous)
+    {
+        var host = new SimulatedPeer(true);
+        var guest = new SimulatedPeer(false);
+        using var first = new SessionRuntime(new(), new(9));
+        using var second = new SessionRuntime(new(), new(10));
+        Assert.NotSame(first.Process, second.Process);
+        var hostRandom = new GameplayRandom(45, "host");
+        var guestRandom = new GameplayRandom(96, "guest");
+        using var a = new NetworkStart(first, host.Inbox, host.Lobby, true, hostRandom,
+            new(NativeRules.Load(ClassicContent.Builtin.Load()).Input));
+        using var b = new NetworkStart(second, guest.Inbox, guest.Lobby, false, guestRandom,
+            new(NativeRules.Load(ClassicContent.Builtin.Load()).Input));
+        uint tick = 0;
+        guest.Transport.Connect(guest.Output, tick, 60000);
+        Assert.Equal(1, host.Transport.BeginAccept(host.Output, tick));
+        host.Transport.FinishAccept(499);
+        Assert.True(host.Transport.AcceptPending);
+        tick = 500;
+        host.Transport.FinishAccept(tick);
+
+        void Pump()
+        {
+            tick++;
+            host.Transport.Writable(1);
+            guest.Transport.Writable(0);
+            host.Output.Deliver(guest.Transport, 0, tick);
+            guest.Output.Deliver(host.Transport, 1, tick);
+            host.Lobby.PollMessages!(1);
+            guest.Lobby.PollMessages!(1);
+        }
+        void Until(Func<bool> done)
+        {
+            var start = tick;
+            while (!done())
+            {
+                Assert.True(tick - start < 10000, $"Stalled at tick {tick}, phases {a.Phase}/{b.Phase}");
+                Pump();
+                if (!a.Ready) { a.Poll(tick); }
+                if (!b.Ready) { b.Poll(tick); }
+            }
+        }
+
+        Until(() => guest.Lobby.Answer != null);
+        Assert.True(a.CanStart);
+        a.Start(simultaneous, chatFromStart: true);
+        Until(() => b.Choosing);
+        a.Choose(a.Choices().First().Leader, "Ada");
+        Until(() => guest.Lobby.Claimed != 0);
+        b.Choose(b.Choices().First().Leader, "Lee");
+        Until(() => a.Ready && b.Ready);
+        Assert.True(host.Output.Partial > 0);
+        Assert.True(host.Output.Blocks > 0);
+        Assert.Equal(a.Image.Data[5].Backing, b.Image.Data[5].Backing);
+        a.Dispose();
+        b.Dispose();
+        uint releaseAt = 0;
+        int requests = 0, acknowledgments = 0;
+        host.Inbox.Dispatch += (_, message) =>
+        {
+            if (message.Header.Kind == 90)
+            {
+                requests++;
+                host.Output.Held = true;
+                releaseAt = tick + 25;
+            }
+        };
+        guest.Inbox.Dispatch += (_, message) =>
+        {
+            if (message.Header.Kind == 91)
+            { acknowledgments++; }
+        };
+        using var local = Play(first, host.Inbox, host.Lobby, a, hostRandom, () => tick);
+        using var remote = Play(second, guest.Inbox, guest.Lobby, b, guestRandom, () => tick);
+
+        void Advance(SessionRuntime runtime, NetworkTurns turns, string command, params NamedValue[] args)
+        {
+            var player = turns.Player!;
+            var step = player.Submit(new(command, new(args)));
+            Until(() =>
+            {
+                step = player.Result(step.Correlation.Command)!;
+                if (releaseAt != 0 && tick <= releaseAt)
+                {
+                    Assert.False(step.Status.Terminal());
+                    Assert.Equal(0, acknowledgments);
+                    if (tick == releaseAt)
+                    { host.Output.Held = false; }
+                }
+                if (step.Status.Terminal()) { return true; }
+                Assert.Null(step.Interaction);
+                runtime.AdvanceOne();
+                return false;
+            });
+            Assert.True(step.Status == CommandStatus.Completed, step.Code);
+            turns.Synchronize();
+        }
+        var ended = new int[2];
+        Until(() =>
+        {
+            int index = 0;
+            foreach (var (runtime, owner) in new[] { (first, local), (second, remote) })
+            {
+                owner.PumpClock();
+                Assert.False(owner.Stopped);
+                var view = owner.Player!.ObserveSinglePlayer()!;
+                if (view.CanAct && view.Turn < 3)
+                {
+                    Assert.Equal(++ended[index], view.Turn);
+                    if (index == 1 && view.Turn == 1)
+                    {
+                        var unit = view.ActiveUnit!.Value;
+                        var world = runtime.World;
+                        var from = world.Entities.Units.At(unit.Slot).Position;
+                        var tiles = Enumerable.Range(0, 8).Select(i => MovementRelocation.Destination(world, from, i)).ToArray();
+                        int direction = Array.FindIndex(tiles, p => world.Map.Geometry.InBounds(p) &&
+                            world.Map.TileAt(p).Terrain != Terrain.Ocean && !world.Map.Hut(p) && world.Map.UnitOwner(p) == null);
+                        Assert.True(direction >= 0);
+                        Advance(runtime, owner, PlayerMovementCommands.Move, new("unit", new CommandValue.Unit(unit)),
+                            new("direction", new CommandValue.Integer(direction)));
+                        Assert.Equal(1, requests);
+                        Assert.Equal(1, acknowledgments);
+                        Assert.Equal(tiles[direction], first.World.Entities.Units.At(unit.Slot).Position);
+                        Assert.Equal(tiles[direction], second.World.Entities.Units.At(unit.Slot).Position);
+                    }
+                    Advance(runtime, owner, NetworkTurns.EndTurn);
+                }
+                else if (view.CanAdvance)
+                { Advance(runtime, owner, NetworkTurns.Advance); }
+                index++;
+            }
+            return first.World.Globals.Turn == 3 && local.CanSave && (!simultaneous || remote.CanSave);
+        });
+        Assert.Equal(new[] { 2, 2 }, ended);
+        Assert.True(guest.Output.Blocks > 0);
+        // Backpressure must retain exactly one pending delivery.
+        guest.Output.Held = true;
+        Assert.True(remote.Chat.Send([a.LocalCivilization], "held packet"));
+        for (int i = 0; i < 20; i++) { Pump(); }
+        Assert.Equal(0, local.Chat.Unread);
+        guest.Output.Held = false;
+        Until(() => local.Chat.Unread != 0);
+        for (int i = 0; i < 20; i++) { Pump(); }
+        Assert.Equal(1, local.Chat.Unread);
+        Assert.Contains("held packet", local.Chat.History);
+
+        // A fatal writable event after five accepted bytes must never publish the body.
+        guest.Output.BreakAfterPrefix = true;
+        Assert.True(remote.Chat.Send([a.LocalCivilization], "incomplete"));
+        Until(() =>
+        {
+            remote.PumpClock();
+            return remote.Stopped;
+        });
+        host.Transport.Disconnect(1);
+        local.PumpClock();
+        Assert.Equal("Lee", local.LostPlayer);
+        Assert.False(first.World.Globals.HumanPlayers.Contains(b.LocalCivilization));
+        Assert.Equal(1, local.Chat.Unread);
+        Assert.DoesNotContain("incomplete", local.Chat.History);
+    }
+}
