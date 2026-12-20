@@ -16,6 +16,7 @@ public sealed record MovementRelocationResult(bool HasHut, bool LocalSeen, bool 
 public interface INetworkMovement
 {
     void DrawArea(MapPoint point);
+    void ShowMove(int viewer, UnitSlot slot, MovementStep step, bool animate);
     void CombatFocus(int viewer, PreparedCombat combat);
     void CombatRedraw(int viewer, MapPoint origin, MapPoint target);
     void CombatExplosion(int viewer, MapPoint position, int kind);
@@ -50,6 +51,9 @@ public interface IMovementRelocationEffects
 public sealed class MovementRelocation(GameState world, RuleTables rules, StackOperations stacks,
     UnitCargo cargo, IMovementRelocationEffects effects)
 {
+    public static MapPoint Destination(GameState world, MapPoint from, int direction) =>
+        MapNeighborhoods.Offset(world.Map.Geometry, from, MapNeighborhoods.Directions[direction], world.Globals.Rules.FlatWorld);
+
     public MovementRelocationResult Apply(UnitSlot slot, MovementStep step, bool originOcean, int cost, MovementViewerInputs inputs)
     {
         MapKnowledge.RequireLocal(world);
@@ -74,6 +78,37 @@ public sealed class MovementRelocation(GameState world, RuleTables rules, StackO
                 || world.Civilizations[observer].Treaties[destinationOwner].Embassy || observer == destinationOwner)
             { MapKnowledge.MarkUnitSeen(world, slot, observer); }
         }
+        // U02 viewer flags are decided before lifting or sending RealtimeStacker.
+        bool SeenBy(int viewer)
+        {
+            ref var mover = ref world.Entities.Units.At(slot);
+            if (mover.Visibility.Contains(viewer) || mover.Owner.Value == viewer || step.Owner == viewer || world.Globals.RevealMap != 0)
+            { return true; }
+            for (int i = 0; i < MapLimits.Directions; i++)
+            {
+                var point = Destination(world, step.To, i);
+                if (world.Map.Geometry.InBounds(point) && world.Map.CityOrUnitOwner(point) == viewer)
+                { return true; }
+            }
+            return false;
+        }
+        int remoteSeen = 0, remoteAnimated = 0;
+        if (world.NetworkMovement != null)
+        {
+            for (int viewer = 1; viewer <= 7; viewer++)
+            {
+                if (viewer == observer || !world.Globals.CivsAlive.Contains(viewer) ||
+                    !(world.Globals.HumanPlayers.Contains(viewer) || world.Multiplayer.Saved.AutoplayActive &&
+                    inputs.SavedHumans is { } saved && saved.Contains(viewer)))
+                { continue; }
+                if (!SeenBy(viewer))
+                { continue; }
+                remoteSeen |= 1 << viewer;
+                if (!((cost == 0 || step.Owner == viewer && rules.Units[unit.Type.Value].Domain == RuleDomain.Air) &&
+                    (step.Owner != viewer || unit.Orders == UnitOrder.GoTo)))
+                { remoteAnimated |= 1 << viewer; }
+            }
+        }
         bool seen = false, animate = false;
         int unanimated = inputs.Unanimated;
         // U02's supported repair: no normal observer means no viewer or animation.
@@ -81,12 +116,7 @@ public sealed class MovementRelocation(GameState world, RuleTables rules, StackO
             && (world.Globals.HumanPlayers.Contains(observer) || world.Multiplayer.Saved.AutoplayActive
                 && (inputs.SavedHumans ?? throw new InvalidOperationException("U02 autoplay viewers require saved human membership")).Contains(observer)))
         {
-            seen = unit.Visibility.Contains(observer) || unit.Owner.Value == observer || step.Owner == observer || world.Globals.RevealMap != 0;
-            for (int i = 0; i < MapLimits.Directions && !seen; ++i)
-            {
-                var point = MapNeighborhoods.Offset(world.Map.Geometry, step.To, MapNeighborhoods.Directions[i], world.Globals.Rules.FlatWorld);
-                seen = world.Map.Geometry.InBounds(point) && world.Map.CityOrUnitOwner(point) == observer;
-            }
+            seen = SeenBy(observer);
             if (seen && (observer == step.Owner || world.Globals.GameOptions.EnemyMoves || step.City is not null))
             {
                 animate = !inputs.ShiftDown;
@@ -129,6 +159,16 @@ public sealed class MovementRelocation(GameState world, RuleTables rules, StackO
         network?.SynchronizeMovement();
         bool remote = network != null && !world.Multiplayer.NetworkHost && world.Globals.HumanPlayers.Contains(step.Owner);
         bool hut = remote && world.Map.Hut(step.To);
+        void SendViewers()
+        {
+            if (network == null)
+            { return; }
+            for (int viewer = 1; viewer <= 7; viewer++)
+            {
+                if (viewer != world.Multiplayer.LocalHuman && (remote || (remoteSeen & (1 << viewer)) != 0))
+                { network.ShowMove(viewer, slot, step, (remoteAnimated & (1 << viewer)) != 0); }
+            }
+        }
         if (remote)
         {
             network!.RequestStack(slot, step);
@@ -137,6 +177,7 @@ public sealed class MovementRelocation(GameState world, RuleTables rules, StackO
         {
             cargo.Lift(slot.Value, false);
             network?.SynchronizeMovement();
+            SendViewers();
         }
         if (animate)
         { Present(() => effects.Slide(new(new(slot, world.Entities.Units.At(slot).Token), step.From, step.To, step.Direction))); }
@@ -144,6 +185,7 @@ public sealed class MovementRelocation(GameState world, RuleTables rules, StackO
         { Present(() => effects.Redraw(step.From)); }
         if (remote)
         {
+            SendViewers();
             return new(hut, seen, animate, unanimated, failures.AsReadOnly());
         }
         stacks.ClearVisibility(slot.Value);

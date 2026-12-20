@@ -22,6 +22,7 @@ public sealed class MessageInbox(PeerTransport transport, MessageSendState seque
         add => transport.Relayed += value;
         remove => transport.Relayed -= value;
     }
+    public event Action? DrawNext;
     public event Action? ReleaseDrag;
     public int Received(uint kind) => counts[kind];
     public void Increment(uint kind) => counts[kind] = unchecked(counts[kind] + 1);
@@ -107,6 +108,7 @@ public sealed class MessageInbox(PeerTransport transport, MessageSendState seque
             while (budget > 0)
             {
                 services.Draw();
+                DrawNext?.Invoke();
                 if (!Congested)
                 {
                     services.Pump();

@@ -491,10 +491,56 @@ public sealed class DesktopNetworkTests
                 {
                     continue;
                 }
+                var viewer = runtime == first ? remote : local;
+                var drawings = new List<NetworkDrawing>();
+                if (prompts)
+                {
+                    viewer.Draw += drawings.Add;
+                    foreach (var side in new[] { world, peer.World })
+                    {
+                        side.Globals.GameOptions.EnemyMoves = true;
+                        side.Map.Mutate(new TileChange.Revelation(from, world.Globals.HumanPlayers));
+                        side.Map.Mutate(new TileChange.Revelation(to, world.Globals.HumanPlayers));
+                        side.Entities.Units.At(target.Slot).Visibility = world.Globals.HumanPlayers;
+                    }
+                }
                 Run(runtime, turns, PlayerMovementCommands.Move, new("unit", new CommandValue.Unit(target)),
                     new("direction", new CommandValue.Integer(i)));
                 Assert.Equal(to, world.Entities.Units.At(target.Slot).Position);
                 Until(() => peer.World.Entities.Units.At(target.Slot).Position == to);
+                if (prompts)
+                {
+                    Until(() => drawings.Count != 0);
+                    var drawing = Assert.Single(drawings);
+                    Assert.Equal(112u, drawing.Kind);
+                    Assert.Equal(from, drawing.Point);
+                    Assert.Equal(to, drawing.Destination);
+                    Assert.Equal(world.Entities.Units.At(target.Slot).Owner, drawing.Unit!.Value.Owner);
+                    Assert.Null(drawing.Unit.Value.Target);
+                    Assert.Equal(MapUnitDetails.Withheld, drawing.Unit.Value.Details);
+                    var queue = runtime == first ? guest.Inbox : host.Inbox;
+                    ushort sender = (ushort)(runtime == first ? 0 : 1);
+                    void Inject(uint kind, int[] fields, byte[]? payload = null) =>
+                        Assert.True(queue.Enqueue(sender, Messages.EncodeArguments(kind, fields, payload ?? [], 0)));
+                    drawings.Clear();
+                    var record = ClassicRecords.Encode(StateConversion.ToStored(world.Entities.Units.At(target.Slot)));
+                    peer.World.Globals.GameOptions.EnemyMoves = false;
+                    Inject(112, [target.Slot.Value, from.X, from.Y, i, -1, 1], record);
+                    Inject(124, [to.X, to.Y, 1, 0, 0, 0]);
+                    int abort = queue.Received(163);
+                    Assert.True(queue.Enqueue(sender, Messages.Encode(new(new(163), new([])))));
+                    Until(() => queue.Received(163) == abort + 2);
+                    Assert.Equal(new uint[] { 124, 163 }, drawings.Select(d => d.Kind));
+                    peer.World.Globals.GameOptions.EnemyMoves = true;
+                    drawings.Clear();
+                    var hidden = Enumerable.Range(0, peer.World.Map.Geometry.Area).Select(peer.World.Map.Geometry.Coordinates)
+                        .First(p => !peer.World.Map.IsRevealedTo(p, peer.World.Multiplayer.LocalHuman));
+                    Inject(125, [hidden.X, hidden.Y, 0, 0, 0, 0]);
+                    Inject(113, [from.X, from.Y, 0, 0, 0, 0]);
+                    Until(() => drawings.Count != 0);
+                    Assert.Equal(113u, Assert.Single(drawings).Kind);
+                    viewer.Draw -= drawings.Add;
+                }
                 Assert.Equal(target.Token, peer.World.Entities.Units.At(target.Slot).Token);
                 Assert.Equal(world.Entities.Units.At(target.Slot).MovesUsed, peer.World.Entities.Units.At(target.Slot).MovesUsed);
                 return;

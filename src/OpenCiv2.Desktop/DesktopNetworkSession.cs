@@ -217,6 +217,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
                 };
             }, Recipient,
             new(new BufferedHallStorage()), connection.Inbox, connection.Lobby, Setup.Image);
+        turns.Draw += presentation.DrawRemote;
         turns.TurnAnnounced += () => presentation.AnnounceTurn(Setup.LocalCivilization);
         turns.CloseTimerWindows += () => closeRequested = true;
         seat = runtime.AddParticipant(new((byte)Setup.LocalCivilization));

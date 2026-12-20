@@ -38,6 +38,32 @@ internal sealed partial class SinglePlayerView
 
     private void ShowBattles(bool rebound)
     {
+        while (presentation.NextRemote(out var draw))
+        {
+            if (rebound || draw == null || boundPlayer == null || map.Scene is not { } view ||
+                view.Map.Identity != boundPlayer.Identity)
+            { continue; }
+            if (draw.Kind == 163)
+            { map.CancelPresentation(); continue; }
+            if (draw.Sound is { } sound)
+            { presentation.Sound = (boundPlayer.Identity.Observer.Value, sound); }
+            if (!view.Contains(draw.Point) || !view.InRegion(draw.Point) || view.Tile(draw.Point).Terrain == null)
+            { continue; }
+            switch (draw.Kind)
+            {
+                case 113:
+                    map.Reveal(draw.Point);
+                    break;
+                case 112 when !map.Display.ReducedMotion && view.PermitsSegment(draw.Point, draw.Destination, out _):
+                    map.Reveal(draw.Point);
+                    map.Queue(new MapEffect(++slideSequence, MapEffectKind.Move, draw.Point, draw.Destination, 200, draw.Unit));
+                    break;
+                case 124 or 125 when !map.Display.ReducedMotion:
+                    map.Queue(new MapEffect(++slideSequence, draw.Kind == 124 ? MapEffectKind.Explosion : MapEffectKind.Nuclear,
+                        draw.Point, draw.Point, draw.Kind == 124 ? 350 : 1100));
+                    break;
+            }
+        }
         Incident? latest = null;
         while (presentation.NextBattle() is { } battle)
         {

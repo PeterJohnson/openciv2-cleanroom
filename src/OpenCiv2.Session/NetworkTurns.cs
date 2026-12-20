@@ -117,6 +117,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         lobby.RunningGame = DescribeGame;
         lobby.PlayingLoss = RecordLoss;
         inbox.Dispatch += Receive;
+        inbox.DrawNext += DrawNext;
         inbox.Relayed += Parley.Observe;
     }
 
@@ -176,8 +177,10 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             case >= 128 and <= 134:
                 Parley.Receive(sender, packet);
                 break;
-            case 114 or 116 or 117 or 121 when !Host && sender == 0:
-                runtime.Publish();
+            case >= 112 and <= 118 or 122 or 124 or 125 or 154 or 163:
+                ReceiveDrawing(packet);
+                return;
+            case 120 or 121 or 127:
                 break;
             case 106:
                 var popup = Messages.DecodeArguments(Messages.Encode(packet));
@@ -518,6 +521,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         timer.Dispose();
         lobby.PlayingLoss = null;
         inbox.Dispatch -= Receive;
+        inbox.DrawNext -= DrawNext;
         inbox.Relayed -= Parley.Observe;
         World.FlushTileBatch = null;
         World.NetworkMovement = null;

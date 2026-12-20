@@ -15,6 +15,15 @@ public sealed class SinglePlayerDesktopPresentation
     // Cosmetic only. Coalesce within a pump and discard at the observer boundary.
     internal (int Viewer, OpenCiv2.Core.Units.MovementSlide Move, int Duration)? Slide { get; private set; }
     internal (int Observer, string Reason)? Interruption { get; set; }
+    private readonly Queue<NetworkDrawing> remote = new();
+    public void DrawRemote(NetworkDrawing draw)
+    {
+        if (draw.Kind == 163)
+        { remote.Clear(); }
+        if (remote.Count < 100)
+        { remote.Enqueue(draw); }
+    }
+    internal bool NextRemote(out NetworkDrawing? draw) => remote.TryDequeue(out draw);
     public void AnnounceTurn(int observer) => TurnSound = observer;
     internal int? TurnSound { get; set; }
     internal (int Observer, UnitSoundEffect Effect)? Sound { get; set; }
