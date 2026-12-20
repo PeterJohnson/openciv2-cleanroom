@@ -4186,6 +4186,13 @@ public sealed partial class DesktopNetworkTests
         original.Synchronize();
         Until(() => promoted.Parley.Balance == 100, "initial treasury");
         int before = remaining.Parley.Balance;
+        // Both invitations are already on the wire when the first arrives.
+        Assert.True(promoted.Parley.Invite(c.LocalCivilization));
+        Assert.True(remaining.Parley.Invite(b.LocalCivilization));
+        Until(() => !promoted.Parley.Active && !remaining.Parley.Active, "crossed invitations");
+        Assert.Equal("Player is busy.", promoted.Parley.Notice);
+        Assert.Equal("Player is busy.", remaining.Parley.Notice);
+        Assert.False(original.Parley.Active);
         Assert.True(promoted.Parley.Invite(c.LocalCivilization));
         Until(() => remaining.Parley.Stage == Meeting.Invited, "invitation");
         remaining.Parley.Answer(true);
@@ -4204,6 +4211,14 @@ public sealed partial class DesktopNetworkTests
         Assert.True(promoted.Parley.Offer(gift.Mode, gift.Right));
         Until(() => remaining.Parley.Reviewing != null, "review");
         Assert.Equal(0, host.Inbox.Received(130));
+        // A third party sees Busy without replacing the open private offer.
+        var pendingGift = remaining.Parley.Reviewing;
+        Assert.True(original.Parley.Invite(c.LocalCivilization));
+        Until(() => !original.Parley.Active, "third-party invitation");
+        Assert.Equal("Player is busy.", original.Parley.Notice);
+        Assert.Equal(Meeting.AwaitResponse, promoted.Parley.Stage);
+        Assert.Same(pendingGift, remaining.Parley.Reviewing);
+        Assert.True(promoted.Parley.Disclosed(OfferKind.Cities, true));
         Assert.True(successor.Inbox.Send(0, gift.Packet(true)));
         Until(() => host.Inbox.Received(134) == 1, "premature execution");
         Assert.Equal(100, first.World.Civilizations[b.LocalCivilization].Gold);

@@ -44,6 +44,7 @@ def main():
     negotiation = parser.add_mutually_exclusive_group()
     negotiation.add_argument('--parley-timeout', action='store_true', help='Leave a negotiation invitation unanswered until both dialogs close')
     negotiation.add_argument('--withdraw', action='store_true', help='Withdraw an unanswered parley request')
+    negotiation.add_argument('--city-offer', action='store_true', help='Found a city, retain its selection during disclosure, decline it and accept gold')
     negotiation.add_argument('--unit-offer', action='store_true', help='Retain a checked unit across sorting and disclosure, decline it and then accept gold')
     negotiation.add_argument('--disclosure', action='store_true', help='Share and hide details with an offer and chat draft open')
     parser.add_argument('--chat', action='store_true')
@@ -65,7 +66,7 @@ def main():
     args = parser.parse_args()
     if args.test_password and not (args.save or args.resume_from or args.reconnect):
         parser.error('--test-password requires --save, --resume-from or --reconnect')
-    if args.unit_offer:
+    if args.unit_offer or args.city_offer:
         args.disclosure = True
     if args.withdraw or args.disclosure or args.parley_timeout:
         args.parley = True
@@ -769,9 +770,34 @@ def main():
                 if turn == (2 if exhausted else 1):
                     driver.x.XRaiseWindow(driver.display, window)
                     driver.x.XSetInputFocus(driver.display, window, 1, 0)
+                    if args.city_offer and role == 'host':
+                        driver.activate(window)
+                        driver.key('b')
+                        naming = wait(lambda s: s.get('textInput') and s.get('founding'))
+                        driver.click(window, naming['textInput'])
+                        driver.chord('Control_L', 'a')
+                        for key in 'cedar':
+                            driver.key(key)
+                        driver.click(window, read(role)['choices']['0'])
+                        report = wait(lambda s: 'cedar' in (s.get('prompt') or '').lower() and not s.get('textInput') and s.get('choices'))
+                        (root / 'founded.json').write_text(json.dumps(report))
+                        time.sleep(.7)
+                        subprocess.run(['import', '-window', str(window), str(root / 'founded.png')], check=True)
+                        driver.click(window, read(role)['choices']['0'])
+                        time.sleep(.6)
+                        # Founding can consume the final settler and pass control.
+                        # Allow the other player to acknowledge the turn notice.
+                        current = read(role)
+                        if current.get('founding') and current['command']['Interaction']['Id'] == report['command']['Interaction']['Id']:
+                            driver.click(window, current['choices']['0'])
+                        wait(lambda s: not s.get('founding') and not s['play']['CommandPending'])
+                        if not read(role)['play']['CanAct']:
+                            ready('join', turn)
                     if (args.chat or args.parley) and role == 'host':
                         driver.click(window, dict(enabled=True, x=1110, y=170, width=4, height=4))
                         time.sleep(.5)
+                        if args.city_offer:
+                            driver.activate(window)
                         driver.chord('Control_L', 'c')
                         time.sleep(.5)
                         first = 'join' if read('join')['chat']['Open'] else 'host'
@@ -836,14 +862,19 @@ def main():
                                 assert not read(second)['chat']['Open']
                                 action(first, 'Compose', 50, 103)
                                 time.sleep(.5)
-                                if args.unit_offer:
+                                if args.unit_offer or args.city_offer:
+                                    if args.city_offer:
+                                        assert first == 'host'
                                     driver.click(panel, dict(enabled=True, x=70, y=249, width=4, height=4))
+                                    if args.city_offer:
+                                        driver.key('Down')
                                     driver.key('Down')
                                     driver.key('Return')
                                     time.sleep(.5)
-                                    driver.click(panel, dict(enabled=True, x=23, y=319, width=4, height=4))
-                                    driver.click(panel, dict(enabled=True, x=54, y=287, width=4, height=4))
-                                    subprocess.run(['import', '-window', str(panel), str(root / 'sorted.png')], check=True)
+                                    driver.click(panel, dict(enabled=True, x=23, y=287 if args.city_offer else 319, width=4, height=4))
+                                    if args.unit_offer:
+                                        driver.click(panel, dict(enabled=True, x=54, y=287, width=4, height=4))
+                                    subprocess.run(['import', '-window', str(panel), str(root / ('selected-city.png' if args.city_offer else 'sorted.png'))], check=True)
                                 else:
                                     driver.key('1')
                                 if args.disclosure:
@@ -864,9 +895,9 @@ def main():
                                         else:
                                             raise TimeoutError(f'Disclosure stalled at {meeting}')
                                 action(first, 'Compose')
-                                if args.unit_offer:
+                                if args.unit_offer or args.city_offer:
                                     action(second, 'Review', 229)
-                                    (root / 'Review.png').rename(root / 'unit-review.png')
+                                    (root / 'Review.png').rename(root / ('city-review.png' if args.city_offer else 'unit-review.png'))
                                     action(first, 'Compose', 50, 103)
                                     assert read(first)['meeting']['Notice'] == 'Offer declined.'
                                     assert before == {peer: read(peer)['meeting']['Balance'] for peer in windows}
@@ -879,6 +910,13 @@ def main():
                                 assert read(first)['meeting']['Balance'] == before[first] - gift
                                 assert read(second)['meeting']['Balance'] == before[second] + gift
                                 assert all(read(peer)['meeting']['stage'] == 'Closed' for peer in windows)
+                                if args.city_offer:
+                                    result = read(first)
+                                    (root / 'retained.json').write_text(json.dumps(result))
+                                    cedar, = (city for city in report['cities']['Records'] if city['Name'].lower() == 'cedar')
+                                    assert any(city['Token'] == cedar['Token'] and city['Name'] == cedar['Name']
+                                               for city in result['cities']['Records'])
+                                    return
                         else:
                             for y in (28, 510):
                                 driver.click(sender, dict(enabled=True, x=20, y=y, width=8, height=8))
