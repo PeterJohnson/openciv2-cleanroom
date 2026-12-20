@@ -37,7 +37,7 @@ def main():
     parser.add_argument('--transfer', action='store_true')
     parser.add_argument('--parley', action='store_true')
     parser.add_argument('--chat', action='store_true')
-    parser.add_argument('--chat-files', action='store_true', help='Exercise file macros and verify saved history on normal exit')
+    parser.add_argument('--chat-files', action='store_true', help='Reload private chat logs, use file macros and verify history on exit')
     parser.add_argument('--bad-address', action='store_true', help='Correct an invalid local address before hosting')
     parser.add_argument('--bad-rules', action='store_true', help='Try malformed rules before loading a valid campaign')
     parser.add_argument('--retry', action='store_true', help='Join before the host starts listening, then retry the address')
@@ -66,6 +66,13 @@ def main():
         parser.error('--scenario-rules requires --scenario-from')
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=False)
+    if args.chat_files:
+        # The default lobby uses Player in seats 1 and 2. Seed separate
+        # histories before either process starts, including a Latin-1 name.
+        for seat, peer in enumerate(('host', 'join'), start=1):
+            directory = root / peer / 'chat' / b'Player'.hex().upper() / str(seat)
+            directory.mkdir(parents=True)
+            (directory / 'chatlog.txt').write_bytes(f'André: private {peer}\r\n'.encode('latin1'))
     if args.scenario_from:
         scenario = root / 'host' / 'scenarios' / 'rivers' / 'campaign.scn'
         scenario.parent.mkdir(parents=True)
@@ -747,6 +754,8 @@ def main():
                 raise TimeoutError('Did not return to title')
             log, = (root / leaving / 'chat').glob('*/*/chatlog.txt')
             history = log.read_text(encoding='latin1')
+            assert history.startswith(f'André: private {leaving}\n'), history
+            assert f'private {staying}' not in history, history
             assert f'{first}1 {first}2 {first}3 ' in history, history
             assert 'hi' in history
             while time.monotonic() < deadline:
