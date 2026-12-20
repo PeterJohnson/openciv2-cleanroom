@@ -64,6 +64,7 @@ public sealed partial class EspionageIncidents
         private readonly string call;
         private bool started, faulted, advancing;
         private EspionagePretext? decision;
+        private IEnumerator<bool>? declaration;
         public bool Completed { get; private set; }
         internal Operation(EspionageIncidents parent, int actor, int victim, string call, EspionageIncidentState? saved = null)
         {
@@ -88,7 +89,7 @@ public sealed partial class EspionageIncidents
             advancing = true;
             try
             { return Advance(reply); }
-            catch { faulted = true; Completed = true; throw; }
+            catch { faulted = true; Completed = true; declaration?.Dispose(); throw; }
             finally { advancing = false; }
         }
 
@@ -130,7 +131,7 @@ public sealed partial class EspionageIncidents
                 decision = null;
             }
 
-            if (parent.Human(actor) && !parent.Human(victim))
+            if (declaration == null && parent.Human(actor) && !parent.Human(victim))
             {
                 if (!world.Civilizations[actor].Treaties[victim].Alliance)
                 {
@@ -145,7 +146,7 @@ public sealed partial class EspionageIncidents
                     {
                         if (!world.Multiplayer.Saved.AutoplayActive)
                         { parent.Show(EspionageIncidentKind.War, actor, victim); }
-                        parent.war.Declare(actor, victim);
+                        declaration = parent.war.DeclareSteps(actor, victim).GetEnumerator();
                     }
                 }
                 else if (world.Espionage.LastMission == CityMission.Steal
@@ -166,8 +167,15 @@ public sealed partial class EspionageIncidents
                 {
                     if (!world.Multiplayer.Saved.AutoplayActive)
                     { parent.Show(EspionageIncidentKind.Allied, actor, victim); }
-                    parent.war.Declare(actor, victim);
+                    declaration = parent.war.DeclareSteps(actor, victim).GetEnumerator();
                 }
+            }
+            if (declaration != null)
+            {
+                if (declaration.MoveNext())
+                { return null; }
+                declaration.Dispose();
+                declaration = null;
             }
             if (parent.Human(actor))
             {

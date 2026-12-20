@@ -590,6 +590,10 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 0, false, false, 8)]
     [InlineData(false, 0, false, false, 9)]
     [InlineData(true, 0, false, false, 9)]
+    [InlineData(true, 2, false, false, 141)]
+    [InlineData(false, 2, false, false, 141)]
+    [InlineData(true, 2, false, false, 142)]
+    [InlineData(false, 2, false, false, 142)]
     [InlineData(true, 2, false, false, 139)]
     [InlineData(false, 2, false, false, 139)]
     [InlineData(true, 2, false, false, 140)]
@@ -3053,10 +3057,10 @@ public sealed partial class DesktopNetworkTests
                 Assert.Equal(2, receiving.World.Civilizations[ai].TaxRate);
                 return;
             }
-            if (attack is 47 or 48 or >= 121 and <= 124 or >= 127 and <= 140)
+            if (attack is 47 or 48 or >= 121 and <= 124 or >= 127 and <= 142)
             {
                 bool byHost = attack % 2 == 1;
-                if (!simultaneous && (attack >= 139 ? byHost : !byHost))
+                if (!simultaneous && (attack is 139 or 140 ? byHost : !byHost))
                 {
                     Run(first, local, NetworkTurns.EndTurn);
                     Until(() => two.ObserveSinglePlayer()!.CanAdvance);
@@ -3078,7 +3082,7 @@ public sealed partial class DesktopNetworkTests
                 };
                 var gameplay = (byHost ? local : remote).Gameplay;
                 var war = gameplay.Diplomacy.War;
-                if (attack is >= 127 and <= 140)
+                if (attack is >= 127 and <= 142)
                 {
                     var acting = byHost ? local : remote;
                     var origin = new MapPoint(10, 10);
@@ -3144,7 +3148,32 @@ public sealed partial class DesktopNetworkTests
                             int reputation = world.Civilizations[actor].Reputation;
                             int lifts = host.Inbox.Received(75), relocations = host.Inbox.Received(69);
                             bool betrayal = attack is 133 or 134;
-                            if (attack >= 139)
+                            int reputationCost = attack < 133 ? 1 : 0;
+                            if (attack >= 141)
+                            {
+                                var random = byHost ? hostRandom : guestRandom;
+                                ulong startDraws = random.Draws;
+                                var incidentNotices = new List<EspionageIncidentKind>();
+                                world.Civilizations[actor].Government = Government.Despotism;
+                                world.Espionage.LastMission = CityMission.Poison;
+                                var incidents = new EspionageIncidents(world, machine.Process.Rules, random, relations,
+                                    gameplay.Research.Stance, gameplay.Governments, notice => incidentNotices.Add(notice.Kind));
+                                var incident = incidents.Begin(actor, ai, "network/allied-incident");
+                                Assert.Null(incident.Resume());
+                                Assert.Equal(byHost, incident.Completed);
+                                if (!byHost)
+                                {
+                                    Assert.False(incident.CanCapture);
+                                    Assert.Equal(startDraws, random.Draws);
+                                    Until(() => { Assert.Null(incident.Resume()); return incident.Completed; });
+                                }
+                                Assert.True(incident.CanCapture);
+                                Assert.Equal(startDraws + 1, random.Draws);
+                                Assert.Equal([EspionageIncidentKind.Allied], incidentNotices);
+                                Assert.Equal(["maps", "AllianceCancelled"], allianceEffects.Events);
+                                reputationCost = world.Globals.Difficulty == Difficulty.Chieftain ? 1 : 2;
+                            }
+                            else if (attack >= 139)
                             {
                                 var receiver = byHost ? host.Inbox : guest.Inbox;
                                 foreach (var side in new[] { first.World, second.World })
@@ -3288,7 +3317,12 @@ public sealed partial class DesktopNetworkTests
                                 state.Entities.Units.At(back).Orders == UnitOrder.None && state.Entities.Units.At(back).Position == destination));
                             foreach (var state in new[] { first.World, second.World })
                             {
-                                Assert.Equal(reputation + (attack < 133 ? 1 : 0), state.Civilizations[actor].Reputation);
+                                Assert.Equal(reputation + reputationCost, state.Civilizations[actor].Reputation);
+                                if (attack >= 141)
+                                {
+                                    Assert.True(state.Civilizations[ai].Treaties[actor].Vendetta);
+                                    Assert.False(state.Civilizations[actor].Treaties[ai].War);
+                                }
                                 Assert.True(state.Civilizations[ai].Treaties[actor].Peace);
                                 Assert.False(state.Civilizations[ai].Treaties[actor].Alliance);
                                 Assert.False(state.Civilizations[actor].Treaties[ai].Alliance);

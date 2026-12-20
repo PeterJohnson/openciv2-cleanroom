@@ -159,6 +159,8 @@ public sealed class CityIncitement(GameState world, CivilizationElimination life
             {
                 if (incident.Resume(op.TakeReply()?.Selected) is { } pretext)
                 { yield return new RevoltDecision.Lifecycle(pretext); }
+                else if (!incident.Completed)
+                { yield return null; }
             }
         }
         else if (choice == 2)

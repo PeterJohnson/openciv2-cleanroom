@@ -173,6 +173,30 @@ public sealed class DiplomaticWar(GameState world, RuleState ruleState, StackOpe
 
     public void Declare(int aggressor, int victim, int mediator = -1)
     {
+        if (!DeclareOrBreakAlliance(aggressor, victim, mediator))
+        { return; }
+        CancelAlliance(aggressor, victim);
+        FinishAllianceBreak(aggressor, victim);
+    }
+
+    internal IEnumerable<bool> DeclareSteps(int aggressor, int victim, int mediator = -1)
+    {
+        if (!DeclareOrBreakAlliance(aggressor, victim, mediator))
+        { yield break; }
+        foreach (bool wait in CancelAllianceSteps(aggressor, victim))
+        { yield return wait; }
+        FinishAllianceBreak(aggressor, victim);
+    }
+
+    private void FinishAllianceBreak(int aggressor, int victim)
+    {
+        if (Human(aggressor))
+        { world.Civilizations[victim].Treaties[aggressor].Vendetta = true; }
+    }
+
+    // V04 §7 returns true when an alliance still needs to be cancelled.
+    private bool DeclareOrBreakAlliance(int aggressor, int victim, int mediator)
+    {
         RequireLocal();
         if (mediator >= 0)
         { AddCredit(mediator, aggressor, 1); }
@@ -189,10 +213,7 @@ public sealed class DiplomaticWar(GameState world, RuleState ruleState, StackOpe
             }
             if (mediator >= 0)
             { DiplomaticAttitudes.Adjust(world, mediator, aggressor, -25); }
-            CancelAlliance(aggressor, victim);
-            if (Human(aggressor))
-            { world.Civilizations[victim].Treaties[aggressor].Vendetta = true; }
-            return;
+            return true;
         }
         if (!relation.Ceasefire && !relation.Peace)
         {
@@ -217,6 +238,7 @@ public sealed class DiplomaticWar(GameState world, RuleState ruleState, StackOpe
             world.Civilizations[aggressor].LastContactTurn[victim] = world.Globals.Turn;
             ActivateAllies(victim, aggressor);
         }
+        return false;
     }
 
     private void TreatyPenalty(int aggressor, int victim, int mediator)

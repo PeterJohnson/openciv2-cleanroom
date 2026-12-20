@@ -26,7 +26,7 @@ public sealed partial class EspionageIncidents
     public sealed partial class Operation
     {
         public EspionagePretext? Pending => Completed ? null : decision;
-        public bool CanCapture => !faulted && !advancing && actor is >= 0 and < EntityLimits.Civilizations
+        public bool CanCapture => declaration == null && !faulted && !advancing && actor is >= 0 and < EntityLimits.Civilizations
             && victim is >= 0 and < EntityLimits.Civilizations && !string.IsNullOrEmpty(call);
         public EspionageIncidentState Capture()
         {

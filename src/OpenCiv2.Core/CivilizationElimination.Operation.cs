@@ -240,7 +240,8 @@ public sealed partial class CivilizationElimination
                     else
                     {
                         incident ??= owner.incidents!.Begin(request.Actor, request.Victim, Call + "/incident");
-                        if (incident.Resume(reply?.Selected) is not null)
+                        incident.Resume(reply?.Selected);
+                        if (!incident.Completed)
                         {
                             return new(Yield: true);
                         }
