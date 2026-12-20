@@ -590,6 +590,10 @@ public sealed partial class DesktopNetworkTests
     [InlineData(true, 0, false, false, 8)]
     [InlineData(false, 0, false, false, 9)]
     [InlineData(true, 0, false, false, 9)]
+    [InlineData(true, 2, false, false, 139)]
+    [InlineData(false, 2, false, false, 139)]
+    [InlineData(true, 2, false, false, 140)]
+    [InlineData(false, 2, false, false, 140)]
     [InlineData(true, 2, false, false, 135)]
     [InlineData(false, 2, false, false, 135)]
     [InlineData(true, 2, false, false, 136)]
@@ -3049,10 +3053,10 @@ public sealed partial class DesktopNetworkTests
                 Assert.Equal(2, receiving.World.Civilizations[ai].TaxRate);
                 return;
             }
-            if (attack is 47 or 48 or >= 121 and <= 124 or >= 127 and <= 138)
+            if (attack is 47 or 48 or >= 121 and <= 124 or >= 127 and <= 140)
             {
                 bool byHost = attack % 2 == 1;
-                if (!byHost && !simultaneous)
+                if (!simultaneous && (attack >= 139 ? byHost : !byHost))
                 {
                     Run(first, local, NetworkTurns.EndTurn);
                     Until(() => two.ObserveSinglePlayer()!.CanAdvance);
@@ -3074,7 +3078,7 @@ public sealed partial class DesktopNetworkTests
                 };
                 var gameplay = (byHost ? local : remote).Gameplay;
                 var war = gameplay.Diplomacy.War;
-                if (attack is >= 127 and <= 138)
+                if (attack is >= 127 and <= 140)
                 {
                     var acting = byHost ? local : remote;
                     var origin = new MapPoint(10, 10);
@@ -3140,7 +3144,43 @@ public sealed partial class DesktopNetworkTests
                             int reputation = world.Civilizations[actor].Reputation;
                             int lifts = host.Inbox.Received(75), relocations = host.Inbox.Received(69);
                             bool betrayal = attack is 133 or 134;
-                            if (attack >= 135)
+                            if (attack >= 139)
+                            {
+                                var receiver = byHost ? host.Inbox : guest.Inbox;
+                                foreach (var side in new[] { first.World, second.World })
+                                {
+                                    side.Civilizations[actor].Treaties[other] = new() { Contact = true };
+                                    side.Civilizations[ai].Gold = 0;
+                                    side.Diplomacy.AskedEmissary = false;
+                                }
+                                int calls = receiver.Received(126);
+                                (byHost ? second : first).World.NetworkDecisions!.AskAlly(actor, ai, other);
+                                Until(() => receiver.Received(126) > calls);
+                                var player = acting.Player!;
+                                var reply = player.Submit(new(NetworkTurns.Advance, new([])));
+                                void WaitForHelp(bool complete)
+                                {
+                                    Until(() =>
+                                    {
+                                        machine.AdvanceOne();
+                                        reply = player.Result(reply.Correlation.Command)!;
+                                        Assert.False(reply.Status is CommandStatus.Failed or CommandStatus.Rejected, reply.Code);
+                                        return complete ? reply.Status.Terminal() : reply.Interaction != null;
+                                    });
+                                }
+                                WaitForHelp(false);
+                                Assert.Contains("emissary", reply.Interaction!.Spec.Prompt);
+                                Assert.True(player.Reply(reply.Interaction.Id, 0).Accepted);
+                                WaitForHelp(false);
+                                Assert.Contains("request help", reply.Interaction!.Spec.Prompt);
+                                world.Diplomacy.Attitude = 51;
+                                Assert.True(player.Reply(reply.Interaction.Id, 0).Accepted);
+                                WaitForHelp(true);
+                                Assert.Equal(CommandStatus.Completed, reply.Status);
+                                Assert.False(world.Diplomacy.MeetingActive);
+                                Assert.Equal(calls + 1, receiver.Received(126));
+                            }
+                            else if (attack >= 135)
                             {
                                 var random = byHost ? hostRandom : guestRandom;
                                 var research = gameplay.Research;
@@ -3256,6 +3296,16 @@ public sealed partial class DesktopNetworkTests
                                 Assert.Equal(UnitOrder.None, state.Entities.Units.At(front).Orders);
                                 Assert.Equal(front, state.Entities.Units.At(back).Next);
                                 Assert.Equal(back, state.Entities.Units.At(front).Previous);
+                            }
+                            if (!simultaneous && attack == 140)
+                            {
+                                // A returned unit is no longer in the lifted group or foreign territory.
+                                int moves = host.Inbox.Received(69), pickups = host.Inbox.Received(75);
+                                guest.Inbox.Send(0, Messages.EncodeArguments(69, [front.Value, border.X, border.Y, 0, 0, 0], [], 0));
+                                guest.Inbox.Send(0, Messages.EncodeArguments(75, [front.Value, 0, 0, 0, 0, 0], [], 0));
+                                Until(() => host.Inbox.Received(69) == moves + 1 && host.Inbox.Received(75) == pickups + 1 &&
+                                    host.Inbox.Priority == 0);
+                                Assert.Equal(destination, first.World.Entities.Units.At(front).Position);
                             }
                             Assert.Equal(before, observer.Draws);
                             return;

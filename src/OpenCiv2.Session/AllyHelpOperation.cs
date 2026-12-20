@@ -28,6 +28,8 @@ public sealed class AllyHelpOperation(AllyHelp.Operation operation, Func<int, Pa
                 var prompt = AllyHelpInteraction.Prompt(context, pending, recipient, intelligence, ref window);
                 return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
             }
+            if (!operation.Completed)
+            { context.Publish(); return new(CommandStatus.Pending) { ReadyToContinue = true }; }
             var result = new OwnedList<NamedValue>([new("admitted", new CommandValue.Boolean(operation.Admitted)), new("helped", new CommandValue.Boolean(operation.Helped))]);
             context.Effect("diplomacy.ally-help.completed", result);
             return completed = new(Result: result);

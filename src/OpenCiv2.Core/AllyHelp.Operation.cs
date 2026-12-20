@@ -12,6 +12,7 @@ public sealed partial class AllyHelp
         private readonly string call;
         private readonly List<Exception> failures = [];
         private AllyHelpPhase phase;
+        private IEnumerator<bool>? cancellation;
         private int? local;
         private EmissaryReception.Operation? reception;
         private bool disposed, faulted, advancing;
@@ -51,13 +52,22 @@ public sealed partial class AllyHelp
                 advancing = true;
                 return Pending = Advance(answer, previous);
             }
-            catch { faulted = true; reception?.Dispose(); throw; }
+            catch { faulted = true; cancellation?.Dispose(); reception?.Dispose(); throw; }
             finally { advancing = false; }
         }
         private AllyHelpDecision? Advance(int? answer, AllyHelpDecision? previous)
         {
             while (!Completed)
             {
+                if (cancellation != null)
+                {
+                    if (cancellation.MoveNext())
+                    { return null; }
+                    cancellation.Dispose();
+                    cancellation = null;
+                    Complete();
+                    break;
+                }
                 switch (phase)
                 {
                     case AllyHelpPhase.Initial:
@@ -125,7 +135,10 @@ public sealed partial class AllyHelp
                 if (World.Diplomacy.Attitude < 51)
                 { DiplomaticAttitudes.Adjust(World, ally, recipient, 100); }
                 else
-                { parent.War.CancelAlliance(recipient, ally); }
+                {
+                    cancellation = parent.War.CancelAllianceSteps(recipient, ally).GetEnumerator();
+                    return;
+                }
             }
             Complete();
         }
@@ -135,6 +148,6 @@ public sealed partial class AllyHelp
             { failures.Add(error); }
             phase = AllyHelpPhase.Completed;
         }
-        public void Dispose() { disposed = true; reception?.Dispose(); }
+        public void Dispose() { disposed = true; cancellation?.Dispose(); reception?.Dispose(); }
     }
 }

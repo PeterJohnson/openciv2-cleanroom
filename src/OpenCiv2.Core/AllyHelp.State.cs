@@ -52,7 +52,7 @@ public sealed partial class AllyHelp
     }
     public sealed partial class Operation
     {
-        public bool CanCapture => !disposed && !faulted && !advancing
+        public bool CanCapture => cancellation == null && !disposed && !faulted && !advancing
             && ally is >= 0 and < EntityLimits.Civilizations && enemy is >= 0 and < EntityLimits.Civilizations
             && (local is null or >= 0 and < EntityLimits.Civilizations) && (reception?.CanCapture ?? true);
         public AllyHelpState Capture()

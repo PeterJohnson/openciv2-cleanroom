@@ -150,6 +150,25 @@ public sealed partial class NetworkTurns : INetworkEntities
         public void Dispose() => release();
     }
 
+    // A private call for help can break an alliance during another player's turn.
+    // Limit off-turn placement to a V04 lift and return to a friendly city.
+    private bool ExpulsionRequest(ushort sender, ArgumentMessage message)
+    {
+        if (simultaneous || Finished || Transferring)
+        { return false; }
+        int participant = lobby.Players.FirstOrDefault(p => p.Connection == sender && p.Active == 1 &&
+            p.Civilization > 0 && !pendingHumans.Contains(p.Civilization))?.Civilization ?? -1;
+        int slot = message.Arguments[0];
+        if (participant < 1 || (uint)slot >= World.Entities.Units.End || !World.Entities.Units.Scanned[slot].Token.Occupied)
+        { return false; }
+        if (message.Header.Kind == 75)
+        { return Gameplay.Diplomacy.War.CanExpel(new((ushort)slot), participant); }
+        var unit = World.Entities.Units.Scanned[slot];
+        var point = new MapPoint(message.Arguments[1], message.Arguments[2]);
+        return unit.Position == UnitStaging.Lifted(unit.Owner.Value) && World.Map.Geometry.InBounds(point)
+            && CityQueries.At(World, point) is { } city && World.Entities.Cities.At(city).Owner == unit.Owner;
+    }
+
     private IEnumerable<IContinuation?> ExecuteEntity(ushort sender, ArgumentMessage message)
     {
         var a = message.Arguments;

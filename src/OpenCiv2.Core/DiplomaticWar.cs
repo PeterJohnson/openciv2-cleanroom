@@ -43,41 +43,64 @@ public sealed class DiplomaticWar(GameState world, RuleState ruleState, StackOpe
         RequireLocal();
         for (int slot = 0; slot < world.Entities.Units.End; ++slot)
         {
-            ref var unit = ref world.Entities.Units.Storage[slot];
-            if (!unit.Token.Occupied || unit.Owner.Value != intruder)
-            { continue; }
-            var origin = unit.Position;
-            var nearest = CityQueries.Nearest(world, origin, intruder, territoryOwner).Slot;
-            if (nearest is not { } city || world.Entities.Cities.At(city).Owner.Value != territoryOwner)
-            { continue; }
-            var tile = world.Map.TileAt(origin);
-            CitySlot? destination = null;
-            if (!tile.Ocean)
-            {
-                if (world.Civilizations[territoryOwner].ContinentCities[tile.Region] == 0
-                    || rules.Units[unit.Type.Value].Role == RuleRole.Trade)
-                { continue; }
-                destination = CityQueries.Nearest(world, origin, intruder).Slot;
-            }
-            else
-            {
-                int distance = 9999;
-                for (int i = 0; i < world.Entities.Cities.End; ++i)
-                {
-                    ref var candidate = ref world.Entities.Cities.Storage[i];
-                    var candidateSlot = new CitySlot((ushort)i);
-                    if (!candidate.Token.Occupied || candidate.Owner.Value != intruder
-                        || !CityQueries.TouchesBody(world, candidateSlot, tile.Region))
-                    { continue; }
-                    int score = world.Map.Geometry.StepDistance(origin, candidate.Position, world.Globals.Rules.FlatWorld);
-                    if (score < distance)
-                    { distance = score; destination = candidateSlot; }
-                }
-            }
-            if (destination is not { } target || unit.Owner != world.Entities.Cities.At(target).Owner)
-            { continue; }
-            yield return (slot, target);
+            if (ExpulsionTarget(slot, intruder, territoryOwner) is { } target)
+            { yield return (slot, target); }
         }
+    }
+
+    private CitySlot? ExpulsionTarget(int slot, int intruder, int territoryOwner)
+    {
+        ref var unit = ref world.Entities.Units.Storage[slot];
+        if (!unit.Token.Occupied || unit.Owner.Value != intruder)
+        { return null; }
+        var origin = unit.Position;
+        var nearest = CityQueries.Nearest(world, origin, intruder, territoryOwner).Slot;
+        if (nearest is not { } city || world.Entities.Cities.At(city).Owner.Value != territoryOwner)
+        { return null; }
+        var tile = world.Map.TileAt(origin);
+        CitySlot? destination = null;
+        if (!tile.Ocean)
+        {
+            if (world.Civilizations[territoryOwner].ContinentCities[tile.Region] == 0
+                || rules.Units[unit.Type.Value].Role == RuleRole.Trade)
+            { return null; }
+            destination = CityQueries.Nearest(world, origin, intruder).Slot;
+        }
+        else
+        {
+            int distance = 9999;
+            for (int i = 0; i < world.Entities.Cities.End; ++i)
+            {
+                ref var candidate = ref world.Entities.Cities.Storage[i];
+                var candidateSlot = new CitySlot((ushort)i);
+                if (!candidate.Token.Occupied || candidate.Owner.Value != intruder
+                    || !CityQueries.TouchesBody(world, candidateSlot, tile.Region))
+                { continue; }
+                int score = world.Map.Geometry.StepDistance(origin, candidate.Position, world.Globals.Rules.FlatWorld);
+                if (score < distance)
+                { distance = score; destination = candidateSlot; }
+            }
+        }
+        if (destination is not { } target || unit.Owner != world.Entities.Cities.At(target).Owner)
+        { return null; }
+        return target;
+    }
+
+    public bool CanExpel(UnitSlot unit, int participant)
+    {
+        RequireLocal();
+        if (participant is < 1 or >= EntityLimits.Civilizations || !world.Entities.Units.Live(unit) ||
+            !world.Map.Geometry.InBounds(world.Entities.Units.At(unit).Position))
+        { return false; }
+        int intruder = world.Entities.Units.At(unit).Owner.Value;
+        if (intruder != participant)
+        { return ExpulsionTarget(unit.Value, intruder, participant) != null; }
+        for (int other = 1; other < EntityLimits.Civilizations; ++other)
+        {
+            if (other != participant && ExpulsionTarget(unit.Value, intruder, other) != null)
+            { return true; }
+        }
+        return false;
     }
 
     private void FinishExpulsion(int slot, CitySlot target)
