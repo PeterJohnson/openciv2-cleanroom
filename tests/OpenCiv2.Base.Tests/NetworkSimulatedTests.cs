@@ -82,13 +82,13 @@ public sealed partial class DesktopNetworkTests
         public SimulatedStream Output { get; } = new();
         public MessageInbox Inbox { get; }
         public NetworkLobby Lobby { get; }
-        public SimulatedPeer(bool host)
+        public SimulatedPeer(bool host, string address = "127.0.0.2", string name = "Lee")
         {
             Transport = new(host);
             Inbox = new(Transport, new());
             var services = new PollServices(() => false, () => Transport.InFlush, () => false,
                 () => { }, () => { }, () => { }, () => { }, () => { });
-            Lobby = new(Inbox, host, host ? "127.0.0.1" : "127.0.0.2", host ? "Ada" : "Lee")
+            Lobby = new(Inbox, host, host ? "127.0.0.1" : address, host ? "Ada" : name)
             {
                 PollMessages = count => Inbox.Poll(count, false, services),
                 Information = () => new("127.0.0.1", "Simulated game", "Ada") { Open = 1, Width = 80, Height = 50 }
@@ -333,9 +333,26 @@ public sealed partial class DesktopNetworkTests
     [InlineData(156)]
     public void RejectLaunchPacket(int kind) => RunProvider(false, rejectLaunch: (uint)kind);
 
+    [Theory]
+    [InlineData(101)]
+    [InlineData(51)]
+    [InlineData(4)]
+    [InlineData(10)]
+    [InlineData(7)]
+    [InlineData(37)]
+    [InlineData(27)]
+    [InlineData(40)]
+    [InlineData(22)]
+    [InlineData(156)]
+    public void RejectRunningJoinPacket(int kind) => RunProvider(false, rejectJoin: (uint)kind);
+
+    [Fact]
+    public void JoinSucceedsWhenExistingPeerRejectsReady() =>
+        RunProvider(false, rejectJoin: 156, rejectExisting: true);
+
     private static void RunProvider(bool simultaneous, bool timeout = false, bool missingScenario = false,
         WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false,
-        bool wonder = false, bool political = false, uint? rejectLaunch = null)
+        bool wonder = false, bool political = false, uint? rejectLaunch = null, uint? rejectJoin = null, bool rejectExisting = false)
     {
         var host = new SimulatedPeer(true);
         var guest = new SimulatedPeer(false);
@@ -412,7 +429,7 @@ public sealed partial class DesktopNetworkTests
             Assert.Equal(10, a.CustomTimer("10"));
             Assert.Equal(3600, a.CustomTimer("3600"));
         }
-        a.Start(simultaneous, computerPlayers: political ? 2 : 0, chatFromStart: true, showHumanStarts: preset == WorldSize.Large);
+        a.Start(simultaneous, computerPlayers: political ? 2 : rejectJoin != null ? 1 : 0, chatFromStart: true, showHumanStarts: preset == WorldSize.Large);
         if (missingScenario)
         {
             Until(() => b.ChoiceFailure != null && !b.Canceling && host.Lobby.Count == 1);
@@ -607,6 +624,67 @@ public sealed partial class DesktopNetworkTests
         }
         using var local = Play(first, host.Inbox, host.Lobby, a, hostRandom, () => tick);
         using var remote = Play(second, guest.Inbox, guest.Lobby, b, guestRandom, () => tick);
+        if (rejectJoin != null)
+        {
+            var candidate = new SimulatedPeer(false, "127.0.0.3", "Pat");
+            using var third = new SessionRuntime(new(), new(11));
+            using var setup = new NetworkStart(third, candidate.Inbox, candidate.Lobby, false,
+                new(184, "third"), new(NativeRules.Load(ClassicContent.Builtin.Load()).Input));
+            var link = new SimulatedStream { Immediate = true };
+            candidate.Transport.Connect(candidate.Output, tick, 60000);
+            Assert.Equal(2, host.Transport.BeginAccept(link, tick));
+            tick += 500;
+            host.Transport.FinishAccept(tick);
+
+            void JoinUntil(Func<bool> done)
+            {
+                uint start = tick;
+                while (!done())
+                {
+                    Assert.True(tick - start < 10000, $"Join stalled during {rejectJoin}, held {local.Joining}/{remote.Joining}");
+                    Pump();
+                    host.Transport.Writable(2);
+                    candidate.Transport.Writable(0);
+                    link.Deliver(candidate.Transport, 0, tick);
+                    candidate.Output.Deliver(host.Transport, 2, tick);
+                    candidate.Lobby.PollMessages!(1);
+                    setup.Poll(tick);
+                    local.PumpClock();
+                    remote.PumpClock();
+                }
+            }
+
+            JoinUntil(() => setup.Choosing);
+            int seat = Assert.Single(setup.Choices()).Leader;
+            int holds = guest.Inbox.Received(101), releases = guest.Inbox.Received(102);
+            int ready = guest.Inbox.Received(156);
+            var failing = rejectExisting ? host.Output : link;
+            failing.Immediate = true;
+            failing.RejectKind = rejectJoin;
+            setup.Choose(seat, "Pat");
+            JoinUntil(() => failing.RejectKind == null && !local.Joining &&
+                guest.Inbox.Received(102) > releases && (setup.Ready || candidate.Inbox.Received(11) > 0));
+            Assert.Equal(rejectExisting, setup.Ready);
+            Assert.Equal(rejectExisting ? 1 : 0, candidate.Inbox.Received(156));
+            Assert.Equal(holds + 1, guest.Inbox.Received(101));
+            Assert.Equal(releases + 1, guest.Inbox.Received(102));
+            Assert.False(remote.Joining);
+            Assert.False(local.Stopped || remote.Stopped);
+            Assert.False(host.Transport.InFlush);
+            if (rejectExisting)
+            {
+                Assert.Equal(ready, guest.Inbox.Received(156));
+                Assert.Equal(0, candidate.Inbox.Received(11));
+                Assert.Equal(3, host.Lobby.Count);
+                Assert.Equal(2, host.Lobby.Mappings[seat]);
+                return;
+            }
+            Assert.Equal(2, host.Lobby.Count);
+            Assert.Equal(-1, host.Lobby.Mappings[seat]);
+            Assert.Equal(0, host.Lobby.Claimed & (1 << seat));
+            Assert.False(first.World.Globals.HumanPlayers.Contains(seat));
+            return;
+        }
         if (political)
         {
             int partner = b.LocalCivilization;

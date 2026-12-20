@@ -75,6 +75,16 @@ public sealed class MessageInbox(PeerTransport transport, MessageSendState seque
     public bool Header(ushort destination, uint kind) =>
         Send(destination, Messages.Encode(new(new(kind), new([]))));
 
+    // N05 still visits every slot and records the aggregate send result.
+    // Only the joining connection uses ReadyToStart to enter gameplay.
+    public bool BroadcastReady(ushort joiningPlayer)
+    {
+        bool accepted = false;
+        Messages.SendDirected(Messages.Encode(new(new(156), new([]))), 255, sequence,
+            (recipient, bytes, _) => transport.Send(recipient, bytes, 0, joiningPlayer, out accepted));
+        return accepted;
+    }
+
     public void Secure(FrameView frame)
     {
         try

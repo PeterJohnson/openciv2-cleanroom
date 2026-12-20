@@ -99,10 +99,13 @@ public sealed partial class NetworkTurns
         inbox.Increment(48);
         joiningPlayer = sender;
         joiningSeat = lobby.Players.First(p => p.Connection == sender && p.Civilization == civ);
-        inbox.Header(255, 101);
+        bool held = inbox.Header(255, 101);
         Hold();
-        NetworkWorldImage.SendOptions(runtime, inbox, sender);
-        lobby.PublishList();
+        if (!held || !NetworkWorldImage.SendOptions(runtime, inbox, sender) || !lobby.PublishList())
+        {
+            AbortJoin();
+            return;
+        }
         joinStage = JoinStage.Roster;
         joinFlush = inbox.BeginFlush(milliseconds(), 5000);
     }
@@ -184,18 +187,20 @@ public sealed partial class NetworkTurns
                 joinStage = JoinStage.Image;
                 break;
             case JoinStage.Image:
-                SendEvents(joiningPlayer);
-                image.SendRules(runtime, inbox, joiningPlayer);
-                joinStage = JoinStage.Rules;
-                break;
-            case JoinStage.Rules:
-                if (!inbox.Send(joiningPlayer, Messages.EncodeArguments(40, [3, 0, 0, 0, 0, 0], [], 0)) ||
-                    !inbox.Header(joiningPlayer, 22))
+                if (!SendEvents(joiningPlayer) || !image.SendRules(runtime, inbox, joiningPlayer))
                 {
                     AbortJoin();
                     return;
                 }
-                inbox.Header(255, 156);
+                joinStage = JoinStage.Rules;
+                break;
+            case JoinStage.Rules:
+                if (!inbox.Send(joiningPlayer, Messages.EncodeArguments(40, [3, 0, 0, 0, 0, 0], [], 0)) ||
+                    !inbox.Header(joiningPlayer, 22) || !inbox.BroadcastReady(joiningPlayer))
+                {
+                    AbortJoin();
+                    return;
+                }
                 joinStart = GameTicks;
                 joinStage = JoinStage.Ready;
                 break;

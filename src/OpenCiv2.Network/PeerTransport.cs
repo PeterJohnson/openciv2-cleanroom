@@ -105,8 +105,12 @@ public sealed class PeerTransport
         return link.Queue.Send(tag, payload, link.Output);
     }
 
-    public int Send(ushort destination, ReadOnlySpan<byte> payload, uint flags = 0)
+    public int Send(ushort destination, ReadOnlySpan<byte> payload, uint flags = 0) =>
+        Send(destination, payload, flags, 0, out _);
+
+    internal int Send(ushort destination, ReadOnlySpan<byte> payload, uint flags, ushort observe, out bool accepted)
     {
+        accepted = false;
         if (AcceptPending)
         {
             throw new InvalidOperationException();
@@ -122,10 +126,12 @@ public sealed class PeerTransport
             bool failed = false;
             for (ushort i = 1; i < links.Length; i++)
             {
-                if (links[i] != null && Send(i, payload, flags) < 0)
-                {
-                    failed = true;
-                }
+                if (links[i] == null)
+                { continue; }
+                int sent = Send(i, payload, flags);
+                if (i == observe)
+                { accepted = sent >= 0; }
+                failed |= sent < 0;
             }
 
             return failed ? -13 : payload.Length;
