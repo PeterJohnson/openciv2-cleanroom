@@ -112,9 +112,12 @@ public sealed partial class NetworkTurns
     {
         timer.Stop(false);
         Synchronize();
-        inbox.Send(255, Messages.EncodeArguments(107, Outcome(World.PendingEndReason), [], 0));
+        inbox.BroadcastControl(Messages.EncodeArguments(107, Outcome(World.PendingEndReason), [], 0));
         return Barrier(Stage.Reports);
     }
+
+    private void SendQuitRequest() =>
+        inbox.SendControl(0, Messages.EncodeArguments(45, [Local, 0, 0, 0, 0, 0], [], 0));
 
     private void SendCompletion() =>
         inbox.SendControl(0, Messages.EncodeArguments(simultaneous ? 143u : 162u, [Local, 0, 0, 0, 0, 0], [], 0));
@@ -132,7 +135,7 @@ public sealed partial class NetworkTurns
                     stage = simultaneous ? Stage.ProductionBegin : Stage.Wait;
                     return null;
                 }
-                inbox.Send(0, Messages.EncodeArguments(45, [Local, 0, 0, 0, 0, 0], [], 0));
+                SendQuitRequest();
                 return Barrier(Stage.Reports);
             case Stage.Reports:
                 stage = Stage.Close;

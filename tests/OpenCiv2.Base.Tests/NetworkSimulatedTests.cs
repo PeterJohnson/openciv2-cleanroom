@@ -507,11 +507,19 @@ public sealed partial class DesktopNetworkTests
     public void EndSequenceAtClientWait(int gate, bool refuseCompletion) =>
         RunProvider(gate != 0, endAt: gate, rejectSignal: refuseCompletion ? gate == 0 ? 162u : 143u : null);
 
+    [Theory]
+    [InlineData(false, 107)]
+    [InlineData(true, 107)]
+    [InlineData(false, 45)]
+    [InlineData(true, 45)]
+    public void RefusedFinalReportSignal(bool simultaneous, int kind) =>
+        RunProvider(simultaneous, rejectEnding: (uint)kind);
+
     private static void RunProvider(bool simultaneous, bool timeout = false, bool missingScenario = false,
         WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false,
         bool wonder = false, bool political = false, uint? rejectLaunch = null, RejectedJoin? rejectJoin = null,
         bool? rejectRelink = null, uint? rejectTransfer = null, bool rejectReply = false, uint? rejectPublication = null,
-        uint? rejectSignal = null, int? endAt = null)
+        uint? rejectSignal = null, int? endAt = null, uint? rejectEnding = null)
     {
         // Keep 37 on the immediate send path even after a large world
         // image. A queued IsConnected has separate N05 retirement semantics.
@@ -1157,6 +1165,46 @@ public sealed partial class DesktopNetworkTests
             if (signal != 0)
             { Assert.Equal(0, guest.Inbox.Received(signal)); }
             turns.Synchronize();
+        }
+        if (rejectEnding is uint rejected)
+        {
+            host.Output.Immediate = guest.Output.Immediate = true;
+            var failing = rejected == 107 ? host.Output : guest.Output;
+            failing.RejectKind = rejected;
+            first.World.Globals.Status.Scenario = true;
+            first.World.Scenario.MaximumTurns = 1;
+            int Reports(SessionRuntime machine, NetworkTurns owner)
+            {
+                int count = 0;
+                var player = owner.Player!;
+                var command = player.Submit(new(NetworkTurns.Advance, new([])));
+                Until(() =>
+                {
+                    machine.AdvanceOne();
+                    command = player.Result(command.Correlation.Command)!;
+                    if (command.Interaction is { } report)
+                    {
+                        count++;
+                        Assert.True(player.Reply(report.Id, report.Spec.Choices[0]).Accepted);
+                    }
+                    return command.Status.Terminal();
+                });
+                Assert.Equal(CommandStatus.Completed, command.Status);
+                return count;
+            }
+            Assert.True(Reports(first, local) > 2);
+            Assert.True(local.GameClosed);
+            for (int i = 0; i < 100; i++) { Pump(); }
+            Assert.Equal(1, guest.Inbox.Received(107));
+            Assert.Equal(EndReason.Retirement, second.World.PendingEndReason);
+            Assert.Equal(1, Reports(second, remote));
+            Assert.True(Reports(second, remote) > 1);
+            Assert.True(remote.GameClosed);
+            Assert.Null(failing.RejectKind);
+            for (int i = 0; i < 100; i++) { Pump(); }
+            Assert.Equal(1, host.Inbox.Received(simultaneous ? 143u : 162u));
+            Assert.Equal(1, host.Inbox.Received(45));
+            return;
         }
         if (endAt is int gate)
         {

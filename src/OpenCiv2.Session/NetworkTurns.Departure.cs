@@ -58,7 +58,7 @@ public sealed partial class NetworkTurns
         SendCompletion();
         yield return new PhaseBarrier(inbox, milliseconds, 60000, false);
         ClearResume();
-        inbox.Send(0, Messages.EncodeArguments(45, [Local, 0, 0, 0, 0, 0], [], 0));
+        SendQuitRequest();
         yield return new PhaseBarrier(inbox, milliseconds, 60000, false);
         RequestStop();
     }
