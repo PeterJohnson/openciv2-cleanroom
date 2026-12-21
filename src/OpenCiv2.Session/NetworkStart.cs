@@ -40,6 +40,7 @@ public sealed partial class NetworkStart : IDisposable
     public bool AlreadyClaimed { get; private set; }
     public bool Canceling => cancellation != null;
     public int Phase { get; private set; }
+    public bool WorldReceived => mapReceived && fullReceived;
     public bool OfferSimultaneousTutorial { get; set; }
     public bool TutorialPending { get; private set; }
 
@@ -616,7 +617,7 @@ public sealed partial class NetworkStart : IDisposable
                 image.ReceiveDifferences(runtime, message, () => { }, initial: !fullReceived);
                 fullReceived |= image.InitialScanComplete;
                 break;
-            case 22 when mapReceived && fullReceived && localCivilization > 0:
+            case 22 when WorldReceived && localCivilization > 0:
                 runtime.World.Globals.PlayerCiv = (sbyte)localCivilization;
                 runtime.World.Multiplayer.LocalHuman = localCivilization;
                 runtime.World.Multiplayer.ResumeCiv = runtime.World.Multiplayer.Saved.ResumeCiv;

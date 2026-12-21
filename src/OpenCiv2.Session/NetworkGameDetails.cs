@@ -55,7 +55,7 @@ public sealed class NetworkGameDetails
         { name = name[..21]; }
         int civilizations = BitOperations.PopCount((uint)(game.Alive & 0xfe));
         int count = BitOperations.PopCount((uint)game.Players);
-        string players = game.Phase < 3 || count == 0 ? "Before start" : $"{count} players";
+        string players = game.Phase < 3 || count == 0 ? "Before start" : count == 1 ? "1 player" : $"{count} players";
         string state = game.Open == 0 ? "Closed" : game.Selectable() ? "Open" : "Full";
         static string Component(int part) => part < 10 ? "0" + part : part.ToString();
         int seconds = game.Timer / 1000;

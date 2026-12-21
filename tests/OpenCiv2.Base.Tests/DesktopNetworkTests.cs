@@ -347,6 +347,7 @@ public sealed partial class DesktopNetworkTests
         Assert.Contains("Production ×2 · Movement ×1", text);
         Assert.Contains("Timer 01:05", text);
         Assert.Contains("2 civilizations · 2 players", text);
+        Assert.EndsWith("2 civilizations · 1 player", details.Display(game with { Players = 1 }));
         text = details.Display(game with { Players = 7, Phase = 1, Timer = 0, Scenario = "", Flags = 0 });
         Assert.Contains("Test game · Full", text);
         Assert.Contains("Standard game", text);
@@ -965,6 +966,7 @@ public sealed partial class DesktopNetworkTests
         b.Choose(b.Choices().First(choice => takeoverSeat == null ||
             second.Process.Rules.Leaders[choice.Leader].Color == takeoverSeat).Leader, "Lee");
         Until(() => a.Ready && b.Ready && b.Phase == 3);
+        Assert.True(b.WorldReceived);
         Assert.True(host.Inbox.SetupComplete);
         Assert.True(guest.Inbox.SetupComplete);
         Assert.Equal(1, guest.Inbox.Received(156));
@@ -5091,6 +5093,7 @@ public sealed partial class DesktopNetworkTests
         Until(() => c.Choosing && other.Answer != null, "running profile");
         Assert.True(other.Answer!.Selectable());
         Assert.Equal(3, other.Answer.Phase);
+        Assert.False(c.WorldReceived);
         Assert.True(c.Restored);
         var available = Assert.Single(c.Choices()).Leader;
         if (reconnect) { Assert.Equal(b.LocalCivilization, available); }
@@ -5969,6 +5972,22 @@ public sealed partial class DesktopNetworkTests
         }
         Assert.True(remaining.Chat.Send([b.LocalCivilization], "Reconnected"));
         Until(() => promoted.Chat.Unread == 1, "chat after transfer");
+    }
+
+    [Fact]
+    public void ScenarioHostRecognizesOnlyImmediateInstalledFolders()
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            var outside = new ClassicStorage(root.CreateSubdirectory("Rivers").FullName);
+            Assert.False(NetworkScenarioFolder.IsInstalled(root.FullName, outside));
+            var folder = Directory.CreateDirectory(Path.Combine(NetworkScenarioFolder.Home(root.FullName), "Rivers"));
+            Assert.True(NetworkScenarioFolder.IsInstalled(root.FullName, new(folder.FullName)));
+            Assert.False(NetworkScenarioFolder.IsInstalled(root.FullName, outside));
+            Assert.False(NetworkScenarioFolder.IsInstalled(root.FullName, new(folder.CreateSubdirectory("Nested").FullName)));
+        }
+        finally { root.Delete(true); }
     }
 
     [Fact]

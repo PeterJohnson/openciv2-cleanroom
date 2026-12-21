@@ -8,6 +8,14 @@ public sealed record NetworkScenarioFolder(string DirectoryPath, string Selected
 {
     public static string Home(string storage) => Path.Combine(Path.GetFullPath(storage), "scenarios");
 
+    public static bool IsInstalled(string storage, ClassicStorage source)
+    {
+        // Working is canonical, including the extended path prefix on Windows.
+        string home = Home(storage);
+        return Directory.Exists(home) && Path.GetDirectoryName(source.Working) is string parent &&
+            ClassicStorage.PathEqual(parent, new ClassicStorage(home).Working);
+    }
+
     public static NetworkScenarioFolder? Find(string storage, NetworkGamePath request)
     {
         string home = Home(storage);

@@ -123,7 +123,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
             var text = storage == null ? null : new TextFiles(new ClassicTextFiles(storage).Open);
             if (storage != null)
             {
-                bool installed = ClassicStorage.PathEqual(Path.GetDirectoryName(storage.Working) ?? "", home);
+                bool installed = NetworkScenarioFolder.IsInstalled(directory, storage);
                 files.Text.Home = ClassicStorage.ClassicPath(installed ? home : storage.Working);
                 files.Text.Search = files.Text.Working = ClassicStorage.ClassicPath(storage.Working);
                 if (installed)
@@ -203,6 +203,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
             1 => "Waiting for civilization choices…",
             2 => "Preparing the world…",
             3 when runtime.World.Multiplayer.NetworkHost => "Sending the game rules…",
+            3 when Setup.WorldReceived => "Waiting for the host to finish setup…",
             3 => "Joining a game in progress. Waiting for the host to send the world…",
             _ => status
         };
