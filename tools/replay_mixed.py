@@ -125,6 +125,28 @@ def verify_rome(data, turn, human_mask):
     check(owned_cities(data, 1), [(18, 40, b'Rome')], 'Roman city records')
 
 
+def verify_simultaneous_task(directory, saved, resumed):
+    for label, turn, paused, submissions in [('paused', 1, True, 1), ('promoted', 1, True, 1),
+                                             ('continued', 3, False, 2)]:
+        state = json.loads((directory / f'{label}.json').read_bytes())
+        play, task = state['play'], state['automation']
+        check((play['Turn'], play['Observation']['Observer']['Value'], play['Ruler'], play['Civilization']),
+              (turn, 2, 'Hammurabi', 'Babylonians'), label)
+        check((task['Status'], task['Paused'], task['Detail']),
+              ('Paused' if paused else 'Completed', paused, f'network-steps.lua ({submissions} submitted)'), label)
+        check([(u['Unit']['Token']['Value'], u['Unit']['Position']) for u in play['Units']],
+              [(2, {'X': 24, 'Y': 10})], 'settler across transfer')
+        if label == 'promoted':
+            check(state['message'], 'You are now hosting.', label)
+        if label == 'continued':
+            check(play['CanAct'], True, 'local input after script completion')
+    for data, turn, year, opponents in [(saved, 3, -3960, 6), (resumed, 5, -3920, 3)]:
+        check(struct.unpack_from('<hh', data, 28), (turn, year), 'simultaneous date')
+        check(struct.unpack_from('<4B', data, 46), (0x1f, 4, 0x1f, opponents), 'simultaneous roster')
+    check(owned_cities(saved, 2), [], 'pre-founding save')
+    check(owned_cities(resumed, 2), [(24, 10, b'Babylon')], 'original autosave')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
@@ -162,6 +184,8 @@ def main():
                 elif args.windows and tag == 'reload-host':
                     verify_rome(data, 2, 0x06)
                     verify_rome(archived_save(directory, entry['originalResaveSha256']), 3, 0x02)
+                elif args.windows and tag == 'sim-join':
+                    verify_simultaneous_task(directory, data, archived_save(directory, entry['originalResaveSha256']))
 
 
 if __name__ == '__main__':
