@@ -28,7 +28,7 @@ def main():
     parser.add_argument('--profile', action='store_true')
     parser.add_argument('--large', action='store_true', help='Use the large map in the world setup test')
     parser.add_argument('--world', action='store_true', help='Host a normal flat world at Prince with restless tribes')
-    parser.add_argument('--options-vote', action='store_true', help='Reject, approve and reverse the host double-setting changes in play')
+    parser.add_argument('--options-vote', action='store_true', help='Reject and approve both double settings, then reverse them unless transferring the host')
     parser.add_argument('--options', action='store_true')
     parser.add_argument('--vote', action='store_true')
     ballot = parser.add_mutually_exclusive_group()
@@ -722,8 +722,8 @@ def main():
                     key = (peer, interaction['Id']['Value'])
                     choices = observed.get('choices') or {}
                     if key not in answered and len(choices) == 1 and next(iter(choices.values())):
-                        if args.turn_notice and placed.get(key) != choices:
-                            # Expiry may replace a dialog before the next layout pass.
+                        if (args.turn_notice or rebound) and placed.get(key) != choices:
+                            # Expiry or promotion may replace a dialog before layout settles.
                             placed[key] = choices
                             continue
                         answered.add(key)
@@ -1300,7 +1300,9 @@ def main():
 
                         original = doubles('host')
                         assert original == doubles('join')
-                        for step, accept in enumerate((False, True, True)):
+                        # Carry both approved changes into the successor's first fresh turn.
+                        ballots = (False, True) if args.transfer else (False, True, True)
+                        for step, accept in enumerate(ballots):
                             previous = doubles('host')
                             driver.activate(window)
                             driver.play_command(window, wait, 'options.multiplayer')
@@ -1328,7 +1330,8 @@ def main():
                                 (root / f'{peer}-options-{step}.json').write_text(json.dumps(read(peer)))
                                 assert doubles(peer) == expected, (peer, step, doubles(peer), expected)
                             wait(lambda s: s['play']['CanAct'])
-                        assert doubles('host') == original
+                        if not args.transfer:
+                            assert doubles('host') == original
                         driver.activate(window)
                     if args.options and role == 'join':
                         flag = 'ClearChatOnNewGame'
@@ -1443,15 +1446,26 @@ def main():
                             if args.simultaneous:
                                 wait(lambda s: s['resynchronizationPending'])
                     if args.transfer and role == 'host':
+                        def check_handoff(snapshot):
+                            vote = snapshot['networkVote']
+                            assert not vote['Voting']
+                            if args.options_vote:
+                                assert tuple(vote['CurrentOptions'][k] for k in flags) == expected
+                            if args.vote:
+                                assert vote['TimerSeconds'] == 180
+                                assert snapshot['turnTimer'], 'Missing active turn clock after promotion'
+
                         driver.play_command(window, wait, 'network.transfer')
                         if args.simultaneous:
                             wait(lambda s: not s['play']['CanAct'])
                             click('join', 'end')
                         state = ready('join', turn, rebound=True)
+                        check_handoff(state)
                         assert state['play']['CanAct']
                         (root / 'promoted.json').write_text(json.dumps(state))
                         click('join', 'end')
                         state = ready('join', turn + 1)
+                        check_handoff(state)
                         (root / 'continued.json').write_text(json.dumps(state))
                         return
                     for key in [1, 5, 7, 3, 0, 2, 6, 4]:
