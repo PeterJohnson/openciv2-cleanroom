@@ -1,0 +1,57 @@
+{
+  "revision": "31a21f5860b19dcaeeb94e13b4193fec989bdd33",
+  "scope": "Native Internet lobbies, loopback TCP 4993, 10 s timeout. No admission or gameplay.",
+  "runs": [
+    {
+      "listenerPid": 8640,
+      "acceptedSocket": 1508,
+      "receiveBytes": 65536,
+      "low16": 0,
+      "completedWrites": 43,
+      "reportSha256": "173373c426342ccb9d07cfe62bfb262dcc099547811af2f6ece956009522debe",
+      "utc": "2026-12-21T06:17:31.789401+00:00",
+      "sendMode": "three-byte",
+      "connectionId": 1,
+      "greetingMs": 535.5389000615105,
+      "pingSentMs": 536.3789000548422,
+      "passed": false,
+      "error": "timed out"
+    },
+    {
+      "listenerPid": 19244,
+      "acceptedSocket": 1104,
+      "receiveBytes": 65536,
+      "low16": 0,
+      "completedWrites": 1,
+      "reportSha256": "87022922ab5c7db3da8782e300bf45d28c0c2d272d0b522cba686f8842a21531",
+      "utc": "2026-12-21T06:19:23.446283+00:00",
+      "sendMode": "one-buffer",
+      "connectionId": 1,
+      "greetingMs": 513.5036999126896,
+      "pingSentMs": 513.6037999764085,
+      "passed": false,
+      "error": "timed out"
+    }
+  ],
+  "platform": "Windows-11-10.0.26300-SP0",
+  "originalExeSha256": "edd3cead9eb76eeb49cb29a23029e7717807b626a1c88addf4c3432a21120c5c",
+  "originalTransportSha256": "ae6c1c142cebc04b5cd2daee75b31a52ed0d16b5492fd9a96fa992b4b5fef157",
+  "driverSha256": "5ef1df300d5cd8f677be5d6369fce9b4d76c204059d5e57796c7a1a09a1050da",
+  "checkerSha256": "05169872b3197eef87dcc893cf38302055e15f2475c430cc91696d9865435cb4",
+  "wireSha256": "7b1bbb0fc3e4d322fc556cb07fd020145abb60b64c479856c26fe037ccc5867a",
+  "sentSha256": "d0d481b907d9783ca2b013e76bb250b1eceb62f85ce9ac90dee2feb58e6d14aa",
+  "cleanroomCodecCheck": {
+    "frames": 1,
+    "applicationMessages": 0,
+    "oneByteAndCoalesced": true,
+    "bytes": 64,
+    "byteEqual": true
+  },
+  "sentCodecCheck": {
+    "frames": 1,
+    "applicationMessages": 0,
+    "oneByteAndCoalesced": true,
+    "bytes": 128,
+    "byteEqual": true
+  }
+}
