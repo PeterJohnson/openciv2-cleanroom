@@ -31,24 +31,37 @@ def desktop(directory, entry, checker):
     check(expected.get('turnTrace'), True, 'trace level')
     with open(os.devnull, 'w') as sink, redirect_stdout(sink):
         check(replay(directory, checker, expected=expected), 0, 'wire, timeline or decoded trace')
-    udp = Counter()
-    directions = {}
-    for row in expected['streams']:
-        result = json.loads(row['output'])
-        check(result['byteEqual'], True, 'round trip')
-        if row['file'].startswith('udp-'):
-            udp[str(result['bytes'])] += 1
-            continue
-        direction = Path(row['file']).stem.split('-')[-1]
-        check(direction in directions, False, 'duplicate TCP direction')
-        check(result['oneByteAndCoalesced'], True, 'framing')
-        kinds = Counter(str(frame.get('kind', 'transport')) for frame in row['trace']['frames'])
-        directions[direction] = dict(bytes=result['bytes'], sha256=row['sha256'], frames=result['frames'], kinds=kinds)
-    check(directions, {key: entry[key] for key in ('rx', 'tx')}, 'TCP streams')
+    connections = connection_summaries(expected)
+    baseline = entry['connections'] if 'connections' in entry else [{key: entry[key] for key in ('rx', 'tx')}]
+    check(connections, baseline, 'TCP streams in connection order')
+    udp = Counter(str(json.loads(row['output'])['bytes']) for row in expected['streams']
+                  if row['file'].startswith('udp-'))
     check(udp, entry.get('udpBySize', {}), 'UDP sizes')
     if 'saveSha256' in entry:
         save, = directory.glob('*.NET')
         check(hashlib.sha256(save.read_bytes()).hexdigest(), entry['saveSha256'], 'saved game')
+
+
+def connection_summaries(expected):
+    # Capture filenames contain random GUIDs. Order links by their first I/O,
+    # including a new connection made by the same desktop after leaving.
+    links = {}
+    for timeline in expected['timelines']:
+        for event in timeline['events']:
+            if event['file'].startswith('tcp-'):
+                links.setdefault(event['file'].rsplit('-', 1)[0], {})
+    for row in expected['streams']:
+        result = json.loads(row['output'])
+        check(result['byteEqual'], True, 'round trip')
+        if row['file'].startswith('udp-'):
+            continue
+        link, direction = Path(row['file']).stem.rsplit('-', 1)
+        directions = links[link]
+        check(direction in directions, False, 'duplicate TCP direction')
+        check(result['oneByteAndCoalesced'], True, 'framing')
+        kinds = Counter(str(frame.get('kind', 'transport')) for frame in row['trace']['frames'])
+        directions[direction] = dict(bytes=result['bytes'], sha256=row['sha256'], frames=result['frames'], kinds=kinds)
+    return list(links.values())
 
 
 def main():
