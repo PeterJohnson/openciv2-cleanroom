@@ -26,13 +26,16 @@ public sealed class NetworkRuleTables
 
     public IEnumerable<uint> Kinds => tables.Keys;
 
+    private readonly short[,] leaderText;
+
     // F03 ordinary empty strings do not allocate. Padded strings always do.
     // A received table supersedes these process-local ordinals in its entirety.
     public NetworkRuleTables(RuleState state, RuleInput input)
     {
         var rules = state.Definitions;
-        int count = state.Labels.Entries.Count(e => !string.IsNullOrEmpty(e)) +
-            state.Labels.Popups.Count(e => !string.IsNullOrEmpty(e));
+        // MGE 5.4.0f stock pool prefix (mixed captures, docs/m6.md 189).
+        // The desktop may load localized text separately from its RuleState.
+        int count = 891;
         int Ordinary(string text) => text.Length == 0 ? 0 : ++count;
         void Id(uint kind, int offset, int value) => BinaryPrimitives.WriteInt32LittleEndian(tables[kind].AsSpan(offset), value);
         for (int i = 0; i < rules.Advances.Length; i++)
@@ -52,29 +55,58 @@ public sealed class NetworkRuleTables
             }
             Id(28, i * 24 + 4, ++count);
         }
+        int governmentBase = count + 1;
         for (int i = 0; i < rules.Governments.Length; i++)
         {
             Id(29, i * 4, ++count);
             Id(30, i * 8, ++count);
             Id(30, i * 8 + 4, ++count);
         }
-        foreach (var overrides in input.TitleOverrides)
+        leaderText = new short[rules.Tribes.Length, 19];
+        for (int i = 0; i < rules.Tribes.Length; i++)
         {
-            count += 4;
-            foreach (var title in overrides)
+            leaderText[i, 3] = (short)++count;
+            leaderText[i, 4] = (short)++count;
+            leaderText[i, 1] = (short)++count;
+            leaderText[i, 2] = (short)++count;
+            for (int g = 0; g < rules.Governments.Length; g++)
             {
-                Ordinary(title.Titles.Male);
-                Ordinary(title.Titles.Female);
+                leaderText[i, 5 + g * 2] = (short)(governmentBase + g * 3 + 1);
+                leaderText[i, 6 + g * 2] = (short)(governmentBase + g * 3 + 2);
+            }
+            foreach (var title in input.TitleOverrides[i])
+            {
+                int index = 5 + (int)title.Government * 2;
+                leaderText[i, index] = (short)Ordinary(title.Titles.Male);
+                leaderText[i, index + 1] = (short)Ordinary(title.Titles.Female);
             }
         }
         for (int i = 0; i < rules.Commodities.Length; i++)
         { Id(33, i * 4, ++count); }
-        for (int i = 1; i < rules.Orders.Length; i++)
-        { Id(34, i * 8, Ordinary(rules.Orders[i].Identity.Name)); }
+        for (int i = 0; i < rules.Orders.Length; i++)
+        { Id(34, (i + 1) * 8, Ordinary(rules.Orders[i].Identity.Name)); }
         for (int i = 0; i < rules.Difficulties.Length; i++)
         { Id(35, i * 4, Ordinary(rules.Difficulties[i].Name)); }
         for (int i = 0; i < rules.DiplomaticAttitudes.Length; i++)
         { Id(36, i * 4, Ordinary(rules.DiplomaticAttitudes[i].Name)); }
+    }
+
+    // N02 section 7 needs pool indexes where F06 needs only the sign.
+    // Preserve incoming indexes through publication and host transfer.
+    public void ProjectLeader(int tribe, Span<byte> encoded, ReadOnlySpan<byte> previous)
+    {
+        int gender = encoded[4] == 0 ? 0 : 1;
+        for (int i = 0; i < 19; i++)
+        {
+            int field = i == 0 ? 3 + gender : i;
+            int prior = i == 0 && previous[4] != encoded[4] ? field : i;
+            short received = BinaryPrimitives.ReadInt16LittleEndian(previous[(10 + prior * 2)..]);
+            var target = encoded[(10 + i * 2)..];
+            short marker = BinaryPrimitives.ReadInt16LittleEndian(target);
+            short value = marker < 0 ? (received < 0 ? received : marker)
+                : (received > 0 ? received : leaderText[tribe, field]);
+            BinaryPrimitives.WriteInt16LittleEndian(target, value);
+        }
     }
 
     public byte[] Encode(uint kind, RuleTables rules)
@@ -137,9 +169,9 @@ public sealed class NetworkRuleTables
                     }
                     break;
                 case 34:
-                    for (int i = 1; i < rules.Orders.Length; i++)
+                    for (int i = 0; i < rules.Orders.Length; i++)
                     {
-                        bytes[i * 8 + 4] = (byte)rules.Orders[i].Shortcut.FirstOrDefault();
+                        bytes[(i + 1) * 8 + 4] = (byte)rules.Orders[i].Shortcut.FirstOrDefault();
                     }
                     break;
             }
@@ -240,9 +272,9 @@ public sealed class NetworkRuleTables
                 }
                 break;
             case 34:
-                for (int i = 1; i < rules.Orders.Length; i++)
+                for (int i = 0; i < rules.Orders.Length; i++)
                 {
-                    byte key = bytes[i * 8 + 4];
+                    byte key = bytes[(i + 1) * 8 + 4];
                     rules.Orders[i] = rules.Orders[i] with { Shortcut = key == 0 ? "" : ((char)key).ToString() };
                 }
                 break;

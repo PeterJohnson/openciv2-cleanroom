@@ -68,6 +68,43 @@ public sealed partial class DesktopNetworkTests
     }
 
     [Fact]
+    public void OriginalStockPoolReferencesSurviveNetworkPublication()
+    {
+        var input = NativeRules.Load(ClassicContent.Builtin.Load()).Input;
+        var host = new RuleState();
+        new RuleInstaller(input, host).Load(true);
+        var encoder = new NetworkRuleTables(host, input);
+        int Id(uint kind, int offset = 0) => System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(
+            encoder.Encode(kind, host.Definitions).AsSpan(offset));
+        Assert.Equal(892, Id(24, 4));
+        Assert.Equal(1311, Id(33));
+        Assert.Equal(0, Id(34));
+        Assert.Equal(1327, Id(34, 8));
+        Assert.Equal(1337, Id(34, 88));
+        Assert.Equal(1338, Id(35));
+        Assert.Equal(1344, Id(36));
+        var stored = StateConversion.ToStored(host.Leaders[0]);
+        var bytes = ClassicRecords.Encode(stored);
+        encoder.ProjectLeader(0, bytes, new byte[48]);
+        var leader = ClassicRecords.DecodeStoredLeader(bytes);
+        Assert.Equal(1175, leader.LeaderName);
+        Assert.Equal(1177, leader.Plural);
+        Assert.Equal(1178, leader.Adjective);
+        Assert.Equal(1155, leader.Titles[0][0]);
+        Assert.Equal(1179, leader.Titles[1][0]);
+        Assert.Equal(1182, leader.Titles[2][1]);
+        Assert.Equal(1174, leader.Titles[6][1]);
+        var previous = ClassicRecords.Encode(leader with { Plural = 2200, Adjective = -121 });
+        var next = ClassicRecords.Encode(stored with { Female = 1, Adjective = -1 });
+        encoder.ProjectLeader(0, next, previous);
+        var promoted = ClassicRecords.DecodeStoredLeader(next);
+        Assert.Equal(1176, promoted.LeaderName);
+        Assert.Equal(2200, promoted.Plural);
+        Assert.Equal(-121, promoted.Adjective);
+        Assert.Equal(1, StateConversion.ToStored(host.Leaders[0]).LeaderName);
+    }
+
+    [Fact]
     public void RuleBatchPreservesOpaqueBytesAndUsesInstalledNumericFields()
     {
         var input = NativeRules.Load(ClassicContent.Builtin.Load()).Input;
@@ -105,7 +142,7 @@ public sealed partial class DesktopNetworkTests
         Assert.Equal(AdvanceReference.None, guest.Definitions.WonderObsolescence[2]);
         Assert.Equal(21, guest.Definitions.Units[0].Movement);
         Assert.Equal(5, guest.Definitions.Terrain[0].Work!.Irrigation.YieldBonus);
-        Assert.Equal("K", guest.Definitions.Orders[1].Shortcut);
+        Assert.Equal("K", guest.Definitions.Orders[0].Shortcut);
         Assert.Equal(host.Definitions.Governments[0].Identity.Name, guest.Definitions.Governments[0].Identity.Name);
     }
 

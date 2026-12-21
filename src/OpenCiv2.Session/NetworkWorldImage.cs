@@ -100,7 +100,10 @@ public sealed partial class NetworkWorldImage
         var leaders = runtime.Process.Rules.Leaders;
         for (int i = 0; i < leaders.Length; i++)
         {
-            ClassicRecords.Encode(StateConversion.ToStored(leaders[i])).CopyTo(Data[7].Backing, 48 * i);
+            var bytes = ClassicRecords.Encode(StateConversion.ToStored(leaders[i]));
+            var destination = Data[7].Backing.AsSpan(48 * i, 48);
+            Rules?.ProjectLeader(i, bytes, destination);
+            bytes.CopyTo(destination);
         }
         Store(9, ClassicRecords.Encode(StateConversion.ToStored(world.Scenario)));
         var multiplayer = StateConversion.ToStored(world.Multiplayer.Saved);
