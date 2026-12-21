@@ -106,6 +106,17 @@ public sealed partial class NetworkStart : IDisposable
                 Restored ? world.Map.Geometry.Height : world.WorldSetup.Height);
         }
         inbox.Dispatch += Dispatch;
+        if (!host)
+        { inbox.StartQueued += DrainWorld; }
+    }
+
+    private void DrainWorld()
+    {
+        // A single read can finish the map, start play and carry the first
+        // priority update. Poll through StartCivilization before that update
+        // can overtake the ordinary setup queue and hit the N02 setup gate.
+        if (inbox.Depth == 0 && localCivilization > 0)
+        { lobby.PollMessages?.Invoke(inbox.Ordinary + inbox.Priority); }
     }
 
     // F06 records the same claim word that N01 updates and N02 section 11
@@ -599,9 +610,11 @@ public sealed partial class NetworkStart : IDisposable
             case 10:
                 image = image.ReceiveMap(Messages.DecodeArguments(Messages.Encode(message)), runtime);
                 mapReceived = true;
+                fullReceived = false;
                 break;
-            case 21 or 92 when mapReceived && fullReceived:
-                image.ReceiveDifferences(runtime, message, () => { });
+            case 21 or 92 when mapReceived:
+                image.ReceiveDifferences(runtime, message, () => { }, initial: !fullReceived);
+                fullReceived |= image.InitialScanComplete;
                 break;
             case 22 when mapReceived && fullReceived && localCivilization > 0:
                 runtime.World.Globals.PlayerCiv = (sbyte)localCivilization;
@@ -765,6 +778,7 @@ public sealed partial class NetworkStart : IDisposable
 
     public void Dispose()
     {
+        inbox.StartQueued -= DrainWorld;
         inbox.Dispatch -= Dispatch;
         inbox.DispatchPaused = false;
         cancellation?.Dispose();

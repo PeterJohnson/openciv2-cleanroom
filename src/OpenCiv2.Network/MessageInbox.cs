@@ -52,6 +52,7 @@ public sealed class MessageInbox(PeerTransport transport, MessageSendState seque
     public bool SetupComplete { get; set; }
     public bool Congested => Priority >= 34 || Ordinary >= 301;
     public event Action<ushort, Message>? Dispatch;
+    public event Action? StartQueued;
     public event FrameHandler Relayed
     {
         add => transport.Relayed += value;
@@ -159,6 +160,8 @@ public sealed class MessageInbox(PeerTransport transport, MessageSendState seque
         queue.Enqueue((sender, Messages.Decode(bytes)));
         PriorityPeak = Math.Max(PriorityPeak, Priority);
         OrdinaryPeak = Math.Max(OrdinaryPeak, Ordinary);
+        if (sender == 0 && !SetupComplete && header.Kind == 22)
+        { StartQueued?.Invoke(); }
         return true;
     }
 

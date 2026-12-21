@@ -590,6 +590,10 @@ After the accepted lobby:
    StartCivilization, then flush 180000. Reset received counts, set phase 3 and
    broadcast GameGoing(3), even with only one player. Return 1.
 
+For step 5 the original host can send the full state as N02 kind 21
+differences against invalidated mirrors after MapStruct, without a kind 7
+image. See [the mixed observations](../m6.md#189-mixed-desktop-startup-under-wine).
+
 These sends are ordered calls to N02. Failure results do not imply an invented
 rollback or a missing check. World generation and starting possessions remain
 F05/W02; this section owns when their inputs are selected and published.

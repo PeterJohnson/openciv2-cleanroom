@@ -158,7 +158,7 @@ public sealed class Differences(StateSections data, StateMirror mirror)
 
     /// <summary>Caller supplies live unit counts and publishes accepted data before refreshing windows.</summary>
     public void Receive(Message message, bool host, Func<int> unitCount, Action<int> publish,
-        Action refreshCities, Action resume)
+        Action refreshCities, Action resume, Action<int, int, int>? received = null)
     {
         var reader = Open(message, out int records);
         if (mirror.Bytes.Length == 0)
@@ -208,6 +208,7 @@ public sealed class Differences(StateSections data, StateMirror mirror)
             }
             cities |= id == 6;
             publish(id);
+            received?.Invoke(id, offset, destination.Length);
         }
         if (cities)
         {

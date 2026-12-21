@@ -531,12 +531,61 @@ public sealed partial class DesktopNetworkTests
     public void HostResumeScan(bool simultaneous, int saved, int expected, bool barbarians, bool extinct) =>
         RunProvider(simultaneous, resumeScan: ((byte)saved, expected, barbarians, extinct));
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OriginalHostWorldScan(bool missing) =>
+        RunProvider(false, dropWorldPacket: missing);
+
+    private static void ReplayWorldScan(SimulatedPeer guest, NetworkStart setup, SessionRuntime target, bool missing)
+    {
+        // Observed MGE host order. The N02 invalidated scan replaces kind 7.
+        // Do not poll between the map and the first priority turn update.
+        using var sender = new SessionRuntime(new(), new(152));
+        var world = sender.World;
+        world.Globals.Multiplayer = GameMode.Tcp;
+        world.Map.Allocate(new(100, 80));
+        world.Map.CoarseGrid(0).Fill(41);
+        world.Map.CoarseGrid(1).Fill(42);
+        world.Map.TileAt(new(2, 2)).Terrain = Terrain.Forest;
+        var image = new NetworkWorldImage(world.Map.Geometry, true);
+        byte[] events = new byte[50000];
+        image.Capture(sender, events);
+        void Queue(byte[] bytes) => Assert.True(guest.Inbox.Enqueue(0, bytes));
+        Queue(image.Packet(ImageKind.MapHeader));
+        List<byte[]> packets = [];
+        image.Changes.Send(2, true, false, 3, 0, () => 0, packets.Add, _ => { });
+        Assert.True(packets.Count > 2);
+        for (int i = 0; i < packets.Count; i++)
+        {
+            if (!missing || i != 1)
+            { Queue(packets[i]); }
+        }
+        Queue(Messages.EncodeArguments(37, [0, 0, 0, 0, 0, 0], [], 0));
+        Queue(Messages.Encode(new(new(22), new([]))));
+        Queue(Messages.Encode(new(new(156), new([]))));
+        world.Globals.Turn = 1;
+        image.Capture(sender, events);
+        image.Changes.Send(2, false, true, 2, 0, () => 0, Queue, _ => { });
+        Assert.True(guest.Inbox.Priority > 0);
+        for (int i = 0; i < packets.Count + 10; i++)
+        { guest.Lobby.PollMessages!(1); }
+        Assert.Equal(!missing, setup.Ready);
+        Assert.Equal(!missing, guest.Inbox.SetupComplete);
+        Assert.Equal(0, guest.Inbox.Received(7));
+        if (missing)
+        { return; }
+        Assert.Equal(1, target.World.Globals.Turn);
+        Assert.Equal((byte?)41, target.World.Map.CoarseGrid(0)[0]);
+        Assert.Equal(Terrain.Forest, target.World.Map.TileAt(new(2, 2)).Terrain);
+    }
+
     private static void RunProvider(bool simultaneous, bool timeout = false, bool missingScenario = false,
         WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false,
         bool wonder = false, bool political = false, uint? rejectLaunch = null, RejectedJoin? rejectJoin = null,
         bool? rejectRelink = null, uint? rejectTransfer = null, bool rejectReply = false, uint? rejectPublication = null,
         uint? rejectSignal = null, int? endAt = null, uint? rejectEnding = null,
-        (byte Saved, int Expected, bool Barbarians, bool Extinct)? resumeScan = null)
+        (byte Saved, int Expected, bool Barbarians, bool Extinct)? resumeScan = null, bool? dropWorldPacket = null)
     {
         // Keep 37 on the immediate send path even after a large world
         // image. A queued IsConnected has separate N05 retirement semantics.
@@ -725,6 +774,12 @@ public sealed partial class DesktopNetworkTests
             return;
         }
         b.ChooseRuler(choice, ruler);
+        if (dropWorldPacket is bool missing)
+        {
+            Until(() => b.LocalCivilization > 0);
+            ReplayWorldScan(guest, b, second, missing);
+            return;
+        }
         if (simultaneous && !preset.HasValue)
         {
             Until(() => a.TutorialPending && b.TutorialPending);

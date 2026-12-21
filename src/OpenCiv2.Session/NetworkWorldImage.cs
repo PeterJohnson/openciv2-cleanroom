@@ -31,14 +31,31 @@ public sealed partial class NetworkWorldImage
 
     public Differences Changes { get; }
 
-    public void ReceiveDifferences(SessionRuntime runtime, Message packet, Action refreshCities)
+    // N02 §7. An invalidated host scan starts at zero and visits every
+    // mirrored word. Section 1 bytes 22..29 are protected, so the aligned
+    // word at 24 is never emitted. A normal partial scan cannot start play.
+    private int initialBytes;
+    public bool InitialScanComplete => initialBytes == Mirror.Bytes.Length;
+
+    private void TrackInitialScan(int id, int offset, int length)
+    {
+        int start = Data[id].Descriptor.MirrorOffset + offset;
+        if (start > initialBytes)
+        { return; }
+        initialBytes = Math.Max(initialBytes, start + length);
+        if (initialBytes == Data[1].Descriptor.MirrorOffset + 24)
+        { initialBytes += 4; }
+    }
+
+    public void ReceiveDifferences(SessionRuntime runtime, Message packet, Action refreshCities, bool initial = false)
     {
         var world = runtime.World;
         // Difference processing protects the live local option and actor bytes. The
         // previous wire image can predate a settings edit or a local turn transition.
         ClassicRecords.Encode(StateConversion.ToStored(world.Globals)).CopyTo(Data[1].Backing, 0);
         Changes.Receive(packet, world.Multiplayer.NetworkHost, () => world.Globals.UnitEnd,
-            id => Publish(runtime, id), refreshCities, () => world.Multiplayer.ResumeCiv = world.Globals.SavedCurrentCiv);
+            id => Publish(runtime, id), refreshCities, () => world.Multiplayer.ResumeCiv = world.Globals.SavedCurrentCiv,
+            initial ? TrackInitialScan : null);
         // Removing the last record can change only the global scan bound.
         // Keep unscanned wire bytes intact for the next delta on slot reuse.
         if (world.Entities.Units.End != world.Globals.UnitEnd)
