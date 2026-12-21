@@ -15,6 +15,43 @@ import replay_mixed
 
 
 class MixedArchiveTests(unittest.TestCase):
+    def test_departure_requires_both_civilizations_and_one_remaining_human(self):
+        before, after = bytearray(48), bytearray(48)
+        struct.pack_into("<hh", before, 28, 1, -4000)
+        struct.pack_into("<hh", after, 28, 2, -3980)
+        before[46:48] = bytes([7, 6])
+        after[46:48] = bytes([7, 2])
+        replay_mixed.verify_departure(before, after)
+        for masks in ([7, 6], [3, 2], [7, 4]):
+            after[46:48] = bytes(masks)
+            with self.assertRaisesRegex(ValueError, "departure roster"):
+                replay_mixed.verify_departure(before, after)
+
+    @patch("record_peer.subprocess.run")
+    def test_running_game_failures_are_bound_to_connection_order(self, run):
+        result = dict(frames=1, bytes=64, byteEqual=True, oneByteAndCoalesced=True)
+        trace = dict(frames=[dict(offset=0, size=64, tag=0xfa000000, payload=2)])
+        run.side_effect = lambda args, **kw: record_peer.subprocess.CompletedProcess(
+            args, 0, json.dumps(trace if "--turn-trace" in args else result), "")
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            events = []
+            for i, stream in enumerate(("z-tx", "z-rx", "b-tx", "a-tx")):
+                name = f"tcp-{stream}.bin"
+                (root / name).write_bytes(bytes(64))
+                events.append(f"{i}\t{name}\t64\n")
+            (root / "timeline-1.tsv").write_bytes("".join(events).encode())
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(record_peer.replay(root, "checker", turn_trace=True), 1)
+            (root / "final.json").write_bytes(out.getvalue().encode())
+            entry = dict(connections=replay_mixed.connection_summaries(json.loads(out.getvalue())),
+                         grantOnlyConnections=[2, 3])
+            replay_mixed.desktop(root, entry, "checker")
+            with self.assertRaisesRegex(ValueError, "grant-only connections"):
+                replay_mixed.desktop(root, dict(entry, grantOnlyConnections=[1, 3]), "checker")
+            with self.assertRaisesRegex(ValueError, "missing stream count"):
+                replay_mixed.desktop(root, dict(entry, grantOnlyConnections=[2]), "checker")
+
     def test_windows_save_interchange_checks_live_records_and_seat_masks(self):
         civs = 12 + 0x14a + 8 * 0xf2
         header = civs + 8 * 0x594

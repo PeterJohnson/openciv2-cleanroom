@@ -32,15 +32,22 @@ def desktop(directory, entry, checker):
     expected = json.loads((directory / 'final.json').read_bytes())
     check(expected.get('turnTrace'), True, 'trace level')
     missing = expected.get('missing', [])
-    if entry.get('grantOnly'):
-        check(len(missing), 1, 'missing stream count')
-        check(missing[0].endswith('-rx.bin'), True, 'missing receive stream')
+    # One-based connection positions follow first I/O, not random capture filenames.
+    grants = entry.get('grantOnlyConnections', [1] if entry.get('grantOnly') else [])
+    if grants:
+        check(len(missing), len(grants), 'missing stream count')
+        check(all(name.endswith('-rx.bin') for name in missing), True, 'missing receive streams')
     else:
         check(missing, [], 'unexpected one-sided capture')
     with open(os.devnull, 'w') as sink, redirect_stdout(sink):
         check(replay(directory, checker, expected=expected, expected_missing=missing), 0,
               'wire, timeline or decoded trace')
     connections = connection_summaries(expected)
+    check([i for i, link in enumerate(connections, 1) if 'rx' not in link], grants, 'grant-only connections')
+    for i in grants:
+        check(connections[i - 1]['tx']['bytes'], 64, 'grant length')
+        check(connections[i - 1]['tx']['kinds'], {'transport': 1}, 'grant frame')
+        check(expected['handshakes'][i - 1].get('grantDirection'), 'tx', 'outbound grant')
     baseline = entry['connections'] if 'connections' in entry else [{key: entry[key] for key in ('rx', 'tx')}]
     check(connections, baseline, 'TCP streams in connection order')
     udp = Counter(str(json.loads(row['output'])['bytes']) for row in expected['streams']
@@ -125,6 +132,12 @@ def verify_rome(data, turn, human_mask):
     check(owned_cities(data, 1), [(18, 40, b'Rome')], 'Roman city records')
 
 
+def verify_departure(before, after):
+    for data, turn, humans in [(before, 1, 6), (after, 2, 2)]:
+        check(struct.unpack_from('<hh', data, 28), (turn, -4020 + 20 * turn), 'departure date')
+        check(struct.unpack_from('<BB', data, 46), (7, humans), 'departure roster')
+
+
 def verify_simultaneous_task(directory, saved, resumed):
     for label, turn, paused, submissions in [('paused', 1, True, 1), ('promoted', 1, True, 1),
                                              ('continued', 3, False, 2)]:
@@ -186,6 +199,12 @@ def main():
                     verify_rome(archived_save(directory, entry['originalResaveSha256']), 3, 0x02)
                 elif args.windows and tag == 'sim-join':
                     verify_simultaneous_task(directory, data, archived_save(directory, entry['originalResaveSha256']))
+                elif args.windows and tag == 'active-host':
+                    verify_departure(archived_save(directory, entry['firstSaveSha256']), data)
+                elif args.windows and tag == 'campaign-host':
+                    civs = 12 + 0x14a + 8 * 0xf2
+                    check(struct.unpack_from('<hh', data, 28), (2, 109), 'scenario date')
+                    check(struct.unpack_from('<i', data, civs + 2 * 0x594 + 2)[0], 67, 'scenario guest gold')
 
 
 if __name__ == '__main__':
