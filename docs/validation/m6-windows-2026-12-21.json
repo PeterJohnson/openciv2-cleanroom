@@ -1,6 +1,6 @@
 {
   "revision": "31a21f5860b19dcaeeb94e13b4193fec989bdd33",
-  "scope": "Native Internet lobbies, loopback TCP 4993, 10 s timeout. No admission or gameplay.",
+  "scope": "Native Windows, same machine. Internet probes on loopback TCP 4993 with 10 s timeout. Four desktop attempts failed before admission.",
   "runs": [
     {
       "listenerPid": 8640,
@@ -53,5 +53,97 @@
     "oneByteAndCoalesced": true,
     "bytes": 128,
     "byteEqual": true
+  },
+  "sessions": {
+    "direct-join": {
+      "cleanroomRole": "join",
+      "connections": [
+        {
+          "rx": {
+            "bytes": 128,
+            "sha256": "df7e7c8f13457b37b6ee786d666e64a6a3549b839fd21932a89df8071c7f74c8",
+            "frames": 2,
+            "kinds": {
+              "transport": 1,
+              "11": 1
+            }
+          },
+          "tx": {
+            "bytes": 192,
+            "sha256": "2b6121cae0ced4c527afd95bfccf664f72ffcacf7abf88bddece6c253e225b0a",
+            "frames": 2,
+            "kinds": {
+              "47": 1,
+              "18": 1
+            }
+          }
+        }
+      ]
+    },
+    "direct-host": {
+      "cleanroomRole": "host",
+      "connections": [
+        {
+          "tx": {
+            "bytes": 64,
+            "sha256": "7b1bbb0fc3e4d322fc556cb07fd020145abb60b64c479856c26fe037ccc5867a",
+            "frames": 1,
+            "kinds": {
+              "transport": 1
+            }
+          }
+        }
+      ],
+      "grantOnly": true
+    },
+    "lan-join": {
+      "cleanroomRole": "join",
+      "connections": [
+        {
+          "rx": {
+            "bytes": 128,
+            "sha256": "929e975689397199eacf808a7a65cd57ae940f8e05761f8b76c3647e9ccbd63c",
+            "frames": 2,
+            "kinds": {
+              "transport": 1,
+              "11": 1
+            }
+          },
+          "tx": {
+            "bytes": 192,
+            "sha256": "2b6121cae0ced4c527afd95bfccf664f72ffcacf7abf88bddece6c253e225b0a",
+            "frames": 2,
+            "kinds": {
+              "47": 1,
+              "18": 1
+            }
+          }
+        }
+      ],
+      "udpBySize": {
+        "120": 36,
+        "412": 18
+      }
+    },
+    "lan-host": {
+      "cleanroomRole": "host",
+      "connections": [
+        {
+          "tx": {
+            "bytes": 64,
+            "sha256": "7b1bbb0fc3e4d322fc556cb07fd020145abb60b64c479856c26fe037ccc5867a",
+            "frames": 1,
+            "kinds": {
+              "transport": 1
+            }
+          }
+        }
+      ],
+      "grantOnly": true,
+      "udpBySize": {
+        "412": 30,
+        "120": 15
+      }
+    }
   }
 }

@@ -15,6 +15,35 @@ import replay_mixed
 
 
 class MixedArchiveTests(unittest.TestCase):
+    @patch("record_peer.subprocess.run")
+    def test_grant_only_requires_explicit_failure_and_exact_replay(self, run):
+        result = dict(frames=1, bytes=64, byteEqual=True, oneByteAndCoalesced=True)
+        trace = dict(frames=[dict(offset=0, size=64, tag=0xfa000000, payload=2)])
+        run.side_effect = lambda args, **kw: record_peer.subprocess.CompletedProcess(
+            args, 0, json.dumps(trace if "--turn-trace" in args else result), "")
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            grant = root / "tcp-a-tx.bin"
+            grant.write_bytes(bytes(64))
+            timeline = root / "timeline-1.tsv"
+            timeline.write_bytes(b"12\ttcp-a-tx.bin\t64\n")
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(record_peer.replay(root, "checker", turn_trace=True), 1)
+            baseline = json.loads(out.getvalue())
+            (root / "final.json").write_text(out.getvalue(), encoding="utf-8")
+            entry = dict(connections=replay_mixed.connection_summaries(baseline))
+            with self.assertRaisesRegex(ValueError, "one-sided"):
+                replay_mixed.desktop(root, entry, "checker")
+            entry["grantOnly"] = True
+            replay_mixed.desktop(root, entry, "checker")
+            grant.write_bytes(bytes(63) + b"x")
+            with self.assertRaisesRegex(ValueError, "wire"):
+                replay_mixed.desktop(root, entry, "checker")
+            grant.write_bytes(bytes(64))
+            timeline.write_bytes(b"12\ttcp-a-tx.bin\t63\n")
+            with self.assertRaisesRegex(ValueError, "timeline"):
+                replay_mixed.desktop(root, entry, "checker")
+
     def test_save_layouts(self):
         data = b"recorded NET"
         digest = hashlib.sha256(data).hexdigest()
@@ -76,7 +105,7 @@ class TimelineTests(unittest.TestCase):
             with patch("sys.argv", command):
                 self.assertEqual(record_peer.main(), 0)
             arguments = launch.call_args.args[0]
-            self.assertEqual(arguments[1:arguments.index("--checkout-content")], ["--script", str(script), *version])
+            self.assertEqual(arguments[1:arguments.index("--checkout-content")], ["--script", str(script.resolve()), *version])
             metadata = json.loads((folder / "run.json").read_text())
             self.assertEqual(metadata.get("stateVersion"), 17 if version else None)
             self.assertEqual(metadata["scriptSHA256"], hashlib.sha256(script.read_bytes()).hexdigest())

@@ -127,7 +127,8 @@ def turn_signals(timelines, streams, grants):
     return list(links.values())
 
 
-def replay(directory, checker, trace=False, expected=None, state_trace=False, popup_trace=False, turn_trace=False):
+def replay(directory, checker, trace=False, expected=None, state_trace=False, popup_trace=False, turn_trace=False,
+           *, expected_missing=()):
     turn_trace |= bool(expected and expected.get("turnTrace"))
     popup_trace |= turn_trace
     popup_trace |= bool(expected and expected.get("popupTrace"))
@@ -196,7 +197,8 @@ def replay(directory, checker, trace=False, expected=None, state_trace=False, po
         report["changed"] = changes
         failed |= bool(changes)
     print(json.dumps(report, indent=2))
-    return int(failed or bool(missing) or not any(n.startswith("tcp-") for n in names))
+    # Only the archive checker opts into reproducing a known one-sided failure.
+    return int(failed or missing != list(expected_missing) or not any(n.startswith("tcp-") for n in names))
 
 
 def main():

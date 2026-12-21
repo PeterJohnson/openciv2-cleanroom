@@ -31,8 +31,15 @@ def probe(directory, entry, manifest):
 def desktop(directory, entry, checker):
     expected = json.loads((directory / 'final.json').read_bytes())
     check(expected.get('turnTrace'), True, 'trace level')
+    missing = expected.get('missing', [])
+    if entry.get('grantOnly'):
+        check(len(missing), 1, 'missing stream count')
+        check(missing[0].endswith('-rx.bin'), True, 'missing receive stream')
+    else:
+        check(missing, [], 'unexpected one-sided capture')
     with open(os.devnull, 'w') as sink, redirect_stdout(sink):
-        check(replay(directory, checker, expected=expected), 0, 'wire, timeline or decoded trace')
+        check(replay(directory, checker, expected=expected, expected_missing=missing), 0,
+              'wire, timeline or decoded trace')
     connections = connection_summaries(expected)
     baseline = entry['connections'] if 'connections' in entry else [{key: entry[key] for key in ('rx', 'tx')}]
     check(connections, baseline, 'TCP streams in connection order')
@@ -111,9 +118,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
     parser.add_argument('--checker', required=True, type=Path)
+    parser.add_argument('--windows', action='store_true', help='Check the native December 21 Windows failures')
     args = parser.parse_args()
-    path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-wine-2026-12-21.json'
+    platform = 'windows' if args.windows else 'wine'
+    path = Path(__file__).resolve().parents[1] / f'docs/validation/m6-{platform}-2026-12-21.json'
     manifest = json.loads(path.read_bytes())
+    if args.windows:
+        for run in manifest['runs']:
+            directory = args.archive / run['sendMode']
+            print(f'Checking {directory.name}', flush=True)
+            check(hashlib.sha256((directory / 'report.json').read_bytes()).hexdigest(),
+                  run['reportSha256'], 'probe report')
+            entry = {key: manifest[key] for key in ('sentSha256', 'wireSha256', 'cleanroomCodecCheck', 'sentCodecCheck')}
+            entry.update({key: run[key] for key in ('sendMode', 'connectionId', 'passed', 'error', 'greetingMs', 'pingSentMs')})
+            probe(directory, dict(entry, writes=run['completedWrites']), manifest)
+        manifest = manifest['sessions']
     for tag, entry in manifest.items():
         if not isinstance(entry, dict):
             continue
