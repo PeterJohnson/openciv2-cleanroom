@@ -678,7 +678,7 @@ def main():
             raise TimeoutError(f'{peer} did not open its dialog')
 
         notices = {}
-        def ready(role, turn):
+        def ready(role, turn, *, rebound=False):
             deadline = time.monotonic() + 45
             answered = set()
             placed = {}
@@ -688,6 +688,8 @@ def main():
                 play = state['play']
                 if play['Stopped'] or (state.get('command') or {}).get('Status') == 5:
                     raise RuntimeError(f"{role} failed on turn {turn}: {state['message']}")
+                if rebound and not (state.get('message') or '').startswith(('You are now hosting.', 'New host · ')):
+                    continue
                 if play['CanAct'] and play['Turn'] == turn + turn_offset:
                     if args.turn_notice and turn == 1:
                         assert role in notices, (role, 'missing turn notice')
@@ -758,9 +760,9 @@ def main():
                     for peer in guests:
                         ready(peer, 1)
                         click(peer, 'end')
-                turn = 2 if args.simultaneous else 1
+                turn = 1
                 for peer in guests:
-                    state = ready(peer, turn)
+                    state = ready(peer, turn, rebound=True)
                     assert peers[peer] == state['play']['Civilization']
                     assert not state['play']['Stopped']
                     if peer == 'join':
@@ -786,7 +788,14 @@ def main():
             (root / 'paused.json').write_text(json.dumps(paused))
             ready('host', 1 if args.simultaneous else 2)
             action('host', 'network.transfer')
-            promoted = ready('join', 2)
+            if args.simultaneous:
+                # Resume the exhausted movement segment before asking the
+                # paused player script for its next numbered turn.
+                resumed = ready('join', 1, rebound=True)
+                assert resumed['automation']['Paused']
+                (root / 'resumed.json').write_text(json.dumps(resumed))
+                click('join', 'end')
+            promoted = ready('join', 2, rebound=True)
             assert promoted['automation']['Paused']
             assert promoted['play']['Civilization'] == original['play']['Civilization']
             (root / 'promoted.json').write_text(json.dumps(promoted))
@@ -1438,11 +1447,11 @@ def main():
                         if args.simultaneous:
                             wait(lambda s: not s['play']['CanAct'])
                             click('join', 'end')
-                        state = ready('join', turn + int(args.simultaneous))
+                        state = ready('join', turn, rebound=True)
                         assert state['play']['CanAct']
                         (root / 'promoted.json').write_text(json.dumps(state))
                         click('join', 'end')
-                        state = ready('join', turn + 1 + int(args.simultaneous))
+                        state = ready('join', turn + 1)
                         (root / 'continued.json').write_text(json.dumps(state))
                         return
                     for key in [1, 5, 7, 3, 0, 2, 6, 4]:

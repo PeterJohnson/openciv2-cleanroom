@@ -4104,7 +4104,18 @@ public sealed partial class DesktopNetworkTests
                     Assert.NotNull(two.ObserveSinglePlayer()!.ActiveUnit);
                     Assert.Equal(nextCiv == b.LocalCivilization ? nextCiv : 0, second.World.Multiplayer.ResumeCiv);
                 }
-                Assert.Equal(simultaneous ? 3 : 2, second.World.Globals.Turn);
+                Assert.Equal(2, second.World.Globals.Turn);
+                if (simultaneous)
+                {
+                    Assert.Equal(b.LocalCivilization, second.World.Multiplayer.ResumeCiv);
+                    Assert.Null(two.ObserveSinglePlayer()!.ActiveUnit);
+                    Run(second, remote, NetworkTurns.EndTurn);
+                    for (int step = 0; step < 8 && !two.ObserveSinglePlayer()!.CanAct; step++)
+                    { Run(second, remote, NetworkTurns.Advance); }
+                    Assert.True(two.ObserveSinglePlayer()!.CanAct);
+                    Assert.Equal(3, second.World.Globals.Turn);
+                    Assert.NotNull(two.ObserveSinglePlayer()!.ActiveUnit);
+                }
                 if (assets)
                 {
                     int gold = second.World.Civilizations[b.LocalCivilization].Gold;
@@ -5751,7 +5762,27 @@ public sealed partial class DesktopNetworkTests
         // The parley invitation also uses 106 and always goes to the third peer.
         int invitations = kind == 106 && promoteDecidingPlayer ? 1 : 0;
         Assert.Equal(otherRequests + invitations, bystander.Inbox.Received(kind));
+        int handoffTurn = second.World.Globals.Turn;
+        if (simultaneous)
+        {
+            second.World.Civilizations[b.LocalCivilization].Gold = 30001;
+            second.World.Civilizations[c.LocalCivilization].Gold = 30001;
+            promoted.Synchronize();
+            Until(() => third.World.Civilizations[c.LocalCivilization].Gold == 30001, "simultaneous treasury");
+        }
         StartRound(second, promoted, (third, remaining));
+        if (simultaneous)
+        {
+            foreach (var state in new[] { second.World, third.World })
+            {
+                Assert.Equal(handoffTurn, state.Globals.Turn);
+                Assert.Equal(b.LocalCivilization, state.Multiplayer.ResumeCiv);
+            }
+            Assert.Null(promoted.Player!.ObserveSinglePlayer()!.ActiveUnit);
+            Assert.Null(remaining.Player!.ObserveSinglePlayer()!.ActiveUnit);
+            Assert.Equal(30000, second.World.Civilizations[b.LocalCivilization].Gold);
+            Assert.Equal(30001, third.World.Civilizations[c.LocalCivilization].Gold);
+        }
         ApproveMovement(promoted, false, remaining);
         Assert.Equal(initialMovement, second.Process.Rules.Definitions.Units[0].Movement);
         Assert.Equal(initialMovement, third.Process.Rules.Definitions.Units[0].Movement);
