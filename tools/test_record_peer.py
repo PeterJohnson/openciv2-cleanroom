@@ -15,6 +15,27 @@ import replay_mixed
 
 
 class MixedArchiveTests(unittest.TestCase):
+    def test_windows_save_interchange_checks_live_records_and_seat_masks(self):
+        civs = 12 + 0x14a + 8 * 0xf2
+        header = civs + 8 * 0x594
+        first = header + 14 + 13 + 2 + 0x400 + 32
+        data = bytearray(first + 2 * 88)
+        struct.pack_into("<hh", data, 28, 2, -3980)
+        data[46:48] = bytes([0xbf, 6])
+        struct.pack_into("<HH", data, 12 + 0x2e, 1, 2)
+        struct.pack_into("<h", data, civs + 0x594 + 0x68, 1)
+        struct.pack_into("<7H", data, header, 2, 1, 1, 0, 0, 1, 1)
+        for index, x in enumerate((-1, 18)):
+            struct.pack_into("<hh4xb23x16s40x", data, first + index * 88, x, 40, 1, b"Rome")
+        replay_mixed.verify_rome(data, 2, 6)
+        with self.assertRaisesRegex(ValueError, "masks"):
+            replay_mixed.verify_rome(data, 2, 2)
+        with self.assertRaisesRegex(ValueError, "year"):
+            replay_mixed.verify_rome(data, 3, 6)
+        struct.pack_into("<h", data, first, 18)
+        with self.assertRaisesRegex(ValueError, "city count"):
+            replay_mixed.verify_rome(data, 2, 6)
+
     @patch("record_peer.subprocess.run")
     def test_grant_only_requires_explicit_failure_and_exact_replay(self, run):
         result = dict(frames=1, bytes=64, byteEqual=True, oneByteAndCoalesced=True)

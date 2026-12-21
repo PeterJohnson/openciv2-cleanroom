@@ -1,6 +1,6 @@
 {
   "revision": "31a21f5860b19dcaeeb94e13b4193fec989bdd33",
-  "scope": "Native Windows, same machine. Internet probes on loopback TCP 4993 with 10 s timeout. Four desktop attempts failed before admission.",
+  "scope": "Native Windows, same machine. Internet probes on loopback TCP 4993 with 10 s timeout. Four fresh-game attempts and one running join failed before admission. Separate NET interchange with two cleanroom peers.",
   "runs": [
     {
       "listenerPid": 8640,
@@ -144,6 +144,162 @@
         "412": 30,
         "120": 15
       }
+    },
+    "running-join": {
+      "cleanroomRole": "join",
+      "originalPeer": true,
+      "connections": [
+        {
+          "rx": {
+            "bytes": 256,
+            "sha256": "4224ef5b611bc958c60f9237d8557635759c1d984b93fc3e2c0228d7a3195d8e",
+            "frames": 3,
+            "kinds": {
+              "transport": 1,
+              "106": 1,
+              "42": 1
+            }
+          },
+          "tx": {
+            "bytes": 192,
+            "sha256": "2b6121cae0ced4c527afd95bfccf664f72ffcacf7abf88bddece6c253e225b0a",
+            "frames": 2,
+            "kinds": {
+              "47": 1,
+              "18": 1
+            }
+          }
+        }
+      ],
+      "udpBySize": {
+        "412": 21,
+        "120": 42
+      },
+      "saveSha256": "96b582318bef98d5a13bd46142204481884bf12dce9ffade917c7b4fa7e251a5"
+    },
+    "reload-host": {
+      "cleanroomRole": "host",
+      "originalPeer": false,
+      "connections": [
+        {
+          "rx": {
+            "bytes": 832,
+            "sha256": "1e67546505f839723d38dfcbd29703c990894612a95eb8c853442f61517c30e3",
+            "frames": 8,
+            "kinds": {
+              "47": 1,
+              "18": 1,
+              "48": 1,
+              "46": 1,
+              "43": 3,
+              "16": 1
+            }
+          },
+          "tx": {
+            "bytes": 57216,
+            "sha256": "42f2731ec71cece99ab19a5c7a1cc52e783e311a35852152d4576dc9c6768072",
+            "frames": 47,
+            "kinds": {
+              "transport": 1,
+              "19": 1,
+              "4": 3,
+              "40": 3,
+              "6": 1,
+              "9": 1,
+              "42": 3,
+              "38": 1,
+              "10": 1,
+              "7": 2,
+              "37": 1,
+              "22": 2,
+              "51": 1,
+              "23": 1,
+              "24": 1,
+              "25": 1,
+              "26": 1,
+              "27": 1,
+              "28": 1,
+              "29": 1,
+              "30": 1,
+              "33": 1,
+              "34": 1,
+              "35": 1,
+              "36": 1,
+              "156": 1,
+              "44": 3,
+              "21": 5,
+              "105": 1,
+              "106": 1,
+              "116": 1,
+              "14": 1,
+              "15": 1
+            }
+          }
+        }
+      ],
+      "saveSha256": "319a49d10a520abce4d2697d303e0e81ef577e70d6b3de3798c8bd538ff06a70",
+      "originalResaveSha256": "53cc98722c7adc15c0a9a394621b41d7161c8fd551fa0a18f30018c1da9d83da"
+    },
+    "reload-join": {
+      "cleanroomRole": "join",
+      "originalPeer": false,
+      "connections": [
+        {
+          "rx": {
+            "bytes": 57216,
+            "sha256": "42f2731ec71cece99ab19a5c7a1cc52e783e311a35852152d4576dc9c6768072",
+            "frames": 47,
+            "kinds": {
+              "transport": 1,
+              "19": 1,
+              "4": 3,
+              "40": 3,
+              "6": 1,
+              "9": 1,
+              "42": 3,
+              "38": 1,
+              "10": 1,
+              "7": 2,
+              "37": 1,
+              "22": 2,
+              "51": 1,
+              "23": 1,
+              "24": 1,
+              "25": 1,
+              "26": 1,
+              "27": 1,
+              "28": 1,
+              "29": 1,
+              "30": 1,
+              "33": 1,
+              "34": 1,
+              "35": 1,
+              "36": 1,
+              "156": 1,
+              "44": 3,
+              "21": 5,
+              "105": 1,
+              "106": 1,
+              "116": 1,
+              "14": 1,
+              "15": 1
+            }
+          },
+          "tx": {
+            "bytes": 832,
+            "sha256": "1e67546505f839723d38dfcbd29703c990894612a95eb8c853442f61517c30e3",
+            "frames": 8,
+            "kinds": {
+              "47": 1,
+              "18": 1,
+              "48": 1,
+              "46": 1,
+              "43": 3,
+              "16": 1
+            }
+          }
+        }
+      ]
     }
   }
 }

@@ -103,22 +103,33 @@ def verify_founding(directory, data):
             check([city['Name'] for city in state['cities']['Records']], ['river'], step)
     # F06 current NET layout. Count live records independently of the
     # civilization's counter and the global scan bound, which includes holes.
+    check(owned_cities(data, 3), [(65, 41, b'river')], 'Viking city records')
+
+
+def owned_cities(data, civilization):
     units, cities = struct.unpack_from('<HH', data, 12 + 0x2e)
     civs = 12 + 0x14a + 8 * 0xf2
-    check(struct.unpack_from('<h', data, civs + 3 * 0x594 + 0x68)[0], 1, 'Viking city count')
+    count = struct.unpack_from('<h', data, civs + civilization * 0x594 + 0x68)[0]
     header = civs + 8 * 0x594
     _, _, area, _, _, cw, ch = struct.unpack_from('<7H', data, header)
     start = header + 14 + 13 * area + 2 * cw * ch + 0x400 + 32 * units
     records = struct.iter_unpack('<hh4xb23x16s40x', data[start:start + 88 * cities])
-    owned = [(x, y, name.split(b'\0')[0]) for x, y, owner, name in records if owner == 3 and x >= 0]
-    check(owned, [(65, 41, b'river')], 'Viking city records')
+    owned = [(x, y, name.split(b'\0')[0]) for x, y, owner, name in records if owner == civilization and x >= 0]
+    check(len(owned), count, 'civilization city count')
+    return owned
+
+
+def verify_rome(data, turn, human_mask):
+    check(struct.unpack_from('<hh', data, 12 + 0x10), (turn, -4020 + 20 * turn), 'turn and year')
+    check(struct.unpack_from('<BB', data, 12 + 0x22), (0xbf, human_mask), 'alive and human masks')
+    check(owned_cities(data, 1), [(18, 40, b'Rome')], 'Roman city records')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
     parser.add_argument('--checker', required=True, type=Path)
-    parser.add_argument('--windows', action='store_true', help='Check the native December 21 Windows failures')
+    parser.add_argument('--windows', action='store_true', help='Check the native December 21 Windows archive')
     args = parser.parse_args()
     platform = 'windows' if args.windows else 'wine'
     path = Path(__file__).resolve().parents[1] / f'docs/validation/m6-{platform}-2026-12-21.json'
@@ -146,6 +157,11 @@ def main():
                 data = archived_save(directory, entry['saveSha256'])
                 if tag == 'lan7/reconnected':
                     verify_founding(directory, data)
+                elif args.windows and tag == 'running-join':
+                    verify_rome(data, 2, 0x02)
+                elif args.windows and tag == 'reload-host':
+                    verify_rome(data, 2, 0x06)
+                    verify_rome(archived_save(directory, entry['originalResaveSha256']), 3, 0x02)
 
 
 if __name__ == '__main__':
