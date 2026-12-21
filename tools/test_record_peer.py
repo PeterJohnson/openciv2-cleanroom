@@ -11,6 +11,36 @@ import unittest
 from unittest.mock import patch
 
 import record_peer
+import replay_mixed
+
+
+class MixedArchiveTests(unittest.TestCase):
+    def test_save_layouts(self):
+        data = b"recorded NET"
+        digest = hashlib.sha256(data).hexdigest()
+        for name in ("Network-1.NET", "ui/resume.net", "ui/host/Network-1.NET", "ui/join/Network-3.NET"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                save = root / name
+                save.parent.mkdir(parents=True, exist_ok=True)
+                save.write_bytes(data)
+                (root / "other.NET").write_bytes(b"different game")
+                self.assertEqual(replay_mixed.archived_save(root, digest), data)
+
+    def test_reconnected_save_cannot_substitute_for_missing_or_changed_host_save(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            guest = root / "reconnected"
+            guest.mkdir()
+            data = b"guest NET"
+            digest = hashlib.sha256(data).hexdigest()
+            (guest / "Network-3.NET").write_bytes(data)
+            self.assertEqual(replay_mixed.archived_save(guest, digest), data)
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                replay_mixed.archived_save(root, digest)
+            (root / "Network-3.NET").write_bytes(b"changed NET")
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                replay_mixed.archived_save(root, digest)
 
 
 class TimelineTests(unittest.TestCase):

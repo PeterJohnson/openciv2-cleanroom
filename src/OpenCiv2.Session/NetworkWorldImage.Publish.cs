@@ -180,7 +180,10 @@ public sealed partial class NetworkWorldImage
         leader.CityNameIndex = record.CityNameIndex;
         leader.Color = record.Color;
         leader.CityStyle = record.CityStyle;
-        leader.LeaderName = leader.LeaderName with { Custom = record.LeaderName < 0 };
+        // A running join can take over an AI whose gender differs from the
+        // installed tribe default. Select the local F03 text before applying
+        // the sign that redirects custom names to the civilization record.
+        leader.LeaderName = leader.Names[leader.Female ? 1 : 0] with { Custom = record.LeaderName < 0 };
         leader.Plural = leader.Plural with { Custom = record.Plural < 0 };
         leader.Adjective = leader.Adjective with { Custom = record.Adjective < 0 };
         for (int gender = 0; gender < 2; gender++)

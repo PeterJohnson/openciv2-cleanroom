@@ -103,9 +103,12 @@ public sealed class NetworkRuleTables
             short received = BinaryPrimitives.ReadInt16LittleEndian(previous[(10 + prior * 2)..]);
             var target = encoded[(10 + i * 2)..];
             short marker = BinaryPrimitives.ReadInt16LittleEndian(target);
-            short value = marker < 0 ? (received < 0 ? received : marker)
-                : (received > 0 ? received : leaderText[tribe, field]);
-            BinaryPrimitives.WriteInt16LittleEndian(target, value);
+            // The original negates the pool index when a player takes
+            // over an AI. A later restore can reverse that sign again.
+            int index = received is 0 or short.MinValue ? leaderText[tribe, field] : Math.Abs((int)received);
+            if (marker < 0)
+            { index = received < 0 ? received : -index; }
+            BinaryPrimitives.WriteInt16LittleEndian(target, (short)index);
         }
     }
 

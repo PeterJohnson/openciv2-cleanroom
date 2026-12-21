@@ -202,6 +202,8 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
         {
             1 => "Waiting for civilization choices…",
             2 => "Preparing the world…",
+            3 when runtime.World.Multiplayer.NetworkHost => "Sending the game rules…",
+            3 => "Joining a game in progress. Waiting for the host to send the world…",
             _ => status
         };
     }

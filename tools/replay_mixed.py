@@ -3,8 +3,10 @@ import argparse
 from collections import Counter
 from contextlib import redirect_stdout
 import hashlib
+from itertools import chain
 import json
 import os
+import struct
 from pathlib import Path
 
 from record_peer import replay
@@ -16,7 +18,7 @@ def check(actual, expected, label):
 
 
 def probe(directory, entry, manifest):
-    report = json.loads((directory / 'report.json').read_text())
+    report = json.loads((directory / 'report.json').read_bytes())
     for key in ('originalExeSha256', 'originalTransportSha256', 'driverSha256', 'checkerSha256'):
         check(report[key], manifest[key], key)
     for key, value in entry.items():
@@ -27,7 +29,7 @@ def probe(directory, entry, manifest):
 
 
 def desktop(directory, entry, checker):
-    expected = json.loads((directory / 'final.json').read_text())
+    expected = json.loads((directory / 'final.json').read_bytes())
     check(expected.get('turnTrace'), True, 'trace level')
     with open(os.devnull, 'w') as sink, redirect_stdout(sink):
         check(replay(directory, checker, expected=expected), 0, 'wire, timeline or decoded trace')
@@ -37,14 +39,23 @@ def desktop(directory, entry, checker):
     udp = Counter(str(json.loads(row['output'])['bytes']) for row in expected['streams']
                   if row['file'].startswith('udp-'))
     check(udp, entry.get('udpBySize', {}), 'UDP sizes')
-    if 'saveSha256' in entry:
-        save, = directory.glob('*.NET')
-        check(hashlib.sha256(save.read_bytes()).hexdigest(), entry['saveSha256'], 'saved game')
+
+
+def archived_save(directory, digest):
+    """Match the manifest in this run only. A reconnected peer has its own entry."""
+    # Flat archives can also retain the driver's original ui/resume.net or
+    # ui/{host,join}/Network-*.NET. Only the recorded bytes identify the save.
+    for path in chain(directory.iterdir(), (directory / 'ui').rglob('*')):
+        if path.suffix.lower() == '.net' and path.is_file():
+            data = path.read_bytes()
+            if hashlib.sha256(data).hexdigest() == digest:
+                return data
+    raise ValueError(f'No saved game matches the recorded SHA-256 in {directory}')
 
 
 def connection_summaries(expected):
-    # Capture filenames contain random GUIDs. Order links by their first I/O,
-    # including a new connection made by the same desktop after leaving.
+    # Use first I/O order within each timeline. Independent timelines have
+    # separate clock origins and retain the checker’s stable file ordering.
     links = {}
     for timeline in expected['timelines']:
         for event in timeline['events']:
@@ -64,13 +75,45 @@ def connection_summaries(expected):
     return list(links.values())
 
 
+def verify_founding(directory, data):
+    """lan7 left the name decision open across the second promotion."""
+    naming = None
+    for step, turn, tokens in [('turn1-naming', 1, [3, 6]), ('turn1-pending', 1, [3, 6]),
+                               ('turn1-named', 1, [6]), ('second', 2, [6])]:
+        state = json.loads((directory / f'{step}.json').read_bytes())
+        play = state['play']
+        check(play['Turn'], turn, step)
+        check([u['Unit']['Token']['Value'] for u in play['Units']], tokens, step)
+        if step in ('turn1-naming', 'turn1-pending'):
+            check(state['founding'], True, step)
+            check(state['visiblePrompt'], 'Name the new city', step)
+            if step == 'turn1-naming':
+                naming = state['command']
+            else:
+                check(state['command'], naming, 'pending naming command and interaction')
+                check(state['message'], 'You are now hosting.', 'promotion during naming')
+        else:
+            check([city['Name'] for city in state['cities']['Records']], ['river'], step)
+    # F06 current NET layout. Count live records independently of the
+    # civilization's counter and the global scan bound, which includes holes.
+    units, cities = struct.unpack_from('<HH', data, 12 + 0x2e)
+    civs = 12 + 0x14a + 8 * 0xf2
+    check(struct.unpack_from('<h', data, civs + 3 * 0x594 + 0x68)[0], 1, 'Viking city count')
+    header = civs + 8 * 0x594
+    _, _, area, _, _, cw, ch = struct.unpack_from('<7H', data, header)
+    start = header + 14 + 13 * area + 2 * cw * ch + 0x400 + 32 * units
+    records = struct.iter_unpack('<hh4xb23x16s40x', data[start:start + 88 * cities])
+    owned = [(x, y, name.split(b'\0')[0]) for x, y, owner, name in records if owner == 3 and x >= 0]
+    check(owned, [(65, 41, b'river')], 'Viking city records')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
     parser.add_argument('--checker', required=True, type=Path)
     args = parser.parse_args()
     path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-wine-2026-12-21.json'
-    manifest = json.loads(path.read_text())
+    manifest = json.loads(path.read_bytes())
     for tag, entry in manifest.items():
         if not isinstance(entry, dict):
             continue
@@ -80,6 +123,10 @@ def main():
             probe(directory, entry, manifest)
         else:
             desktop(directory, entry, args.checker)
+            if 'saveSha256' in entry:
+                data = archived_save(directory, entry['saveSha256'])
+                if tag == 'lan7/reconnected':
+                    verify_founding(directory, data)
 
 
 if __name__ == '__main__':

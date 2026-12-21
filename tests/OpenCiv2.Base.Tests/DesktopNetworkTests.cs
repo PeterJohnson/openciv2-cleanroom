@@ -68,6 +68,42 @@ public sealed partial class DesktopNetworkTests
     }
 
     [Fact]
+    public void RunningJoinUsesCurrentRulerGenderBeforeCustomNameSelection()
+    {
+        using var source = new SessionRuntime(new(), new(150));
+        using var target = new SessionRuntime(new(), new(151));
+        var input = NativeRules.Load(ClassicContent.Builtin.Load()).Input;
+        new RuleInstaller(input, source.Process.Rules).Load(true);
+        new RuleInstaller(input, target.Process.Rules).Load(true);
+        const int tribe = 1, civ = 2;
+        source.World.Civilizations[civ].Tribe = tribe;
+        var leader = source.Process.Rules.Leaders[tribe];
+        var sent = new NetworkWorldImage(new(8, 6), true);
+        var received = new NetworkWorldImage(new(8, 6), false);
+        string Publish()
+        {
+            sent.CaptureJoin(source, new byte[50000]);
+            foreach (var packet in sent.JoinPackets())
+            {
+                var result = received.ReceiveShared(Messages.DecodeArguments(packet), 0, target);
+                Assert.Equal(ImageApplyStop.Complete, result.Stop);
+            }
+            return CivilizationText.Leader(target.World, target.Process.Rules, civ);
+        }
+
+        Assert.NotEqual(leader.Names[0].Text, leader.Names[1].Text);
+        leader.Female = true;
+        leader.LeaderName = leader.Names[1];
+        Assert.Equal(leader.Names[1].Text, Publish());
+        source.World.Names[civ].Leader = "River";
+        leader.LeaderName = leader.LeaderName with { Custom = true };
+        Assert.Equal("River", Publish());
+        leader.Female = false;
+        leader.LeaderName = leader.Names[0];
+        Assert.Equal(leader.Names[0].Text, Publish());
+    }
+
+    [Fact]
     public void OriginalStockPoolReferencesSurviveNetworkPublication()
     {
         var input = NativeRules.Load(ClassicContent.Builtin.Load()).Input;
@@ -101,6 +137,16 @@ public sealed partial class DesktopNetworkTests
         Assert.Equal(1176, promoted.LeaderName);
         Assert.Equal(2200, promoted.Plural);
         Assert.Equal(-121, promoted.Adjective);
+        var takeover = ClassicRecords.Encode(stored with { Female = 1, LeaderName = -1, Plural = -1 });
+        encoder.ProjectLeader(0, takeover, next);
+        var custom = ClassicRecords.DecodeStoredLeader(takeover);
+        Assert.Equal(-1176, custom.LeaderName);
+        Assert.Equal(-2200, custom.Plural);
+        Assert.Equal(121, custom.Adjective);
+        var restored = ClassicRecords.Encode(stored);
+        encoder.ProjectLeader(0, restored, takeover);
+        Assert.Equal(1175, ClassicRecords.DecodeStoredLeader(restored).LeaderName);
+        Assert.Equal(2200, ClassicRecords.DecodeStoredLeader(restored).Plural);
         Assert.Equal(1, StateConversion.ToStored(host.Leaders[0]).LeaderName);
     }
 

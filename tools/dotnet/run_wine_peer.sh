@@ -49,4 +49,14 @@ else
     until [[ -e $out/ready ]]; do kill -0 "$game"; sleep .2; done
 fi
 GTK_IM_MODULE=gtk-im-context-simple OPENCIV2_NETWORK_CAPTURE="$out" "${desktop[@]}"
+# An opt-in second desktop uses a fresh process, storage and capture directory.
+# With a cleanroom first host this tests rejoining after promoting the original.
+if [[ -e $out/rejoin ]]; then
+    echo "When the original is ready for a running join: touch '$out/rejoin-ready'"
+    until [[ -e $out/rejoin-ready ]]; do kill -0 "$game"; sleep .2; done
+    mkdir "$out/reconnected"
+    retry=(python3 tools/dotnet/run_lobby_desktop.py --output "$out/reconnected/ui" --external join)
+    if [[ $1 == host ]]; then retry+=(--lan --bind-address 192.0.2.10); fi
+    GTK_IM_MODULE=gtk-im-context-simple OPENCIV2_NETWORK_CAPTURE="$out/reconnected" "${retry[@]}"
+fi
 wait "$game"
