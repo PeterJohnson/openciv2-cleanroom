@@ -40,6 +40,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     private void EndRemoteTurn(int civilization) => turnEnded[civilization] = unchecked(turnEnded[civilization] + 1);
     private long rounds;
     private int resume;
+    private bool takeover;
     public NetworkParley Parley { get; }
     public NetworkChat Chat { get; }
     private GameState World => runtime.World;
@@ -111,11 +112,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         if (Host)
         {
             UnitTurnReset.RebuildPresence(World);
-            if (resume > 0 && !simultaneous)
-            {
-                next = resume;
-                stage = Stage.Round;
-            }
+            SelectHostResume();
         }
         else
         {
@@ -560,7 +557,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 {
                     next++;
                 }
-                if (next == 8)
+                if (next >= 8)
                 {
                     rounds++;
                     stage = Stage.Round;
@@ -568,7 +565,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 }
                 actor = next++;
                 stage = Stage.Announce;
-                if (resume != 0 && actor == resume)
+                if (!takeover && resume != 0 && actor == resume)
                 {
                     goto case Stage.Announce;
                 }
@@ -622,7 +619,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 if (actor == Local && World.Multiplayer.Saved.AutoplayActive)
                 { BeginAutoplay(); }
                 stage = Stage.Movement;
-                if (actor == resume && World.Multiplayer.ResumeEvent == 0)
+                // N03 §3 forces a reset on takeover for every actor, but
+                // only the promoted ruler gets the extra upkeep gate.
+                if (resume != 0 && World.Multiplayer.ResumeEvent == 0 && !(takeover && actor == Local))
                 {
                     goto case Stage.Movement;
                 }
@@ -636,7 +635,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                     return new AiUnitPassOperation(Units.Ai.Begin(starts, inputs, Call + "/ai"),
                         recipient, presentation.Visit, presentation.Intelligence, presentation.Capture, presentation.Hut);
                 }
-                if (!Host)
+                if (!Host && (resume == 0 || World.Multiplayer.ResumeEvent != 0))
                 {
                     Synchronize();
                 }

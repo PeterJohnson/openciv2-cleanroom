@@ -515,11 +515,28 @@ public sealed partial class DesktopNetworkTests
     public void RefusedFinalReportSignal(bool simultaneous, int kind) =>
         RunProvider(simultaneous, rejectEnding: (uint)kind);
 
+    [Theory]
+    [InlineData(false, 0, 0, false, false)]
+    [InlineData(true, 0, 0, false, false)]
+    [InlineData(false, 2, 2, false, false)]
+    [InlineData(true, 2, 2, false, false)]
+    [InlineData(false, 7, 1, false, false)]
+    [InlineData(true, 7, 1, false, false)]
+    [InlineData(false, 7, 0, true, false)]
+    [InlineData(true, 7, 0, true, false)]
+    [InlineData(false, 255, 1, false, false)]
+    [InlineData(true, 32, 33, false, false)]
+    [InlineData(false, 3, 3, false, true)]
+    [InlineData(true, 3, 3, false, true)]
+    public void HostResumeScan(bool simultaneous, int saved, int expected, bool barbarians, bool extinct) =>
+        RunProvider(simultaneous, resumeScan: ((byte)saved, expected, barbarians, extinct));
+
     private static void RunProvider(bool simultaneous, bool timeout = false, bool missingScenario = false,
         WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false,
         bool wonder = false, bool political = false, uint? rejectLaunch = null, RejectedJoin? rejectJoin = null,
         bool? rejectRelink = null, uint? rejectTransfer = null, bool rejectReply = false, uint? rejectPublication = null,
-        uint? rejectSignal = null, int? endAt = null, uint? rejectEnding = null)
+        uint? rejectSignal = null, int? endAt = null, uint? rejectEnding = null,
+        (byte Saved, int Expected, bool Barbarians, bool Extinct)? resumeScan = null)
     {
         // Keep 37 on the immediate send path even after a large world
         // image. A queued IsConnected has separate N05 retirement semantics.
@@ -791,8 +808,23 @@ public sealed partial class DesktopNetworkTests
             world.Map.Tiles[1].RevealedTo = CivilizationSet.Only(0);
             world.Civilizations[a.LocalCivilization].Treaties[b.LocalCivilization].Contact = false;
         }
+        if (resumeScan is { } scan)
+        {
+            first.World.Globals.CivsAlive = scan.Extinct ? default : CivilizationSet.Only(1).With(2).With(0, scan.Barbarians);
+            foreach (var world in new[] { first.World, second.World })
+            { world.Multiplayer.ResumeCiv = world.Multiplayer.Saved.ResumeCiv = scan.Saved; }
+        }
         using var local = Play(first, host.Inbox, host.Lobby, a, hostRandom, () => tick);
         using var remote = Play(second, guest.Inbox, guest.Lobby, b, guestRandom, () => tick);
+        if (resumeScan is { } check)
+        {
+            Assert.Equal(check.Expected, first.World.Multiplayer.ResumeCiv);
+            Assert.Equal(check.Saved, first.World.Multiplayer.Saved.ResumeCiv);
+            Assert.Equal(check.Extinct ? EndReason.LocalSpace : EndReason.None, first.World.PendingEndReason);
+            Assert.Equal(check.Saved, second.World.Multiplayer.ResumeCiv);
+            Assert.Equal(EndReason.None, second.World.PendingEndReason);
+            return;
+        }
         if (rejectJoin != null)
         {
             var candidate = new SimulatedPeer(false, "127.0.0.3", "Pat");

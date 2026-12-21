@@ -767,10 +767,16 @@ public sealed partial class DesktopNetworkTests
         Assert.Null(report.Appearance(map with { Cities = new([]) }));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SequentialTakeoverUpkeep(bool aiFirst) =>
+        RunGeneratedWorld(false, aiFirst ? 1 : 0, transfer: true, takeoverSeat: aiFirst ? 7 : 2);
+
     private static void RunGeneratedWorld(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false,
         int attack = 0, bool assets = false, bool diplomacy = false, bool retirement = false,
         bool? ballotHostLoss = null, bool apollo = false, bool setters = false,
-        DiplomacyCase? placement = null, bool hostResponds = false, bool incite = false, bool? publishHostFirst = null, bool? foreignCaptures = null)
+        DiplomacyCase? placement = null, bool hostResponds = false, bool incite = false, bool? publishHostFirst = null, bool? foreignCaptures = null, int? takeoverSeat = null)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
@@ -840,7 +846,8 @@ public sealed partial class DesktopNetworkTests
         Assert.Contains("Map 40 × 50", summary);
         a.Choose(a.Choices().First().Leader, "Ada");
         Until(() => guest.Lobby.Claimed != 0);
-        b.Choose(b.Choices().First().Leader, "Lee");
+        b.Choose(b.Choices().First(choice => takeoverSeat == null ||
+            second.Process.Rules.Leaders[choice.Leader].Color == takeoverSeat).Leader, "Lee");
         Until(() => a.Ready && b.Ready && b.Phase == 3);
         Assert.True(host.Inbox.SetupComplete);
         Assert.True(guest.Inbox.SetupComplete);
@@ -4001,6 +4008,19 @@ public sealed partial class DesktopNetworkTests
                     Assert.Equal(before + 17, second.World.Civilizations[b.LocalCivilization].Gold);
                     publications.Clear();
                 }
+                int nextCiv = 0;
+                if (takeoverSeat != null)
+                {
+                    Assert.Equal(1, a.LocalCivilization);
+                    Assert.Equal(takeoverSeat.Value, b.LocalCivilization);
+                    nextCiv = Enumerable.Range(2, 6).First(id => first.World.Globals.CivsAlive.Contains(id));
+                    Assert.Equal(opponents == 0, nextCiv == b.LocalCivilization);
+                    // F04 normalizes the treasury at entry. A resumed AI
+                    // must skip that work, a promoted local ruler must run it.
+                    first.World.Civilizations[nextCiv].Gold = 30001;
+                    local.Synchronize();
+                    Until(() => second.World.Civilizations[nextCiv].Gold == 30001);
+                }
                 Assert.True(local.ScheduleTransfer());
                 Run(first, local, NetworkTurns.EndTurn);
                 if (simultaneous)
@@ -4078,6 +4098,12 @@ public sealed partial class DesktopNetworkTests
                     Run(second, remote, NetworkTurns.Advance);
                 }
                 Assert.True(two.ObserveSinglePlayer()!.CanAct);
+                if (takeoverSeat != null)
+                {
+                    Assert.Equal(opponents == 0 ? 30000 : 30001, second.World.Civilizations[nextCiv].Gold);
+                    Assert.NotNull(two.ObserveSinglePlayer()!.ActiveUnit);
+                    Assert.Equal(nextCiv == b.LocalCivilization ? nextCiv : 0, second.World.Multiplayer.ResumeCiv);
+                }
                 Assert.Equal(simultaneous ? 3 : 2, second.World.Globals.Turn);
                 if (assets)
                 {
@@ -5732,6 +5758,13 @@ public sealed partial class DesktopNetworkTests
         Assert.False(second.Process.Rules.DoubleMovementApplied);
         Assert.False(third.Process.Rules.DoubleMovementApplied);
         Assert.True(promoted.Player!.ObserveSinglePlayer()!.CanAct);
+        if (scenario == TransferCase.Government)
+        {
+            Assert.Equal(b.LocalCivilization, third.World.Multiplayer.ResumeCiv);
+            second.World.Civilizations[c.LocalCivilization].Gold = 30001;
+            promoted.Synchronize();
+            Until(() => third.World.Civilizations[c.LocalCivilization].Gold == 30001, "reconnected treasury");
+        }
         Run(second, promoted, NetworkTurns.EndTurn);
         if (!simultaneous)
         {
@@ -5739,6 +5772,13 @@ public sealed partial class DesktopNetworkTests
             Run(third, remaining, NetworkTurns.Advance);
         }
         Assert.True(remaining.Player!.ObserveSinglePlayer()!.CanAct);
+        if (scenario == TransferCase.Government)
+        {
+            // N03 §4 resets units for a different resume seat, but the
+            // upkeep gate depends on a zero resume, regardless of the seat.
+            Assert.NotNull(remaining.Player.ObserveSinglePlayer()!.ActiveUnit);
+            Assert.Equal(30001, third.World.Civilizations[c.LocalCivilization].Gold);
+        }
         Assert.True(remaining.Chat.Send([b.LocalCivilization], "Reconnected"));
         Until(() => promoted.Chat.Unread == 1, "chat after transfer");
     }

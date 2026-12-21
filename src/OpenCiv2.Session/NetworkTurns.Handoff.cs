@@ -106,8 +106,12 @@ public sealed partial class NetworkTurns
             UnitTurnReset.RebuildPresence(World);
             image.Capture(runtime, events);
             Sections.AllocateMirror(image.Mirror, image.Data, true);
-            next = World.Multiplayer.ResumeCiv;
-            stage = simultaneous || next == 0 ? Stage.Round : Stage.Scan;
+            if (!simultaneous)
+            {
+                takeover = true;
+                SelectHostResume();
+            }
+            stage = Stage.Round;
         }
         else
         {
@@ -198,6 +202,8 @@ public sealed partial class NetworkTurns
                     return;
                 }
                 World.Multiplayer.ResumeCiv = World.Multiplayer.Saved.ResumeCiv;
+                if (!simultaneous)
+                { resume = World.Multiplayer.ResumeCiv; }
                 transferStart = GameTicks;
                 transfer = Transfer.List;
                 goto case Transfer.List;
