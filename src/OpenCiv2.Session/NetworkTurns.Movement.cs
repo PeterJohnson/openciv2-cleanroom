@@ -104,9 +104,11 @@ public sealed partial class NetworkTurns
     }
 
     // N03 suppresses individual setters during host AI upkeep and movement.
+    // The actor also retains the last seat between turns. Only the stages
+    // holding the AI children imply suppression in the sequential loop.
     private bool DirectTilesEnabled => !Host || (simultaneous
-        ? stage is not (Stage.AIProduction or Stage.AIMovement)
-        : actor == Local || stage == Stage.Wait);
+        ? stage is not (Stage.AIProduction or Stage.AIMovement or Stage.BeginHuman)
+        : actor == Local || stage is not (Stage.Movement or Stage.Finish));
 
     void INetworkMovement.ChangeFeatures(TileChange.Features change) =>
         ApplyDirectChange(new(ClassicTileField.Features, change.Position,

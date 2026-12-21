@@ -2435,6 +2435,24 @@ public sealed partial class DesktopNetworkTests
             Assert.InRange(first.World.Globals.NextHistoryTurn, 21, 60);
             return;
         }
+        if (setters)
+        {
+            // Before the first scan, actor zero does not imply an AI phase.
+            var point = new MapPoint(0, 0);
+            var changes = first.World.NetworkMovement!;
+            int features = guest.Inbox.Received(144), remembered = guest.Inbox.Received(151);
+            int marker = guest.Inbox.Received(121);
+            bool road = first.World.Map.TileAt(point).Features.HasFlag(MapFeatures.Road);
+            changes.ChangeFeatures(new(point, MapFeatures.Road, !road));
+            changes.ChangeFeatures(new(point, MapFeatures.Road, !road));
+            changes.ChangeFeatures(new(point, MapFeatures.Road, road));
+            changes.Remember(point, 1, first.World.Map.Remembered(1, point), immediate: true);
+            Assert.True(host.Inbox.Header(1, 121));
+            Until(() => guest.Inbox.Received(121) > marker);
+            Assert.Equal(features + 2, guest.Inbox.Received(144));
+            Assert.Equal(remembered + 1, guest.Inbox.Received(151));
+            Assert.Equal(road, second.World.Map.TileAt(point).Features.HasFlag(MapFeatures.Road));
+        }
         for (int turn = 1; turn <= 3; turn++)
         {
             if (throne is bool display && turn == 2)
@@ -4250,7 +4268,7 @@ public sealed partial class DesktopNetworkTests
                     Assert.Equal(2, tile.Claimant);
                     Assert.Equal(MapFeatures.Road | MapFeatures.Irrigation, world.Map.Remembered(1, point));
                 }
-                Assert.Equal(2, dispatched[151]);
+                Assert.Equal(3, dispatched[151]); // Pre-scan publish, guest request, host relay.
                 // Batched setters reduce the same operands. They send one
                 // ordinary difference stream without direct replies.
                 int[] records = [8, 0, 0, 0, 16, 0, 1, 0, 0, 0x21, 2, 0, 0, 4, 0,
