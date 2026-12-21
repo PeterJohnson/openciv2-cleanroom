@@ -1,6 +1,7 @@
 """N01/N03 direct TCP/IP startup, movement and sequential or simultaneous turns. Run on an isolated Xwayland display with two native processes."""
 import argparse
 import ctypes
+import ipaddress
 import json
 from pathlib import Path
 import signal
@@ -75,7 +76,20 @@ def main():
     parser.add_argument('--claim-timeout', action='store_true', help='Suspend the test host while the guest requests a civilization and verify timeout recovery')
     parser.add_argument('--claim-conflict', action='store_true', help='Claim the highlighted civilization from the host, then reselect as guest')
     parser.add_argument('--registration', action='store_true')
+    parser.add_argument('--external', choices=('host', 'join'),
+                        help='Launch only this cleanroom role. Use the UI with an external peer until desktop exit or OUTPUT/stop.')
+    parser.add_argument('--bind-address', type=ipaddress.IPv4Address, help='Local address for --external')
+    parser.add_argument('--load-net', type=Path, help='Start --external host from a private classic NET')
     args = parser.parse_args()
+    if args.bind_address and not args.external:
+        parser.error('--bind-address requires --external')
+    if args.load_net and (args.external != 'host' or args.load_net.suffix.lower() != '.net'):
+        parser.error('--load-net requires --external host and a .NET file')
+    if args.external:
+        unsupported = [key for key, value in vars(args).items()
+                       if value and key not in ('output', 'desktop', 'content', 'external', 'bind_address', 'load_net', 'lan')]
+        if unsupported:
+            parser.error(f'Use the desktop UI for external peer options: {unsupported}')
     if args.intelligence_expiry:
         args.intelligence = True
         if args.autoplay or args.decision_expiry:
@@ -121,6 +135,9 @@ def main():
     root.mkdir(parents=True, exist_ok=False)
     campaign = Path('scenarios/rivers')
     resuming_campaign = args.resume_from and (args.resume_from / 'host' / campaign).is_dir()
+    if args.load_net:
+        restored = root / 'resume.net'
+        restored.write_bytes(args.load_net.read_bytes())
     previous_seats = {}
     turn_offset = 0
     if args.resume_from:
@@ -220,6 +237,9 @@ def main():
         driver.x.XMoveWindow(driver.display, window, {"host": 10, "join": 1300, "third": 2580}[role], 100)
         driver.x.XFlush(driver.display)
         driver.wait_placement(window)
+        if args.external:
+            driver.activate(window)
+            time.sleep(.4)
         if args.retry and role == 'host':
             driver.click(window, control('network'))
             control('network-host')
@@ -275,12 +295,14 @@ def main():
 
         pickers[role] = choose_file
         for name in steps:
-            if args.cross_claims and name in ('network-join', 'network-find'):
+            if (args.cross_claims and name in ('network-join', 'network-find')) or (
+                    args.bind_address and name == steps[1]):
                 # N01 promotion identifies the successor by its advertised address.
                 driver.activate(window)
                 driver.click(window, control('local-address'))
                 driver.chord('Control_L', 'a')
-                for char in ('127.0.0.2' if role == 'join' else '127.0.0.3'):
+                address_text = str(args.bind_address) if args.bind_address else ('127.0.0.2' if role == 'join' else '127.0.0.3')
+                for char in address_text:
                     driver.key('period' if char == '.' else char)
                 time.sleep(.3)
             if role == 'third' and name in ('network-join', 'network-find'):
@@ -326,7 +348,7 @@ def main():
                         subprocess.run(['import', '-window', str(window), str(root / 'adapter-failure.png')], check=True)
                         raise AssertionError('Selecting loopback did not clear the address warning')
                     time.sleep(.1)
-            if name == 'network-host' and args.resume_from:
+            if name == 'network-host' and (args.resume_from or args.load_net):
                 choose_file(restored)
                 continue
             if name == 'network-host' and args.scenario_from:
@@ -364,6 +386,15 @@ def main():
         control('back')
 
     try:
+        if args.external:
+            launch(args.external)
+            print(f'External peer session. Create {root / "stop"} to end the test desktop.', flush=True)
+            while not (root / 'stop').exists():
+                result = active[args.external].poll()
+                if result is not None:
+                    raise SystemExit(result)
+                time.sleep(.2)
+            return
         launch('host')
         if args.reject_record:
             return

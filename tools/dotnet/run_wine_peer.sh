@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Private native mixed-peer lab. Run at the repository root on an isolated X11 display.
+# Arguments: cleanroom role, new private output, external Wine launcher, optional host NET.
+set -euo pipefail
+umask 077
+if [[ $# -lt 3 || $# -gt 4 || ! -x $3 || ( $1 != host && $1 != join ) || ( $# == 4 && $1 != host ) ]]; then
+    echo "usage: $0 host|join OUTPUT WINE-LAUNCHER [HOST.NET]" >&2
+    exit 2
+fi
+: "${DISPLAY:?Use a private X11 display}"
+if [[ -z ${M6_PARENT_NETWORK:-} ]]; then
+    M6_PARENT_NETWORK=$(readlink /proc/self/ns/net)
+    export M6_PARENT_NETWORK
+    exec unshare --user --map-root-user --net --pid --mount-proc --fork --kill-child bash "$0" "$@"
+fi
+# Never tune a shared network. The fresh PID namespace owns the entire run.
+test "$$" = 1
+test "$(readlink /proc/self/ns/net)" != "$M6_PARENT_NETWORK"
+ip link set lo up
+out=$(realpath -m "$2")
+mkdir -m700 "$out"
+peer=$(realpath "$3")
+desktop=(python3 tools/dotnet/run_lobby_desktop.py --output "$out/ui" --external "$1")
+if [[ $1 == host ]]; then
+    ip link add cleanroom type veth peer name original
+    ip addr add 192.0.2.10/24 brd + dev cleanroom
+    ip link set cleanroom up
+    ip route add default dev cleanroom
+    desktop+=(--lan --bind-address 192.0.2.10)
+    if [[ $# == 4 ]]; then desktop+=(--load-net "$4"); fi
+    unshare --net bash -ec '
+        ip link set lo up
+        touch "$2/namespace-ready"
+        until ip link show original >/dev/null 2>&1; do sleep .1; done
+        ip addr add 192.0.2.20/24 brd + dev original
+        ip link set original up
+        ip route add default dev original
+        echo "4096 120000 33554432" > /proc/sys/net/ipv4/tcp_rmem
+        exec "$1"
+    ' bash "$peer" "$out" &
+    game=$!
+    until [[ -e $out/namespace-ready ]]; do kill -0 "$game"; sleep .1; done
+    ip link set original netns "$game"
+else
+    echo "4096 120000 33554432" > /proc/sys/net/ipv4/tcp_rmem
+    "$peer" &
+    game=$!
+    echo "At Available Players run: touch '$out/ready'"
+    until [[ -e $out/ready ]]; do kill -0 "$game"; sleep .2; done
+fi
+GTK_IM_MODULE=gtk-im-context-simple OPENCIV2_NETWORK_CAPTURE="$out" "${desktop[@]}"
+wait "$game"
