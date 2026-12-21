@@ -773,10 +773,43 @@ public sealed partial class DesktopNetworkTests
     public void SequentialTakeoverUpkeep(bool aiFirst) =>
         RunGeneratedWorld(false, aiFirst ? 1 : 0, transfer: true, takeoverSeat: aiFirst ? 7 : 2);
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void LocalThroneProgress(bool simultaneous, bool display) =>
+        RunGeneratedWorld(simultaneous, 0, throne: display);
+
+    private static void PrepareCapitals(GameState state, int host, int guest, bool display)
+    {
+        // Neutral barbarian scoring lets both capitals qualify on turn two.
+        state.Globals.GameOptions.Throne = display;
+        state.Globals.BarbarianActivity = 2;
+        state.Globals.CityEnd = 2;
+        state.Entities.Cities.SetEnd(2);
+        for (ushort i = 0; i < 2; i++)
+        {
+            byte owner = (byte)(i == 0 ? host : guest);
+            ref var city = ref state.Entities.Cities.Storage[i];
+            city.Token = new((ushort)(100 + i));
+            city.Position = state.Entities.Units.Scanned.ToArray().First(unit => unit.Owner.Value == owner).Position;
+            state.Map.TileAt(city.Position).Features |= MapFeatures.CitySite;
+            state.Map.TileAt(city.Position).Owner = owner;
+            city.Owner = city.Founder = new(owner);
+            city.Size = 9;
+            city.Name = "Capital";
+            city.KnownTo = state.Globals.HumanPlayers;
+            state.Civilizations[owner].CityCount = 1;
+            state.Civilizations[owner].TotalCitySize = 9;
+            BuildingQueries.SetBuilding(state, new(i), BuildingIds.Palace, true);
+        }
+    }
+
     private static void RunGeneratedWorld(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false,
         int attack = 0, bool assets = false, bool diplomacy = false, bool retirement = false,
         bool? ballotHostLoss = null, bool apollo = false, bool setters = false,
-        DiplomacyCase? placement = null, bool hostResponds = false, bool incite = false, bool? publishHostFirst = null, bool? foreignCaptures = null, int? takeoverSeat = null)
+        DiplomacyCase? placement = null, bool hostResponds = false, bool incite = false, bool? publishHostFirst = null, bool? foreignCaptures = null, int? takeoverSeat = null, bool? throne = null)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
@@ -1185,6 +1218,7 @@ public sealed partial class DesktopNetworkTests
         host.Inbox.Dispatch += Count;
         guest.Inbox.Dispatch += Count;
         List<string> outcomes = [];
+        List<int> thronePrompts = [];
         bool checkDrain = prompts;
         Queue<int> choices = new();
         void Run(SessionRuntime runtime, NetworkTurns turns, string name, params NamedValue[] args)
@@ -1225,6 +1259,16 @@ public sealed partial class DesktopNetworkTests
                     outcomes.Add(report.Spec.Prompt);
                     Assert.True(outcomes.Count < 30);
                     Assert.True(player.Reply(report.Id, report.Spec.Choices[0]).Accepted);
+                }
+                else if (throne.HasValue && command.Interaction is { } advance
+                    && (advance.Spec.Prompt == "Choose the next advance."
+                        || advance.Spec.Prompt.StartsWith("Your civilization has reached", StringComparison.Ordinal)))
+                { Assert.True(player.Reply(advance.Id, advance.Spec.Choices[0]).Accepted); }
+                else if (throne.HasValue && command.Interaction is { } room && room.Spec.Prompt.StartsWith("Throne room", StringComparison.Ordinal))
+                {
+                    thronePrompts.Add(runtime.World.Multiplayer.LocalHuman);
+                    Assert.True(player.Reply(room.Id, -1).Accepted);
+                    Assert.False(player.Reply(room.Id, -1).Accepted);
                 }
                 else if (prompts && command.Interaction is { } notice && notice.Spec.Prompt.Contains("it is your turn.", StringComparison.Ordinal))
                 {
@@ -2393,6 +2437,11 @@ public sealed partial class DesktopNetworkTests
         }
         for (int turn = 1; turn <= 3; turn++)
         {
+            if (throne is bool display && turn == 2)
+            {
+                PrepareCapitals(first.World, a.LocalCivilization, b.LocalCivilization, display);
+                PrepareCapitals(second.World, a.LocalCivilization, b.LocalCivilization, display);
+            }
             if (assets && turn == 1) { choices.Enqueue(0); }
             Run(first, local, NetworkTurns.Advance);
             if (assets && turn == 1)
@@ -3948,7 +3997,7 @@ public sealed partial class DesktopNetworkTests
                 }
                 Move(first, local, second);
             }
-            if (turn == 2 && !transfer && opponents == 0)
+            if (turn == 2 && !transfer && opponents == 0 && !throne.HasValue)
             {
                 Assert.True(local.CanSave);
                 Assert.Equal(simultaneous, remote.CanSave);
@@ -4149,6 +4198,13 @@ public sealed partial class DesktopNetworkTests
             Assert.True(two.ObserveSinglePlayer()!.CanAct);
             Assert.NotNull(two.ObserveSinglePlayer()!.ActiveUnit);
             Assert.Equal(turn, second.World.Globals.Turn);
+            if (throne.HasValue && turn == 2)
+            {
+                Assert.Equal(1, first.World.Civilizations[a.LocalCivilization].ThroneRoomUpgrades);
+                Assert.Equal(1, second.World.Civilizations[b.LocalCivilization].ThroneRoomUpgrades);
+                Assert.Equal(throne.Value ? new int[] { a.LocalCivilization, b.LocalCivilization } : [], thronePrompts);
+                return;
+            }
             if (setters)
             {
                 var point = new MapPoint(0, 0);

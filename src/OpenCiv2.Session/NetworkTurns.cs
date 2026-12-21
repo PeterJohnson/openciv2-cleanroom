@@ -16,9 +16,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
 {
     private enum Stage
     {
-        Round, Events, Scan, Announce, Wait, Notice, Upkeep, Movement, Human, AutoplayEnd, Finish,
+        Round, Events, Scan, Announce, Wait, Notice, Upkeep, RunUpkeep, Movement, Human, AutoplayEnd, Finish,
         BeginRound, AfterGlobal, Retirement, CheckOutcome, EndSent, Reports, Close, PublishActor, SentTurn, Global, AIProduction, BeginProduction,
-        LocalProduction, ClientNotices, BeginAI, BeginHuman, SentMovement,
+        LocalProduction, LocalUpkeep, ClientNotices, BeginAI, BeginHuman, SentMovement,
         ProductionBegin, ProductionEnd, ReportProduction, WaitProduction, CheckProduction,
         AIMovement, WaitAI, WaitMovement, WaitHuman, CheckHuman, FinishRound
     }
@@ -536,7 +536,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 if (resume != 0)
                 { return CheckRetirement(); }
                 stage = Stage.AfterGlobal;
-                return new GlobalTurnOperation(Global.Begin(0, Call), recipient, presentation.Intelligence,
+                return new GlobalTurnOperation(Global.Begin(runtime.Process.OrdinaryPreferences.AcceleratedStart, Call), recipient, presentation.Intelligence,
                     Reports.Throne, Reports.HistorianText);
             case Stage.AfterGlobal:
                 Synchronize();
@@ -618,6 +618,11 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
             case Stage.Upkeep:
                 if (actor == Local && World.Multiplayer.Saved.AutoplayActive)
                 { BeginAutoplay(); }
+                stage = Stage.RunUpkeep;
+                if (actor == Local && !autoplayRunning && resume == 0)
+                { return new ThroneProgressOperation(recipient, Reports.Throne); }
+                goto case Stage.RunUpkeep;
+            case Stage.RunUpkeep:
                 stage = Stage.Movement;
                 // N03 §3 forces a reset on takeover for every actor, but
                 // only the promoted ruler gets the extra upkeep gate.
@@ -753,10 +758,11 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 {
                     return result;
                 }
+                bool optional = remote || child is ThroneProgressOperation;
                 child.Dispose();
                 child = null;
                 input = new();
-                if (result.Status != CommandStatus.Completed && !(remote && result.Status == CommandStatus.Cancelled))
+                if (result.Status != CommandStatus.Completed && !(optional && result.Status == CommandStatus.Cancelled))
                 {
                     owner.RequestStop();
                     return result;

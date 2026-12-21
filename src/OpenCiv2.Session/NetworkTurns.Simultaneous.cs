@@ -126,7 +126,7 @@ public sealed partial class NetworkTurns
                     return CheckRetirement();
                 }
                 stage = Stage.AfterGlobal;
-                return new GlobalTurnOperation(Global.Begin(0, Call), recipient, presentation.Intelligence,
+                return new GlobalTurnOperation(Global.Begin(runtime.Process.OrdinaryPreferences.AcceleratedStart, Call), recipient, presentation.Intelligence,
                     Reports.Throne, Reports.HistorianText);
             case Stage.AfterGlobal:
                 Synchronize();
@@ -173,6 +173,11 @@ public sealed partial class NetworkTurns
                 }
                 if (!Host && resume != 0 && World.Multiplayer.ResumeEvent == 0)
                 { return Barrier(Stage.ClientNotices); }
+                stage = Stage.LocalUpkeep;
+                if (resume == 0 && (Host || !autoplayRunning))
+                { return new ThroneProgressOperation(recipient, Reports.Throne); }
+                goto case Stage.LocalUpkeep;
+            case Stage.LocalUpkeep:
                 stage = Stage.ProductionEnd;
                 return Civilization.Begin(Local, recipient, presentation.Intelligence, Call + "/upkeep");
             case Stage.ProductionEnd:
