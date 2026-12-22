@@ -16,6 +16,16 @@ import replay_mixed
 
 
 class CampaignTaskTests(unittest.TestCase):
+    def test_manual_guest_turn_does_not_count_as_a_third_script_submission(self):
+        state = dict(play=dict(Observation=dict(Observer=dict(Value=2)), Ruler='Scenario Leader 2',
+                               Civilization='Scenario People 2', Gold=67, Turn=7, CompletedRounds=3,
+                               CanAct=False, Stopped=False, Units=[dict(Unit=dict(Position=dict(X=26, Y=10)))]),
+                     automation=dict(Status='Completed', Detail='network-steps.lua (2 submitted)', CanStart=False))
+        replay_mixed.verify_return_player(state, 2, 3)
+        state['automation']['Detail'] = 'network-steps.lua (3 submitted)'
+        with self.assertRaisesRegex(ValueError, 'return task'):
+            replay_mixed.verify_return_player(state, 2, 3)
+
     def run_peer(self, handoff, actor=2, heartbeat=43):
         kinds = [47, 18, 48, 46, 43, 44, 21, 162, heartbeat]
         if handoff:

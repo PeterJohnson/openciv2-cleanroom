@@ -1,0 +1,70 @@
+{
+  "scope": "Two native cleanroom Lua players continuing the original fourth.NET from 229 on loopback, frozen before departure.",
+  "resume231": {
+    "initial": "abc608896284cdb0e7b8c71ac2e78d2b329d7536344a15aa9279df2b076f275e",
+    "handover": "f9d08ac4d73037a2f1ba44381ca6bd327393fbf53b42c536c9708ef1e1b505a7",
+    "guestDone": "395efc704d6496f4fdb77ce8b8cfc5df71a496b181fd8fc918502107baf8c1b3",
+    "bothDone": "3acb5fff3a35ddc36d3786f99e568f72d05056bf2c78c687ce67ebf8485ac98d"
+  },
+  "host": {
+    "rx": {
+      "bytes": 1984,
+      "sha256": "fbea7df83d0122e340d0b6dd54037754f684337b12960846f677a1c52412f5d9",
+      "frames": 20,
+      "kinds": {
+        "47": 1,
+        "18": 1,
+        "48": 1,
+        "46": 1,
+        "43": 4,
+        "44": 3,
+        "21": 6,
+        "162": 3
+      }
+    },
+    "tx": {
+      "bytes": 41088,
+      "sha256": "144a90c10ff4a2ded4febdfc5a735101e2d7f2157fd69f3952730fd5995a6928",
+      "frames": 64,
+      "kinds": {
+        "transport": 1,
+        "19": 1,
+        "4": 2,
+        "40": 3,
+        "6": 1,
+        "9": 1,
+        "42": 2,
+        "38": 1,
+        "10": 1,
+        "7": 1,
+        "37": 1,
+        "22": 4,
+        "51": 1,
+        "23": 1,
+        "24": 1,
+        "25": 1,
+        "26": 1,
+        "27": 1,
+        "28": 1,
+        "29": 1,
+        "30": 1,
+        "33": 1,
+        "34": 1,
+        "35": 1,
+        "36": 1,
+        "156": 1,
+        "44": 4,
+        "21": 15,
+        "105": 9,
+        "43": 3
+      }
+    }
+  },
+  "save": "7fe6ee0280690380a4e4fb0ac7e897de65309efff195b9249b0f4b05c468e103",
+  "join231": {
+    "initial": "a79fd239403c397ba90b8cf3403480bd6e26a006fe0089d126419d604b0cbdc2",
+    "handover": "343b1761b34bb4be180038c354fcabb3c2c460a79b3fe66e386d391d60cbee79",
+    "guestDone": "9ca13c3d07a7f8fbdc2c8c45b5dd7e488845791e3c9db3c6760c7ccb0016c648",
+    "bothDone": "a00b7e995f5f1206c7792120b4377cfee35684606522642a69145986a5dd602d"
+  }
+}

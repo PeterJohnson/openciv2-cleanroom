@@ -581,11 +581,11 @@ def verify_client_checkpoint(data, name):
     # Frozen original observations. V01 need not select the same replacement on another run.
     turn, tribe, x, spent = {
         'source': (2, 0, 24, 0), 'loaded': (2, 0, 24, 0), 'east': (2, 0, 26, 3),
-        'third': (3, 8, 26, 0), 'fourth': (4, 0, 26, 0)
+        'third': (3, 8, 26, 0), 'fourth': (4, 0, 26, 0), 'returned': (7, 0, 26, 6)
     }[name]
     end = verify_campaign_events(data)
     check(struct.unpack_from('<hh', data, 28), (turn, 99 + 5 * turn), 'campaign date')
-    mask = 6 if name == 'source' else 4
+    mask = 6 if name in ('source', 'returned') else 4
     check(tuple(data[46:48]), (7, mask), 'campaign seats')
     # The event suffix checked above immediately follows this fixture's multiplayer block.
     verify_saved_claims(data[:end], mask, 0, 0)
@@ -593,15 +593,17 @@ def verify_client_checkpoint(data, name):
     check(names, [b'Leader', f'tribes {tribe}'.encode(), b'Scenario Leader 2', b'Scenario People 2'],
           'campaign ruler and people')
     civs = 12 + 0x14a + 8 * 0xf2
-    check(struct.unpack_from('<ih', data, civs + 0x594 + 2), (50 if turn == 2 else 0, tribe), 'AI seat')
+    check(struct.unpack_from('<ih', data, civs + 0x594 + 2), (50 if turn == 2 else 0, tribe), 'seat one')
     check(struct.unpack_from('<ih', data, civs + 2 * 0x594 + 2), (67, 1), 'custom seat')
     count, cities = struct.unpack_from('<HH', data, 58)
     check(cities, 0, 'campaign cities')
     start = unit_offset(data)
     rows = list(struct.iter_unpack('<hh2xBBB23x', data[start:start + 32 * count]))
+    if name in ('fourth', 'returned'):
+        check(rows[0], (45, 19, 0, 1, 6 if name == 'fourth' else 0), 'seat one movement')
     check([(slot, row) for slot, row in enumerate(rows) if row[3] == 2 and row[0] >= 0],
           [(1, (x, 10, 0, 2, spent))], 'seat two eastward move')
-    first = {2: [(53, 29, 0)] * 2, 3: [(16, 32, 0), (16, 28, 15)], 4: [(45, 19, 0)]}
+    first = {2: [(53, 29, 0)] * 2, 3: [(16, 32, 0), (16, 28, 15)], 4: [(45, 19, 0)], 7: [(45, 19, 0)]}
     check([(ux, uy, kind) for ux, uy, kind, owner, _ in rows if owner == 1 and ux >= 0],
           first[turn], 'seat one units')
 
@@ -716,6 +718,46 @@ def verify_campaign_tasks(directory, validation, checker):
                                      handoff=True, after_ai=digest == after)
 
 
+def verify_return_player(state, seat, rounds):
+    play, task = state['play'], state['automation']
+    identity = {1: ('Leader', 'tribes 0', 0, 45, 19), 2: ('Scenario Leader 2', 'Scenario People 2', 67, 26, 10)}
+    position = play['Units'][0]['Unit']['Position']
+    check(play['Observation']['Observer']['Value'], seat, 'observer')
+    check((play['Ruler'], play['Civilization'], play['Gold'], position['X'], position['Y']),
+          identity[seat], 'return identity')
+    check((play['Turn'], play['CompletedRounds'], play['Stopped']), (4 + rounds, rounds, False), 'return turn')
+    # The guest ends turn six manually after its script finishes.
+    status = ('Ready', 'Running', 'Completed' if seat == 2 else 'Running', 'Completed')[rounds]
+    can_act = (seat, rounds) in ((2, 0), (2, 2), (1, 3))
+    check((play['CanAct'], task['CanStart']), (can_act, can_act), 'return controls')
+    detail = 'network-steps.lua' + (f' ({min(rounds, 2)} submitted)' if rounds else '')
+    check((task['Status'], task['Detail']), (status, detail), 'return task')
+
+
+def verify_campaign_return(directory, validation, checker):
+    entry = json.loads((validation / 'm6-windows-campaign-return-2026-12-22.json').read_bytes())
+    original = json.loads((validation / 'm6-windows-client-save-2026-12-22.json').read_bytes())
+    resources = json.loads((validation / 'm6-windows-campaign-2026-12-22.json').read_bytes())
+    host = entry['host']
+    for seat, name in enumerate(('resume231', 'join231'), 1):
+        folder = directory / name
+        scenario = folder / 'store/scenarios/Riv229'
+        for filename in ('campaign.txt', 'RULES.TXT', 'EVENTS.TXT'):
+            digest = original[filename] if filename in original else resources[Path(filename).stem.lower()]
+            check(hashlib.sha256((scenario / filename).read_bytes()).hexdigest(), digest, filename)
+        verify_client_checkpoint(archived_save(scenario, original['saves']['fourth']), 'fourth')
+        if seat == 1:
+            verify_client_checkpoint(archived_save(scenario, entry['save']), 'returned')
+        desktop(folder / 'frozen', host if seat == 1 else dict(rx=host['tx'], tx=host['rx']), checker)
+        for rounds, phase in enumerate(('initial', 'handover', 'guestDone', 'bothDone')):
+            raw = (folder / (phase + '.json')).read_bytes()
+            check(hashlib.sha256(raw).hexdigest(), entry[name][phase], phase)
+            verify_return_player(json.loads(raw), seat, rounds)
+    trace, = json.loads((directory / 'resume231/frozen/final.json').read_bytes())['turnSignals']
+    check([(x['direction'], x['kind'], x['civilization']) for x in trace['signals'] if x['kind'] in (105, 162)],
+          [('tx', 105, 2), ('rx', 162, 2), ('tx', 105, 0), ('tx', 105, 1)] * 3, 'return turn order')
+
+
 def verify_campaign_resume(directory, validation):
     trial = directory / 'campaign-original'
     entry = json.loads((validation / 'm6-windows-campaign-2026-12-22.json').read_bytes())
@@ -789,6 +831,7 @@ def main():
     corpus.add_argument('--windows', action='store_true', help='Check the native December 21 Windows archive')
     corpus.add_argument('--windows-campaign', action='store_true', help='Check the original campaign continuation')
     corpus.add_argument('--campaign-task', action='store_true', help='Check recorded Lua promotion and loss trials')
+    corpus.add_argument('--campaign-return', action='store_true', help='Check two Lua players resuming original AD 119')
     corpus.add_argument('--windows-client-save', action='store_true', help='Check original play from the corrected client NET')
     corpus.add_argument('--sandbox', action='store_true', help='Check the December 22 Windows Sandbox probes')
     corpus.add_argument('--sandbox-sequential', action='store_true', help='Check the original-host Sandbox game')
@@ -891,6 +934,10 @@ def main():
         entry = json.loads(path.read_bytes())
         desktop(args.archive, entry, args.checker)
         verify_spanish_transfer(args.archive, entry)
+        return
+    if args.campaign_return:
+        verify_campaign_return(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified original campaign return and two task completions')
         return
     if args.campaign_task:
         verify_campaign_tasks(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
