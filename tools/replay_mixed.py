@@ -669,10 +669,19 @@ def verify_recovery(directory, manifest, checker):
         if name == 'late':
             start = unit_offset(data)
             units = struct.unpack_from('<H', data, 12 + 0x2e)[0]
-            records = struct.iter_unpack('<hh2xBb24x', data[start:start + 32 * units])
+            records = struct.iter_unpack('<hh2xBbB23x', data[start:start + 32 * units])
+            check([(i, x, y, spent) for i, (x, y, kind, owner, spent) in enumerate(records)
+                   if x >= 0 and kind == owner == 2],
+                  [(2, 30, 30, 3), (9, 30, 28, 3)], 'original Babylonian warriors')
+            tx, = folder.glob('tcp-*-tx.bin')
+            wire = tx.read_bytes()
+            check(struct.unpack_from('<i8x6i', wire, 1472 + 16), (90, 2, -1, 9, 0, 30, 28),
+                  'second Warrior move')
+            check(struct.unpack_from('<i8xi', wire, 2048 + 16), (162, 2), 'Babylonian end turn')
+            babylon = 12 + 0x14a + 8 * 0xf2 + 2 * 0x594
+            check(struct.unpack_from('<H20xB', data, babylon),
+                  (struct.unpack_from('<H', wire, 851)[0], wire[885]), 'saved Babylonian flags and diplomacy')
             expected = [(30, 28), (30, 30)]
-            check(sorted((x, y) for x, y, kind, owner in records if x >= 0 and kind == owner == 2),
-                  expected, 'original Babylonian warriors')
             check(sorted((u['Unit']['Position']['X'], u['Unit']['Position']['Y'])
                          for u in play['Units'] if u['Unit']['Type']['Value'] == 2),
                   expected, 'rejoined warriors')

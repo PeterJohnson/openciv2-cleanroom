@@ -1,6 +1,7 @@
-"""Replay the original 205 early running join to a local desktop as France.
+"""Replay the original 205 running joins to a local desktop.
 
 Use Player and select Louis XIV. The input comes from a frozen capture.
+For --late use Player6 and Hammurabi, then move the new Warrior north.
 After the final heartbeat the recorded stream ends. Keep the desktop connected
 until the replay closes to distinguish losing the seat from losing transport.
 """
@@ -9,18 +10,19 @@ import hashlib
 import json
 from pathlib import Path
 import socket
+import struct
 import time
 
 from replay_campaign_join import exchange
 from replay_mixed import check
 
 
-def recording(root, direction='rx'):
+def recording(root, direction='rx', trial='early'):
     manifest = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-recovery-2026-12-22.json'
-    expected = json.loads(manifest.read_bytes())['early']['connections'][0][direction]
-    path, = (root / 'early').glob(f'tcp-*-{direction}.bin')
+    expected = json.loads(manifest.read_bytes())[trial]['connections'][0][direction]
+    path, = (root / trial).glob(f'tcp-*-{direction}.bin')
     data = path.read_bytes()
-    check(hashlib.sha256(data).hexdigest(), expected['sha256'], '205 early join recording')
+    check(hashlib.sha256(data).hexdigest(), expected['sha256'], f'205 {trial} join recording')
     return data
 
 
@@ -30,6 +32,46 @@ def feed(peer, data):
              (53056, (43,)), (73344, (43,)), (73408, ())]
     with peer.makefile('rb') as incoming:
         exchange(peer, incoming, data, steps, 3)
+
+
+def late_replies(actual, expected, start=0):
+    check(len(actual), len(expected), 'reply length')
+    # In this pinned stream the first client 21 has two raw F06 records
+    # covering V04's locally drawn senate toggle and diplomacy byte.
+    compare = bytearray(actual)
+    for offset, field in [(851, 0), (885, 0x16)]:
+        i = offset - start
+        if not 0 <= i < len(compare):
+            continue
+        header = i - field % 4 - 12
+        check(struct.unpack_from('<III', actual, header), (3, 2 * 0x594 + (field & ~3), 4),
+              'Babylonian raw difference')
+        if field == 0:
+            check((actual[i] ^ expected[i]) & ~4, 0, 'non-senate flags')
+        else:
+            check(actual[i] < 100, True, 'diplomacy range')
+        compare[i] = expected[i]
+    check(compare, expected, f'client bytes {start}..{start + len(actual)}')
+
+
+def feed_late(peer, data, expected):
+    # Cumulative receive and reply boundaries from the 205 late timeline.
+    steps = [(64, 192), (6400, 256), (6656, 576), (52544, 640),
+             (53632, 768), (54016, 1600), (54208, 2048), (54336, 2240),
+             (54656, 2304), (62912, 2304)]
+    check((len(data), len(expected)), steps[-1], 'late recording lengths')
+    sent = received = 0
+    with peer.makefile('rb') as incoming:
+        for end, reply in steps:
+            peer.sendall(data[sent:end])
+            actual = incoming.read(reply - received)
+            late_replies(actual, expected[received:reply], received)
+            print(f'{end} sent, {reply} verified', flush=True)
+            sent, received = end, reply
+            if end == 52544:
+                # Preserve the gap before the host heartbeat so the next client
+                # poll falls after the move, as it did in the live recording.
+                time.sleep(40)
 
 
 def verify(root, folder, data, before):
@@ -52,16 +94,58 @@ def verify(root, folder, data, before):
     print('Verified early join replay', folder.name)
 
 
+def verify_late(root, folder, data):
+    rx, = (folder / 'wire').glob('tcp-*-rx.bin')
+    tx, = (folder / 'wire').glob('tcp-*-tx.bin')
+    check(rx.read_bytes(), data, 'late host bytes')
+    actual = tx.read_bytes()
+    expected = recording(root, 'tx', 'late')
+    late_replies(actual, expected)
+    waiting = 'Waiting for another player…'
+    for phase, message, spent, order in [
+            ('joined', waiting, 3, 1), ('prompt', 'Resolving command…', 0, 1),
+            ('orders', '', 0, 2), ('next', waiting, 3, 2),
+            ('closed', 'Lost connection to the host.', 3, 2)]:
+        state = json.loads((folder / f'{phase}.json').read_bytes())
+        play, task = state['play'], state['automation']
+        moved = phase in ('next', 'closed')
+        ready = phase == 'orders'
+        check(state['message'], message, phase)
+        if phase == 'prompt':
+            check(state['visiblePrompt'], 'Emperor Hammurabi, it is your turn.', phase)
+        check((play['Ruler'], play['Civilization'], play['Observation']['Observer']['Value']),
+              ('Hammurabi', 'Babylonians', 2), phase)
+        check((play['Turn'], play['Gold'], play['CompletedRounds']),
+              (7 if moved else 6, 39 if moved or ready else 38, int(moved)), phase)
+        check((play['Stopped'], play['CanAct']), (phase == 'closed', ready), phase)
+        check((task['Status'], task['Detail'], task['CanStart']), ('Ready', 'network-steps.lua', ready), phase)
+        warriors = [(2, 14, 2, 30, 30, spent, order)]
+        if ready or moved:
+            warriors.append((9, 17, 2, 30, 28 if moved else 30, 3 if moved else 0, -1))
+        units = (row['Unit'] for row in play['Units'])
+        check(sorted((u['Slot']['Value'], u['Token']['Value'], u['Type']['Value'],
+                      u['Position']['X'], u['Position']['Y'], u['MovesUsed'], u['Orders'])
+                     for u in units), warriors, phase)
+    print('Verified late join replay', folder.name, 'flags and diplomacy (live, replay)',
+          [(buf[851], buf[885]) for buf in (expected, actual)])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
     parser.add_argument('--port', type=int, default=4993)
     parser.add_argument('--verify', type=Path, help='offline desktop observations and wire folder')
     parser.add_argument('--before', action='store_true', help='check the previous waiting message')
+    parser.add_argument('--late', action='store_true', help='replay the successful Babylonian replacement')
     args = parser.parse_args()
-    data = recording(args.archive)
+    if args.before and args.late:
+        parser.error('--before applies only to the early join')
+    data = recording(args.archive, trial='late' if args.late else 'early')
     if args.verify:
-        verify(args.archive, args.verify, data, args.before)
+        if args.late:
+            verify_late(args.archive, args.verify, data)
+        else:
+            verify(args.archive, args.verify, data, args.before)
         return
     if args.before:
         parser.error('--before requires --verify')
@@ -73,7 +157,10 @@ def main():
         peer, _ = listener.accept()
         with peer:
             peer.settimeout(300)
-            feed(peer, data)
+            if args.late:
+                feed_late(peer, data, recording(args.archive, 'tx', 'late'))
+            else:
+                feed(peer, data)
             print('All input sent. Closing in 15 seconds.', flush=True)
             time.sleep(15)
 

@@ -17,6 +17,27 @@ import replay_mixed
 
 
 class RunningRosterTests(unittest.TestCase):
+    def test_babylon_replay_allows_only_two_local_draws(self):
+        original = bytearray(2304)
+        struct.pack_into('<III', original, 839, 3, 2856, 4)
+        struct.pack_into('<III', original, 871, 3, 2876, 4)
+        actual = original.copy()
+        actual[851], actual[885] = 4, 99
+        replay_early_join.late_replies(actual, original)
+        peer = Mock()
+        peer.makefile.return_value = io.BytesIO(actual)
+        data = bytes(range(256)) * 245 + bytes(192)
+        with patch('replay_early_join.time.sleep'), contextlib.redirect_stdout(io.StringIO()):
+            replay_early_join.feed_late(peer, data, original)
+        self.assertEqual(b''.join(call.args[0] for call in peer.sendall.call_args_list), data)
+        for offset, value in [(851, 5), (885, 100), (1520, 1), (839, 2), (875, 0)]:
+            changed = actual.copy()
+            changed[offset] = value
+            with self.subTest(offset=offset), self.assertRaises(ValueError):
+                replay_early_join.late_replies(changed, original)
+        with self.assertRaises(ValueError):
+            replay_early_join.late_replies(actual[:-1], original)
+
     def test_recorded_france_wait_allows_only_heartbeats(self):
         data = bytes(73408)
         for final in (43, 162):
