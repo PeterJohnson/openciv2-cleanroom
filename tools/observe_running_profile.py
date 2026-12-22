@@ -8,6 +8,7 @@ from contextlib import contextmanager
 import hashlib
 import os
 from pathlib import Path
+import select
 import socket
 import struct
 import time
@@ -88,28 +89,57 @@ def link(folder):
 
 def overlap(folder):
     folder.mkdir()
-    with link(folder / 'watch') as (peer, rx, tx):
-        connection = observe(peer, rx, tx, cancel=False)
+    with waiting(folder / 'watch') as watch:
         for name, cancel in [('close', False), ('cancel', True)]:
             with link(folder / name) as other:
                 observe(*other, cancel=cancel)
-            # Sample unsolicited traffic on the first connection for two seconds.
-            end = time.monotonic() + 2
-            while (remaining := end - time.monotonic()) > 0:
-                peer.settimeout(remaining)
-                try:
-                    data = peer.recv(65536)
-                except TimeoutError:
-                    break
-                if not data:
-                    raise EOFError('Host closed the observing connection')
-                rx.write(data)
-                if rx.tell() > 8 * 1024 * 1024:
-                    raise ValueError('Observer traffic exceeds the capture limit')
-            print(name, rx.tell(), flush=True)
-        data = request(connection, 50, 2)
-        peer.sendall(data)
-        tx.write(data)
+            sample(name, watch)
+    time.sleep(2)
+    with link(folder / 'after') as last:
+        observe(*last)
+
+
+@contextmanager
+def waiting(folder):
+    with link(folder) as client:
+        peer, rx, tx = client
+        connection = observe(*client, cancel=False)
+        try:
+            yield peer, rx
+        finally:
+            data = request(connection, 50, 2)
+            peer.sendall(data)
+            tx.write(data)
+
+
+def sample(phase, *watchers):
+    streams = dict(watchers)
+    deadline = time.monotonic() + 2
+    while (remaining := deadline - time.monotonic()) > 0:
+        ready, _, _ = select.select(list(streams), [], [], remaining)
+        if not ready:
+            break
+        for peer in ready:
+            data = peer.recv(65536)
+            if not data:
+                raise EOFError('Host closed waiting profile')
+            rx = streams[peer]
+            rx.write(data)
+            if rx.tell() > 8 * 1024 * 1024:
+                raise ValueError('Observer traffic exceeds the capture limit')
+    print(phase, *(rx.tell() for rx in streams.values()), flush=True)
+
+
+def cancellation_updates(folder):
+    folder.mkdir()
+    with waiting(folder / 'first') as first:
+        with waiting(folder / 'second') as second:
+            sample('second', first)
+            for name in ('third', 'replacement'):
+                with waiting(folder / name):
+                    sample(name, first, second)
+                sample(name + '-left', first, second)
+        sample('second-left', first)
     time.sleep(2)
     with link(folder / 'after') as last:
         observe(*last)
@@ -120,6 +150,7 @@ def main():
     parser.add_argument('trial')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--overlap', action='store_true', help='compare TCP close and cancellation before seat choice')
+    mode.add_argument('--updates', action='store_true', help='observe roster updates around profile cancellation')
     mode.add_argument('--desktop-close', type=Path, help='send the 249 client capture between two profile controls')
     args = parser.parse_args()
     if os.environ.get('USERNAME') != 'WDAGUtilityAccount' or not args.trial.isalnum():
@@ -127,6 +158,8 @@ def main():
     folder = Path(r'C:\M6Results') / args.trial
     if args.overlap:
         overlap(folder)
+    elif args.updates:
+        cancellation_updates(folder)
     elif args.desktop_close:
         desktop = args.desktop_close.read_bytes()
         folder.mkdir()

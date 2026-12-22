@@ -112,5 +112,28 @@
       "log": "6b33f15cb8181c208b333ed95b58b275f190b2d2787e55b161e8ad12eb5bb8af"
     },
     "secondTx": "1cc757b26c4c52d29f42dfe5ca3a764f71d47bd15865f7fc45dc679ec06a07aa"
+  },
+  "updates": {
+    "log": "670f46e2fa9ad96eabf2cdea858dec91d5ccb4ab2bef0cb45159d4c54d05b331",
+    "first": {
+      "rx": "06a58d7b0afe813a1eed997722f6eb0a68b1d497270f7848128a58c67ab0ed72",
+      "tx": "f02c5c616e29547b374a15c5d699c28b626d190b217e8b13cffd6522fd945ea8"
+    },
+    "second": {
+      "rx": "06bdbcdde0aa316fe1e5e1f7d00509b7f1e9f2033bf39d0cce5f81246c77cd6b",
+      "tx": "1cc757b26c4c52d29f42dfe5ca3a764f71d47bd15865f7fc45dc679ec06a07aa"
+    },
+    "third": {
+      "rx": "17470b4a3dfbe216e2d55f2dbda0f237c77dd00b5edcb6e0326ec459b6d2249d",
+      "tx": "442a281cdbda7be7be15e1a210c17db2a4124e92ee87f610308495f0193d72b8"
+    },
+    "replacement": {
+      "rx": "acc085c81853ba47cb2a7720cc432152c1ef7bdb57531e2bc59b2670d2b9a47f",
+      "tx": "442a281cdbda7be7be15e1a210c17db2a4124e92ee87f610308495f0193d72b8"
+    },
+    "after": {
+      "rx": "f34c67452232a370a4959eb61967638ed24aa7de7e44b5560ad439b593c2ad8f",
+      "tx": "f02c5c616e29547b374a15c5d699c28b626d190b217e8b13cffd6522fd945ea8"
+    }
   }
 }

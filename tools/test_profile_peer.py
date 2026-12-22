@@ -21,6 +21,19 @@ def message(kind, size):
 
 
 class RunningProfileTests(unittest.TestCase):
+    def test_waiting_profiles_keep_separate_fragmented_updates(self):
+        first, second = Mock(), Mock()
+        first.recv.side_effect = [b'ab', b'c']
+        second.recv.return_value = b'xyz'
+        a, b = io.BytesIO(), io.BytesIO()
+        with (patch.object(profile.time, 'monotonic', side_effect=[0, 0, 1, 2]),
+              patch.object(profile.select, 'select',
+                           side_effect=[([first], [], []), ([second, first], [], [])]),
+              redirect_stdout(io.StringIO()) as output):
+            profile.sample('joined', (first, a), (second, b))
+        self.assertEqual((a.getvalue(), b.getvalue()), (b'abc', b'xyz'))
+        self.assertEqual(output.getvalue(), 'joined 3 3\n')
+
     def test_profile_window_close_requires_one_cancellation_before_eof(self):
         data = grant(1) + message(19, 308)
         registration = profile.request(1, 47, 0) + profile.request(1, 18, 1)
@@ -42,6 +55,11 @@ class RunningProfileTests(unittest.TestCase):
         captures = {}
         update = message(4, 640)
 
+        ready = iter([True, False, True, False])
+
+        def poll(readers, writers, errors, timeout):
+            return (readers if next(ready) else []), [], []
+
         @contextmanager
         def connect(folder):
             peer = Mock()
@@ -49,15 +67,11 @@ class RunningProfileTests(unittest.TestCase):
             slot = 2 if folder.name in ('close', 'cancel') else 1
             data = grant(slot) + message(19, 308)
             stream = io.BytesIO(data)
-            pending = iter([update, None, update, None])
 
             def receive(count):
                 if part := stream.read(count):
                     return part
-                part = next(pending)
-                if part is None:
-                    raise TimeoutError
-                return part
+                return update
 
             peer.recv.side_effect = receive
             yield peer, rx, tx
@@ -66,7 +80,8 @@ class RunningProfileTests(unittest.TestCase):
             captures[folder.name] = tx.getvalue()
 
         with tempfile.TemporaryDirectory() as root, patch.object(profile, 'link', connect), \
-                patch('observe_running_profile.time.sleep'), redirect_stdout(io.StringIO()):
+                patch.object(profile.select, 'select', poll), patch('observe_running_profile.time.sleep'), \
+                redirect_stdout(io.StringIO()):
             profile.overlap(Path(root) / 'trial')
         self.assertEqual(list(captures), ['close', 'cancel', 'watch', 'after'])
         self.assertEqual(captures['watch'], captures['after'])

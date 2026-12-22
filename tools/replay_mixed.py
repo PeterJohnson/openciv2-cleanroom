@@ -434,9 +434,9 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
         check(hashlib.sha256(data).hexdigest(), digest, path.name)
         return data
 
-    def exchange(folder, entry, grant=1, *, broadcasts=None, close_tx=None, images=None):
-        tx = entry.get('tx', manifest['tx']) if grant == 1 else manifest['roster']['secondTx']
-        replies = [None, 40, 4, 6, 9, 19] + ([4, 4] if broadcasts is not None else [])
+    def exchange(folder, entry, grant=1, *, broadcasts=None, updates=2, close_tx=None, images=None):
+        tx = entry.get('tx', manifest['tx'] if grant == 1 else manifest['roster']['secondTx'])
+        replies = [None, 40, 4, 6, 9, 19] + ([4] * updates if broadcasts is not None else [])
         if close_tx:
             tx = close_tx
         for direction, kinds in [('rx', replies), ('tx', [47, 18] if close_tx else [47, 18, 50])]:
@@ -477,6 +477,40 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
         check(log.startswith(before), True, 'pre-query log')
         check(re.findall(rb'internal receive buffer size = (\d+)', log[len(before):]), [b'32768'], 'last query')
         check(profile_masks(checker, folder / 'profile-rx.bin', save), (turn, 11, 8, 10, 0), 'no free seat')
+
+    if trial == 'updates':
+        entry = manifest[trial]
+        folder = directory / 'updates254'
+        save = frozen(folder / 'Ca_Auto.NET', manifest['late']['after241'])
+        report = (directory / 'updates254.txt').read_text(encoding='utf-16')
+        check(re.findall(r'Hash : ([0-9A-F]+)', report), [manifest['late']['after241'].upper()] * 2,
+              'checkpoint before and after')
+        check([line.strip() for line in report.splitlines() if line.strip() and not line.startswith('Hash')],
+              ['second 7872', 'third 8576 7872', 'third-left 8576 7872', 'replacement 9280 8576',
+               'replacement-left 9280 8576', 'second-left 9280'], 'waiting profile byte counts')
+        previous = frozen(directory / 'cancel250/XDaemon.log', manifest['cancel']['log'])
+        log = frozen(folder / 'XDaemon.log', entry['log'])
+        check(log.startswith(previous), True, 'prior socket log')
+        extra = log[len(previous):]
+        check(re.findall(rb'internal receive buffer size = (\d+)', extra), [b'32768'] * 5, 'receive sizes')
+        check(re.findall(rb'Lost connection to ID (\d+)', extra), [b'3', b'3', b'2', b'1', b'1'], 'loss order')
+        base = [(0, 0, b'Titan', 1, 3), (1, 1, b'M6Profile', 0, -1), (2, 1, b'Player', 0, -1)]
+        rosters, first, second, images = {}, [], [], []
+        for name, grant, broadcasts in [('first', 1, first), ('second', 2, second), ('third', 3, None),
+                                        ('replacement', 3, None), ('after', 1, None)]:
+            body = exchange(folder / name, entry[name], grant, broadcasts=broadcasts,
+                            updates=4-grant, images=images)
+            rosters[name] = body
+            slots = [(4, 2)] if grant == 1 else [(3, 2), (4, 2)]
+            if grant == 3:
+                slots.append((5, 3))
+            check(active_profile_rows(body), base + [(s, c, b'M6Profile', 0, -1) for s, c in slots], name)
+            check(struct.unpack_from('<i', body, 596)[0], -1, 'Rome slot')
+            check(profile_masks(checker, folder / name / 'profile-rx.bin', save), (59, 11, 8, 10, 0), name)
+        check(images, [images[0]] * 5, 'join images')
+        check(first, [rosters[n] for n in ('second', 'third', 'replacement')], 'first updates')
+        check(second, first[1:], 'second updates')
+        return
 
     if trial == 'cancel':
         entry = manifest[trial]
@@ -1555,6 +1589,8 @@ def main():
                         help='Check edited founding text and concurrent Roman expansion')
     corpus.add_argument('--sandbox-late-founding', dest='profile_trial', action='store_const', const='late',
                         help='Check late founding across turn expiry and the subsequent seat query')
+    corpus.add_argument('--sandbox-updates', dest='profile_trial', action='store_const', const='updates',
+                        help='compare original waiting profiles across cancellation and reuse')
     corpus.add_argument('--sandbox-cancel', dest='profile_trial', action='store_const', const='cancel',
                         help='Check the live original host response to the 249 desktop cancellation stream')
     corpus.add_argument('--sandbox-overlap', dest='profile_trial', action='store_const', const='overlap',
