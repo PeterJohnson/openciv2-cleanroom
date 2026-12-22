@@ -460,6 +460,38 @@ def verify_spanish_transfer(directory, entry):
               [(44, 18)] if turn == 1 else [], 'saved Spanish founder')
 
 
+def verify_rivers(directory, entry):
+    trace = json.loads((directory / 'final.json').read_bytes())
+    rx, = [r for r in trace['streams'] if r['file'].endswith('-rx.bin')]
+    path, = [f for f in rx['trace']['frames'] if f.get('kind') == 6]
+    offset = path['offset'] + 12
+    packet = (directory / rx['file']).read_bytes()[offset:offset + 540]
+    check(packet[16:32], b'\x01\0Network-1.NET\0', 'loaded NET')
+    check(packet[278], 0, 'no advertised scenario directory')
+    signals = trace['turnSignals'][0]['signals']
+    check([(s['kind'], s['direction']) for s in signals if s['kind'] in (162, 14, 16, 15)],
+          [(162, 'tx'), (14, 'rx'), (16, 'tx'), (15, 'rx')], 'campaign transfer')
+    for name, turn, active in [('join', 2, False), ('second', 2, True), ('third', 3, False),
+                               ('promoted', 3, True), ('fourth', 4, True)]:
+        state = json.loads((directory / f'{name}.json').read_bytes())
+        play = state['play']
+        check((play['Ruler'], play['Civilization'], play['Gold'], play['Turn'], play['CanAct']),
+              ('Scenario Leader 2', 'Scenario People 2', 67, turn, active), name)
+        if name == 'promoted':
+            check(state['message'], 'You are now hosting.', 'campaign promotion')
+    # Record the observed disagreement, not a target for future game behavior.
+    source, guest, original, promoted = entry['saves']
+    for digest, turn, humans, ruler in [(source, 2, 2, b'Leader'), (guest, 2, 6, b'Caesar'),
+                                        (original, 3, 6, b'Leader'), (promoted, 4, 4, b'Xerxes')]:
+        data = archived_save(directory, digest)
+        verify_campaign_events(data)
+        check(struct.unpack_from('<hh', data, 28), (turn, 99 + 5 * turn), 'campaign calendar')
+        check(data[46:48], bytes([7, humans]), 'campaign seats')
+        check(data[586:610].split(b'\0')[0], ruler, 'seat one observation')
+        check(struct.unpack_from('<i', data, 12 + 0x14a + 8 * 0xf2 + 2 * 0x594 + 2)[0],
+              67, 'campaign award across transfer')
+
+
 def verify_campaign_resume(directory, validation):
     trial = directory / 'campaign-original'
     entry = json.loads((validation / 'm6-windows-campaign-2026-12-22.json').read_bytes())
@@ -544,7 +576,14 @@ def main():
     corpus.add_argument('--sandbox-worker', action='store_true', help='Verify recovery after failed Lua startup')
     corpus.add_argument('--windows-duel', action='store_true', help='Check native connection and Sandbox combat')
     corpus.add_argument('--sandbox-counter', action='store_true', help='Check the cleanroom Viking attack')
+    corpus.add_argument('--sandbox-rivers', action='store_true', help='Replay mixed campaign transfer')
     args = parser.parse_args()
+    if args.sandbox_rivers:
+        path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-rivers-2026-12-22.json'
+        entry = json.loads(path.read_bytes())
+        desktop(args.archive, entry, args.checker)
+        verify_rivers(args.archive, entry)
+        return
     if args.sandbox_counter:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-counter-2026-12-22.json'
         entry = json.loads(path.read_bytes())
