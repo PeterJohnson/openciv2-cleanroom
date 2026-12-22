@@ -161,23 +161,7 @@ internal sealed partial class SinglePlayerView
                     throw new InvalidOperationException("This game cannot be saved at this decision.");
                 }
 
-                string input = name.Text?.Trim() ?? "";
-                if (input.Length == 0 || Path.GetFileName(input).Length == 0 || input.Contains('\\'))
-                {
-                    throw new ArgumentException("Enter a file name.");
-                }
-
-                string path = Path.GetFullPath(input, Path.GetDirectoryName(choice.Path)!);
-                if (Extension(path) == "")
-                {
-                    path += Extension(choice.Path);
-                }
-
-                if (Extension(path) != Extension(choice.Path))
-                {
-                    throw new ArgumentException("Use the " + Path.GetExtension(choice.Path) + " extension for this format.");
-                }
-
+                string path = ManualSaveTarget.Destination(name.Text, choice.Path);
                 name.Text = path;
                 if (exists(path) && (!confirmed || proposed != path))
                 { Confirm(path); return; }

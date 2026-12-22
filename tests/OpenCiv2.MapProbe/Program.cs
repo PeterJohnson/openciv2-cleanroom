@@ -10,6 +10,26 @@ using OpenCiv2.Formats.Graphics;
 using OpenCiv2.MapRendering;
 using SkiaSharp;
 
+if (args is ["--manual-save-paths"])
+{
+    string folder = Path.GetFullPath("Saved Games");
+    foreach (string extension in new[] { ".NET", ".SAV", ".HOT", ".oc2save" })
+    {
+        string format = Path.Combine(folder, "default" + extension);
+        string suggested = Path.Combine(folder, "is_b3960" + extension.ToLowerInvariant());
+        if (ManualSaveTarget.Destination(suggested, format) != suggested ||
+            ManualSaveTarget.Destination("is_b3960", format) != suggested ||
+            ManualSaveTarget.Destination(format, format) != format)
+        { throw new InvalidOperationException("Manual save destination changed."); }
+        foreach (string invalid in new[] { "", folder + Path.DirectorySeparatorChar, "game.txt" })
+        {
+            try { ManualSaveTarget.Destination(invalid, format); }
+            catch (ArgumentException) { continue; }
+            throw new InvalidOperationException("Accepted invalid save destination.");
+        }
+    }
+    return;
+}
 if (args is ["--event-audio-checks", string savePath])
 {
     await DesktopEventAudioChecks.Run(savePath);
