@@ -319,6 +319,25 @@ def verify_campaign_events(data):
     check(data[award + 444:], strings, 'campaign string order')
 
 
+def verify_campaign_resume(directory, validation):
+    trial = directory / 'campaign-original'
+    entry = json.loads((validation / 'm6-windows-campaign-2026-12-22.json').read_bytes())
+    previous = json.loads((validation / 'm6-windows-2026-12-21.json').read_bytes())
+    scenario = trial / 'SCENARIO' / 'Rivers'
+    for name in ('rules', 'events'):
+        check(hashlib.sha256((scenario / f'{name.upper()}.TXT').read_bytes()).hexdigest(), entry[name], name)
+    saved = (scenario / 'Network-1.NET').read_bytes()
+    check(hashlib.sha256(saved).hexdigest(), previous['sessions']['campaign-host']['saveSha256'], 'campaign source')
+    for data, turn, humans, enemies in [(saved, 2, 2, 3),
+                                       (archived_save(trial / 'checkpoints', entry['second']), 2, 4, 1),
+                                       (archived_save(trial / 'checkpoints', entry['third']), 3, 4, 1)]:
+        verify_campaign_events(data)
+        check(struct.unpack_from('<hh', data, 28), (turn, 99 + 5 * turn), 'campaign calendar')
+        check((data[46], data[47], data[49]), (7, humans, enemies), 'campaign seats')
+        check(struct.unpack_from('<i', data, 12 + 0x14a + 8 * 0xf2 + 2 * 0x594 + 2)[0], 67,
+              'campaign award after load')
+
+
 def verify_campaign_wire(directory, direction):
     trace = json.loads((directory / 'final.json').read_bytes())
     stream, = [r for r in trace['streams'] if r['file'].endswith(f'-{direction}.bin')]
@@ -371,6 +390,7 @@ def main():
     parser.add_argument('--checker', required=True, type=Path)
     corpus = parser.add_mutually_exclusive_group()
     corpus.add_argument('--windows', action='store_true', help='Check the native December 21 Windows archive')
+    corpus.add_argument('--windows-campaign', action='store_true', help='Check the original campaign continuation')
     corpus.add_argument('--sandbox', action='store_true', help='Check the December 22 Windows Sandbox probes')
     corpus.add_argument('--sandbox-sequential', action='store_true', help='Check the original-host Sandbox game')
     corpus.add_argument('--sandbox-recovery', action='store_true', help='Check both post-loss Sandbox joins')
@@ -378,6 +398,9 @@ def main():
     corpus.add_argument('--sandbox-fixed', action='store_true', help='Check the corrected original client save')
     corpus.add_argument('--sandbox-transfer', action='store_true', help='Check LAN transfer to the original client')
     args = parser.parse_args()
+    if args.windows_campaign:
+        verify_campaign_resume(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation')
+        return
     if args.sandbox_transfer:
         for name in ('transfer', 'selection'):
             path = Path(__file__).resolve().parents[1] / f'docs/validation/m6-sandbox-{name}-2026-12-22.json'
