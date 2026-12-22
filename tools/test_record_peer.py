@@ -46,6 +46,15 @@ class TimerVoteReplayTests(unittest.TestCase):
 
 
 class RunningRosterTests(unittest.TestCase):
+    def test_river_requests_are_ordered_and_unique(self):
+        def move(x, y):
+            return struct.pack('<7I6i12x', 64, 0, 44, 0x66606660, 90, 44, 0, 2, -1, 1, 0, x, y)
+        first, second = move(23, 11), move(22, 10)
+        replay_mixed.verify_river_moves(first + second)
+        for data in (first, second + first, first + first + second, first + second[:-1]):
+            with self.assertRaises(ValueError):
+                replay_mixed.verify_river_moves(data)
+
     def test_running_join_script_requires_local_input_and_completion(self):
         ready = dict(Status='Ready', Detail='move.lua', CanStart=True,
                      CanPause=False, CanCancel=False, Paused=False)

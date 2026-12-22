@@ -1389,6 +1389,92 @@ def campaign_city_record(data, turn, mask, gold, food, spent):
     return city
 
 
+def river_frames(data):
+    moves = []
+    bodies = []
+    offset = 0
+    while offset < len(data):
+        length, _, size, _, kind = struct.unpack_from('<5I', data, offset)
+        if length < 64 or length % 64 or offset + length > len(data):
+            raise ValueError('Invalid river frame length')
+        if kind in (89, 90, 91, 92, 114, 117):
+            bodies.append((kind, data[offset + 28:offset + 12 + size]))
+        if kind == 90:
+            check(size, 44, 'move size')
+            moves.append(struct.unpack_from('<6i', data, offset + 28))
+        offset += length
+    return bodies, moves
+
+
+def verify_river_moves(data):
+    bodies, moves = river_frames(data)
+    check(moves, [(2, -1, 1, 0, 23, 11), (2, -1, 1, 0, 22, 10)], 'two northwest requests')
+    return bodies
+
+
+def river_unit(data, mask, moved):
+    verify_saved_claims(data[:verify_campaign_events(data)], mask, 0, 0)
+    check(struct.unpack_from('<hh', data, 28), (9, 144), 'river date')
+    check(tuple(data[46:48]), (7, mask), 'river seats')
+    check(struct.unpack_from('<HH', data, 58), (4, 1), 'river slots')
+    check([data[i:i+24].split(b'\0')[0] for i in (586, 610, 828, 852)],
+          [b'Leader', b'tribes 2', b'Scenario Leader 2', b'Scenario People 2'], 'river names')
+    civs = 12 + 0x14a + 8 * 0xf2
+    check([struct.unpack_from('<ih', data, civs + i * 0x594 + 2) for i in (1, 2)],
+          [(4, 2), (67, 1)], 'river gold and tribes')
+    tiles = civs + 8 * 0x594 + 14 + 7 * 2000
+    for x, y in [(24, 12), (23, 11), (22, 10)]:
+        check(data[tiles + 6 * (40 * y + x // 2)] & 128, 128, 'river tile')
+    start = unit_offset(data)
+    ids = [struct.unpack_from('<I', data, start + i * 32 + 26)[0] for i in range(4)]
+    check(ids, [11, 6, 0, 0] if mask == 4 else [1, 2, 0, 0], 'unit lifetimes')
+    row = data[start + 32:start + 64]
+    check(struct.unpack_from('<hh2xBBB2xB', row),
+          (22, 10, 0, 2, 2, 6) if moved else (24, 12, 0, 2, 0, 4), 'river position and cost')
+    return row[:26] + row[30:]
+
+
+def verify_river(directory, validation, checker):
+    entry = json.loads((validation / 'm6-windows-river-2026-12-22.json').read_bytes())
+    source = archived_save(directory / 'original256', entry['source'])
+    river_unit(source, 4, False)
+    original = river_unit(archived_save(directory / 'original256', entry['moved']), 4, True)
+    comparisons = {}
+    for trial, sample in entry['trials'].items():
+        host = sample['host']
+        for role in ('host', 'guest'):
+            folder = directory / (role + trial)
+            scenario = folder / 'store/scenarios/Riv229'
+            check((scenario / 'turn9.NET').read_bytes(), source, 'same input')
+            for name, digest in entry['resources'].items():
+                check(hashlib.sha256((scenario / name).read_bytes()).hexdigest(), digest, name)
+            desktop(folder / 'frozen', host if role == 'host' else dict(rx=host['tx'], tx=host['rx']), checker)
+        guest = directory / ('guest' + trial)
+        path, = (guest / 'frozen').glob('tcp-*-tx.bin')
+        requests = verify_river_moves(path.read_bytes())
+        path, = (guest / 'frozen').glob('tcp-*-rx.bin')
+        replies, moves = river_frames(path.read_bytes())
+        check(moves, [], 'no host move requests')
+        check([kind for kind, _ in replies], [92, 91] * 2, 'two host replies')
+        save = archived_save(guest / 'store/scenarios/Riv229', sample['save'])
+        check(river_unit(save, 6, True), original, 'moved unit')
+        cursor = unit_offset(save) + 4 * 32 + 88 + 63
+        check(struct.unpack_from('<hh', save, cursor), (22, 10) if trial == '256' else (24, 12), 'map cursor')
+        comparisons[trial] = requests, replies, save[:cursor] + save[cursor + 4:]
+        for phase in ('before', 'moved'):
+            raw = (guest / (phase + '.json')).read_bytes()
+            check(hashlib.sha256(raw).hexdigest(), sample[phase], phase)
+            state = json.loads(raw)
+            play = state['play']
+            check((play['Turn'], play['CanAct'], play['Gold'], play['CompletedRounds']), (9, True, 67, 0), phase)
+            unit, = play['Units']
+            check((unit['Unit']['MovesUsed'], unit['MovesLeft']), (0, 6) if phase == 'before' else (2, 4), phase)
+            check(state['automation']['Status'], 'Ready' if phase == 'before' else sample['status'], phase)
+        if trial == '256b':
+            check(state['automation']['Detail'].splitlines(), ['River move 1', 'River move 2'], 'Lua log')
+    check(comparisons['256b'], comparisons['256'], 'movement bodies and complete guest save except cursor')
+
+
 def verify_campaign_city(directory, validation, checker):
     entry = json.loads((validation / 'm6-windows-campaign-city-2026-12-22.json').read_bytes())
     records = {}
@@ -1587,6 +1673,7 @@ def main():
     corpus.add_argument('--campaign-task', action='store_true', help='Check recorded Lua promotion and loss trials')
     corpus.add_argument('--campaign-return', action='store_true', help='Check two Lua players resuming original AD 119')
     corpus.add_argument('--campaign-city', action='store_true', help='Check original AI city and resumed guest upkeep')
+    corpus.add_argument('--campaign-river', action='store_true', help='Check original and resumed guest river moves')
     corpus.add_argument('--campaign-transfer', action='store_true', help='Check paused migration and replacement admission')
     corpus.add_argument('--timed-founding', action='store_true', help='Check founding across simultaneous expiry')
     corpus.add_argument('--timed-rename', action='store_true', help='Check simultaneous city edits after original reload')
@@ -1725,6 +1812,10 @@ def main():
     if args.campaign_transfer:
         verify_campaign_transfer(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified paused migration, campaign restart and running admission')
+        return
+    if args.campaign_river:
+        verify_river(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified original and resumed river movement')
         return
     if args.campaign_city:
         verify_campaign_city(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
