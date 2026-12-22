@@ -389,7 +389,11 @@ class ProfileTraceTests(unittest.TestCase):
         struct.pack_into('<HH', globals_, 46, 513, 7)
         multiplayer = bytearray(1172)
         struct.pack_into('<H', multiplayer, 0x470, 10)
-        image = section(1, 4, globals_) + section(11, 105432, multiplayer)
+        names = bytes(8 * 0xf2)
+        civs = bytearray(8 * 0x594)
+        struct.pack_into('<hhh', civs, 7 * 0x594 + 0x68, 5, 9, 275)
+        image = (section(1, 4, globals_) + section(3, 2272, civs) +
+                 section(2, 336, names) + section(11, 105432, multiplayer))
         payload = struct.pack('<4I24xI', 0x66606660, 9, 44 + len(image), 1, len(image)) + image
         size = (len(payload) + 75) & ~63
         wire = (struct.pack('<III', size, 0x10000, len(payload)) + payload).ljust(size, b'\0')
@@ -397,13 +401,21 @@ class ProfileTraceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             path = Path(root) / 'join.bin'
             path.write_bytes(wire)
-            g, mp = replay_mixed.profile_sections(checker, path)
+            sections = replay_mixed.profile_sections(checker, path)
+            g, mp = sections[1], sections[11]
             self.assertEqual((g['unitSlots'], g['citySlots'], mp['claimed']), (513, 7, 10))
-            damaged = bytearray(wire)
-            damaged[12 + 44 + 20 + 48] ^= 1
-            path.write_bytes(damaged)
-            with self.assertRaisesRegex(ValueError, 'join section checksum'):
-                replay_mixed.profile_sections(checker, path)
+            self.assertEqual(sections[3]['civilizations'][7], {'cityCount': 5, 'totalCitySize': 275})
+            save = bytearray(12 + 0x14a) + names + civs
+            replay_mixed.compare_profile_records(sections, save)
+            save[-1] ^= 1
+            with self.assertRaisesRegex(ValueError, 'join section 3 vs NET'):
+                replay_mixed.compare_profile_records(sections, save)
+            for kind, offset in [(1, 48), (3, len(globals_) + 20)]:
+                damaged = bytearray(wire)
+                damaged[12 + 44 + 20 + offset] ^= 1
+                path.write_bytes(damaged)
+                with self.assertRaisesRegex(ValueError, f'join section {kind} checksum'):
+                    replay_mixed.profile_sections(checker, path)
 
 
 @unittest.skipUnless(os.environ.get("OC2_WIRE_CHECKER"), "Set OC2_WIRE_CHECKER to a built WireRoundTrip executable")

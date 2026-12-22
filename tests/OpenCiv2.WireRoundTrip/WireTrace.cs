@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Security.Cryptography;
 using System.Text.Json;
 using OpenCiv2.IO;
 using OpenCiv2.IO.Native;
@@ -166,6 +167,24 @@ internal static class WireTrace
                     writer.WriteNumber("human", bytes[offset + 35]);
                     writer.WriteNumber("unitSlots", BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(offset + 46)));
                     writer.WriteNumber("citySlots", BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(offset + 48)));
+                }
+                if (profile && section.Id is 2 or 3)
+                {
+                    writer.WriteString("sha256", Convert.ToHexStringLower(SHA256.HashData(bytes.AsSpan(offset, section.Size))));
+                }
+                if (profile && section.Id == 3 && section.Size == 8 * 0x594)
+                {
+                    // F06 civilization aggregates may lag the provisional city slot.
+                    writer.WriteStartArray("civilizations");
+                    for (int i = 0; i < 8; i++)
+                    {
+                        var row = bytes.AsSpan(offset + i * 0x594, 0x594);
+                        writer.WriteStartObject();
+                        writer.WriteNumber("cityCount", BinaryPrimitives.ReadInt16LittleEndian(row[0x68..]));
+                        writer.WriteNumber("totalCitySize", BinaryPrimitives.ReadInt16LittleEndian(row[0x6c..]));
+                        writer.WriteEndObject();
+                    }
+                    writer.WriteEndArray();
                 }
                 if (profile && section.Id == 11 && section.Size == 1172)
                 {

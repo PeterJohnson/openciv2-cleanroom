@@ -382,15 +382,27 @@ def verify_fixed(directory, entry):
 def profile_sections(checker, path):
     trace = json.loads(subprocess.check_output([checker, '--profile-trace', path]))
     join, = [f for f in trace['frames'] if f.get('kind') == 9]
-    globals_, = [s for s in join['sections'] if s['id'] == 1]
-    multiplayer, = [s for s in join['sections'] if s['id'] == 11]
-    for section in (globals_, multiplayer):
-        check(section['sent'], section['computed'], 'join section checksum')
-    return globals_, multiplayer
+    sections = {s['id']: s for s in join['sections']}
+    check(len(sections), len(join['sections']), 'unique join sections')
+    for id_, section in sections.items():
+        check(section['sent'], section['computed'], f'join section {id_} checksum')
+    return sections
 
 
-def profile_masks(checker, path):
-    globals_, multiplayer = profile_sections(checker, path)
+def compare_profile_records(sections, save):
+    start = 12 + 0x14a
+    for id_, length in [(2, 8 * 0xf2), (3, 8 * 0x594)]:
+        check(sections[id_]['size'], length, 'join record extent')
+        check(sections[id_]['sha256'], hashlib.sha256(save[start:start + length]).hexdigest(),
+              f'join section {id_} vs NET')
+        start += length
+
+
+def profile_masks(checker, path, save=None):
+    sections = profile_sections(checker, path)
+    if save is not None:
+        compare_profile_records(sections, save)
+    globals_, multiplayer = sections[1], sections[11]
     alive, human, claimed = globals_['alive'], globals_['human'], multiplayer['claimed']
     return globals_['turn'], alive, human, claimed, alive & ~(human | claimed) & 0xfe
 
@@ -429,12 +441,12 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
     def post_query(entry, profile, prior, turn):
         folder = directory / profile
         exchange(folder, entry[profile])
-        frozen(folder / 'Ca_Auto.NET', entry[prior])
+        save = frozen(folder / 'Ca_Auto.NET', entry[prior])
         log = frozen(folder / 'XDaemon.log', entry[profile]['log'])
         before = (directory / prior / 'XDaemon.log').read_bytes()
         check(log.startswith(before), True, 'pre-query log')
         check(re.findall(rb'internal receive buffer size = (\d+)', log[len(before):]), [b'32768'], 'last query')
-        check(profile_masks(checker, folder / 'profile-rx.bin'), (turn, 11, 8, 10, 0), 'no free seat')
+        check(profile_masks(checker, folder / 'profile-rx.bin', save), (turn, 11, 8, 10, 0), 'no free seat')
 
     if trial == 'late':
         entry = manifest[trial]
@@ -520,11 +532,16 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
                                           ('naming233', 6, 2, 2), ('expired233', 6, 1, 2), ('next233', 7, 1, 2)]:
             folder, entry = directory / name, manifest['founding'][name]
             exchange(folder, entry)
-            g, mp = profile_sections(checker, folder / 'profile-rx.bin')
+            sections = profile_sections(checker, folder / 'profile-rx.bin')
+            g, mp = sections[1], sections[11]
+            records = sections[3]['civilizations']
+            check([(r['cityCount'], r['totalCitySize']) for r in records],
+                  [(0, 0), (1, 1), (0, 0), (cities - 1, turn - 6)] + [(0, 0)] * 4, name)
             check((g['turn'], g['unitSlots'], g['citySlots']), (turn, units, cities), name)
             check((g['alive'], g['human'], mp['claimed']), (11, 8, 10), 'retained Roman claim')
             if name in ('movement233', 'next233'):
                 save = archived_save(folder, entry['save'])
+                compare_profile_records(sections, save)
                 checkpoint(save, turn)
                 check(struct.unpack_from('<HH', save, 58), (units, cities), 'saved extents')
                 check(owned_cities(save, 3), [] if turn == 6 else [(61, 31, b'Trondheim')], 'Viking capital')
@@ -542,8 +559,9 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
     for entry in manifest['profiles']:
         folder = directory / entry['folder']
         exchange(folder, entry)
-        check(profile_masks(checker, folder / 'profile-rx.bin'), (entry['turn'], 11, 8, 10, 0), 'no free seat')
-        checkpoint(archived_save(directory / entry['saveFolder'], entry['save']), entry['turn'])
+        save = archived_save(directory / entry['saveFolder'], entry['save'])
+        check(profile_masks(checker, folder / 'profile-rx.bin', save), (entry['turn'], 11, 8, 10, 0), 'no free seat')
+        checkpoint(save, entry['turn'])
     folder = directory / 'profile229'
     log = frozen(folder / 'XDaemon.log', manifest['log'])
     check(re.findall(rb'internal receive buffer size = (\d+)', log)[-2:], [b'32768'] * 2, 'sockets')
