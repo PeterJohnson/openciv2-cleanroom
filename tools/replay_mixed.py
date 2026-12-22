@@ -418,11 +418,47 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
             frames = json.loads(subprocess.check_output([checker, '--trace', path]))['frames']
             check([f.get('kind') for f in frames], kinds, 'profile exchange')
 
-    def checkpoint(save, turn):
+    def checkpoint(save, turn, *, veii=False):
         check(struct.unpack_from('<hh', save, 28), (turn, -4020 + 20 * turn), 'original date')
         check(tuple(save[46:48]), (11, 8), 'original alive and human masks')
         verify_saved_claims(save, 10, 1, 60000)
-        check(owned_cities(save, 1), [(4, 22, b'Rome')], 'Roman capital after loss')
+        roman = [(4, 22, b'Rome')]
+        if veii:
+            roman.append((14, 6, b'Veii'))
+        check(owned_cities(save, 1), roman, 'Roman cities after loss')
+
+    def post_query(entry, profile, prior, turn):
+        folder = directory / profile
+        exchange(folder, entry[profile])
+        frozen(folder / 'Ca_Auto.NET', entry[prior])
+        log = frozen(folder / 'XDaemon.log', entry[profile]['log'])
+        before = (directory / prior / 'XDaemon.log').read_bytes()
+        check(log.startswith(before), True, 'pre-query log')
+        check(re.findall(rb'internal receive buffer size = (\d+)', log[len(before):]), [b'32768'], 'last query')
+        check(profile_masks(checker, folder / 'profile-rx.bin'), (turn, 11, 8, 10, 0), 'no free seat')
+
+    if trial == 'settler':
+        entry = manifest[trial]
+        for name, turn, x in [('built236', 26, 61), ('before236', 29, 57), ('after236', 30, None)]:
+            folder = directory / name
+            frozen(folder / 'XDaemon.log', manifest['rename']['profile234']['log'])
+            save = frozen(folder / 'Ca_Auto.NET', entry[name])
+            checkpoint(save, turn, veii=True)
+            units, cities = struct.unpack_from('<HH', save, 58)
+            check((units, cities), (4, 4) if x is None else (5, 3), 'founding extents')
+            start = unit_offset(save)
+            rows = struct.iter_unpack('<hh2xBB24x', save[start:start + 32 * units])
+            vikings = [(a, b, kind) for a, b, kind, owner in rows if owner == 3 and a >= 0]
+            expected = [(61, 31, 2)]
+            towns = [(61, 31, b'xTrondheim')]
+            if x is None:
+                towns.append((57, 31, b'Kaupang'))
+            else:
+                expected.append((x, 31, 0))
+            check(vikings, expected, name)
+            check(owned_cities(save, 3), towns, name)
+        post_query(entry, 'profile236', 'after236', 30)
+        return
 
     if trial == 'rename':
         entry = manifest['rename']
@@ -435,14 +471,7 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
             expected = b'xTrondheim' if name == 'confirmed234' else b'Trondheim'
             check(owned_cities(save, 3), [(61, 31, expected)], name)
             check(struct.unpack_from('<HH', save, 58), (2 if turn == 11 else 1, 2), 'rename extents')
-        folder = directory / 'profile234'
-        exchange(folder, entry['profile234'])
-        frozen(folder / 'Ca_Auto.NET', entry['confirmed234'])
-        log = frozen(folder / 'XDaemon.log', entry['profile234']['log'])
-        before = (directory / 'confirmed234/XDaemon.log').read_bytes()
-        check(log.startswith(before), True, 'pre-query log')
-        check(re.findall(rb'internal receive buffer size = (\d+)', log[len(before):]), [b'32768'], 'last query')
-        check(profile_masks(checker, folder / 'profile-rx.bin'), (11, 11, 8, 10, 0), 'turn eleven claims')
+        post_query(entry, 'profile234', 'confirmed234', 11)
         return
 
     if trial == 'founding':
@@ -1027,6 +1056,8 @@ def main():
                         help='Check original profiles through Viking founding')
     corpus.add_argument('--sandbox-rename', dest='profile_trial', action='store_const', const='rename',
                         help='Check original name edits across timed simultaneous turns')
+    corpus.add_argument('--sandbox-settler', dest='profile_trial', action='store_const', const='settler',
+                        help='Check unobserved original founding and the subsequent seat query')
     args = parser.parse_args()
     if args.profile_trial:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-profiles-2026-12-22.json'

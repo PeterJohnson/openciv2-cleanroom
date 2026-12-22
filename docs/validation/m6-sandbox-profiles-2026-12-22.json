@@ -49,5 +49,14 @@
       "rx": "6de1f553cf6f3f59483be81f2d41aa6487225faceaecbe4dd6f5d153abbe50e5",
       "log": "a7958cb3f4c507dc577cacd964ff928fdd38dc182744c429f9fc2f95c3de0d3e"
     }
+  },
+  "settler": {
+    "built236": "6942d356515c97e863521ced1bac17bbe3a6a79e06d9fb871588c89efa39d30d",
+    "before236": "0cca21609a186a33b260715c197c13d801f4a0f7e7901e2214b1a5f8afccd9f2",
+    "after236": "0cdfd470658fd84d9f696777735338f4758c8fdd053aa274164afc5ce3ee0eaa",
+    "profile236": {
+      "rx": "60af634a922b44b52bea1108943a4a8e2cfa67c3707edbef09752aaf68bf381d",
+      "log": "3f76ccb9da4c0586b86ebc959b3dda6674237120a308ab742b9ab887a8d66e42"
+    }
   }
 }
