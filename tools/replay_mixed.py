@@ -423,6 +423,7 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
         check(tuple(save[46:48]), (11, 8), 'original alive and human masks')
         verify_saved_claims(save, 10, 1, 60000)
         roman = [(4, 22, b'Rome'), (14, 6, b'Veii'), (13, 39, b'Antium'), (8, 18, b'Cumae')]
+        roman.append((21, 7, b'Neapolis'))
         check(owned_cities(save, 1), roman[:roman_count], 'Roman cities after loss')
 
     def post_query(entry, profile, prior, turn):
@@ -434,6 +435,30 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
         check(log.startswith(before), True, 'pre-query log')
         check(re.findall(rb'internal receive buffer size = (\d+)', log[len(before):]), [b'32768'], 'last query')
         check(profile_masks(checker, folder / 'profile-rx.bin'), (turn, 11, 8, 10, 0), 'no free seat')
+
+    if trial == 'late':
+        entry = manifest[trial]
+        for name, turn, x in [('emissary241', 56, 65), ('before241', 58, 69),
+                              ('zero241', 58, 69), ('after241', 59, None)]:
+            folder = directory / name
+            frozen(folder / 'XDaemon.log', manifest['settler']['profile236']['log'])
+            save = frozen(folder / 'Ca_Auto.NET', entry['before241' if name == 'zero241' else name])
+            checkpoint(save, turn, roman_count=5 if x is None else 4)
+            units, cities = struct.unpack_from('<HH', save, 58)
+            check((units, cities), (9, 9) if x is None else (10, 7), name)
+            start = unit_offset(save)
+            rows = struct.iter_unpack('<hh2xBB24x', save[start:start + 32 * units])
+            vikings = [(a, b, kind) for a, b, kind, owner in rows if owner == 3 and a >= 0]
+            expected = [(61, 31, 2), (57, 31, 3), (57, 31, 3)]
+            towns = [(61, 31, b'xTrondheim'), (57, 31, b'Kaupang'), (65, 31, b'xUppsala')]
+            if x is None:
+                towns.append((69, 31, b'zHladir'))
+            else:
+                expected.append((x, 31, 0))
+            check(vikings, expected, name)
+            check(owned_cities(save, 3), towns, name)
+        post_query(entry, 'profile241', 'after241', 59)
+        return
 
     if trial == 'draft':
         for name, turn, romans in [('before239', 42, 3), ('after239', 43, 4)]:
@@ -1145,6 +1170,8 @@ def main():
                         help='Check unobserved original founding and the subsequent seat query')
     corpus.add_argument('--sandbox-draft', dest='profile_trial', action='store_const', const='draft',
                         help='Check edited founding text and concurrent Roman expansion')
+    corpus.add_argument('--sandbox-late-founding', dest='profile_trial', action='store_const', const='late',
+                        help='Check late founding across turn expiry and the subsequent seat query')
     args = parser.parse_args()
     if args.profile_trial:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-profiles-2026-12-22.json'
