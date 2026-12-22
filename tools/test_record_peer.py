@@ -15,19 +15,52 @@ import replay_mixed
 
 
 class MixedArchiveTests(unittest.TestCase):
-    def test_campaign_reward_requires_consumption_binding_and_string_presence(self):
+    @staticmethod
+    def campaign_events():
         data = bytearray(b'EVNT' + struct.pack('<i', 2) + bytes(888) + b'Flood warning\0Scenario People 2\0')
         notice, award = 8, 452
         struct.pack_into('<II48xI', data, notice, 0x20, 0x2041, 0x11223344)
         struct.pack_into('<II36xi', data, award, 4, 0x2048, -1)
         struct.pack_into('<Iii', data, award + 372, 0x88776655, 2, 17)
-        replay_mixed.verify_campaign_events(data)
+        return data
+
+    def test_campaign_reward_requires_consumption_binding_and_string_presence(self):
+        data = self.campaign_events()
+        notice, award = 8, 452
+        self.assertEqual(replay_mixed.verify_campaign_events(data), 0)
         for offset, value in [(notice + 4, 0x41), (award + 4, 0x48), (award + 4, 0x2008),
                               (award + 44, 2), (award + 372, 0), (award + 376, 3), (award + 380, 34)]:
             with self.subTest(offset=offset, value=value), self.assertRaises(ValueError):
                 changed = data.copy()
                 struct.pack_into('<I', changed, offset, value)
                 replay_mixed.verify_campaign_events(changed)
+
+    def test_campaign_guest_move_is_not_a_second_award_or_seat_change(self):
+        data = bytearray(20000)
+        struct.pack_into('<hh', data, 28, 2, 109)
+        data[46:48] = bytes([7, 4])
+        struct.pack_into('<H', data, 58, 3)
+        for offset, name in [(586, b'Leader'), (610, b'tribes 0'), (828, b'Scenario Leader 2'),
+                             (852, b'Scenario People 2')]:
+            data[offset:offset + len(name)] = name
+        civs = 12 + 0x14a + 8 * 0xf2
+        struct.pack_into('<ih', data, civs + 0x594 + 2, 50, 0)
+        treasury = civs + 2 * 0x594 + 2
+        struct.pack_into('<ih', data, treasury, 67, 1)
+        units = replay_mixed.unit_offset(data)
+        for slot in (0, 2):
+            struct.pack_into('<hh2xBBB', data, units + slot * 32, 53, 29, 0, 1, 6)
+        struct.pack_into('<hh2xBBB', data, units + 32, 26, 10, 0, 2, 3)
+        block = len(data) - 1172
+        data[block + 308] = 1
+        data[block + 0x470] = 4
+        data.extend(self.campaign_events())
+        replay_mixed.verify_client_checkpoint(data, 'east')
+        for offset, value in [(treasury, 84), (586, 67), (block + 0x470, 6), (units + 32, 24), (units + 40, 6)]:
+            with self.subTest(offset=offset), self.assertRaises(ValueError):
+                changed = data.copy()
+                changed[offset] = value
+                replay_mixed.verify_client_checkpoint(changed, 'east')
 
     def test_roman_roster_keeps_host_flag_and_signed_civilization_separate_from_connection(self):
         packet = bytearray(640)

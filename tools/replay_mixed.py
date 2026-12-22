@@ -477,6 +477,7 @@ def verify_campaign_events(data):
     for record, field in [(notice, 56), (award, 372)]:
         check(struct.unpack_from('<I', data, record + field)[0] != 0, True, 'campaign string presence')
     check(data[award + 444:], strings, 'campaign string order')
+    return start
 
 
 def verify_spanish_transfer(directory, entry):
@@ -576,6 +577,53 @@ def verify_rivers(directory, entry):
               67, 'campaign award across transfer')
 
 
+def verify_client_checkpoint(data, name):
+    # Frozen original observations. V01 need not select the same replacement on another run.
+    turn, tribe, x, spent = {
+        'source': (2, 0, 24, 0), 'loaded': (2, 0, 24, 0), 'east': (2, 0, 26, 3),
+        'third': (3, 8, 26, 0), 'fourth': (4, 0, 26, 0)
+    }[name]
+    end = verify_campaign_events(data)
+    check(struct.unpack_from('<hh', data, 28), (turn, 99 + 5 * turn), 'campaign date')
+    mask = 6 if name == 'source' else 4
+    check(tuple(data[46:48]), (7, mask), 'campaign seats')
+    # The event suffix checked above immediately follows this fixture's multiplayer block.
+    verify_saved_claims(data[:end], mask, 0, 0)
+    names = [data[i:i + 24].split(b'\0')[0] for i in (586, 610, 828, 852)]
+    check(names, [b'Leader', f'tribes {tribe}'.encode(), b'Scenario Leader 2', b'Scenario People 2'],
+          'campaign ruler and people')
+    civs = 12 + 0x14a + 8 * 0xf2
+    check(struct.unpack_from('<ih', data, civs + 0x594 + 2), (50 if turn == 2 else 0, tribe), 'AI seat')
+    check(struct.unpack_from('<ih', data, civs + 2 * 0x594 + 2), (67, 1), 'custom seat')
+    count, cities = struct.unpack_from('<HH', data, 58)
+    check(cities, 0, 'campaign cities')
+    start = unit_offset(data)
+    rows = list(struct.iter_unpack('<hh2xBBB23x', data[start:start + 32 * count]))
+    check([(slot, row) for slot, row in enumerate(rows) if row[3] == 2 and row[0] >= 0],
+          [(1, (x, 10, 0, 2, spent))], 'seat two eastward move')
+    first = {2: [(53, 29, 0)] * 2, 3: [(16, 32, 0), (16, 28, 15)], 4: [(45, 19, 0)]}
+    check([(ux, uy, kind) for ux, uy, kind, owner, _ in rows if owner == 1 and ux >= 0],
+          first[turn], 'seat one units')
+
+
+def verify_client_campaign(directory, validation, checker):
+    entry = json.loads((validation / 'm6-windows-client-save-2026-12-22.json').read_bytes())
+    prior = json.loads((validation / 'm6-windows-campaign-2026-12-22.json').read_bytes())
+    desktop(directory / 'wire', entry, checker)
+    trace = json.loads((directory / 'wire/final.json').read_bytes())
+    timeline, = trace['timelines']
+    check([event['elapsedMs'] for event in timeline['events']], [0, 4, 8, 70494], 'direct join timing')
+    for filename in ('timeout.json', 'XDaemon.log', 'campaign.txt', 'RULES.TXT', 'EVENTS.TXT'):
+        digest = entry[filename] if filename in entry else prior[Path(filename).stem.lower()]
+        check(hashlib.sha256((directory / filename).read_bytes()).hexdigest(), digest, filename)
+    check(json.loads((directory / 'timeout.json').read_bytes())['message'],
+          'Connection ID received. Still waiting for a server answer after 60 seconds.', 'guest timeout')
+    log = (directory / 'XDaemon.log').read_bytes()
+    check(accepted_socket(log.rsplit(b'XDaemon reset on,', 1)[-1]), (2392, 65536), 'original accepted socket')
+    for name in ('source', 'loaded', 'east', 'third', 'fourth'):
+        verify_client_checkpoint(archived_save(directory, entry['saves'][name]), name)
+
+
 def verify_campaign_resume(directory, validation):
     trial = directory / 'campaign-original'
     entry = json.loads((validation / 'm6-windows-campaign-2026-12-22.json').read_bytes())
@@ -648,6 +696,7 @@ def main():
     corpus = parser.add_mutually_exclusive_group()
     corpus.add_argument('--windows', action='store_true', help='Check the native December 21 Windows archive')
     corpus.add_argument('--windows-campaign', action='store_true', help='Check the original campaign continuation')
+    corpus.add_argument('--windows-client-save', action='store_true', help='Check original play from the corrected client NET')
     corpus.add_argument('--sandbox', action='store_true', help='Check the December 22 Windows Sandbox probes')
     corpus.add_argument('--sandbox-sequential', action='store_true', help='Check the original-host Sandbox game')
     corpus.add_argument('--sandbox-recovery', action='store_true', help='Check both post-loss Sandbox joins')
@@ -749,6 +798,10 @@ def main():
         entry = json.loads(path.read_bytes())
         desktop(args.archive, entry, args.checker)
         verify_spanish_transfer(args.archive, entry)
+        return
+    if args.windows_client_save:
+        verify_client_campaign(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified the stalled join and five campaign saves')
         return
     if args.windows_campaign:
         verify_campaign_resume(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation')
