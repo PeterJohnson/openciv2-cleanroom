@@ -1481,6 +1481,63 @@ def verify_river(directory, validation, checker):
             check(state['automation']['Detail'].splitlines(), ['River move 1', 'River move 2'], 'Lua log')
     check(comparisons['256b'], comparisons['256'], 'movement bodies and complete guest save except cursor')
     verify_river_transfer(directory, entry, checker)
+    verify_river_audience(directory, entry, checker)
+
+
+def river_relations(data):
+    end = verify_campaign_events(data)
+    check(struct.unpack_from('<hh', data, end - 1172 + 0x138), (0, 0), 'starts and chat options')
+    civs = 12 + 0x14a + 8 * 0xf2
+    rows = [civs + i * 0x594 for i in (1, 2)]
+    gold = tuple(struct.unpack_from('<i', data, row + 2)[0] for row in rows)
+    treaties = tuple(struct.unpack_from('<I', data, row + 32 + 4 * peer)[0]
+                     for row, peer in zip(rows, (2, 1)))
+    return gold, treaties
+
+
+def verify_river_audience(root, entry, checker):
+    guest = root / 'guest256b'
+    client = root / 'join257'
+    scenario = guest / 'store/scenarios/Riv229'
+    sample = entry['trials']['256b']
+    handoff = sample['handoff']
+    case = entry['audience']
+    for key in ('source', 'turn10'):
+        check(river_relations(archived_save(root / 'original256', entry[key]))[1], (0, 0), 'original contact')
+    for digest in (sample['save'], handoff['guest']['save']):
+        check(river_relations(archived_save(scenario, digest)), ((4, 67), (1, 1)), 'mutual contact')
+    gifted = archived_save(scenario, case['save'])
+    verify_saved_claims(gifted[:verify_campaign_events(gifted)], 6, 0, 0)
+    check(river_relations(gifted), ((54, 17), (0x804005, 0x804005)), 'one gift and mutual peace')
+    for phase, digest in case['observations'].items():
+        raw = (guest / (phase + '258.json')).read_bytes()
+        check(hashlib.sha256(raw).hexdigest(), digest, phase)
+        state = json.loads(raw)
+        play = state['play']
+        check((play['Turn'], play['CompletedRounds'], play['Ruler']), (10, 1, 'Scenario Leader 2'), phase)
+        check(play['Gold'], 17 if phase in ('gift', 'chat', 'after') else 67, phase)
+        check(state['chat'], dict(Open=False, Unread=0, contacts=0), phase)
+        if phase == 'foreign':
+            check(state['choices']['17']['enabled'], True, 'contact available')
+        elif phase == 'chat':
+            check(state['message'], 'No other human civilization is in contact.', 'no human recipient')
+        elif phase in ('proposal', 'peace', 'offer', 'gift'):
+            audience = state['audience']
+            check((audience['Actor'], audience['Nation']), ('Scenario People 2', 'tribes 2'), phase)
+            check(audience['Agreement'], 'No treaty' if phase == 'proposal' else 'Peace', phase)
+    previous = {k: entry['join'][k] for k in ('rx', 'tx')}
+    fresh = dict(rx=case['response'], tx=previous['tx'])
+    # One continuous host timeline. The joining desktop created two independent
+    # timelines which the recorder lists by filename, here in reverse order.
+    host_links = [handoff['hostLink'], previous, fresh]
+    desktop(guest / 'contact258', {'connections': [dict(rx=c['tx'], tx=c['rx']) for c in host_links]}, checker)
+    desktop(client / 'contact258', {'connections': [fresh, previous]}, checker)
+    path, = [p for p in (client / 'contact258').glob('*-rx.bin')
+             if hashlib.sha256(p.read_bytes()).hexdigest() == fresh['rx']['sha256']]
+    check(profile_masks(checker, path, gifted), (10, 7, 4, 6, 0), 'post-gift join')
+    raw = (client / 'after258.json').read_bytes()
+    check(hashlib.sha256(raw).hexdigest(), case['refusal'], 'second refusal')
+    check(json.loads(raw)['message'], 'No civilizations are available.', 'post-gift seat refusal')
 
 
 def transfer_suffix(before, after, host, skip):

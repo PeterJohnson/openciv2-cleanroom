@@ -224,6 +224,21 @@ class MixedArchiveTests(unittest.TestCase):
         struct.pack_into('<Iii', data, award + 372, 0x88776655, 2, 17)
         return data
 
+    def test_campaign_relations_preserve_direction_and_distinguish_chat_setting(self):
+        civs = 12 + 0x14a + 8 * 0xf2
+        block = civs + 8 * 0x594
+        data = bytearray(block + 1172) + self.campaign_events()
+        for seat, gold, treaty in ((1, 54, 1), (2, 17, 0x804005)):
+            row = civs + seat * 0x594
+            struct.pack_into('<i', data, row + 2, gold)
+            struct.pack_into('<I', data, row + 32 + 4 * (3 - seat), treaty)
+        self.assertEqual(replay_mixed.river_relations(data), ((54, 17), (1, 0x804005)))
+        for offset in (0x138, 0x13a):
+            changed = data.copy()
+            struct.pack_into('<h', changed, block + offset, 256)
+            with self.assertRaisesRegex(ValueError, 'starts and chat options'):
+                replay_mixed.river_relations(changed)
+
     def test_campaign_reward_requires_consumption_binding_and_string_presence(self):
         data = self.campaign_events()
         notice, award = 8, 452

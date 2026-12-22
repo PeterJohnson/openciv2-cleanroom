@@ -322,5 +322,31 @@
       }
     },
     "failed": "9898616be73820f56fc9acc048ad8a780657f13aed28cd06050a7ad307046031"
+  },
+  "audience": {
+    "save": "f0a0f41acdecf0b914d0bb9b8993001d7e5425cfa180cd1ab644e307a5019d79",
+    "observations": {
+      "after": "61c72eaf88dfa7434b5b0fef2bd45a5494dcd287a00b97c4c5027d6140b53293",
+      "chat": "de09350e1183a2e5823c63bbaa5763b39b95f3d988282b6e53de092735e8f539",
+      "foreign": "9ee7decd15335293282e670ebf738703b4161ca78ae45b6e74c6a1f6436d6f26",
+      "gift": "4f9fce1fde913954f69c97d2b1803dc75bb71d1fc87138e821f2d6d046b48e6b",
+      "offer": "6fb2c321e9308356411fac26e21d1ba1b2886dd923cd89f025b012cd067fb2c6",
+      "peace": "b2a4b764573ce426fee0bb8ecbd9c32f250b0c84be6d993a1172dd1e0c38e040",
+      "proposal": "b1bde7644ffe107671ab88d33bae013bfb1c3eeaf0fb2faf494f6f588bc9bdde"
+    },
+    "refusal": "9898616be73820f56fc9acc048ad8a780657f13aed28cd06050a7ad307046031",
+    "response": {
+      "bytes": 7232,
+      "sha256": "7807b629f848b97945a87058563b0059fc94265260924bb2129a5898e480f956",
+      "frames": 6,
+      "kinds": {
+        "transport": 1,
+        "40": 1,
+        "4": 1,
+        "6": 1,
+        "9": 1,
+        "19": 1
+      }
+    }
   }
 }
