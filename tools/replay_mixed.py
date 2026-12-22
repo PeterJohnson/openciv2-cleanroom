@@ -147,13 +147,17 @@ def verify_founding(directory, data):
     check(owned_cities(data, 3), [(65, 41, b'river')], 'Viking city records')
 
 
+def unit_offset(data):
+    header = 12 + 0x14a + 8 * 0xf2 + 8 * 0x594
+    _, _, area, _, _, cw, ch = struct.unpack_from('<7H', data, header)
+    return header + 14 + 13 * area + 2 * cw * ch + 0x400
+
+
 def owned_cities(data, civilization):
     units, cities = struct.unpack_from('<HH', data, 12 + 0x2e)
     civs = 12 + 0x14a + 8 * 0xf2
     count = struct.unpack_from('<h', data, civs + civilization * 0x594 + 0x68)[0]
-    header = civs + 8 * 0x594
-    _, _, area, _, _, cw, ch = struct.unpack_from('<7H', data, header)
-    start = header + 14 + 13 * area + 2 * cw * ch + 0x400 + 32 * units
+    start = unit_offset(data) + 32 * units
     records = struct.iter_unpack('<hh4xb23x16s40x', data[start:start + 88 * cities])
     owned = [(x, y, name.split(b'\0')[0]) for x, y, owner, name in records if owner == civilization and x >= 0]
     check(len(owned), count, 'civilization city count')
@@ -178,6 +182,30 @@ def verify_sequential(directory, entry):
         check(owned_cities(data, 1), [(8, 14, b'Rome')], 'Roman capital')
         check(owned_cities(data, 2), [] if turn == 2 else [(30, 30, b'Babylon')], 'client founding')
         check(owned_cities(data, 6), [] if turn == 2 else [(49, 27, b'Athens')], 'AI founding')
+
+
+def verify_recovery(directory, manifest, checker):
+    for name, ruler, turn, mask in [('early', 'Louis XIV', 5, 2), ('late', 'Hammurabi', 7, 6)]:
+        entry = manifest[name]
+        folder = directory / name
+        desktop(folder, entry, checker)
+        play = json.loads((folder / 'join.json').read_bytes())['play']
+        check((play['Ruler'], play['Turn'], play['CanAct']),
+              (ruler, 6 if name == 'early' else 7, False), 'waiting client')
+        data = archived_save(folder, entry['saveSha256'])
+        check(struct.unpack_from('<hh', data, 28), (turn, -4020 + 20 * turn), 'host checkpoint')
+        check(data[46:48], bytes([255, mask]), 'original roster after loss')
+        check(owned_cities(data, 2), [(30, 30, b'Babylon')], 'recovered city')
+        if name == 'late':
+            start = unit_offset(data)
+            units = struct.unpack_from('<H', data, 12 + 0x2e)[0]
+            records = struct.iter_unpack('<hh2xBb24x', data[start:start + 32 * units])
+            expected = [(30, 28), (30, 30)]
+            check(sorted((x, y) for x, y, kind, owner in records if x >= 0 and kind == owner == 2),
+                  expected, 'original Babylonian warriors')
+            check(sorted((u['Unit']['Position']['X'], u['Unit']['Position']['Y'])
+                         for u in play['Units'] if u['Unit']['Type']['Value'] == 2),
+                  expected, 'rejoined warriors')
 
 
 def verify_rome(data, turn, human_mask):
@@ -222,7 +250,12 @@ def main():
     corpus.add_argument('--windows', action='store_true', help='Check the native December 21 Windows archive')
     corpus.add_argument('--sandbox', action='store_true', help='Check the December 22 Windows Sandbox probes')
     corpus.add_argument('--sandbox-sequential', action='store_true', help='Check the original-host Sandbox game')
+    corpus.add_argument('--sandbox-recovery', action='store_true', help='Check both post-loss Sandbox joins')
     args = parser.parse_args()
+    if args.sandbox_recovery:
+        path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-recovery-2026-12-22.json'
+        verify_recovery(args.archive, json.loads(path.read_bytes()), args.checker)
+        return
     if args.sandbox_sequential:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-sequential-2026-12-22.json'
         entry = json.loads(path.read_bytes())
