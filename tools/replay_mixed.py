@@ -147,16 +147,21 @@ def verify_founding(directory, data):
     check(owned_cities(data, 3), [(65, 41, b'river')], 'Viking city records')
 
 
-def verify_viking_return(directory, entry):
+def verify_viking_return(directory, entry, transferred):
     trace = json.loads((directory / 'final.json').read_bytes())
     signals = trace['turnSignals'][1]['signals']
     check([(s['kind'], s['direction']) for s in signals if s['kind'] in (101, 156, 102, 162)],
           [(101, 'tx'), (156, 'tx'), (102, 'tx'), (162, 'rx')], 'return connection')
     before, original, host = entry['saves']
-    for digest, east in [(before, 64), (original, 66), (host, 66)]:
+    saves = [(before, 64, 4, 0x18), (original, 66, 4, 0x18), (host, 66, 4, 0x18)]
+    if transferred:
+        check([(s['kind'], s['direction']) for s in signals if s['kind'] in (14, 15, 16)],
+              [(14, 'tx'), (16, 'rx'), (15, 'tx')], 'transfer back to Canute')
+        saves.append((entry['afterTransfer']['save'], 66, 5, 0x08))
+    for digest, east, turn, humans in saves:
         data = archived_save(directory, digest)
-        check(struct.unpack_from('<hh', data, 28), (4, -3940), 'Viking return date')
-        check(data[46:48], bytes([255, 0x18]), 'return seats')
+        check(struct.unpack_from('<hh', data, 28), (turn, -4020 + 20 * turn), 'Viking return date')
+        check(data[46:48], bytes([255, humans]), 'return seats')
         check(owned_cities(data, 3), [(64, 14, b'Trondheim')], 'Viking capital')
         check(owned_cities(data, 4), [(44, 18, b'river')], 'Spanish city after rejoin')
         units = struct.unpack_from('<H', data, 58)[0]
@@ -453,12 +458,15 @@ def main():
     corpus.add_argument('--sandbox-transfer', action='store_true', help='Check LAN transfer to the original client')
     corpus.add_argument('--sandbox-rejoin', action='store_true', help='Check the return transfer during Spanish founding')
     corpus.add_argument('--sandbox-viking', action='store_true', help='Check Viking rejoin and eastward move')
+    corpus.add_argument('--sandbox-canute', action='store_true', help='Include transfer back to Canute')
     args = parser.parse_args()
-    if args.sandbox_viking:
+    if args.sandbox_viking or args.sandbox_canute:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-viking-2026-12-22.json'
         entry = json.loads(path.read_bytes())
+        if args.sandbox_canute:
+            entry['connections'][1] = entry['afterTransfer']['connection']
         desktop(args.archive, entry, args.checker)
-        verify_viking_return(args.archive, entry)
+        verify_viking_return(args.archive, entry, args.sandbox_canute)
         return
     if args.sandbox_rejoin:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-rejoin-2026-12-22.json'
