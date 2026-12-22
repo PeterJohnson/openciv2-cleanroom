@@ -5,6 +5,7 @@ query and cancellation. Keep raw frames private, including join state.
 """
 import argparse
 from contextlib import contextmanager
+import hashlib
 import os
 from pathlib import Path
 import socket
@@ -24,7 +25,7 @@ def request(connection, kind, sequence):
     return (frame + body).ljust(total, b'\0')
 
 
-def observe(peer, rx, tx, *, cancel=True):
+def observe(peer, rx, tx, *, cancel=True, desktop=None):
     deadline = time.monotonic() + 60
 
     def read(count):
@@ -46,9 +47,16 @@ def observe(peer, rx, tx, *, cancel=True):
     total, tag, size, connection = struct.unpack_from('<IIIH', read(64))
     if (total, tag, size) != (64, 0xfa000000, 2):
         raise ValueError('Unexpected grant')
+    if desktop is not None:
+        # Only the unassigned 249 Player registration, query and cancellation.
+        if (connection != 1 or not cancel or hashlib.sha256(desktop).hexdigest() !=
+                'ac3703de39395fe7e297bb487c2007ae8ada56af4651818d17a40b6bd454b107'):
+            raise ValueError('Expected the 249 profile close and connection 1')
 
     def send(kind, sequence):
         data = request(connection, kind, sequence)
+        if desktop is not None:
+            data = desktop[tx.tell():tx.tell() + len(data)]
         peer.sendall(data)
         tx.write(data)
 
@@ -110,13 +118,22 @@ def overlap(folder):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('trial')
-    parser.add_argument('--overlap', action='store_true', help='compare TCP close and cancellation before seat choice')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--overlap', action='store_true', help='compare TCP close and cancellation before seat choice')
+    mode.add_argument('--desktop-close', type=Path, help='send the 249 client capture between two profile controls')
     args = parser.parse_args()
     if os.environ.get('USERNAME') != 'WDAGUtilityAccount' or not args.trial.isalnum():
         parser.error('Use the M6 Sandbox with a fresh alphanumeric trial name')
     folder = Path(r'C:\M6Results') / args.trial
     if args.overlap:
         overlap(folder)
+    elif args.desktop_close:
+        desktop = args.desktop_close.read_bytes()
+        folder.mkdir()
+        for name in ('before', 'desktop', 'after'):
+            with link(folder / name) as trial:
+                observe(*trial, desktop=desktop if name == 'desktop' else None)
+            time.sleep(2)
     else:
         with link(folder) as trial:
             observe(*trial)

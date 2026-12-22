@@ -72,6 +72,15 @@
       "log": "f76eb179f0d875fcf46b668412c59ce1e161b981821ecd7b8531710b88245c99"
     }
   },
+  "cancel": {
+    "before": {"rx": "bd4fab63e428462c2f3678a43b100e03579a38a4876b28d82c57d76d44152316"},
+    "desktop": {
+      "rx": "27ad3f099536b4e9077506fef200e86ec11087c82c203e2f4e06d2ef929478da",
+      "tx": "ac3703de39395fe7e297bb487c2007ae8ada56af4651818d17a40b6bd454b107"
+    },
+    "after": {"rx": "6689b337286a555cf75c0cb10b24107b6511b3aff44f22c45e1f1c60bd10cf60"},
+    "log": "afa5125956cbb158fdc8347147a68fed76ea8316c6b288dbabf2ec72f0896e23"
+  },
   "overlap": {
     "watch": {"rx": "2c59a1dd1b7f8b25f699d3e261d447e53dc52ac9cc945b5105e21e6f332b75a9"},
     "close": {"rx": "28096fafc0ef9fb32e3d90b0bbc9a50fa51d72a978c1e56022304ef0d7a698a4"},

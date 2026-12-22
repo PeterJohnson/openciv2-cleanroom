@@ -434,8 +434,8 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
         check(hashlib.sha256(data).hexdigest(), digest, path.name)
         return data
 
-    def exchange(folder, entry, grant=1, *, broadcasts=None, close_tx=None):
-        tx = manifest['tx'] if grant == 1 else manifest['roster']['secondTx']
+    def exchange(folder, entry, grant=1, *, broadcasts=None, close_tx=None, images=None):
+        tx = entry.get('tx', manifest['tx']) if grant == 1 else manifest['roster']['secondTx']
         replies = [None, 40, 4, 6, 9, 19] + ([4, 4] if broadcasts is not None else [])
         if close_tx:
             tx = close_tx
@@ -455,6 +455,9 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
                         broadcasts.append(wire[offset:offset + 624])
                 start = frames[2]['offset'] + 12 + 16
                 roster = wire[start:start + 624]
+                if images is not None:
+                    start = frames[4]['offset']
+                    images.append(wire[start + 28:frames[5]['offset']])
         return roster
 
     def checkpoint(save, turn, *, roman_count=1):
@@ -474,6 +477,34 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
         check(log.startswith(before), True, 'pre-query log')
         check(re.findall(rb'internal receive buffer size = (\d+)', log[len(before):]), [b'32768'], 'last query')
         check(profile_masks(checker, folder / 'profile-rx.bin', save), (turn, 11, 8, 10, 0), 'no free seat')
+
+    if trial == 'cancel':
+        entry = manifest[trial]
+        folder = directory / 'cancel250'
+        save = frozen(folder / 'Ca_Auto.NET', manifest['late']['after241'])
+        previous = frozen(directory / 'overlap248/XDaemon.log', manifest['overlap']['log'])
+        log = frozen(folder / 'XDaemon.log', entry['log'])
+        check(log.startswith(previous), True, 'prior socket log')
+        extra = log[len(previous):]
+        check(re.findall(rb'internal receive buffer size = (\d+)', extra), [b'32768'] * 3, 'receive sizes')
+        check(re.findall(rb'Lost connection to ID (\d+)', extra), [b'1'] * 3, 'loss order')
+        images, rosters = [], []
+        for name in ('before', 'desktop', 'after'):
+            body = exchange(folder / name, entry[name], images=images)
+            rosters.append(body)
+            player = b'Player' if name == 'desktop' else b'M6Profile'
+            check(active_profile_rows(body), [(0, 0, b'Titan', 1, 3), (1, 1, player, 0, -1),
+                                              (2, 1, b'Player', 0, -1), (4, 2, b'M6Profile', 0, -1)], name)
+            check(struct.unpack_from('<i', body, 596)[0], -1, 'Rome slot')
+            check(profile_masks(checker, folder / name / 'profile-rx.bin', save), (59, 11, 8, 10, 0), name)
+        check(images, [images[0]] * 3, 'unchanged join image')
+        before, desktop, after = rosters
+        check(after, before, 'restored roster')
+        expected = bytearray(before)
+        expected[88 + 4:88 + 14] = b'127.0.0.1\0'
+        expected[88 + 36:88 + 43] = b'Player\0'
+        check(desktop, expected, 'only slot one address and name through terminators')
+        return
 
     if trial == 'overlap':
         entry = manifest[trial]
@@ -1440,6 +1471,8 @@ def main():
                         help='Check edited founding text and concurrent Roman expansion')
     corpus.add_argument('--sandbox-late-founding', dest='profile_trial', action='store_const', const='late',
                         help='Check late founding across turn expiry and the subsequent seat query')
+    corpus.add_argument('--sandbox-cancel', dest='profile_trial', action='store_const', const='cancel',
+                        help='Check the live original host response to the 249 desktop cancellation stream')
     corpus.add_argument('--sandbox-overlap', dest='profile_trial', action='store_const', const='overlap',
                         help='Check overlapping unassigned joins with TCP close and explicit cancellation')
     corpus.add_argument('--sandbox-roster', dest='profile_trial', action='store_const', const='roster',

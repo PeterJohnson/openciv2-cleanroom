@@ -74,14 +74,28 @@ class RunningProfileTests(unittest.TestCase):
         self.assertEqual(captures['cancel'], captures['close'] + profile.request(2, 50, 2))
         self.assertEqual(captures['watch'][-64:], profile.request(1, 50, 2))
 
-    def exchange(self, data, chunk=64):
+    def exchange(self, data, chunk=64, **options):
         stream = io.BytesIO(data)
         peer = Mock()
         peer.recv.side_effect = lambda count: stream.read(min(count, chunk))
         self.rx, self.tx = io.BytesIO(), io.BytesIO()
-        profile.observe(peer, self.rx, self.tx)
+        profile.observe(peer, self.rx, self.tx, **options)
         self.assertEqual(data, self.rx.getvalue())
         self.assertEqual(self.tx.getvalue(), b''.join(call.args[0] for call in peer.sendall.call_args_list))
+
+    def test_desktop_profile_replay_requires_exact_stream_and_grant(self):
+        data = grant(1) + message(19, 308)
+        desktop = bytearray(profile.request(1, 47, 0) + profile.request(1, 18, 1) + profile.request(1, 50, 2))
+        struct.pack_into('<32s32s', desktop, 32, b'127.0.0.1', b'Player')
+        self.exchange(data, chunk=1, desktop=desktop)
+        self.assertEqual(self.tx.getvalue(), desktop)
+        for packet, stream in [(grant(2), desktop), (data, desktop[:-1]), (data, desktop + desktop[-64:])]:
+            with self.assertRaisesRegex(ValueError, '249 profile'):
+                self.exchange(packet, desktop=stream)
+            self.assertEqual(self.tx.getvalue(), b'')
+        with self.assertRaises(EOFError):
+            self.exchange(data[:-1], desktop=desktop)
+        self.assertEqual(self.tx.getvalue(), desktop[:192])
 
     def test_cancel_before_any_claim(self):
         data = grant(2) + message(40, 44) + message(4, 640) + message(19, 308)
