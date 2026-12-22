@@ -582,7 +582,28 @@ def main():
     corpus.add_argument('--sandbox-counter', action='store_true', help='Check the cleanroom Viking attack')
     corpus.add_argument('--sandbox-rivers', action='store_true', help='Replay mixed campaign transfer')
     corpus.add_argument('--sandbox-installed', action='store_true', help='Replay both installed path rejections')
+    corpus.add_argument('--sandbox-rounds', action='store_true', help='Replay the stalled simultaneous timer vote')
     args = parser.parse_args()
+    if args.sandbox_rounds:
+        path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-rounds-2026-12-22.json'
+        entry = json.loads(path.read_bytes())
+        desktop(args.archive, entry, args.checker)
+        check(len(entry['saves']), 4, 'original checkpoint count')
+        for turn, digest in enumerate(entry['saves'], 1):
+            saved = archived_save(args.archive, digest)
+            check(struct.unpack_from('<hh', saved, 28), (turn, -4000 + 20 * (turn - 1)), 'date')
+            check(tuple(saved[46:50]), (11, 10 if turn == 1 else 8, 11, 1), 'roster after loss')
+            check(owned_cities(saved, 1), [(4, 22, b'Rome')], 'Roman capital')
+        for name, revision in [('vote', 15), ('published', 142), ('pending', 143)]:
+            state = json.loads((args.archive / f'{name}.json').read_bytes())
+            play = state['play']
+            check((play['Turn'], play['Ruler'], play['Civilization'], play['Observation']['Revision']),
+                  (1, 'Caesar', 'Romans', revision), name)
+            check(state['message'], 'Timer change approved.', name)
+            if name != 'vote':
+                check(state['turnTimer'], 'Time remaining  0:19', name)
+        print('Verified original-host timer vote and stalled observation pair')
+        return
     if args.sandbox_installed:
         for name, direction, expected in [('installed', 'rx', rb'\SCENARIO\Rivers'), ('bare', 'tx', b'Rivers')]:
             path = Path(__file__).resolve().parents[1] / f'docs/validation/m6-sandbox-{name}-2026-12-22.json'
