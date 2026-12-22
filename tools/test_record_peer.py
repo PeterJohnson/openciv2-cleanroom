@@ -14,6 +14,35 @@ import record_peer
 import replay_campaign_join
 import replay_early_join
 import replay_mixed
+import replay_timer_vote
+
+
+class TimerVoteReplayTests(unittest.TestCase):
+    def test_timer_requires_exactly_one_roman_completion(self):
+        start = dict(kind=108, direction='rx', timerLimitMs=60000, elapsedMs=500)
+        end = dict(kind=143, direction='tx', civilization=1, elapsedMs=61900)
+        self.assertEqual(replay_timer_vote.expiry([start, end]), 61400)
+        for events in ([start], [start, end, end], [start, dict(end, civilization=3)]):
+            with self.assertRaises(ValueError):
+                replay_timer_vote.expiry(events)
+
+    def test_expiry_replay_uses_only_recorded_host_input(self):
+        data = bytes(range(256)) * 214
+        for response in (109, 110):
+            peer = Mock()
+            replies = (47, 18, 48, 46, 43, 140, 43, 43, 21, 86, response)
+            peer.makefile.return_value = io.BytesIO(b''.join(
+                struct.pack('<8I', 32, 0, 20, 0, kind, 20, 0, 1) for kind in replies))
+            with patch('replay_timer_vote.time.sleep') as sleep, contextlib.redirect_stdout(io.StringIO()):
+                if response == 109:
+                    replay_timer_vote.feed(peer, data)
+                    chunks = [call.args[0] for call in peer.sendall.call_args_list]
+                    self.assertEqual(b''.join(chunks), data)
+                    self.assertEqual([len(part) for part in chunks[-3:]], [64, 128, 128])
+                    self.assertEqual(sleep.call_args_list[0].args, (20.002,))
+                else:
+                    with self.assertRaisesRegex(ValueError, 'Expected 109'):
+                        replay_timer_vote.feed(peer, data)
 
 
 class RunningRosterTests(unittest.TestCase):

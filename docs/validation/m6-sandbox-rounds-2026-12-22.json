@@ -60,6 +60,15 @@
       }
     }
   ],
+  "timerReplays": {
+    "elapsedMs": {"timer253": 61459, "plain253": 61441, "wire253": 61381},
+    "tx": {
+      "bytes": 1344,
+      "sha256": "a543641c8f983554897b5473abc9a41b96cc3aa14e522eb96304e42010beb22a",
+      "frames": 14,
+      "kinds": {"47": 1, "18": 1, "48": 1, "46": 1, "43": 4, "140": 1, "21": 2, "86": 1, "109": 1, "143": 1}
+    }
+  },
   "saves": [
     "29f812238f477f48a40bcca555bdd8c8aaeb12caf71ed346ec70f8a7ae3c0b33",
     "4adca4c1362dad15a4c70f50e9e62bff56571c092cb03f05ac30df2507fb4e75",
