@@ -373,10 +373,12 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
         return changed;
     }
 
-    public void NotifyExecutionBoundary()
+    public void NotifyExecutionBoundary() => PumpNetwork(null);
+    public void NotifyExecutionBoundary(NetworkTurns.FoundingDraft draft) => PumpNetwork(draft);
+    private void PumpNetwork(NetworkTurns.FoundingDraft? draft)
     {
         connection.Pump(unchecked((uint)Environment.TickCount));
-        turns!.PumpClock();
+        turns!.PumpClock(draft);
         if (connection.Error != null && !Stopped && !turns.Finishing)
         {
             turns!.RequestStop();

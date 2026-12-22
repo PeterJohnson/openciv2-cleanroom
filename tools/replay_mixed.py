@@ -849,8 +849,11 @@ def verify_timed_founding(directory, validation, checker):
         check(hashlib.sha256(raw).hexdigest(), hashes[root.name][name], name)
         return json.loads(raw)
 
-    for run in ('237', '238'):
-        archived_save(directory / ('host' + run) / 'store', original['settler']['before236'])
+    for run in ('237', '238', '240'):
+        edited = run == '240'
+        start = 42 if edited else 29
+        source = original['draft']['before239'] if edited else original['settler']['before236']
+        archived_save(directory / ('host' + run) / 'store', source)
         phases = ['resume', 'pending', 'late', 'next']
         if run == '237':
             phases.extend(['expired', 'stalled', 'accepted'])
@@ -870,22 +873,39 @@ def verify_timed_founding(directory, validation, checker):
             for name in phases:
                 state = observation(root, name)
                 play = state['play']
-                turn = {'resume': 29, 'next': 31}.get(name, 30)
+                turn = start + {'resume': 0, 'next': 2}.get(name, 1)
                 waiting = role == 'guest' and name in ('expired', 'stalled', 'accepted')
-                rounds = 2 if waiting else turn - 29
+                rounds = 2 if waiting else turn - start
                 check((play['Ruler'], play['Turn'], play['CompletedRounds']), (ruler, turn, rounds), name)
                 check(state['turnTimer'].endswith('0:00'), name in ('expired', 'stalled', 'accepted', 'next'), name)
-                check(state['founding'], role == 'host' and turn == 30, 'private founding')
+                check(state['founding'], role == 'host' and turn == start + 1, 'private founding')
                 if role == 'guest':
                     if waiting:
                         check(state['message'], 'Waiting for production…', name)
                     continue
                 cities = [(c['Name'], c['Position']['X'], c['Position']['Y']) for c in state['cities']['Records']]
-                check(cities, [('xTrondheim', 61, 31)] + ([] if turn == 29 else [('Kaupang', 57, 31)]), name)
+                towns = [('xTrondheim', 61, 31)]
+                if edited or name != 'resume':
+                    towns.append(('Kaupang', 57, 31))
+                if edited and name != 'resume':
+                    towns.append(('xUppsala' if name == 'next' else 'Uppsala', 65, 31))
+                check(cities, towns, name)
                 settlers = [u['MovesLeft'] for u in play['Units'] if u['Settler']]
-                check(settlers, [] if name in ('accepted', 'next') else [0 if turn == 29 else 3], name)
-                if turn == 30 and name != 'accepted':
+                check(settlers, [] if name in ('accepted', 'next') else [0 if name == 'resume' else 3], name)
+                if turn == start + 1 and name != 'accepted':
                     check(state['visiblePrompt'], 'Name the new city', name)
+            if edited:
+                save = archived_save(root / 'store', hashes[root.name]['save'])
+                check(struct.unpack_from('<hh', save, 28), (44, -3140), 'post-expiry turn')
+                verify_saved_claims(save, 10, 1, 60000)
+                check(save[-1172 + 0x464], 3 if role == 'host' else 1, 'local seat')
+                check(owned_cities(save, 3), [(61, 31, b'xTrondheim'), (57, 31, b'Kaupang'),
+                                              (65, 31, b'xUppsala')], 'edited name on both peers')
+                check(struct.unpack_from('<HH', save, 58), (9, 6), 'saved extents')
+                offset = unit_offset(save)
+                rows = struct.iter_unpack('<hh2xBB24x', save[offset:offset + 9 * 32])
+                check([(x, y, kind) for x, y, kind, owner in rows if owner == 3 and x >= 0],
+                      [(61, 31, 2), (57, 31, 3)], 'surviving Viking units')
 
 
 def verify_timed_rename(directory, validation, checker):

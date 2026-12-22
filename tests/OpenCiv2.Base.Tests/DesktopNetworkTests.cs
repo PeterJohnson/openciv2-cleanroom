@@ -891,20 +891,23 @@ public sealed partial class DesktopNetworkTests
     }
 
     [Theory]
-    [InlineData(false, false, false)]
-    [InlineData(false, true, true)]
-    [InlineData(true, false, false)]
-    [InlineData(true, false, true)]
-    [InlineData(true, true, false)]
-    [InlineData(true, true, true)]
-    public void NetworkFoundingAtExpiry(bool simultaneous, bool guestFounds, bool replyBeforeExpiry) =>
-        RunGeneratedWorld(simultaneous, 0, foundingExpiry: (guestFounds, replyBeforeExpiry));
+    [InlineData(false, false, false, null)]
+    [InlineData(false, true, true, "Ignored")]
+    [InlineData(true, false, false, null)]
+    [InlineData(true, false, true, "Ignored")]
+    [InlineData(true, true, false, null)]
+    [InlineData(true, true, true, "Ignored")]
+    [InlineData(true, false, false, "xUppsala")]
+    [InlineData(true, true, false, "xUppsala")]
+    [InlineData(false, true, false, "1234567890123456")]
+    public void NetworkFoundingAtExpiry(bool simultaneous, bool guestFounds, bool replyBeforeExpiry, string? draft) =>
+        RunGeneratedWorld(simultaneous, 0, foundingExpiry: (guestFounds, replyBeforeExpiry, draft));
 
     private static void RunGeneratedWorld(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false,
         int attack = 0, bool assets = false, bool diplomacy = false, bool retirement = false,
         bool? ballotHostLoss = null, bool apollo = false, bool setters = false,
         DiplomacyCase? placement = null, bool hostResponds = false, bool incite = false, bool? publishHostFirst = null, bool? foreignCaptures = null, int? takeoverSeat = null, bool? throne = null,
-        (bool Guest, bool Reply)? foundingExpiry = null)
+        (bool Guest, bool Reply, string? Draft)? foundingExpiry = null)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
@@ -2604,10 +2607,17 @@ public sealed partial class DesktopNetworkTests
                 });
                 var prompt = command.Interaction!;
                 string initial = prompt.Spec.TextInput!.InitialText;
+                clock.PumpClock(new(command.Correlation, prompt.Id, "Earlier edit"));
+                Assert.Equal(prompt.Id, player.Result(id)!.Interaction!.Id);
                 if (expiry.Reply)
                 { Assert.True(player.Reply(prompt.Id, 0, "Harbour").Accepted); }
                 now += 30000;
-                clock.PumpClock();
+                NetworkTurns.FoundingDraft? draft = expiry.Draft is { } text
+                    ? new(command.Correlation, prompt.Id, text)
+                    : expiry.Guest ? new(command.Correlation, new(prompt.Id.Value + 1), "Wrong prompt")
+                    : simultaneous ? new(command.Correlation with { Command = new(id.Value + 1) }, prompt.Id, "Wrong command")
+                    : null;
+                clock.PumpClock(draft);
                 Assert.EndsWith("0:00", clock.TimerText);
                 Assert.False(player.Reply(prompt.Id, 0, "Stale").Accepted);
                 Until(() =>
@@ -2625,7 +2635,8 @@ public sealed partial class DesktopNetworkTests
                 {
                     Assert.False(world.Entities.Units.Live(builder.Slot));
                     Assert.Equal(1, world.Entities.Cities.End);
-                    Assert.Equal(expiry.Reply ? "Harbour" : initial, world.Entities.Cities.Storage[0].Name);
+                    string expected = expiry.Reply ? "Harbour" : expiry.Draft is { Length: <= 15 } edit ? edit : initial;
+                    Assert.Equal(expected, world.Entities.Cities.Storage[0].Name);
                 }
                 return;
             }

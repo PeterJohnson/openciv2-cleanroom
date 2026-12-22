@@ -157,8 +157,11 @@ public sealed partial class NetworkTurns
         }
     }
 
+    /// <summary>Current NAMECITY editor contents for this clock sample only.</summary>
+    public readonly record struct FoundingDraft(CommandCorrelation Command, InteractionId Interaction, string Text);
+
     /// <summary>N03 §§8–10. Called on the desktop lane even when an interaction owns input.</summary>
-    public void PumpClock()
+    public void PumpClock(FoundingDraft? draft = null)
     {
         if (Stopped)
         {
@@ -218,7 +221,7 @@ public sealed partial class NetworkTurns
             expiredFounding = runtime.LocalFoundingAtExpiry();
             runtime.Publish();
         }
-        if (expiredFounding is { } id && (World.PlayerPhaseActive || !runtime.CloseExpiredFounding(id)))
+        if (expiredFounding is { } id && (World.PlayerPhaseActive || !runtime.CloseExpiredFounding(id, draft)))
         { expiredFounding = null; }
         if (stage != Stage.Wait && (Host || stage is not (Stage.ProductionBegin or Stage.WaitAI or Stage.WaitMovement)))
         {
@@ -264,7 +267,7 @@ public sealed partial class SessionRuntime
     // C01 creates the city before NAMECITY. Finish only the local command that
     // crossed the deadline, including its later visit. Never replace a queued
     // reply, run creation again or answer a nested lifecycle decision.
-    internal bool CloseExpiredFounding(CommandId id)
+    internal bool CloseExpiredFounding(CommandId id, NetworkTurns.FoundingDraft? draft)
     {
         if (!state.Commands.TryGetValue(id.Value, out var record) || record.Update.Status.Terminal()
             || record.Actor.Civilization.Value != World.Multiplayer.LocalHuman)
@@ -272,7 +275,14 @@ public sealed partial class SessionRuntime
         if (record.Update.Interaction is { } prompt && state.LocalGameplay?.RetainedFounding(record.Continuation) is { } founding)
         {
             if (founding.Pending is FoundingDecision.Name name)
-            { QueueInput(state, record, new(OperationInputKind.Timeout, 0, Text: name.InitialName)); }
+            {
+                // P04 publishes the edit when the modal completes. Match the
+                // ordinary reply's rune limit and never reuse another prompt's edit.
+                string text = draft is { Text: not null } edit && edit.Command == record.Update.Correlation
+                    && edit.Interaction == prompt.Id && edit.Text.EnumerateRunes().Count() <= name.MaximumLength
+                    ? edit.Text : name.InitialName;
+                QueueInput(state, record, new(OperationInputKind.Timeout, 0, Text: text));
+            }
             else if (founding.Pending is FoundingDecision.Window)
             { QueueTimeout(record, prompt); }
         }

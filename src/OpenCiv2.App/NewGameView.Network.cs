@@ -45,6 +45,7 @@ public interface INetworkSetup : IDisposable
     NetworkParley? Parley { get; }
     NetworkTurns.DragWatchdog? Drag { get; }
     NetworkChat? Chat { get; }
+    void NotifyExecutionBoundary(NetworkTurns.FoundingDraft draft);
     bool TimerClosedWindows(InteractionSpec? current, out bool acknowledge);
     bool TakeCasualtyReview();
     string TimerText { get; }

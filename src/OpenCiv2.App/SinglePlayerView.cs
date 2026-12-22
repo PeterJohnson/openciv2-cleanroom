@@ -1629,6 +1629,18 @@ internal sealed partial class SinglePlayerView : UserControl
             }
         }
     }
+    private void NotifyExecutionBoundary()
+    {
+        if (owner is INetworkSetup network && dialog.IsVisible && dialog.TextEditor.IsVisible
+            && dialog.Model is { Submitted: false } view && FoundingDisplay.Read(view.Spec)?.Settler != null
+            && owner.Player?.Identity == view.Identity.Client)
+        {
+            network.NotifyExecutionBoundary(new(view.Identity.Command, view.Identity.Interaction, dialog.TextEditor.Text ?? ""));
+        }
+        else
+        { owner.NotifyExecutionBoundary(); }
+    }
+
     public void Tick(bool resume = true)
     {
         if (saveLayer.IsVisible)
@@ -1642,7 +1654,7 @@ internal sealed partial class SinglePlayerView : UserControl
             return;
         }
 
-        owner.NotifyExecutionBoundary();
+        NotifyExecutionBoundary();
         CheckNetworkWindows();
         RefreshChat();
         RefreshVote();
@@ -1660,7 +1672,7 @@ internal sealed partial class SinglePlayerView : UserControl
                 break;
             }
         }
-        owner.NotifyExecutionBoundary();
+        NotifyExecutionBoundary();
         CheckNetworkWindows();
         if (owner is HotseatDesktopGame { Decision: { } decision })
         { panel.Follow(decision.Correlation.Command); }
