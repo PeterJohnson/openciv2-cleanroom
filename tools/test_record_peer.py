@@ -15,6 +15,19 @@ import replay_campaign_join
 import replay_mixed
 
 
+class RunningRosterTests(unittest.TestCase):
+    def test_duplicate_connection_and_inactive_name(self):
+        body = bytearray(624)
+        struct.pack_into('<i', body, 0, 2)
+        for i, name in enumerate((b'Current', b'Old', b'Inactive'), 1):
+            struct.pack_into('<I32x32s8xBB2xi', body, 4 + i * 84, 1, name, 0, int(i != 3), -1)
+        self.assertEqual(replay_mixed.active_profile_rows(body),
+                         [(1, 1, b'Current', 0, -1), (2, 1, b'Old', 0, -1)])
+        body[0] = 1
+        with self.assertRaisesRegex(ValueError, 'active profile rows'):
+            replay_mixed.active_profile_rows(body)
+
+
 class CampaignDifferenceTests(unittest.TestCase):
     def test_word_then_partial_raw_update(self):
         compressed = struct.pack('<HBH2s', 4, 65, 0x8002, b'BC')

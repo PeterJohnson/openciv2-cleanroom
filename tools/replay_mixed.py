@@ -415,20 +415,40 @@ def verify_saved_claims(data, claimed, simultaneous, timer):
     check(struct.unpack_from('<H', multiplayer, 0x470)[0], claimed, 'saved claimed mask')
 
 
+def active_profile_rows(body):
+    # PlayerList stores seven physical rows. Connection IDs need not be unique.
+    count, = struct.unpack_from('<i', body)
+    rows = []
+    for slot in range(7):
+        start = 4 + 84 * slot
+        connection, name, host, active, civ = struct.unpack_from('<I32x32s8xBB2xi', body, start)
+        if active:
+            rows.append((slot, connection, name.split(b'\0')[0], host, civ))
+    check(len(rows), count, 'active profile rows')
+    return rows
+
+
 def verify_profiles(directory, manifest, checker, trial='profiles'):
     def frozen(path, digest):
         data = path.read_bytes()
         check(hashlib.sha256(data).hexdigest(), digest, path.name)
         return data
 
-    def exchange(folder, entry):
+    def exchange(folder, entry, grant=1):
+        tx = manifest['tx'] if grant == 1 else manifest['roster']['secondTx']
         for direction, kinds in [('rx', [None, 40, 4, 6, 9, 19]), ('tx', [47, 18, 50])]:
             path = folder / f'profile-{direction}.bin'
-            frozen(path, entry['rx'] if direction == 'rx' else manifest['tx'])
+            wire = frozen(path, entry['rx'] if direction == 'rx' else tx)
             result = json.loads(subprocess.check_output([checker, path]))
             check(result['byteEqual'] and result['oneByteAndCoalesced'], True, 'profile framing')
             frames = json.loads(subprocess.check_output([checker, '--trace', path]))['frames']
             check([f.get('kind') for f in frames], kinds, 'profile exchange')
+            if direction == 'rx':
+                check(struct.unpack_from('<H', wire, 12)[0], grant, 'profile grant')
+                check([f['tag'] for f in frames[1:]], [grant << 16] * 5, 'profile destinations')
+                start = frames[2]['offset'] + 12 + 16
+                roster = wire[start:start + 624]
+        return roster
 
     def checkpoint(save, turn, *, roman_count=1):
         check(struct.unpack_from('<hh', save, 28), (turn, -4020 + 20 * turn), 'original date')
@@ -447,6 +467,40 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
         check(log.startswith(before), True, 'pre-query log')
         check(re.findall(rb'internal receive buffer size = (\d+)', log[len(before):]), [b'32768'], 'last query')
         check(profile_masks(checker, folder / 'profile-rx.bin', save), (turn, 11, 8, 10, 0), 'no free seat')
+
+    if trial == 'roster':
+        entry = manifest[trial]
+        lan = directory / 'lan244'
+        for label in ('same', 'distinct'):
+            controls = json.loads(frozen(lan / f'{label}.json', entry['lan244'][label]))['controls']
+            check(controls['network-connect']['enabled'], False, 'disabled LAN join')
+        for label, digest, message in [('direct', manifest['profile'], 'Game profile'),
+                                       ('failed', manifest['choices'], 'No civilizations are available.')]:
+            check(json.loads(frozen(lan / f'{label}.json', digest))['message'], message, label)
+        previous = frozen(directory / 'profile241/XDaemon.log', manifest['late']['profile241']['log'])
+        for name, accepts, losses, client in [
+                ('lan244', 1, [1], None), ('profile244', 1, [1], None),
+                ('held244', 2, [2], b'Player'), ('named244', 2, [1, 2], b'Player244'),
+                ('left244', 1, [1, 1], None)]:
+            folder = directory / name
+            save = frozen(folder / 'Ca_Auto.NET', manifest['late']['after241'])
+            log = frozen(folder / 'XDaemon.log', entry[name]['log'])
+            check(log.startswith(previous), True, 'socket log prefix')
+            extra = log[len(previous):]
+            previous = log
+            check(re.findall(rb'internal receive buffer size = (\d+)', extra), [b'32768'] * accepts, name)
+            check([int(x) for x in re.findall(rb'Lost connection to ID (\d+)', extra)], losses, name)
+            if name == 'lan244':
+                continue
+            body = exchange(folder, entry[name], 2 if client else 1)
+            expected = [(0, 0, b'Titan', 1, 3), (1, 1, client or b'M6Profile', 0, -1),
+                        (2, 1, b'Player', 0, -1)]
+            if client:
+                expected.append((3, 2, b'M6Profile', 0, -1))
+            check(active_profile_rows(body), expected, name)
+            check(struct.unpack_from('<i', body, 592 + 4)[0], -1, 'Rome slot')
+            check(profile_masks(checker, folder / 'profile-rx.bin', save), (59, 11, 8, 10, 0), name)
+        return
 
     if trial == 'late':
         entry = manifest[trial]
@@ -1321,6 +1375,8 @@ def main():
                         help='Check edited founding text and concurrent Roman expansion')
     corpus.add_argument('--sandbox-late-founding', dest='profile_trial', action='store_const', const='late',
                         help='Check late founding across turn expiry and the subsequent seat query')
+    corpus.add_argument('--sandbox-roster', dest='profile_trial', action='store_const', const='roster',
+                        help='Check simultaneous running profiles with and without a second live joiner')
     args = parser.parse_args()
     if args.profile_trial:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-profiles-2026-12-22.json'

@@ -71,5 +71,29 @@
       "rx": "c0d05933c9c43f5c299b293da0d3ef5e5b09b84d7a2fcd9bc32cb5451ad4a25f",
       "log": "f76eb179f0d875fcf46b668412c59ce1e161b981821ecd7b8531710b88245c99"
     }
+  },
+  "roster": {
+    "lan244": {
+      "same": "dd7958387ae70dfb0e729a792404ba365ebd4cc3e3f185cc8a25da09790d84d1",
+      "distinct": "b12fa81856bd4ebe2faf1804f755229207647df0a58c3823e4bc3c0570633e06",
+      "log": "ff14289df16197d56021251d6470c3a3b440d34ad42e19edb397460d68eb3288"
+    },
+    "profile244": {
+      "rx": "1ea87eb37fd5558c1f8b8ba539569ec99047a326a6e89e3a2b5b1c9da7a516d7",
+      "log": "d15d62b0e5e5ee8ae9b217a30312258fa86418d82040838eb0f108efd97c70ed"
+    },
+    "held244": {
+      "rx": "af7e2e1dedd8a1cb55dda1949de6536ae9010ac60e73c1d2f1321df7fe45b220",
+      "log": "46c26623f209cf17a0b7c8cbe7d415e82f524619d6721657d8fc2c0e1da3063e"
+    },
+    "named244": {
+      "rx": "773c3328e3f9fb0dae97dad65132a22741488de7234c42ed88ea7df47ecf1dd2",
+      "log": "0f779a9c9ae9e8fe8491cf2d41f7fa651b85027443e95ab8b15f8fe8c5c3017d"
+    },
+    "left244": {
+      "rx": "3678a4485fe2369e7610068cb0bc5dbc73fc22ae541ddbaf55550243e7e00e48",
+      "log": "6b33f15cb8181c208b333ed95b58b275f190b2d2787e55b161e8ad12eb5bb8af"
+    },
+    "secondTx": "1cc757b26c4c52d29f42dfe5ca3a764f71d47bd15865f7fc45dc679ec06a07aa"
   }
 }
