@@ -6,7 +6,9 @@ import hashlib
 from itertools import chain
 import json
 import os
+import re
 import struct
+import subprocess
 from pathlib import Path
 
 from record_peer import replay
@@ -26,6 +28,38 @@ def probe(directory, entry, manifest):
     for direction, key in [('sent', 'sentSha256'), ('received', 'wireSha256')]:
         data = (directory / f'{direction}-stream.bin').read_bytes()
         check(hashlib.sha256(data).hexdigest(), entry[key], direction)
+
+
+def accepted_socket(log):
+    # Each isolated trial starts a fresh process. The first socket listens.
+    check(log.count(b'Client Addr = '), 1, 'client count')
+    before, address, _ = log.partition(b'Client Addr = 127.0.0.1')
+    check(bool(address), True, 'loopback client')
+    sockets = re.findall(rb'Socket (\d+) internal receive buffer size = (\d+)', before)
+    check(len(sockets), 2, 'listener and accepted socket')
+    check(sockets[0][0] != sockets[1][0], True, 'distinct socket handles')
+    return tuple(map(int, sockets[1]))
+
+
+def sandbox_probe(directory, run, manifest, checker):
+    report = (directory / 'report.json').read_bytes()
+    check(hashlib.sha256(report).hexdigest(), run['reportSha256'], 'probe report')
+    check(accepted_socket((directory / 'XDaemon.log').read_bytes()),
+          (run['acceptedSocket'], run['receiveBytes']), 'accepted socket capacity')
+    listener = (directory / 'listener.txt').read_text(encoding='utf-16').splitlines()
+    check([line.split() for line in listener if line.startswith('0.0.0.0')],
+          [['0.0.0.0', '4993', str(run['listenerPid'])]], 'listener owner')
+    entry = {k: v for k, v in run.items() if k not in
+             ('receiveBytes', 'listenerPid', 'acceptedSocket', 'reportSha256')}
+    probe(directory, dict(entry, pingPayloadEqual=True), manifest)
+    data = json.loads(report)
+    check([chunk['bytes'] for chunk in data['sendChunks']],
+          [3] * 42 + [2] if run['sendMode'] == 'three-byte' else [128], 'write schedule')
+    for direction, key in [('sent', 'sentCodecCheck'), ('received', 'cleanroomCodecCheck')]:
+        path = directory / f'{direction}-stream.bin'
+        result = json.loads(subprocess.check_output([checker, path]))
+        check(result, data[key], direction)
+        check(result['byteEqual'] and result['oneByteAndCoalesced'], True, 'framing')
 
 
 def desktop(directory, entry, checker):
@@ -164,8 +198,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
     parser.add_argument('--checker', required=True, type=Path)
-    parser.add_argument('--windows', action='store_true', help='Check the native December 21 Windows archive')
+    corpus = parser.add_mutually_exclusive_group()
+    corpus.add_argument('--windows', action='store_true', help='Check the native December 21 Windows archive')
+    corpus.add_argument('--sandbox', action='store_true', help='Check the December 22 Windows Sandbox probes')
     args = parser.parse_args()
+    if args.sandbox:
+        path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-2026-12-22.json'
+        manifest = json.loads(path.read_bytes())
+        for run in manifest['runs']:
+            directory = args.archive / str(run['receiveBytes']) / run['sendMode']
+            print(f'Checking {directory.relative_to(args.archive)}', flush=True)
+            sandbox_probe(directory, run, manifest, args.checker)
+        return
     platform = 'windows' if args.windows else 'wine'
     path = Path(__file__).resolve().parents[1] / f'docs/validation/m6-{platform}-2026-12-21.json'
     manifest = json.loads(path.read_bytes())

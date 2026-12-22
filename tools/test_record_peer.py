@@ -15,6 +15,17 @@ import replay_mixed
 
 
 class MixedArchiveTests(unittest.TestCase):
+    def test_sandbox_capacity_comes_from_the_single_accepted_socket(self):
+        listener = b"(  1) Socket 12 internal receive buffer size = 65536\r\n"
+        accepted = b"(  5) Socket 34 internal receive buffer size = 120000\r\n"
+        client = b"(  5) Client Addr = 127.0.0.1\r\n"
+        log = listener + accepted + client
+        self.assertEqual(replay_mixed.accepted_socket(log), (34, 120000))
+        for invalid in (listener + client, listener + client + accepted, log + client,
+                        log.replace(b"34", b"12"), log.replace(b"127.0.0.1", b"192.0.2.1")):
+            with self.assertRaises(ValueError):
+                replay_mixed.accepted_socket(invalid)
+
     def test_departure_requires_both_civilizations_and_one_remaining_human(self):
         before, after = bytearray(48), bytearray(48)
         struct.pack_into("<hh", before, 28, 1, -4000)

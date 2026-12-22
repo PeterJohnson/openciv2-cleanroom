@@ -1,0 +1,73 @@
+{
+  "originalExeSha256": "edd3cead9eb76eeb49cb29a23029e7717807b626a1c88addf4c3432a21120c5c",
+  "originalTransportSha256": "ae6c1c142cebc04b5cd2daee75b31a52ed0d16b5492fd9a96fa992b4b5fef157",
+  "driverSha256": "5ef1df300d5cd8f677be5d6369fce9b4d76c204059d5e57796c7a1a09a1050da",
+  "checkerSha256": "05169872b3197eef87dcc893cf38302055e15f2475c430cc91696d9865435cb4",
+  "scope": "Windows Sandbox 10.0.26100.10251, guest-local Microsoft DirectPlay, external networking disabled, fresh original Internet lobby per probe on 127.0.0.1:4993. N05 only.",
+  "runs": [
+    {
+      "receiveBytes": 120000,
+      "listenerPid": 8084,
+      "acceptedSocket": 1440,
+      "reportSha256": "ba6b9bc26f610ab353e5924cefa6dee4fcf5413d809e9edddc0d3104c8a6d0e7",
+      "writes": 43,
+      "utc": "2026-12-22T04:55:26.338243+00:00",
+      "sendMode": "three-byte",
+      "connectionId": 1,
+      "greetingMs": 564.5280000003368,
+      "pingSentMs": 565.2921999999307,
+      "echoMs": 565.3406000001269,
+      "passed": true,
+      "wireSha256": "3116a7b9d45db4563be5ff486090c6cd8ded9f63b2434e1dd360ab1099e25168",
+      "sentSha256": "d0d481b907d9783ca2b013e76bb250b1eceb62f85ce9ac90dee2feb58e6d14aa"
+    },
+    {
+      "receiveBytes": 120000,
+      "listenerPid": 7372,
+      "acceptedSocket": 1380,
+      "reportSha256": "f19ab5f633d840a9f328e403c9d35408d9724f35291c63331af2d8dbd607e35e",
+      "writes": 1,
+      "utc": "2026-12-22T04:58:19.748452+00:00",
+      "sendMode": "one-buffer",
+      "connectionId": 1,
+      "greetingMs": 533.1166999999368,
+      "pingSentMs": 533.253699999932,
+      "echoMs": 533.8121999998293,
+      "passed": true,
+      "wireSha256": "3116a7b9d45db4563be5ff486090c6cd8ded9f63b2434e1dd360ab1099e25168",
+      "sentSha256": "d0d481b907d9783ca2b013e76bb250b1eceb62f85ce9ac90dee2feb58e6d14aa"
+    },
+    {
+      "receiveBytes": 32768,
+      "listenerPid": 7680,
+      "acceptedSocket": 1420,
+      "reportSha256": "f6495d085cb1fba9e9283b92ffa0f2b3f9eda8840eefdfe356c8eff9c88ff6bb",
+      "writes": 43,
+      "utc": "2026-12-22T05:01:19.819626+00:00",
+      "sendMode": "three-byte",
+      "connectionId": 1,
+      "greetingMs": 592.7962000000093,
+      "pingSentMs": 593.2712000000038,
+      "echoMs": 593.456500000002,
+      "passed": true,
+      "wireSha256": "3116a7b9d45db4563be5ff486090c6cd8ded9f63b2434e1dd360ab1099e25168",
+      "sentSha256": "d0d481b907d9783ca2b013e76bb250b1eceb62f85ce9ac90dee2feb58e6d14aa"
+    },
+    {
+      "receiveBytes": 32768,
+      "listenerPid": 2160,
+      "acceptedSocket": 1412,
+      "reportSha256": "be5f8343c79e4b26e5c187de9c261ee888a3605b16663757b81b82a2efc59bfb",
+      "writes": 1,
+      "utc": "2026-12-22T05:03:45.627590+00:00",
+      "sendMode": "one-buffer",
+      "connectionId": 1,
+      "greetingMs": 530.9900999999968,
+      "pingSentMs": 531.1453999999571,
+      "echoMs": 531.7091999999661,
+      "passed": true,
+      "wireSha256": "3116a7b9d45db4563be5ff486090c6cd8ded9f63b2434e1dd360ab1099e25168",
+      "sentSha256": "d0d481b907d9783ca2b013e76bb250b1eceb62f85ce9ac90dee2feb58e6d14aa"
+    }
+  ]
+}
