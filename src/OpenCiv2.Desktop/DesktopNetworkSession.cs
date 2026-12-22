@@ -236,8 +236,22 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     public NetworkTurns.DragWatchdog? Drag => turns?.Drag;
     public NetworkChat? Chat => turns?.Chat;
     public string TimerText => turns?.TimerText ?? "";
-    public string? NetworkStatus => turns?.ConnectionFailure ?? connection.Error ?? turns?.TransferMessage ?? turns?.ResynchronizationFailure ?? (turns?.WaitingFor is { } name ? $"Waiting for {name}…" :
-        turns?.LostPlayer is { } player ? $"{player} disconnected." : null);
+    public string? NetworkStatus => turns?.ConnectionFailure ?? connection.Error ?? turns?.TransferMessage ??
+        turns?.ResynchronizationFailure ?? WaitingStatus();
+
+    private string? WaitingStatus()
+    {
+        if (turns?.WaitingFor is { } name)
+        {
+            if (!turns.Stopped && !turns.Joining && !turns.Transferring &&
+                connection.Lobby.SeatReleased(runtime.World.Multiplayer.LocalHuman))
+            {
+                return "The host released your civilization. Leave and rejoin to choose a seat.";
+            }
+            return $"Waiting for {name}…";
+        }
+        return turns?.LostPlayer is { } player ? $"{player} disconnected." : null;
+    }
     public ILocalOptions? Options => turns;
     public EncyclopediaContext? PrepareEncyclopedia() => turns?.PrepareEncyclopedia();
     public EncyclopediaPages? PrepareEncyclopediaPages() =>

@@ -69,6 +69,14 @@ public sealed partial class NetworkLobby
     public ILobbyMembership Membership { private get; set; } = new StandaloneMembership();
     public ushort Claimed { get => Membership.Claimed; private set => Membership.Claimed = value; }
     public byte Humans { get => Membership.Humans; set => Membership.Humans = value; }
+
+    // N01 §§7, 11. A reused connection can still have an active, unassigned
+    // row after the host clears the civilization. Neither update alone suffices.
+    public bool SeatReleased(int civilization) =>
+        !host && civilization is >= 1 and <= 7 && mappings[civilization] == -1 &&
+        ((Claimed | Humans) & (1 << civilization)) == 0 &&
+        !Array.Exists(players, p => p.Active != 0 && p.Civilization == civilization);
+
     public NetworkGamePath GamePath { get; set; } = new(0, "", "");
     public GameAdvertisement? Answer { get; private set; }
     public Func<GameAdvertisement>? Information { get; init; }

@@ -391,6 +391,43 @@ public sealed partial class DesktopNetworkTests
     [InlineData(156)]
     public void RejectRunningJoinPacket(int kind) => RunProvider(false, rejectJoin: new((uint)kind));
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void RunningJoinReleasedSeatNeedsBothClaimAndRosterUpdates(bool rosterFirst)
+    {
+        var lobby = new SimulatedPeer(false).Lobby;
+        void Claims(byte mask)
+        {
+            var bytes = new byte[28];
+            bytes[0] = mask;
+            lobby.Dispatch(0, new(new(42, 44), new(bytes)));
+        }
+        void Roster(bool assigned)
+        {
+            var bytes = new byte[624];
+            bytes[0] = (byte)(assigned ? 3 : 2);
+            new LobbyPlayer(0, "127.0.0.1", "Titan", 1) { Host = 1, Active = 1 }.Write(bytes.AsSpan(4));
+            if (assigned)
+            {
+                new LobbyPlayer(1, "127.0.0.1", "Player", 3) { Active = 1 }.Write(bytes.AsSpan(88));
+            }
+            new LobbyPlayer(1, "127.0.0.1", "Player") { Active = 1 }.Write(bytes.AsSpan(172));
+            BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(592 + 3 * 4), assigned ? 1 : -1);
+            lobby.Dispatch(0, new(new(4, 640), new(bytes)));
+        }
+        Claims(14);
+        Roster(true);
+        Assert.False(lobby.SeatReleased(3));
+        if (rosterFirst) { Roster(false); } else { Claims(2); }
+        Assert.False(lobby.SeatReleased(3));
+        if (rosterFirst) { Claims(2); } else { Roster(false); }
+        Assert.True(lobby.SeatReleased(3));
+        Assert.False(lobby.SeatReleased(1));
+        Roster(true);
+        Assert.False(lobby.SeatReleased(3));
+    }
+
     [Fact]
     public void RejectRunningDuplicateKeepsAssignedPlayer()
     {

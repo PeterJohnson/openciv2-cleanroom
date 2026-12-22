@@ -624,12 +624,38 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
         check(state['message'], message, 'separate desktop attempt')
 
 
+def recovery_rosters(wire, frames, early):
+    lists, locks = [], []
+    for frame in frames:
+        start = frame['offset'] + 28
+        if frame.get('kind') == 4:
+            body = wire[start:start + 624]
+            rows = active_profile_rows(body)
+            lists.append(([(slot, connection, civ) for slot, connection, _, _, civ in rows],
+                          struct.unpack_from('<ii', body, 592 + 2 * 4)))
+        elif frame.get('kind') == 42:
+            locks.append(struct.unpack_from('<I', wire, start)[0])
+    host, spare = (0, 0, 1), (2, 1, -1)
+    check(struct.unpack_from('<H', wire, 12)[0], 1 if early else 2, 'replacement connection')
+    check(locks, [14, 10, 2] if early else [6], 'replacement claims')
+    check(lists, [
+        ([host, (1, 1, 2), spare], (1, 0)),
+        ([host, (1, 1, 3), spare], (1, 1)),
+        ([host, spare], (1, -1)),
+    ] if early else [
+        ([host, (1, 2, -1), spare], (1, -1)),
+        ([host, (1, 2, 2), spare], (1, -1)),
+    ], 'active rows and Babylonian/French mappings')
+
+
 def verify_recovery(directory, manifest, checker):
     for name, ruler, turn, mask in [('early', 'Louis XIV', 5, 2), ('late', 'Hammurabi', 7, 6)]:
         entry = manifest[name]
         folder = directory / name
         desktop(folder, entry, checker)
         stream, = folder.glob('tcp-*-rx.bin')
+        frames = json.loads(subprocess.check_output([checker, '--trace', stream]))['frames']
+        recovery_rosters(stream.read_bytes(), frames, name == 'early')
         check(profile_masks(checker, stream), (4, 255, 6, 6, 248) if name == 'early'
               else (6, 255, 2, 2, 252), 'running join availability')
         play = json.loads((folder / 'join.json').read_bytes())['play']

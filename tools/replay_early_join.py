@@ -1,0 +1,82 @@
+"""Replay the original 205 early running join to a local desktop as France.
+
+Use Player and select Louis XIV. The input comes from a frozen capture.
+After the final heartbeat the recorded stream ends. Keep the desktop connected
+until the replay closes to distinguish losing the seat from losing transport.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import socket
+import time
+
+from replay_campaign_join import exchange
+from replay_mixed import check
+
+
+def recording(root, direction='rx'):
+    manifest = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-recovery-2026-12-22.json'
+    expected = json.loads(manifest.read_bytes())['early']['connections'][0][direction]
+    path, = (root / 'early').glob(f'tcp-*-{direction}.bin')
+    data = path.read_bytes()
+    check(hashlib.sha256(data).hexdigest(), expected['sha256'], '205 early join recording')
+    return data
+
+
+def feed(peer, data):
+    check(len(data), 73408, 'early stream length')
+    steps = [(64, (47, 18)), (6144, (48,)), (6400, (46,)), (52160, (43,)),
+             (53056, (43,)), (73344, (43,)), (73408, ())]
+    with peer.makefile('rb') as incoming:
+        exchange(peer, incoming, data, steps, 3)
+
+
+def verify(root, folder, data, before):
+    sent = recording(root, 'tx')
+    for direction, expected in (('rx', data), ('tx', sent)):
+        path, = (folder / 'wire').glob(f'tcp-*-{direction}.bin')
+        check(path.read_bytes(), expected, f'{direction} bytes')
+    released = ('Waiting for Titan…' if before else
+                'The host released your civilization. Leave and rejoin to choose a seat.')
+    for phase, message in [('arrived', 'Waiting for another player…'), ('recount', released),
+                           ('closed', 'Lost connection to the host.')]:
+        state = json.loads((folder / f'{phase}.json').read_bytes())
+        play, task = state['play'], state['automation']
+        check(state['message'], message, phase)
+        check((play['Ruler'], play['Civilization'], play['Turn'], play['Gold']),
+              ('Louis XIV', 'French', 4, 4) if phase == 'arrived' else ('Louis XIV', 'French', 6, 8), phase)
+        check((play['Stopped'], play['CanAct'], play['CompletedRounds']),
+              (phase == 'closed', False, 0), phase)
+        check((task['Status'], task['Detail'], task['CanStart']), ('Ready', 'network-steps.lua', False), phase)
+    print('Verified early join replay', folder.name)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('archive', type=Path)
+    parser.add_argument('--port', type=int, default=4993)
+    parser.add_argument('--verify', type=Path, help='offline desktop observations and wire folder')
+    parser.add_argument('--before', action='store_true', help='check the previous waiting message')
+    args = parser.parse_args()
+    data = recording(args.archive)
+    if args.verify:
+        verify(args.archive, args.verify, data, args.before)
+        return
+    if args.before:
+        parser.error('--before requires --verify')
+    with socket.socket() as listener:
+        listener.bind(('127.0.0.1', args.port))
+        listener.listen(1)
+        listener.settimeout(300)
+        print('Waiting for the desktop', flush=True)
+        peer, _ = listener.accept()
+        with peer:
+            peer.settimeout(300)
+            feed(peer, data)
+            print('All input sent. Closing in 15 seconds.', flush=True)
+            time.sleep(15)
+
+
+if __name__ == '__main__':
+    main()

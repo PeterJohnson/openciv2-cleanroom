@@ -47,6 +47,26 @@ def campaign(root, installed, settle):
     return data
 
 
+def exchange(peer, incoming, data, steps, seat):
+    start = 0
+    for end, responses in steps:
+        peer.sendall(data[start:end])
+        start = end
+        for expected in responses:
+            header = incoming.read(28)
+            if len(header) != 28:
+                raise EOFError(f'Disconnected waiting for {expected}')
+            size, _, length, _, kind, inner, _ = struct.unpack('<7I', header)
+            if kind != expected or not 28 <= size <= 384 or length != inner or length > size - 12:
+                raise ValueError(f'Expected {expected}, received {kind} in {size} bytes')
+            body = incoming.read(size - 28)
+            if len(body) != size - 28:
+                raise EOFError('Incomplete client frame')
+            if kind in (46, 162) and body[:4] != struct.pack('<i', seat):
+                raise ValueError(f'Expected seat {seat} in message {kind}')
+            print(f'{end} bytes sent, received {kind}', flush=True)
+
+
 def feed(peer, data, handoff, drop_after_end=False):
     # Receive boundaries in the 220 timeline, grouped by client replies.
     steps = [(64, (47, 18)), (7296, (48,)), (7424, (46,)),
@@ -55,26 +75,8 @@ def feed(peer, data, handoff, drop_after_end=False):
         steps.append((56192, (21, 162, 43)))
     if handoff:
         steps.extend([(57088, (43,)), (57600, (16,)), (58560, ())])
-    start = 0
     with peer.makefile('rb') as incoming:
-        for end, responses in steps:
-            peer.sendall(data[start:end])
-            start = end
-            for expected in responses:
-                header = incoming.read(28)
-                if len(header) != 28:
-                    raise EOFError(f'Disconnected waiting for {expected}')
-                size, _, length, _, kind, inner, _ = struct.unpack('<7I', header)
-                if kind != expected or not 28 <= size <= 384 or length != inner or length > size - 12:
-                    raise ValueError(f'Expected {expected}, received {kind} in {size} bytes')
-                body = incoming.read(size - 28)
-                if len(body) != size - 28:
-                    raise EOFError('Incomplete client frame')
-                if kind == 46 and body[:4] != struct.pack('<i', 2):
-                    raise ValueError('Expected the campaign seat two ruler')
-                if kind == 162 and body[:4] != struct.pack('<i', 2):
-                    raise ValueError('Expected seat two to end the turn')
-                print(f'{end} bytes sent, received {kind}', flush=True)
+        exchange(peer, incoming, data, steps, 2)
         if drop_after_end:
             print('Disconnecting after the turn submission and heartbeat.', flush=True)
             return

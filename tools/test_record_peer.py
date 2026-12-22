@@ -12,10 +12,26 @@ from unittest.mock import Mock, patch
 
 import record_peer
 import replay_campaign_join
+import replay_early_join
 import replay_mixed
 
 
 class RunningRosterTests(unittest.TestCase):
+    def test_recorded_france_wait_allows_only_heartbeats(self):
+        data = bytes(73408)
+        for final in (43, 162):
+            peer = Mock()
+            frames = b''.join(struct.pack('<8I', 32, 0, 20, 0, kind, 20, 0, 3)
+                              for kind in (47, 18, 48, 46, 43, 43, final))
+            peer.makefile.return_value = io.BytesIO(frames)
+            with contextlib.redirect_stdout(io.StringIO()):
+                if final == 43:
+                    replay_early_join.feed(peer, data)
+                    self.assertEqual(b''.join(call.args[0] for call in peer.sendall.call_args_list), data)
+                else:
+                    with self.assertRaisesRegex(ValueError, 'Expected 43'):
+                        replay_early_join.feed(peer, data)
+
     def test_duplicate_connection_and_inactive_name(self):
         body = bytearray(624)
         struct.pack_into('<i', body, 0, 2)
@@ -79,7 +95,7 @@ class CampaignTaskTests(unittest.TestCase):
 
     def test_wrong_or_duplicate_turn_submission(self):
         for handoff in (True, False):
-            with self.assertRaisesRegex(ValueError, 'seat two'):
+            with self.assertRaisesRegex(ValueError, 'seat 2 in message 162'):
                 self.run_peer(handoff, actor=1)
             with self.assertRaisesRegex(ValueError, 'Expected 43'):
                 self.run_peer(handoff, heartbeat=162)
