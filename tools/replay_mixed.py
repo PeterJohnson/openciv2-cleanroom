@@ -379,13 +379,18 @@ def verify_fixed(directory, entry):
     check(data[name:name + 16], b'Rome' + bytes(12), 'entire original name field')
 
 
-def profile_masks(checker, path):
+def profile_sections(checker, path):
     trace = json.loads(subprocess.check_output([checker, '--profile-trace', path]))
     join, = [f for f in trace['frames'] if f.get('kind') == 9]
     globals_, = [s for s in join['sections'] if s['id'] == 1]
     multiplayer, = [s for s in join['sections'] if s['id'] == 11]
     for section in (globals_, multiplayer):
         check(section['sent'], section['computed'], 'join section checksum')
+    return globals_, multiplayer
+
+
+def profile_masks(checker, path):
+    globals_, multiplayer = profile_sections(checker, path)
     alive, human, claimed = globals_['alive'], globals_['human'], multiplayer['claimed']
     return globals_['turn'], alive, human, claimed, alive & ~(human | claimed) & 0xfe
 
@@ -398,16 +403,13 @@ def verify_saved_claims(data, claimed, simultaneous, timer):
     check(struct.unpack_from('<H', multiplayer, 0x470)[0], claimed, 'saved claimed mask')
 
 
-def verify_profiles(directory, manifest, checker):
+def verify_profiles(directory, manifest, checker, founding=False):
     def frozen(path, digest):
         data = path.read_bytes()
         check(hashlib.sha256(data).hexdigest(), digest, path.name)
         return data
 
-    check([p['turn'] for p in manifest['profiles']], [4, 5], 'profile turns')
-    for entry in manifest['profiles']:
-        folder = directory / entry['folder']
-        turn = entry['turn']
+    def exchange(folder, entry):
         for direction, kinds in [('rx', [None, 40, 4, 6, 9, 19]), ('tx', [47, 18, 50])]:
             path = folder / f'profile-{direction}.bin'
             frozen(path, entry['rx'] if direction == 'rx' else manifest['tx'])
@@ -415,12 +417,42 @@ def verify_profiles(directory, manifest, checker):
             check(result['byteEqual'] and result['oneByteAndCoalesced'], True, 'profile framing')
             frames = json.loads(subprocess.check_output([checker, '--trace', path]))['frames']
             check([f.get('kind') for f in frames], kinds, 'profile exchange')
-        check(profile_masks(checker, folder / 'profile-rx.bin'), (turn, 11, 8, 10, 0), 'no free seat')
-        save = archived_save(directory / entry['saveFolder'], entry['save'])
+
+    def checkpoint(save, turn):
         check(struct.unpack_from('<hh', save, 28), (turn, -4020 + 20 * turn), 'original date')
         check(tuple(save[46:48]), (11, 8), 'original alive and human masks')
         verify_saved_claims(save, 10, 1, 60000)
         check(owned_cities(save, 1), [(4, 22, b'Rome')], 'Roman capital after loss')
+
+    if founding:
+        for name, turn, units, cities in [('production233', 6, 2, 1), ('movement233', 6, 2, 1),
+                                          ('naming233', 6, 2, 2), ('expired233', 6, 1, 2), ('next233', 7, 1, 2)]:
+            folder, entry = directory / name, manifest['founding'][name]
+            exchange(folder, entry)
+            g, mp = profile_sections(checker, folder / 'profile-rx.bin')
+            check((g['turn'], g['unitSlots'], g['citySlots']), (turn, units, cities), name)
+            check((g['alive'], g['human'], mp['claimed']), (11, 8, 10), 'retained Roman claim')
+            if name in ('movement233', 'next233'):
+                save = archived_save(folder, entry['save'])
+                checkpoint(save, turn)
+                check(struct.unpack_from('<HH', save, 58), (units, cities), 'saved extents')
+                check(owned_cities(save, 3), [] if turn == 6 else [(61, 31, b'Trondheim')], 'Viking capital')
+                start = unit_offset(save)
+                rows = struct.iter_unpack('<hh2xBB24x', save[start:start + 32 * units])
+                check([(x, y, kind) for x, y, kind, owner in rows if owner == 3 and x >= 0],
+                      [(61, 31, 0)] if turn == 6 else [], 'Viking settler')
+                log = frozen(folder / 'XDaemon.log', entry['log'])
+                count = 2 if turn == 6 else 5
+                check(re.findall(rb'internal receive buffer size = (\d+)', log)[-count:],
+                      [b'32768'] * count, 'original profile sockets')
+        return
+
+    check([p['turn'] for p in manifest['profiles']], [4, 5], 'profile turns')
+    for entry in manifest['profiles']:
+        folder = directory / entry['folder']
+        exchange(folder, entry)
+        check(profile_masks(checker, folder / 'profile-rx.bin'), (entry['turn'], 11, 8, 10, 0), 'no free seat')
+        checkpoint(archived_save(directory / entry['saveFolder'], entry['save']), entry['turn'])
     folder = directory / 'profile229'
     log = frozen(folder / 'XDaemon.log', manifest['log'])
     check(re.findall(rb'internal receive buffer size = (\d+)', log)[-2:], [b'32768'] * 2, 'sockets')
@@ -912,11 +944,13 @@ def main():
     corpus.add_argument('--sandbox-installed', action='store_true', help='Replay both installed path rejections')
     corpus.add_argument('--sandbox-rounds', action='store_true', help='Replay the stalled simultaneous timer vote')
     corpus.add_argument('--sandbox-profiles', action='store_true', help='Check running profiles after simultaneous loss')
+    corpus.add_argument('--sandbox-founding', action='store_true', help='Check original profiles through Viking founding')
     args = parser.parse_args()
-    if args.sandbox_profiles:
+    if args.sandbox_profiles or args.sandbox_founding:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-profiles-2026-12-22.json'
-        verify_profiles(args.archive, json.loads(path.read_bytes()), args.checker)
-        print('Verified both running profiles and the separate desktop rejection')
+        verify_profiles(args.archive, json.loads(path.read_bytes()), args.checker, args.sandbox_founding)
+        print('Verified Viking founding profiles' if args.sandbox_founding else
+              'Verified both running profiles and the separate desktop rejection')
         return
     if args.sandbox_rounds:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-rounds-2026-12-22.json'

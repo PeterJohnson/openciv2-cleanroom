@@ -363,6 +363,36 @@ class TimelineTests(unittest.TestCase):
 
 
 @unittest.skipUnless(os.environ.get("OC2_WIRE_CHECKER"), "Set OC2_WIRE_CHECKER to a built WireRoundTrip executable")
+class ProfileTraceTests(unittest.TestCase):
+    def test_join_slot_extents_and_checksum(self):
+        def section(kind, offset, data):
+            checksum = sum(word for word, in struct.iter_unpack('<I', data)) & 0xffffffff
+            return struct.pack('<5I', len(data), len(data), kind, checksum, offset) + data
+
+        globals_ = bytearray(332)
+        struct.pack_into('<h', globals_, 16, 6)
+        globals_[34:36] = bytes([11, 8])
+        struct.pack_into('<HH', globals_, 46, 513, 7)
+        multiplayer = bytearray(1172)
+        struct.pack_into('<H', multiplayer, 0x470, 10)
+        image = section(1, 4, globals_) + section(11, 105432, multiplayer)
+        payload = struct.pack('<4I24xI', 0x66606660, 9, 44 + len(image), 1, len(image)) + image
+        size = (len(payload) + 75) & ~63
+        wire = (struct.pack('<III', size, 0x10000, len(payload)) + payload).ljust(size, b'\0')
+        checker = os.environ['OC2_WIRE_CHECKER']
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / 'join.bin'
+            path.write_bytes(wire)
+            g, mp = replay_mixed.profile_sections(checker, path)
+            self.assertEqual((g['unitSlots'], g['citySlots'], mp['claimed']), (513, 7, 10))
+            damaged = bytearray(wire)
+            damaged[12 + 44 + 20 + 48] ^= 1
+            path.write_bytes(damaged)
+            with self.assertRaisesRegex(ValueError, 'join section checksum'):
+                replay_mixed.profile_sections(checker, path)
+
+
+@unittest.skipUnless(os.environ.get("OC2_WIRE_CHECKER"), "Set OC2_WIRE_CHECKER to a built WireRoundTrip executable")
 class PopupTraceTests(unittest.TestCase):
     @staticmethod
     def popup(strings, numbers, payload):

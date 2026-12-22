@@ -157,13 +157,15 @@ internal static class WireTrace
                 writer.WriteNumber("mirror", section.MirrorOffset);
                 writer.WriteNumber("sent", section.Checksum);
                 writer.WriteNumber("computed", Sections.Checksum(bytes.AsSpan(offset, section.Size), section.Size));
-                // F06 section offsets. Only report the N01 choice inputs from the
-                // join image, before any subsequent LockData or player changes.
+                // F06 section offsets in the join image before later LockData.
+                // Slot extents include provisional records and holes.
                 if (profile && section.Id == 1 && section.Size == 332)
                 {
                     writer.WriteNumber("turn", BinaryPrimitives.ReadInt16LittleEndian(bytes.AsSpan(offset + 16)));
                     writer.WriteNumber("alive", bytes[offset + 34]);
                     writer.WriteNumber("human", bytes[offset + 35]);
+                    writer.WriteNumber("unitSlots", BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(offset + 46)));
+                    writer.WriteNumber("citySlots", BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(offset + 48)));
                 }
                 if (profile && section.Id == 11 && section.Size == 1172)
                 {
