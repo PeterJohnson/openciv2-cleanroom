@@ -198,6 +198,19 @@ def verify_simultaneous(directory, entry):
         check(owned_cities(data, 3), [(29, 19, b'Trondheim')], 'Viking capital')
 
 
+def verify_fixed(directory, entry):
+    state = json.loads((directory / 'join.json').read_bytes())
+    check((state['play']['Turn'], state['play']['Ruler']), (1, 'Caesar'), 'host founding turn')
+    check([(c['Name'], c['Size']) for c in state['cities']['Records']], [('Rome', 1)], 'host city')
+    digest, = entry['saves']
+    data = archived_save(directory, digest)
+    check(data[46:48], bytes([11, 10]), 'alive and human masks')
+    check(struct.unpack_from('<HH', data, 12 + 0x2e), (2, 1), 'unit and city bounds')
+    check(owned_cities(data, 1), [(4, 22, b'Rome')], 'original Roman capital')
+    name = unit_offset(data) + 2 * 32 + 32
+    check(data[name:name + 16], b'Rome' + bytes(12), 'entire original name field')
+
+
 def verify_recovery(directory, manifest, checker):
     for name, ruler, turn, mask in [('early', 'Louis XIV', 5, 2), ('late', 'Hammurabi', 7, 6)]:
         entry = manifest[name]
@@ -266,7 +279,24 @@ def main():
     corpus.add_argument('--sandbox-sequential', action='store_true', help='Check the original-host Sandbox game')
     corpus.add_argument('--sandbox-recovery', action='store_true', help='Check both post-loss Sandbox joins')
     corpus.add_argument('--sandbox-simultaneous', action='store_true', help='Replay the pre-fix original client game')
+    corpus.add_argument('--sandbox-fixed', action='store_true', help='Check the corrected original client save')
+    corpus.add_argument('--sandbox-transfer', action='store_true', help='Check LAN transfer to the original client')
     args = parser.parse_args()
+    if args.sandbox_transfer:
+        for name in ('transfer', 'selection'):
+            path = Path(__file__).resolve().parents[1] / f'docs/validation/m6-sandbox-{name}-2026-12-22.json'
+            desktop(args.archive / f'lan-{name}', json.loads(path.read_bytes()), args.checker)
+        trace = json.loads((args.archive / 'lan-transfer/final.json').read_bytes())
+        link, = trace['turnSignals']
+        check([(s['kind'], s['direction']) for s in link['signals'] if s['kind'] in (14, 15, 16)],
+              [(14, 'tx'), (16, 'rx'), (15, 'tx')], 'LAN transfer to original')
+        return
+    if args.sandbox_fixed:
+        path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-fixed-2026-12-22.json'
+        entry = json.loads(path.read_bytes())
+        desktop(args.archive, entry, args.checker)
+        verify_fixed(args.archive, entry)
+        return
     if args.sandbox_simultaneous:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-simultaneous-2026-12-22.json'
         entry = json.loads(path.read_bytes())

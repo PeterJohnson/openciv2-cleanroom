@@ -1,0 +1,34 @@
+{
+  "scope": "Original promoted host to fresh cleanroom LAN client at seat selection, Windows Sandbox loopback. Increment 208.",
+  "connections": [
+    {
+      "rx": {
+        "bytes": 23616,
+        "sha256": "a21fae763e1f126e678b64ee5449aafb7883967f5cc39421e4dbb235ee425578",
+        "frames": 22,
+        "kinds": {
+          "transport": 1,
+          "40": 1,
+          "4": 1,
+          "6": 1,
+          "9": 1,
+          "21": 16,
+          "19": 1
+        }
+      },
+      "tx": {
+        "bytes": 192,
+        "sha256": "227d9bb0916a621b53d5557be9c91ff5c890768e87533c858d07c7c6af4be908",
+        "frames": 2,
+        "kinds": {
+          "47": 1,
+          "18": 1
+        }
+      }
+    }
+  ],
+  "udpBySize": {
+    "120": 102,
+    "412": 51
+  }
+}
