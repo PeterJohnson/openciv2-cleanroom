@@ -303,6 +303,40 @@ def verify_rome(data, turn, human_mask):
     check(owned_cities(data, 1), [(18, 40, b'Rome')], 'Roman city records')
 
 
+def verify_campaign_events(data):
+    # F06 §8. This fixture ends in two fixed records and exactly two strings.
+    # Presence tokens need not match across processes.
+    strings = b'Flood warning\0Scenario People 2\0'
+    start = len(data) - len(strings) - 2 * 444 - 8
+    check(start >= 0 and data[start:start + 8] == b'EVNT\x02\0\0\0', True, 'campaign event count')
+    notice, award = start + 8, start + 8 + 444
+    check(struct.unpack_from('<II', data, notice), (0x20, 0x2041), 'consumed launch text')
+    check(struct.unpack_from('<II', data, award), (4, 0x2048), 'consumed JustOnce ChangeMoney')
+    check(struct.unpack_from('<i', data, award + 44)[0], -1, 'every turn')
+    check(struct.unpack_from('<ii', data, award + 376), (2, 17), 'recipient and amount')
+    for record, field in [(notice, 56), (award, 372)]:
+        check(struct.unpack_from('<I', data, record + field)[0] != 0, True, 'campaign string presence')
+    check(data[award + 444:], strings, 'campaign string order')
+
+
+def verify_campaign_wire(directory, direction):
+    trace = json.loads((directory / 'final.json').read_bytes())
+    stream, = [r for r in trace['streams'] if r['file'].endswith(f'-{direction}.bin')]
+    wire = (directory / stream['file']).read_bytes()
+    publications = []
+    for frame in stream['trace']['frames']:
+        kind = frame.get('kind')
+        if kind in (7, 9):
+            pool, = [s for s in frame['sections'] if s['id'] == 23]
+            publications.append((kind, pool['size'], pool['sent'], pool['computed']))
+        elif kind == 37:
+            publications.append((kind, *struct.unpack_from('<ii', wire, frame['offset'] + 12 + 16)))
+    # N02 full images carry the preceding checksum, even after a new event pass.
+    initial = 3519517376
+    check(publications, [(9, 50000, initial, initial), (7, 50000, initial, initial), (37, 1, 2),
+                         (7, 50000, initial, initial + 0x2000), (37, 1, 2)], 'campaign event publications')
+
+
 def verify_departure(before, after):
     for data, turn, humans in [(before, 1, 6), (after, 2, 2)]:
         check(struct.unpack_from('<hh', data, 28), (turn, -4020 + 20 * turn), 'departure date')
@@ -405,6 +439,8 @@ def main():
             probe(directory, entry, manifest)
         else:
             desktop(directory, entry, args.checker)
+            if args.windows and tag in ('campaign-host', 'campaign-join'):
+                verify_campaign_wire(directory, 'tx' if tag == 'campaign-host' else 'rx')
             if 'saveSha256' in entry:
                 data = archived_save(directory, entry['saveSha256'])
                 if tag == 'lan7/reconnected':
@@ -419,6 +455,7 @@ def main():
                 elif args.windows and tag == 'active-host':
                     verify_departure(archived_save(directory, entry['firstSaveSha256']), data)
                 elif args.windows and tag == 'campaign-host':
+                    verify_campaign_events(data)
                     civs = 12 + 0x14a + 8 * 0xf2
                     check(struct.unpack_from('<hh', data, 28), (2, 109), 'scenario date')
                     check(struct.unpack_from('<i', data, civs + 2 * 0x594 + 2)[0], 67, 'scenario guest gold')

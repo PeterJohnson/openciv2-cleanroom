@@ -15,6 +15,20 @@ import replay_mixed
 
 
 class MixedArchiveTests(unittest.TestCase):
+    def test_campaign_reward_requires_consumption_binding_and_string_presence(self):
+        data = bytearray(b'EVNT' + struct.pack('<i', 2) + bytes(888) + b'Flood warning\0Scenario People 2\0')
+        notice, award = 8, 452
+        struct.pack_into('<II48xI', data, notice, 0x20, 0x2041, 0x11223344)
+        struct.pack_into('<II36xi', data, award, 4, 0x2048, -1)
+        struct.pack_into('<Iii', data, award + 372, 0x88776655, 2, 17)
+        replay_mixed.verify_campaign_events(data)
+        for offset, value in [(notice + 4, 0x41), (award + 4, 0x48), (award + 4, 0x2008),
+                              (award + 44, 2), (award + 372, 0), (award + 376, 3), (award + 380, 34)]:
+            with self.subTest(offset=offset, value=value), self.assertRaises(ValueError):
+                changed = data.copy()
+                struct.pack_into('<I', changed, offset, value)
+                replay_mixed.verify_campaign_events(changed)
+
     def test_roman_roster_keeps_host_flag_and_signed_civilization_separate_from_connection(self):
         packet = bytearray(640)
         struct.pack_into('<i', packet, 16, 2)
