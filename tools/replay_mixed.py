@@ -538,6 +538,12 @@ def main():
             probe(directory, entry, manifest)
         else:
             desktop(directory, entry, args.checker)
+            if args.windows and tag == 'campaign-running':
+                check(accepted_socket((directory / 'XDaemon.log').read_bytes()),
+                      (entry['acceptedSocket'], entry['receiveBytes']), 'campaign join capacity')
+                timeline, = json.loads((directory / 'final.json').read_bytes())['timelines']
+                check([event['elapsedMs'] for event in timeline['events']], [0, 6, 8, 73802],
+                      'campaign grant, player node, query and manual departure')
             if args.windows and tag in ('campaign-host', 'campaign-join'):
                 verify_campaign_wire(directory, 'tx' if tag == 'campaign-host' else 'rx')
             if 'saveSha256' in entry:

@@ -768,6 +768,32 @@
           }
         }
       ]
+    },
+    "campaign-running": {
+      "connections": [
+        {
+          "rx": {
+            "bytes": 64,
+            "sha256": "7b1bbb0fc3e4d322fc556cb07fd020145abb60b64c479856c26fe037ccc5867a",
+            "frames": 1,
+            "kinds": {
+              "transport": 1
+            }
+          },
+          "tx": {
+            "bytes": 256,
+            "sha256": "f3214f042eb78293d819dbde8d7ad8cf2a9216c91e60867cc2bc49bb45ebc947",
+            "frames": 3,
+            "kinds": {
+              "47": 1,
+              "18": 1,
+              "50": 1
+            }
+          }
+        }
+      ],
+      "acceptedSocket": 1588,
+      "receiveBytes": 65536
     }
   }
 }
