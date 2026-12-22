@@ -478,6 +478,41 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
         check(re.findall(rb'internal receive buffer size = (\d+)', log[len(before):]), [b'32768'], 'last query')
         check(profile_masks(checker, folder / 'profile-rx.bin', save), (turn, 11, 8, 10, 0), 'no free seat')
 
+    def waiting_roster(path, body, grant, save, player=b'M6Profile'):
+        rows = [(0, 0, b'Titan', 1, 3), (1, 1, player, 0, -1), (2, 1, b'Player', 0, -1)]
+        slots = [(4, 2)] if grant == 1 else [(3, 2), (4, 2)]
+        if grant == 3:
+            slots.append((5, 3))
+        check(active_profile_rows(body), rows + [(s, c, b'M6Profile', 0, -1) for s, c in slots], path.name)
+        check(struct.unpack_from('<i', body, 596)[0], -1, 'Rome slot')
+        check(profile_masks(checker, path / 'profile-rx.bin', save), (59, 11, 8, 10, 0), path.name)
+
+    if trial == 'desktopCounts':
+        entry = manifest[trial]
+        folder, after = directory / 'updates255', directory / 'after255'
+        save = frozen(folder / 'Ca_Auto.NET', manifest['late']['after241'])
+        frozen(after / 'Ca_Auto.NET', manifest['late']['after241'])
+        failed = json.loads(frozen(folder / 'failed.json', manifest['choices']))
+        check(failed['message'], 'No civilizations are available.', 'seat refusal')
+        previous = frozen(directory / 'updates254/XDaemon.log', manifest['updates']['log'])
+        for path, key, accepts, losses in [(folder, 'log', 4, [3, 2, 2]), (after, 'afterLog', 1, [1, 1])]:
+            log = frozen(path / 'XDaemon.log', entry[key])
+            check(log.startswith(previous), True, 'prior socket log')
+            extra = log[len(previous):]
+            check(re.findall(rb'internal receive buffer size = (\d+)', extra), [b'32768'] * accepts, key)
+            check([int(x) for x in re.findall(rb'Lost connection to ID (\d+)', extra)], losses, key)
+            previous = log
+        broadcasts, images, bodies = [], [], {}
+        for name, grant in [('single', 2), ('pair', 3), ('fresh', 2), ('after', 1)]:
+            path = after if name == 'after' else folder / name
+            tx = manifest['updates'][{1: 'first', 2: 'second', 3: 'third'}[grant]]['tx']
+            bodies[name] = exchange(path, dict(entry[name], tx=tx), grant, images=images,
+                                    broadcasts=broadcasts if name == 'single' else None, updates=1)
+            waiting_roster(path, bodies[name], grant, save, b'M6Profile' if grant == 1 else b'Player')
+        check(broadcasts, [bodies['pair']], 'observer roster update')
+        check(images, [images[0]] * 4, 'join images')
+        return
+
     if trial == 'updates':
         entry = manifest[trial]
         folder = directory / 'updates254'
@@ -494,19 +529,13 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
         extra = log[len(previous):]
         check(re.findall(rb'internal receive buffer size = (\d+)', extra), [b'32768'] * 5, 'receive sizes')
         check(re.findall(rb'Lost connection to ID (\d+)', extra), [b'3', b'3', b'2', b'1', b'1'], 'loss order')
-        base = [(0, 0, b'Titan', 1, 3), (1, 1, b'M6Profile', 0, -1), (2, 1, b'Player', 0, -1)]
         rosters, first, second, images = {}, [], [], []
         for name, grant, broadcasts in [('first', 1, first), ('second', 2, second), ('third', 3, None),
                                         ('replacement', 3, None), ('after', 1, None)]:
             body = exchange(folder / name, entry[name], grant, broadcasts=broadcasts,
                             updates=4-grant, images=images)
             rosters[name] = body
-            slots = [(4, 2)] if grant == 1 else [(3, 2), (4, 2)]
-            if grant == 3:
-                slots.append((5, 3))
-            check(active_profile_rows(body), base + [(s, c, b'M6Profile', 0, -1) for s, c in slots], name)
-            check(struct.unpack_from('<i', body, 596)[0], -1, 'Rome slot')
-            check(profile_masks(checker, folder / name / 'profile-rx.bin', save), (59, 11, 8, 10, 0), name)
+            waiting_roster(folder / name, body, grant, save)
         check(images, [images[0]] * 5, 'join images')
         check(first, [rosters[n] for n in ('second', 'third', 'replacement')], 'first updates')
         check(second, first[1:], 'second updates')
@@ -1589,6 +1618,8 @@ def main():
                         help='Check edited founding text and concurrent Roman expansion')
     corpus.add_argument('--sandbox-late-founding', dest='profile_trial', action='store_const', const='late',
                         help='Check late founding across turn expiry and the subsequent seat query')
+    corpus.add_argument('--sandbox-desktop-counts', dest='profile_trial', action='store_const', const='desktopCounts',
+                        help='verify observer rosters around the live desktop choice failure')
     corpus.add_argument('--sandbox-updates', dest='profile_trial', action='store_const', const='updates',
                         help='compare original waiting profiles across cancellation and reuse')
     corpus.add_argument('--sandbox-cancel', dest='profile_trial', action='store_const', const='cancel',

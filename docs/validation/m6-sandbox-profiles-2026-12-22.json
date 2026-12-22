@@ -135,5 +135,21 @@
       "rx": "f34c67452232a370a4959eb61967638ed24aa7de7e44b5560ad439b593c2ad8f",
       "tx": "f02c5c616e29547b374a15c5d699c28b626d190b217e8b13cffd6522fd945ea8"
     }
+  },
+  "desktopCounts": {
+    "log": "ac81b9c417cb1c9cefea63ae569af69ac2fe50a05e38a5d837d7ba7a3203efca",
+    "afterLog": "bc3f06b3ec98bf39ddbb0e1e882456435300ad62d78ce6f054c2581ef8bafe7d",
+    "single": {
+      "rx": "e8b6cc21e2a95f535f5d97dc353894792a776472ac4d7aadf440254e4e39fcd8"
+    },
+    "pair": {
+      "rx": "2dcb34718cc58aaf32a6666270ce1c0f540766b8dc7c97d4a5239ad55a6f21f8"
+    },
+    "fresh": {
+      "rx": "ca208a937ac9defb5c1f1a6623e3d1d2424d127a5578e02c621f62cfb9fd7b42"
+    },
+    "after": {
+      "rx": "5804b96ad2d0ca0d5677a434410d1611dbd455b6482a6fd24fc3423cdd66f148"
+    }
   }
 }

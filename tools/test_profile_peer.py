@@ -21,6 +21,28 @@ def message(kind, size):
 
 
 class RunningProfileTests(unittest.TestCase):
+    def test_desktop_count_trial_releases_both_observers_before_refresh(self):
+        events = []
+
+        @contextmanager
+        def connect(path):
+            peer = Mock()
+            slot = 3 if path.name == 'pair' else 2
+            peer.recv.side_effect = io.BytesIO(grant(slot) + message(19, 308)).read
+            tx = io.BytesIO()
+            events.append(('open', slot))
+            yield peer, io.BytesIO(), tx
+            self.assertEqual(tx.getvalue(), b''.join(profile.request(slot, k, i)
+                                                      for i, k in enumerate((47, 18, 50))))
+            events.append(('close', slot))
+
+        with (tempfile.TemporaryDirectory() as root, patch.object(profile, 'link', connect),
+              patch.object(profile, 'sample'), patch.object(profile.time, 'sleep'),
+              redirect_stdout(io.StringIO())):
+            profile.desktop_counts(Path(root) / 'trial')
+        self.assertEqual(events, [('open', 2), ('open', 3), ('close', 3), ('close', 2),
+                                  ('open', 2), ('close', 2)])
+
     def test_waiting_profiles_keep_separate_fragmented_updates(self):
         first, second = Mock(), Mock()
         first.recv.side_effect = [b'ab', b'c']

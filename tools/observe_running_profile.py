@@ -145,12 +145,28 @@ def cancellation_updates(folder):
         observe(*last)
 
 
+def desktop_counts(folder):
+    """Hold the real desktop at Game profile before starting these two observers."""
+    folder.mkdir()
+    with waiting(folder / 'single') as first:
+        sample('single', first)
+        with waiting(folder / 'pair') as second:
+            sample('pair', first, second)
+            time.sleep(15)
+        sample('pair-left', first)
+    print('both-left', flush=True)
+    time.sleep(15)
+    with waiting(folder / 'fresh') as last:
+        sample('fresh', last)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('trial')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--overlap', action='store_true', help='compare TCP close and cancellation before seat choice')
     mode.add_argument('--updates', action='store_true', help='observe roster updates around profile cancellation')
+    mode.add_argument('--desktop-counts', action='store_true', help='sample live joining desktop counts')
     mode.add_argument('--desktop-close', type=Path, help='send the 249 client capture between two profile controls')
     args = parser.parse_args()
     if os.environ.get('USERNAME') != 'WDAGUtilityAccount' or not args.trial.isalnum():
@@ -160,6 +176,8 @@ def main():
         overlap(folder)
     elif args.updates:
         cancellation_updates(folder)
+    elif args.desktop_counts:
+        desktop_counts(folder)
     elif args.desktop_close:
         desktop = args.desktop_close.read_bytes()
         folder.mkdir()
