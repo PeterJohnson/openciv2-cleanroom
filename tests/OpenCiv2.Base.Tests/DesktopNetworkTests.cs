@@ -890,10 +890,21 @@ public sealed partial class DesktopNetworkTests
         }
     }
 
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(false, true, true)]
+    [InlineData(true, false, false)]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, false)]
+    [InlineData(true, true, true)]
+    public void NetworkFoundingAtExpiry(bool simultaneous, bool guestFounds, bool replyBeforeExpiry) =>
+        RunGeneratedWorld(simultaneous, 0, foundingExpiry: (guestFounds, replyBeforeExpiry));
+
     private static void RunGeneratedWorld(bool simultaneous, int opponents, bool interrupt = false, bool transfer = false,
         int attack = 0, bool assets = false, bool diplomacy = false, bool retirement = false,
         bool? ballotHostLoss = null, bool apollo = false, bool setters = false,
-        DiplomacyCase? placement = null, bool hostResponds = false, bool incite = false, bool? publishHostFirst = null, bool? foreignCaptures = null, int? takeoverSeat = null, bool? throne = null)
+        DiplomacyCase? placement = null, bool hostResponds = false, bool incite = false, bool? publishHostFirst = null, bool? foreignCaptures = null, int? takeoverSeat = null, bool? throne = null,
+        (bool Guest, bool Reply)? foundingExpiry = null)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
@@ -2572,6 +2583,52 @@ public sealed partial class DesktopNetworkTests
             Assert.NotNull(one.ObserveSinglePlayer()!.ActiveUnit);
             Assert.Equal(simultaneous, two.ObserveSinglePlayer()!.CanAct);
             Assert.Equal(turn, first.World.Globals.Turn);
+            if (foundingExpiry is { } expiry)
+            {
+                if (expiry.Guest && !simultaneous)
+                {
+                    Run(first, local, NetworkTurns.EndTurn);
+                    Until(() => two.ObserveSinglePlayer()!.CanAdvance);
+                    Run(second, remote, NetworkTurns.Advance);
+                }
+                var (player, machine, clock, peer) = expiry.Guest ? (two, second, remote, first) : (one, first, local, second);
+                var builder = player.ObserveSinglePlayer()!.ActiveUnit!.Value;
+                var command = player.Submit(new(NetworkTurns.Found, new([new("unit", new CommandValue.Unit(builder))])));
+                var id = command.Correlation.Command;
+                Until(() =>
+                {
+                    machine.AdvanceOne();
+                    command = player.Result(id)!;
+                    Assert.False(command.Status.Terminal(), command.Code);
+                    return command.Interaction != null;
+                });
+                var prompt = command.Interaction!;
+                string initial = prompt.Spec.TextInput!.InitialText;
+                if (expiry.Reply)
+                { Assert.True(player.Reply(prompt.Id, 0, "Harbour").Accepted); }
+                now += 30000;
+                clock.PumpClock();
+                Assert.EndsWith("0:00", clock.TimerText);
+                Assert.False(player.Reply(prompt.Id, 0, "Stale").Accepted);
+                Until(() =>
+                {
+                    machine.AdvanceOne();
+                    clock.PumpClock();
+                    command = player.Result(id)!;
+                    Assert.Null(command.Interaction);
+                    return command.Status.Terminal();
+                });
+                Assert.Equal(CommandStatus.Completed, command.Status);
+                clock.Synchronize();
+                Until(() => !peer.World.Entities.Units.Live(builder.Slot));
+                foreach (var world in new[] { first.World, second.World })
+                {
+                    Assert.False(world.Entities.Units.Live(builder.Slot));
+                    Assert.Equal(1, world.Entities.Cities.End);
+                    Assert.Equal(expiry.Reply ? "Harbour" : initial, world.Entities.Cities.Storage[0].Name);
+                }
+                return;
+            }
             if (prompts)
             {
                 Assert.Equal(turn == 1, local.ReviewCasualties);

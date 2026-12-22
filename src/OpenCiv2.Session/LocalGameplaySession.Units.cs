@@ -270,6 +270,10 @@ public abstract partial class LocalGameplaySession
         return result.PresentationFailures.Count == 0 ? step : step with { Status = CommandStatus.Failed, Code = "unit_order_presentation_failed" };
     }
 
+    internal CityFoundingOperation? RetainedFounding(IContinuation? value) =>
+        value is Scoped scoped && scoped.RetainedChild(this, playerInput: true) is PlayerActionTail tail
+            ? tail.RetainedAction as CityFoundingOperation : null;
+
     // Single-player commands retain their immediate outcome tail and typed result.
     // Hotseat leaves the pending reason for N04 after the complete movement phase.
     private sealed class PlayerActionTail(IContinuation action, HallOfFame hall, GameReportServices reports) : IContinuation

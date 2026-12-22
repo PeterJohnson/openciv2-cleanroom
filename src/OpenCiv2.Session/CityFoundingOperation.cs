@@ -40,6 +40,7 @@ public sealed class CityFoundingOperation(CityFounding.Operation operation, Func
     Func<CaptureCityVisit, InteractionSpec> window, Func<EmissaryIntelligence, InteractionSpec>? intelligence = null, UnitTarget? settler = null) : IContinuation
 {
     private FoundingDecision? pending;
+    internal FoundingDecision? Pending => pending;
     private InteractionSpec? visit, intelligenceWindow;
     private OperationStep? completed;
     private bool faulted;

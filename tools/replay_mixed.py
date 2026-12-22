@@ -824,6 +824,54 @@ def verify_timed_rounds(signals):
           (phases + starts + [('rx', 143)]) * 3 + phases + starts[::-1], 'timed phase sequence')
 
 
+def verify_timed_founding(directory, validation, checker):
+    hashes = json.loads((validation / 'm6-windows-timed-founding-2026-12-22.json').read_bytes())
+    original = json.loads((validation / 'm6-sandbox-profiles-2026-12-22.json').read_bytes())
+
+    def observation(root, name):
+        raw = (root / (name + '.json')).read_bytes()
+        check(hashlib.sha256(raw).hexdigest(), hashes[root.name][name], name)
+        return json.loads(raw)
+
+    for run in ('237', '238'):
+        archived_save(directory / ('host' + run) / 'store', original['settler']['before236'])
+        phases = ['resume', 'pending', 'late', 'next']
+        if run == '237':
+            phases.extend(['expired', 'stalled', 'accepted'])
+        for role, ruler in [('host', 'Canute'), ('guest', 'Caesar')]:
+            root = directory / (role + run)
+            trace = observation(root, 'frozen/final')
+            links = connection_summaries(trace)
+            desktop(root / 'frozen', {'connections': links}, checker)
+            if role == 'host':
+                host = links
+                signals = trace['turnSignals'][-1]['signals']
+                steps = [(s['direction'], s['kind']) for s in signals if 139 <= s['kind'] <= 143]
+                phase = [('tx', 139), ('rx', 140), ('tx', 141), ('tx', 142)]
+                check(steps[:14], (phase + [('rx', 143)]) * 2 + phase, 'first three phases')
+            else:
+                check(links, [{'rx': link['tx'], 'tx': link['rx']} for link in host], 'paired streams')
+            for name in phases:
+                state = observation(root, name)
+                play = state['play']
+                turn = {'resume': 29, 'next': 31}.get(name, 30)
+                waiting = role == 'guest' and name in ('expired', 'stalled', 'accepted')
+                rounds = 2 if waiting else turn - 29
+                check((play['Ruler'], play['Turn'], play['CompletedRounds']), (ruler, turn, rounds), name)
+                check(state['turnTimer'].endswith('0:00'), name in ('expired', 'stalled', 'accepted', 'next'), name)
+                check(state['founding'], role == 'host' and turn == 30, 'private founding')
+                if role == 'guest':
+                    if waiting:
+                        check(state['message'], 'Waiting for production…', name)
+                    continue
+                cities = [(c['Name'], c['Position']['X'], c['Position']['Y']) for c in state['cities']['Records']]
+                check(cities, [('xTrondheim', 61, 31)] + ([] if turn == 29 else [('Kaupang', 57, 31)]), name)
+                settlers = [u['MovesLeft'] for u in play['Units'] if u['Settler']]
+                check(settlers, [] if name in ('accepted', 'next') else [0 if turn == 29 else 3], name)
+                if turn == 30 and name != 'accepted':
+                    check(state['visiblePrompt'], 'Name the new city', name)
+
+
 def verify_timed_rename(directory, validation, checker):
     entry = json.loads((validation / 'm6-windows-timed-rename-2026-12-22.json').read_bytes())
     original = json.loads((validation / 'm6-sandbox-profiles-2026-12-22.json').read_bytes())
@@ -1033,6 +1081,7 @@ def main():
     corpus.add_argument('--campaign-task', action='store_true', help='Check recorded Lua promotion and loss trials')
     corpus.add_argument('--campaign-return', action='store_true', help='Check two Lua players resuming original AD 119')
     corpus.add_argument('--campaign-transfer', action='store_true', help='Check paused migration and replacement admission')
+    corpus.add_argument('--timed-founding', action='store_true', help='Check founding across simultaneous expiry')
     corpus.add_argument('--timed-rename', action='store_true', help='Check simultaneous city edits after original reload')
     corpus.add_argument('--windows-client-save', action='store_true', help='Check original play from the corrected client NET')
     corpus.add_argument('--sandbox', action='store_true', help='Check the December 22 Windows Sandbox probes')
@@ -1143,6 +1192,10 @@ def main():
         entry = json.loads(path.read_bytes())
         desktop(args.archive, entry, args.checker)
         verify_spanish_transfer(args.archive, entry)
+        return
+    if args.timed_founding:
+        verify_timed_founding(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified paired naming stall and expiry recovery')
         return
     if args.timed_rename:
         verify_timed_rename(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)

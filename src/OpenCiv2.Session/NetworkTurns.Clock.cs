@@ -1,5 +1,6 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
+using OpenCiv2.Core.City;
 using OpenCiv2.Network;
 
 namespace OpenCiv2.Session;
@@ -88,6 +89,7 @@ public sealed partial class NetworkTurns
     private readonly Heartbeat heartbeat;
     private readonly TurnTimer timer;
     private Callback? pending;
+    private CommandId? expiredFounding;
     private Stage? watching;
     public int LostHeartbeats { get; private set; }
     public string TimerText => timer.Shown && World.Multiplayer.Saved.TurnTimeLimit != 0
@@ -213,8 +215,11 @@ public sealed partial class NetworkTurns
         {
             inputHandled = true;
             runtime.CloseExpiredCouncil();
+            expiredFounding = runtime.LocalFoundingAtExpiry();
             runtime.Publish();
         }
+        if (expiredFounding is { } id && (World.PlayerPhaseActive || !runtime.CloseExpiredFounding(id)))
+        { expiredFounding = null; }
         if (stage != Stage.Wait && (Host || stage is not (Stage.ProductionBegin or Stage.WaitAI or Stage.WaitMovement)))
         {
             watching = null;
@@ -245,6 +250,35 @@ public sealed partial class NetworkTurns
 
 public sealed partial class SessionRuntime
 {
+    internal CommandId? LocalFoundingAtExpiry()
+    {
+        foreach (var record in state.Commands.Values)
+        {
+            if (record.Request.Name == LocalGameplaySession.Found && !record.Update.Status.Terminal()
+                && record.PlayerActor is { } actor && actor.Civilization.Value == World.Multiplayer.LocalHuman)
+            { return record.Update.Correlation.Command; }
+        }
+        return null;
+    }
+
+    // C01 creates the city before NAMECITY. Finish only the local command that
+    // crossed the deadline, including its later visit. Never replace a queued
+    // reply, run creation again or answer a nested lifecycle decision.
+    internal bool CloseExpiredFounding(CommandId id)
+    {
+        if (!state.Commands.TryGetValue(id.Value, out var record) || record.Update.Status.Terminal()
+            || record.Actor.Civilization.Value != World.Multiplayer.LocalHuman)
+        { return false; }
+        if (record.Update.Interaction is { } prompt && state.LocalGameplay?.RetainedFounding(record.Continuation) is { } founding)
+        {
+            if (founding.Pending is FoundingDecision.Name name)
+            { QueueInput(state, record, new(OperationInputKind.Timeout, 0, Text: name.InitialName)); }
+            else if (founding.Pending is FoundingDecision.Window)
+            { QueueTimeout(record, prompt); }
+        }
+        return true;
+    }
+
     internal void ExpireTurnPrompt(InteractionSpec prompt)
     {
         foreach (var record in state.Commands.Values)
