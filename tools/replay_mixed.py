@@ -787,6 +787,62 @@ def verify_return_player(state, seat, rounds):
     check((task['Status'], task['Detail']), (status, detail), 'return task')
 
 
+def verify_timed_rounds(signals):
+    phases = [('tx', 139), ('rx', 140), ('tx', 141), ('tx', 142)]
+    starts = [('tx', 109), ('rx', 109)]
+    # In this capture the guest started its clock first in the last phase.
+    check([(s['direction'], s['kind']) for s in signals if s['kind'] in (139, 140, 141, 142, 143, 109)],
+          (phases + starts + [('rx', 143)]) * 3 + phases + starts[::-1], 'timed phase sequence')
+
+
+def verify_timed_rename(directory, validation, checker):
+    entry = json.loads((validation / 'm6-windows-timed-rename-2026-12-22.json').read_bytes())
+    original = json.loads((validation / 'm6-sandbox-profiles-2026-12-22.json').read_bytes())
+    source = archived_save(directory / 'host235/store', original['rename']['before234'])
+    check(struct.unpack_from('<hh', source, 28), (8, -3860), 'original turn')
+    civs = 12 + 0x14a + 8 * 0xf2
+    check([struct.unpack_from('<i', source, civs + i * 0x594 + 2)[0] for i in (1, 3)], [37, 52], 'input gold')
+    check(struct.unpack_from('<HH', source, 58), (1, 2), 'original extents')
+    check(owned_cities(source, 3), [(61, 31, b'Trondheim')], 'original name')
+    check(struct.unpack_from('<hh', source, unit_offset(source) + 32 + 88 + 26), (4, 4), 'original city stocks')
+    verify_saved_claims(source, 10, 1, 60000)
+    host = entry['host']
+    for folder, seat in [('host235', 3), ('guest235', 1)]:
+        root = directory / folder
+        desktop(root / 'frozen', host if seat == 3 else dict(rx=host['tx'], tx=host['rx']), checker)
+        if seat == 3:
+            trace, = json.loads((root / 'frozen/final.json').read_bytes())['turnSignals']
+            verify_timed_rounds(trace['signals'])
+        states = {'unconfirmed': 9, 'expired': 10, 'submitted': 11, 'saved': 11}
+        if seat == 3:
+            states['first'] = 8
+        for phase, turn in states.items():
+            raw = (root / (phase + '.json')).read_bytes()
+            check(hashlib.sha256(raw).hexdigest(), entry[folder]['states'][phase], phase)
+            state = json.loads(raw)
+            play = state['play']
+            active = phase not in ('expired', 'submitted')
+            check((play['Observation']['Observer']['Value'], play['Turn'], play['CompletedRounds'],
+                   play['CanAct'], state['turnTimer'].endswith('0:00')), (seat, turn, turn - 8, active, not active), phase)
+            check(state['cityOpen'], seat == 3 and turn < 10, 'city closure')
+            city, = state['cities']['Records']
+            if seat == 3:
+                check((city['Name'], city['FoodBox'], city['ShieldBox'], play['Gold']),
+                      ('xTrondheim' if turn == 11 else 'Trondheim',) +
+                      {8: (6, 6, 53), 9: (8, 8, 54), 10: (10, 0, 55), 11: (12, 2, 56)}[turn], phase)
+            else:
+                check(city['Name'], 'Rome', 'guest city')
+                check(play['Gold'], {9: 38, 10: 39, 11: 40}[turn], 'Roman treasury')
+        save = archived_save(root / 'store', entry[folder]['save'])
+        check(struct.unpack_from('<hh', save, 28), (11, -3800), 'saved date')
+        check(tuple(save[46:48]), (11, 10), 'restored seats')
+        verify_saved_claims(save, 10, 1, 60000)
+        check(save[-1172 + 0x464], seat, 'local resume seat')
+        check([struct.unpack_from('<i', save, civs + i * 0x594 + 2)[0] for i in (1, 3)], [40, 56], 'peer gold')
+        check(owned_cities(save, 1), [(4, 22, b'Rome')], 'Roman capital')
+        check(owned_cities(save, 3), [(61, 31, b'xTrondheim')], 'confirmed name on both peers')
+
+
 def verify_campaign_return(directory, validation, checker):
     entry = json.loads((validation / 'm6-windows-campaign-return-2026-12-22.json').read_bytes())
     original = json.loads((validation / 'm6-windows-client-save-2026-12-22.json').read_bytes())
@@ -948,6 +1004,7 @@ def main():
     corpus.add_argument('--campaign-task', action='store_true', help='Check recorded Lua promotion and loss trials')
     corpus.add_argument('--campaign-return', action='store_true', help='Check two Lua players resuming original AD 119')
     corpus.add_argument('--campaign-transfer', action='store_true', help='Check paused migration and replacement admission')
+    corpus.add_argument('--timed-rename', action='store_true', help='Check simultaneous city edits after original reload')
     corpus.add_argument('--windows-client-save', action='store_true', help='Check original play from the corrected client NET')
     corpus.add_argument('--sandbox', action='store_true', help='Check the December 22 Windows Sandbox probes')
     corpus.add_argument('--sandbox-sequential', action='store_true', help='Check the original-host Sandbox game')
@@ -1055,6 +1112,10 @@ def main():
         entry = json.loads(path.read_bytes())
         desktop(args.archive, entry, args.checker)
         verify_spanish_transfer(args.archive, entry)
+        return
+    if args.timed_rename:
+        verify_timed_rename(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified timed city edits and both resumed saves')
         return
     if args.campaign_transfer:
         verify_campaign_transfer(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)

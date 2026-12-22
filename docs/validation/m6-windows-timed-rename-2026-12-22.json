@@ -1,0 +1,81 @@
+{
+  "scope": "Two cleanroom Windows desktops on port 14994 from the original before234 NET, frozen during turn eleven.",
+  "host": {
+    "rx": {
+      "bytes": 3904,
+      "sha256": "4c3de5bda990f928e8b855b42e8ad30db32007d6168ee4a21547554b104031a7",
+      "frames": 39,
+      "kinds": {
+        "47": 1,
+        "18": 1,
+        "48": 1,
+        "46": 1,
+        "43": 12,
+        "140": 4,
+        "109": 4,
+        "21": 11,
+        "143": 3,
+        "61": 1
+      }
+    },
+    "tx": {
+      "bytes": 42432,
+      "sha256": "c8168ade6bfc566fb19bce785137a42b9ae749a21c65b0bb13760b6b63501910",
+      "frames": 83,
+      "kinds": {
+        "transport": 1,
+        "19": 1,
+        "4": 2,
+        "40": 3,
+        "6": 1,
+        "9": 1,
+        "42": 2,
+        "38": 1,
+        "10": 1,
+        "7": 1,
+        "37": 1,
+        "22": 1,
+        "51": 1,
+        "23": 1,
+        "24": 1,
+        "25": 1,
+        "26": 1,
+        "27": 1,
+        "28": 1,
+        "29": 1,
+        "30": 1,
+        "33": 1,
+        "34": 1,
+        "35": 1,
+        "36": 1,
+        "156": 1,
+        "44": 12,
+        "139": 4,
+        "21": 24,
+        "141": 4,
+        "142": 4,
+        "109": 4,
+        "62": 1
+      }
+    }
+  },
+  "host235": {
+    "save": "2003b39f57ff2f149cc3a5786aa69b6f99208127db712e03312b243f4df1ef96",
+    "states": {
+      "first": "83bc5ed6b2e77ee4c7f5282b54d176dca6b2a50924a9a73ba887ada529360ea8",
+      "unconfirmed": "3802be378959d61c937d58df676d8134bbdcefff36439c54111aaa4dd122f4d9",
+      "expired": "a804f47a9ef2fd41c437e9c38346e78c22ab8ee3abff6b2fb82c7bc8fc65d9a6",
+      "submitted": "9582248409d4efa205940a89256bce522e841ad5d03e96d84ee73e83b0be84f1",
+      "saved": "5de1910cb6decf2d04f1a14514b53b4cb54ad5c9743150106ae7a6f526172a75"
+    }
+  },
+  "guest235": {
+    "save": "31b698a00d13a065c24445cc5636dd26004b50e2fe903fc24cea2036a80d92f5",
+    "states": {
+      "unconfirmed": "7c1d0cb2a886b4be52c0c1779626a8504e567845249c22c422ddace94ac6aacd",
+      "expired": "1c331e60c9215baa5867476fbda0e97a1c225b3de25f079785e2f99944154cd3",
+      "submitted": "62d0255ad0ec51426539ed08000732644367fc8b040bafc266779e62f3696d2a",
+      "saved": "4391fb7998ccf6e7f0c73f75c4b7d63e27819d763769b06e2fcfc0a435eb83e1"
+    }
+  }
+}

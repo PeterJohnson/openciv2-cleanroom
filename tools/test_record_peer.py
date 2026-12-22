@@ -67,6 +67,20 @@ class CampaignTaskTests(unittest.TestCase):
 
 
 class MixedArchiveTests(unittest.TestCase):
+    def test_timed_rounds_detect_duplicate_finish_or_missing_timer(self):
+        signals = []
+        for turn in range(8, 12):
+            for kind in (139, 140, 141, 142):
+                signals.append(dict(kind=kind, direction='rx' if kind == 140 else 'tx'))
+            for direction in (('rx', 'tx') if turn == 11 else ('tx', 'rx')):
+                signals.append(dict(kind=109, direction=direction))
+            if turn < 11:
+                signals.append(dict(kind=143, direction='rx'))
+        replay_mixed.verify_timed_rounds(signals)
+        for changed in (signals[:-1], signals[:7] + signals[6:]):
+            with self.assertRaisesRegex(ValueError, 'timed phase sequence'):
+                replay_mixed.verify_timed_rounds(changed)
+
     @staticmethod
     def campaign_events():
         data = bytearray(b'EVNT' + struct.pack('<i', 2) + bytes(888) + b'Flood warning\0Scenario People 2\0')
