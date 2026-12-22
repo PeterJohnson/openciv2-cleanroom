@@ -147,6 +147,25 @@ def verify_founding(directory, data):
     check(owned_cities(data, 3), [(65, 41, b'river')], 'Viking city records')
 
 
+def verify_viking_return(directory, entry):
+    trace = json.loads((directory / 'final.json').read_bytes())
+    signals = trace['turnSignals'][1]['signals']
+    check([(s['kind'], s['direction']) for s in signals if s['kind'] in (101, 156, 102, 162)],
+          [(101, 'tx'), (156, 'tx'), (102, 'tx'), (162, 'rx')], 'return connection')
+    before, original, host = entry['saves']
+    for digest, east in [(before, 64), (original, 66), (host, 66)]:
+        data = archived_save(directory, digest)
+        check(struct.unpack_from('<hh', data, 28), (4, -3940), 'Viking return date')
+        check(data[46:48], bytes([255, 0x18]), 'return seats')
+        check(owned_cities(data, 3), [(64, 14, b'Trondheim')], 'Viking capital')
+        check(owned_cities(data, 4), [(44, 18, b'river')], 'Spanish city after rejoin')
+        units = struct.unpack_from('<H', data, 58)[0]
+        start = unit_offset(data)
+        records = struct.iter_unpack('<hh2xBB24x', data[start:start + 32 * units])
+        check([(x, y, kind) for x, y, kind, owner in records if owner == 3 and x >= 0],
+              [(east, 14, 2)], 'Viking warrior')
+
+
 def unit_offset(data):
     header = 12 + 0x14a + 8 * 0xf2 + 8 * 0x594
     _, _, area, _, _, cw, ch = struct.unpack_from('<7H', data, header)
@@ -433,7 +452,14 @@ def main():
     corpus.add_argument('--sandbox-fixed', action='store_true', help='Check the corrected original client save')
     corpus.add_argument('--sandbox-transfer', action='store_true', help='Check LAN transfer to the original client')
     corpus.add_argument('--sandbox-rejoin', action='store_true', help='Check the return transfer during Spanish founding')
+    corpus.add_argument('--sandbox-viking', action='store_true', help='Check Viking rejoin and eastward move')
     args = parser.parse_args()
+    if args.sandbox_viking:
+        path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-viking-2026-12-22.json'
+        entry = json.loads(path.read_bytes())
+        desktop(args.archive, entry, args.checker)
+        verify_viking_return(args.archive, entry)
+        return
     if args.sandbox_rejoin:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-rejoin-2026-12-22.json'
         entry = json.loads(path.read_bytes())
