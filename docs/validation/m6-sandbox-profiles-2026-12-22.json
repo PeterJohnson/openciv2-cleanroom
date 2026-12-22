@@ -58,5 +58,9 @@
       "rx": "60af634a922b44b52bea1108943a4a8e2cfa67c3707edbef09752aaf68bf381d",
       "log": "3f76ccb9da4c0586b86ebc959b3dda6674237120a308ab742b9ab887a8d66e42"
     }
+  },
+  "draft": {
+    "before239": "45ce1ea656f3f262b337e3e851aaffd4a4aa39aeb5305a6d782f46906a371ac4",
+    "after239": "6f1ccb7f9381ca5b9fc33eb0a3e2519fe0ee28a67349a5928b85f734cb28cae3"
   }
 }

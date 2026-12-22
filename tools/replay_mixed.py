@@ -418,14 +418,12 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
             frames = json.loads(subprocess.check_output([checker, '--trace', path]))['frames']
             check([f.get('kind') for f in frames], kinds, 'profile exchange')
 
-    def checkpoint(save, turn, *, veii=False):
+    def checkpoint(save, turn, *, roman_count=1):
         check(struct.unpack_from('<hh', save, 28), (turn, -4020 + 20 * turn), 'original date')
         check(tuple(save[46:48]), (11, 8), 'original alive and human masks')
         verify_saved_claims(save, 10, 1, 60000)
-        roman = [(4, 22, b'Rome')]
-        if veii:
-            roman.append((14, 6, b'Veii'))
-        check(owned_cities(save, 1), roman, 'Roman cities after loss')
+        roman = [(4, 22, b'Rome'), (14, 6, b'Veii'), (13, 39, b'Antium'), (8, 18, b'Cumae')]
+        check(owned_cities(save, 1), roman[:roman_count], 'Roman cities after loss')
 
     def post_query(entry, profile, prior, turn):
         folder = directory / profile
@@ -437,13 +435,31 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
         check(re.findall(rb'internal receive buffer size = (\d+)', log[len(before):]), [b'32768'], 'last query')
         check(profile_masks(checker, folder / 'profile-rx.bin'), (turn, 11, 8, 10, 0), 'no free seat')
 
+    if trial == 'draft':
+        for name, turn, romans in [('before239', 42, 3), ('after239', 43, 4)]:
+            folder = directory / name
+            frozen(folder / 'XDaemon.log', manifest['settler']['profile236']['log'])
+            save = frozen(folder / 'Ca_Auto.NET', manifest[trial][name])
+            checkpoint(save, turn, roman_count=romans)
+            units, cities = struct.unpack_from('<HH', save, 58)
+            check((units, cities), (7, 5) if turn == 42 else (6, 7), name)
+            towns = [(61, 31, b'xTrondheim'), (57, 31, b'Kaupang')]
+            if turn == 43:
+                towns.append((65, 31, b'xUppsala'))
+            check(owned_cities(save, 3), towns, name)
+            start = unit_offset(save)
+            rows = struct.iter_unpack('<hh2xBB24x', save[start:start + 32 * units])
+            check([(owner, x, y) for x, y, kind, owner in rows if kind == 0 and x >= 0],
+                  [(1, 6, 20), (3, 65, 31)] if turn == 42 else [], 'settlers of both civilizations')
+        return
+
     if trial == 'settler':
         entry = manifest[trial]
         for name, turn, x in [('built236', 26, 61), ('before236', 29, 57), ('after236', 30, None)]:
             folder = directory / name
             frozen(folder / 'XDaemon.log', manifest['rename']['profile234']['log'])
             save = frozen(folder / 'Ca_Auto.NET', entry[name])
-            checkpoint(save, turn, veii=True)
+            checkpoint(save, turn, roman_count=2)
             units, cities = struct.unpack_from('<HH', save, 58)
             check((units, cities), (4, 4) if x is None else (5, 3), 'founding extents')
             start = unit_offset(save)
@@ -1107,6 +1123,8 @@ def main():
                         help='Check original name edits across timed simultaneous turns')
     corpus.add_argument('--sandbox-settler', dest='profile_trial', action='store_const', const='settler',
                         help='Check unobserved original founding and the subsequent seat query')
+    corpus.add_argument('--sandbox-draft', dest='profile_trial', action='store_const', const='draft',
+                        help='Check edited founding text and concurrent Roman expansion')
     args = parser.parse_args()
     if args.profile_trial:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-profiles-2026-12-22.json'
