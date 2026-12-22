@@ -10,6 +10,30 @@ using OpenCiv2.Formats.Graphics;
 using OpenCiv2.MapRendering;
 using SkiaSharp;
 
+if (args is ["--observation-replacement"])
+{
+    string snapshot = Path.GetTempFileName();
+    try
+    {
+        File.WriteAllText(snapshot, "142");
+        using (var reader = File.OpenRead(snapshot))
+        {
+            bool replaced = DesktopHost.TryPublishObservation(snapshot, "143");
+            if (replaced == OperatingSystem.IsWindows() ||
+                File.ReadAllText(snapshot) != (replaced ? "143" : "142"))
+            { throw new InvalidOperationException("Unexpected publication with active reader."); }
+        }
+        if (!DesktopHost.TryPublishObservation(snapshot, "144") ||
+            File.ReadAllText(snapshot) != "144" || File.Exists(snapshot + ".tmp"))
+        { throw new InvalidOperationException("Latest observation was not published after release."); }
+    }
+    finally
+    {
+        File.Delete(snapshot + ".tmp");
+        File.Delete(snapshot);
+    }
+    return;
+}
 if (args is ["--manual-save-paths"])
 {
     string folder = Path.GetFullPath("Saved Games");

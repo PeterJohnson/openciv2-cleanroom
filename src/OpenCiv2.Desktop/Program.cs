@@ -446,6 +446,7 @@ public static class DesktopHost
                 }
 
                 string? previous = null;
+                bool warned = false;
                 SeamApp.Observe = value =>
                 {
                     if (value == previous)
@@ -458,9 +459,16 @@ public static class DesktopHost
                         WriteIdentity();
                     }
 
-                    File.WriteAllText(path + ".tmp", value);
-                    File.Move(path + ".tmp", path, true);
-                    previous = value;
+                    if (TryPublishObservation(path, value))
+                    {
+                        previous = value;
+                        warned = false;
+                    }
+                    else if (!warned)
+                    {
+                        System.Console.Error.WriteLine($"Cannot replace observation {path}. Retrying on the next update.");
+                        warned = true;
+                    }
                 };
             }
             SeamApp.BeginDesktopMapPreparation();
@@ -483,6 +491,24 @@ public static class DesktopHost
         {
             System.Console.Error.WriteLine(e.Message);
             return 2;
+        }
+    }
+
+    internal static bool TryPublishObservation(string path, string value)
+    {
+        string temporary = path + ".tmp";
+        File.WriteAllText(temporary, value);
+        try
+        {
+            File.Move(temporary, path, true);
+            return true;
+        }
+        catch (Exception error) when (OperatingSystem.IsWindows() && File.Exists(path) &&
+            (error is UnauthorizedAccessException || error is IOException { HResult: unchecked((int)0x80070020) }))
+        {
+            // A reader without FileShare.Delete can prevent replacement. Leave the
+            // published revision unchanged and retry the latest view next tick.
+            return false;
         }
     }
 
