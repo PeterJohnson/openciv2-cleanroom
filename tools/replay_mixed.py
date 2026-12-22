@@ -184,6 +184,20 @@ def verify_sequential(directory, entry):
         check(owned_cities(data, 6), [] if turn == 2 else [(49, 27, b'Athens')], 'AI founding')
 
 
+def verify_simultaneous(directory, entry):
+    state = json.loads((directory / 'join.json').read_bytes())
+    play = state['play']
+    check((play['Turn'], play['Ruler'], play['Gold']), (4, 'Caesar', 53), 'host after three turns')
+    check([(c['Name'], c['Size']) for c in state['cities']['Records']], [('Rome', 1)], 'host city')
+    for turn, digest in zip((2, 4), entry['saves'], strict=True):
+        data = archived_save(directory, digest)
+        check(struct.unpack_from('<hh', data, 28), (turn, -4020 + 20 * turn), 'original date')
+        check(data[46:48], bytes([47, 10]), 'alive and human masks')
+        # Frozen failure from increment 206, never a target spelling.
+        check(owned_cities(data, 1), [(65, 9, b'Romeepolis')], 'stale original city suffix')
+        check(owned_cities(data, 3), [(29, 19, b'Trondheim')], 'Viking capital')
+
+
 def verify_recovery(directory, manifest, checker):
     for name, ruler, turn, mask in [('early', 'Louis XIV', 5, 2), ('late', 'Hammurabi', 7, 6)]:
         entry = manifest[name]
@@ -251,7 +265,14 @@ def main():
     corpus.add_argument('--sandbox', action='store_true', help='Check the December 22 Windows Sandbox probes')
     corpus.add_argument('--sandbox-sequential', action='store_true', help='Check the original-host Sandbox game')
     corpus.add_argument('--sandbox-recovery', action='store_true', help='Check both post-loss Sandbox joins')
+    corpus.add_argument('--sandbox-simultaneous', action='store_true', help='Replay the pre-fix original client game')
     args = parser.parse_args()
+    if args.sandbox_simultaneous:
+        path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-simultaneous-2026-12-22.json'
+        entry = json.loads(path.read_bytes())
+        desktop(args.archive, entry, args.checker)
+        verify_simultaneous(args.archive, entry)
+        return
     if args.sandbox_recovery:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-recovery-2026-12-22.json'
         verify_recovery(args.archive, json.loads(path.read_bytes()), args.checker)
