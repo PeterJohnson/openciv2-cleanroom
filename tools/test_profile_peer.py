@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import observe_running_profile as profile
+import replay_early_join
 
 
 def grant(connection):
@@ -20,6 +21,23 @@ def message(kind, size):
 
 
 class RunningProfileTests(unittest.TestCase):
+    def test_profile_window_close_requires_one_cancellation_before_eof(self):
+        data = grant(1) + message(19, 308)
+        registration = profile.request(1, 47, 0) + profile.request(1, 18, 1)
+        cancel = profile.request(1, 50, 2)
+        for before, suffix, valid in [(True, b'', True), (False, cancel, True), (False, b'', False),
+                                      (False, cancel[:-1], False), (False, cancel * 2, False),
+                                      (False, profile.request(2, 50, 2), False)]:
+            peer = Mock()
+            peer.makefile.return_value = io.BytesIO(registration + suffix)
+            with self.subTest(before=before, suffix=suffix), redirect_stdout(io.StringIO()):
+                if valid:
+                    replay_early_join.profile_close(peer, data, before)
+                else:
+                    with self.assertRaises(ValueError):
+                        replay_early_join.profile_close(peer, data, before)
+                self.assertEqual(b''.join(call.args[0] for call in peer.sendall.call_args_list), data)
+
     def test_close_then_cancel_with_overlapping_observer(self):
         captures = {}
         update = message(4, 640)

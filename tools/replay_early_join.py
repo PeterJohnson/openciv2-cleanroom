@@ -13,6 +13,7 @@ import socket
 import struct
 import time
 
+from observe_running_profile import request
 from replay_campaign_join import exchange
 from replay_mixed import check
 
@@ -32,6 +33,25 @@ def feed(peer, data):
              (53056, (43,)), (73344, (43,)), (73408, ())]
     with peer.makefile('rb') as incoming:
         exchange(peer, incoming, data, steps, 3)
+
+
+def profile_recording(root):
+    manifest = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-profiles-2026-12-22.json'
+    expected = json.loads(manifest.read_bytes())['overlap']['after']['rx']
+    data = (root / 'overlap248/after/profile-rx.bin').read_bytes()
+    check(hashlib.sha256(data).hexdigest(), expected, '248 final profile')
+    return data
+
+
+def profile_close(peer, data, before):
+    with peer.makefile('rb') as incoming:
+        exchange(peer, incoming, data, [(64, (47, 18))], None)
+        peer.sendall(data[64:])
+        print('Close the window at Game profile', flush=True)
+        if not before:
+            check(incoming.read(64), request(1, 50, 2), 'client cancellation')
+        check(incoming.read(1), b'', 'end of client stream')
+        print('Verified profile close', 'without cancellation' if before else 'after cancellation')
 
 
 def late_replies(actual, expected, start=0):
@@ -144,7 +164,8 @@ def main():
     parser.add_argument('archive', type=Path)
     parser.add_argument('--port', type=int, default=4993)
     parser.add_argument('--verify', type=Path, help='offline desktop observations and wire folder')
-    parser.add_argument('--before', action='store_true', help='check the previous waiting message')
+    parser.add_argument('--before', action='store_true', help='check the previous waiting message or window close')
+    parser.add_argument('--profile-close', action='store_true', help='close the desktop window at the 248 profile')
     parser.add_argument('--late', action='store_true', help='replay the successful Babylonian replacement')
     parser.add_argument('--scripted', action='store_true', help='verify the 247 Lua move instead of keyboard input')
     args = parser.parse_args()
@@ -152,15 +173,18 @@ def main():
         parser.error('--scripted requires --late and --verify')
     if args.before and args.late:
         parser.error('--before applies only to the early join')
-    data = recording(args.archive, trial='late' if args.late else 'early')
+    if args.profile_close and (args.verify or args.late):
+        parser.error('--profile-close is a separate interactive replay')
+    data = profile_recording(args.archive) if args.profile_close else recording(
+        args.archive, trial='late' if args.late else 'early')
     if args.verify:
         if args.late:
             verify_late(args.archive, args.verify, data, args.scripted)
         else:
             verify(args.archive, args.verify, data, args.before)
         return
-    if args.before:
-        parser.error('--before requires --verify')
+    if args.before and not args.profile_close:
+        parser.error('--before requires --verify or --profile-close')
     with socket.socket() as listener:
         listener.bind(('127.0.0.1', args.port))
         listener.listen(1)
@@ -169,6 +193,9 @@ def main():
         peer, _ = listener.accept()
         with peer:
             peer.settimeout(300)
+            if args.profile_close:
+                profile_close(peer, data, args.before)
+                return
             if args.late:
                 feed_late(peer, data, recording(args.archive, 'tx', 'late'))
             else:

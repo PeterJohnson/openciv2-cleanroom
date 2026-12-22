@@ -80,13 +80,32 @@ internal sealed partial class NewGameView
     private readonly NetworkGameDetails networkDetails = new();
     private DispatcherTimer? lobbyTimer;
     private IDisposable? lobbyOwner;
+    private Action? leaveGuestLobby;
+    private Action? closeAfterLeave;
+
+    // Keep the dispatcher pumping until N01 cancellation and any unlock
+    // have flushed. A second window close must not dispose the socket early.
+    internal bool DeferGuestClose(Action close)
+    {
+        if (leaveGuestLobby is null)
+        { return false; }
+        closeAfterLeave ??= close;
+        leaveGuestLobby();
+        return true;
+    }
 
     private void CloseLobby()
     {
+        leaveGuestLobby = null;
         lobbyTimer?.Stop();
         lobbyTimer = null;
         lobbyOwner?.Dispose();
         lobbyOwner = null;
+        if (closeAfterLeave is { } close)
+        {
+            closeAfterLeave = null;
+            Dispatcher.UIThread.Post(close);
+        }
     }
 
     // N01 §§3–7. Direct IPv4 lobby. Only a native desktop host provides the factory.
@@ -456,15 +475,23 @@ internal sealed partial class NewGameView
                 });
                 controls["network-continue"].IsVisible = false;
                 bool leaving = false;
-                Button("back", "Leave lobby", () =>
+                void LeaveLobby()
                 {
-                    if (lobbyOwner == null || setup.ChoiceFailure != null)
-                    { NetworkPage(); return; }
+                    if (leaving)
+                    { return; }
                     leaving = true;
                     foreach (var control in controls.Values)
                     { control.IsEnabled = false; }
                     connection.Leave();
+                }
+                Button("back", "Leave lobby", () =>
+                {
+                    if (lobbyOwner == null || setup.ChoiceFailure != null)
+                    { NetworkPage(); return; }
+                    LeaveLobby();
                 });
+                if (!host)
+                { leaveGuestLobby = LeaveLobby; }
                 var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
                 lobbyTimer = timer;
                 timer.Tick += (_, _) =>
@@ -510,6 +537,7 @@ internal sealed partial class NewGameView
                             instructions.IsVisible = controls["network-continue"].IsVisible = setup.TutorialPending;
                             if (setup.Ready)
                             {
+                                leaveGuestLobby = null;
                                 var presentation = new SinglePlayerDesktopPresentation();
                                 timer.Stop();
                                 lobbyTimer = null;

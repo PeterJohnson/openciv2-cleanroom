@@ -160,7 +160,11 @@ public sealed partial class SeamApp
         window.Closing += (_, args) =>
         {
             if (confirmed || gameView is null or { ExitConfirmed: true } or { GameClosed: true })
-            { return; }
+            {
+                if (setupView?.DeferGuestClose(window.Close) == true)
+                { args.Cancel = true; }
+                return;
+            }
             args.Cancel = true;
             if (exitPrompt is not null)
             { exitPrompt.Activate(); return; }
