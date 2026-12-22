@@ -319,6 +319,41 @@ def verify_campaign_events(data):
     check(data[award + 444:], strings, 'campaign string order')
 
 
+def verify_spanish_transfer(directory, entry):
+    trace = json.loads((directory / 'final.json').read_bytes())
+    link, = trace['turnSignals']
+    check([(s['kind'], s['direction']) for s in link['signals'] if s['kind'] in (14, 15, 16)],
+          [(14, 'rx'), (16, 'tx'), (15, 'rx')], 'LAN transfer from original')
+    naming, pending, named, third = [json.loads((directory / f'{step}.json').read_bytes())
+                                     for step in ('turn1-naming', 'turn1-pending', 'turn1-named', 'third')]
+    check(pending['message'], 'You are now hosting.', 'promotion')
+    check(pending['command'], naming['command'], 'same pending command and interaction')
+    check(named['command']['Correlation'], naming['command']['Correlation'], 'same founding command')
+    check(named['command']['Interaction']['Spec']['Prompt'], 'City: river', 'city report')
+    for state, turn, provisional in [(naming, 1, True), (pending, 1, True), (named, 1, False), (third, 3, False)]:
+        play = state['play']
+        check((play['Turn'], play['Ruler'], play['Civilization'], play['Observation']['Observer']['Value']),
+              (turn, 'Isabella', 'Spanish', 4), 'Spanish seat')
+        check([(u['Unit']['Token']['Value'], u['Unit']['Position']) for u in play['Units']],
+              [(4, {'X': 44, 'Y': 18})] if provisional else [], 'Spanish founder')
+        check([(c['Name'], c['Size']) for c in state['cities']['Records']],
+              [('Madrid' if provisional else 'river', 1)], 'Spanish city')
+        if provisional:
+            check((state['founding'], state['visiblePrompt']), (True, 'Name the new city'), 'pending city')
+    check((third['founding'], third['play']['CanAct']), (False, True), 'settled input after transfer')
+    before, after = entry['saves']
+    for digest, turn, humans, name in [(before, 1, 0x18, b'Madrid'), (after, 3, 0x10, b'river')]:
+        data = archived_save(directory, digest)
+        check(struct.unpack_from('<hh', data, 28), (turn, -4020 + 20 * turn), 'transfer date')
+        check(data[46:48], bytes([255, humans]), 'transfer seats')
+        check(owned_cities(data, 4), [(44, 18, name)], 'one Spanish city')
+        units = struct.unpack_from('<H', data, 12 + 0x2e)[0]
+        start = unit_offset(data)
+        records = struct.iter_unpack('<hh2xBB24x', data[start:start + 32 * units])
+        check([(x, y) for x, y, kind, owner in records if owner == 4 and kind == 0 and x >= 0],
+              [(44, 18)] if turn == 1 else [], 'saved Spanish founder')
+
+
 def verify_campaign_resume(directory, validation):
     trial = directory / 'campaign-original'
     entry = json.loads((validation / 'm6-windows-campaign-2026-12-22.json').read_bytes())
@@ -397,7 +432,14 @@ def main():
     corpus.add_argument('--sandbox-simultaneous', action='store_true', help='Replay the pre-fix original client game')
     corpus.add_argument('--sandbox-fixed', action='store_true', help='Check the corrected original client save')
     corpus.add_argument('--sandbox-transfer', action='store_true', help='Check LAN transfer to the original client')
+    corpus.add_argument('--sandbox-rejoin', action='store_true', help='Check the return transfer during Spanish founding')
     args = parser.parse_args()
+    if args.sandbox_rejoin:
+        path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-rejoin-2026-12-22.json'
+        entry = json.loads(path.read_bytes())
+        desktop(args.archive, entry, args.checker)
+        verify_spanish_transfer(args.archive, entry)
+        return
     if args.windows_campaign:
         verify_campaign_resume(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation')
         return
