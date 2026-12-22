@@ -149,7 +149,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         // the other seats to the host AI while this peer is still in production.
         if (autoplayRunning)
         { image.Data[1].Backing[35] = StateConversion.EncodeCivilizations(savedHumans); }
-        image.Changes.Send(lobby.Count, false, priority, 2, 0, () => 0, packet => inbox.Send(255, packet), _ => { });
+        image.SendTurnChanges(lobby.Count, priority, packet => inbox.Send(255, packet));
         PublishReactiveEvents();
     }
 

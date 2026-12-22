@@ -13,6 +13,37 @@ namespace OpenCiv2.Base.Tests;
 
 public sealed partial class DesktopNetworkTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NewlyScannedRecordsReplacePreviousGameBytes(bool priority)
+    {
+        var host = new NetworkWorldImage(new(8, 6), true);
+        var guest = new NetworkWorldImage(new(8, 6), false);
+        // Full images end at the scan bounds. The original can retain a prior
+        // game's records beyond them, including bytes the host believes are zero.
+        "Persepolis"u8.CopyTo(guest.Data[6].Backing.AsSpan(88 + 32));
+        guest.Data[5].Backing.AsSpan(32, 32).Fill(0x55);
+        foreach (var image in new[] { host, guest })
+        {
+            image.Data[1].Backing[0x2e] = image.Data[1].Backing[0x30] = 1;
+            Sections.AllocateMirror(image.Mirror, image.Data, image == host);
+        }
+        host.Data[1].Backing[0x2e] = host.Data[1].Backing[0x30] = 2;
+        "Rome"u8.CopyTo(host.Data[6].Backing.AsSpan(88 + 32));
+        host.Data[5].Backing[32] = 65;
+        void Deliver(byte[] bytes)
+        {
+            var message = Messages.Decode(bytes);
+            Assert.Equal(priority ? 92u : 21u, message.Header.Kind);
+            guest.Changes.Receive(message, false, () => 1, _ => { }, () => { }, () => { });
+        }
+        host.SendTurnChanges(2, priority, Deliver);
+        Assert.Equal(host.Data[6].Backing, guest.Data[6].Backing);
+        Assert.Equal(host.Data[5].Backing, guest.Data[5].Backing);
+        Assert.Equal(0, host.SendTurnChanges(2, priority, Deliver));
+    }
+
     // A provider event moves only the prefix accepted by the sending socket.
     // The receiver gets separate events even for the split length and ID fields.
     private sealed class SimulatedStream : ISocketTransport

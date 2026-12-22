@@ -31,6 +31,32 @@ public sealed partial class NetworkWorldImage
 
     public Differences Changes { get; }
 
+    public int SendTurnChanges(int players, bool priority, Action<byte[]> send)
+    {
+        // N02 full images omit unscanned records. A reused original process can
+        // still hold an earlier game's bytes there. Only the host (full scan)
+        // publishes the complete newly exposed range, including zero words.
+        if (players > 1 && Mirror.ScanEnd != 0 && Mirror.ScanEnd == Mirror.Bytes.Length)
+        {
+            IncludeGrowth(5, 0x2e, 32);
+            IncludeGrowth(6, 0x30, 88);
+        }
+        return Changes.Send(players, false, priority, 2, 0, () => 0, send, _ => { });
+
+        void IncludeGrowth(int id, int bound, int stride)
+        {
+            int previous = BinaryPrimitives.ReadUInt16LittleEndian(Mirror.Bytes.AsSpan(Data[1].Descriptor.MirrorOffset + bound));
+            int current = BinaryPrimitives.ReadUInt16LittleEndian(Data[1].Backing.AsSpan(bound));
+            if (current <= previous)
+            { return; }
+            var section = Data[id];
+            var live = section.Backing.AsSpan(previous * stride, (current - previous) * stride);
+            var prior = Mirror.Bytes.AsSpan(section.Descriptor.MirrorOffset + previous * stride, live.Length);
+            for (int i = 0; i < live.Length; i += 4)
+            { prior[i] = unchecked((byte)~live[i]); }
+        }
+    }
+
     // N02 §7. An invalidated host scan starts at zero and visits every
     // mirrored word. Section 1 bytes 22..29 are protected, so the aligned
     // word at 24 is never emitted. A normal partial scan cannot start play.
