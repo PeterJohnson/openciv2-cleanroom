@@ -38,6 +38,12 @@ public sealed partial class NetworkStart
             if (path.Kind == 2 || world.Globals.Status.Scenario)
             {
                 GameInstallation.RestoreScenarioLeaders(world, rules, true);
+                // Preserve the lobby's live bindings until the host publishes section 7.
+                var labels = new RuleState();
+                var installer = new RuleInstaller(input, labels);
+                installer.Governments();
+                installer.Leaders(true);
+                image.ScenarioLeaders = labels.Leaders;
                 ReadBriefing(local.SelectedPath, local.Extension, local.Reader);
                 world.Globals.GameOptions.Tutorial = false;
             }

@@ -6099,7 +6099,10 @@ public sealed partial class DesktopNetworkTests
             {
                 Definitions = rules.Definitions with
                 {
-                    Cosmic = rules.Definitions.Cosmic with { FoodBoxRows = 17 }
+                    Cosmic = rules.Definitions.Cosmic with { FoodBoxRows = 17 },
+                    Tribes = new(rules.Definitions.Tribes.Select((tribe, i) => i == 0
+                        ? tribe with { Leaders = new(["River king", "River queen"]), Plural = "River folk", Adjective = "River" }
+                        : tribe))
                 }
             };
             return new(new(input), ClassicStorage.ClassicPath(folder.SelectedPath), "TXT",
@@ -6132,6 +6135,7 @@ public sealed partial class DesktopNetworkTests
             Assert.Contains("Read the local briefing.", b.JoiningProfile());
             Assert.DoesNotContain("Flood warning", b.JoiningProfile());
             Assert.Equal(17, second.Process.Rules.Definitions.Cosmic.FoodBoxRows);
+            Assert.Equal(rules.Definitions.Tribes[0].Plural, second.Process.Rules.Leaders[0].Plural.Text);
             Assert.Equal(rules.Definitions.Cosmic.FoodBoxRows, first.Process.Rules.Definitions.Cosmic.FoodBoxRows);
             Assert.False(second.World.Globals.GameOptions.Tutorial);
             Assert.Contains("Two rivers", b.JoiningProfile());
@@ -6178,6 +6182,14 @@ public sealed partial class DesktopNetworkTests
         }
         Until(() => a.Ready && b.Ready);
         Assert.Equal(first.Process.Rules.Definitions.Cosmic.FoodBoxRows, second.Process.Rules.Definitions.Cosmic.FoodBoxRows);
+        if (scenario)
+        {
+            var leader = second.Process.Rules.Leaders[0];
+            Assert.Equal("River folk", leader.Plural.Text);
+            Assert.Equal("River", leader.Adjective.Text);
+            Assert.Equal(leader.Female ? "River queen" : "River king", leader.LeaderName.Text);
+            Assert.Equal(first.Process.Rules.Leaders[0].Plural.Custom, leader.Plural.Custom);
+        }
         foreach (var peer in new[] { first, second })
         {
             var civ = peer.World.Civilizations[guestCiv];

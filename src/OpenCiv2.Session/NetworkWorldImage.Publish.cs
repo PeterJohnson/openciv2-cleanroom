@@ -8,6 +8,8 @@ namespace OpenCiv2.Session;
 
 public sealed partial class NetworkWorldImage
 {
+    internal Leader[]? ScenarioLeaders { get; set; }
+
     /// <summary>N02 §6. A MapStruct replaces map storage before reception of the full world.</summary>
     public NetworkWorldImage ReceiveMap(ArgumentMessage message, SessionRuntime receiver)
     {
@@ -57,7 +59,7 @@ public sealed partial class NetworkWorldImage
         world.Map.Allocate(geometry);
         world.Map.StoredTopology = header.Topology;
         world.Map.PatternSeed = header.Seed;
-        var replacement = new NetworkWorldImage(geometry, false) { Rules = Rules };
+        var replacement = new NetworkWorldImage(geometry, false) { Rules = Rules, ScenarioLeaders = ScenarioLeaders };
         for (int i = 0; i < Sections.Count; i++)
         {
             if (i is < 13 or > 22)
@@ -122,8 +124,9 @@ public sealed partial class NetworkWorldImage
                 var leaders = runtime.Process.Rules.Leaders;
                 for (int i = 0; i < leaders.Length; i++)
                 {
-                    PublishLeader(leaders[i], ClassicRecords.DecodeStoredLeader(bytes.AsSpan(i * 48, 48)));
+                    PublishLeader(leaders[i], ClassicRecords.DecodeStoredLeader(bytes.AsSpan(i * 48, 48)), ScenarioLeaders?[i] ?? leaders[i]);
                 }
+                ScenarioLeaders = null;
                 break;
             case 8:
                 for (int i = 0; i < 1200; i++)
@@ -170,7 +173,7 @@ public sealed partial class NetworkWorldImage
     }
 
     // F06 leader references select custom vs installed text. Never dereference a peer address.
-    private static void PublishLeader(Leader leader, StoredLeader record)
+    private static void PublishLeader(Leader leader, StoredLeader record, Leader local)
     {
         leader.Attack = record.Attack;
         leader.Expand = record.Expand;
@@ -183,16 +186,16 @@ public sealed partial class NetworkWorldImage
         // A running join can take over an AI whose gender differs from the
         // installed tribe default. Select the local F03 text before applying
         // the sign that redirects custom names to the civilization record.
-        leader.LeaderName = leader.Names[leader.Female ? 1 : 0] with { Custom = record.LeaderName < 0 };
-        leader.Plural = leader.Plural with { Custom = record.Plural < 0 };
-        leader.Adjective = leader.Adjective with { Custom = record.Adjective < 0 };
+        leader.LeaderName = local.Names[leader.Female ? 1 : 0] with { Custom = record.LeaderName < 0 };
+        leader.Plural = local.Plural with { Custom = record.Plural < 0 };
+        leader.Adjective = local.Adjective with { Custom = record.Adjective < 0 };
         for (int gender = 0; gender < 2; gender++)
         {
-            leader.Names[gender] = leader.Names[gender] with { Custom = record.Names[gender] < 0 };
+            leader.Names[gender] = local.Names[gender] with { Custom = record.Names[gender] < 0 };
             for (int government = 0; government < leader.Titles.Length; government++)
             {
                 var row = leader.Titles[government];
-                row[gender] = row[gender] with { Custom = record.Titles[government][gender] < 0 };
+                row[gender] = local.Titles[government][gender] with { Custom = record.Titles[government][gender] < 0 };
             }
         }
     }
