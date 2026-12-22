@@ -160,6 +160,26 @@ def owned_cities(data, civilization):
     return owned
 
 
+def verify_sequential(directory, entry):
+    state = json.loads((directory / 'join.json').read_bytes())
+    play = state['play']
+    check((play['Turn'], play['Civilization'], play['Ruler'], play['Gold']),
+          (4, 'Babylonians', 'Hammurabi', 43), 'client after gift')
+    check([(c['Name'], c['Size']) for c in state['cities']['Records']],
+          [('Babylon', 1)], 'client cities')
+    civs = 12 + 0x14a + 8 * 0xf2
+    check(len(entry['saves']), 3, 'original checkpoints')
+    for turn, digest in enumerate(entry['saves'], 2):
+        data = archived_save(directory, digest)
+        check(struct.unpack_from('<hh', data, 28), (turn, -4020 + 20 * turn), 'original date')
+        check(data[46:48], bytes([255, 6]), 'alive and human masks')
+        gold = [struct.unpack_from('<i', data, civs + i * 0x594 + 2)[0] for i in (1, 2)]
+        check(gold, {2: [52, 50], 3: [54, 50], 4: [63, 43]}[turn], 'original treasuries')
+        check(owned_cities(data, 1), [(8, 14, b'Rome')], 'Roman capital')
+        check(owned_cities(data, 2), [] if turn == 2 else [(30, 30, b'Babylon')], 'client founding')
+        check(owned_cities(data, 6), [] if turn == 2 else [(49, 27, b'Athens')], 'AI founding')
+
+
 def verify_rome(data, turn, human_mask):
     check(struct.unpack_from('<hh', data, 12 + 0x10), (turn, -4020 + 20 * turn), 'turn and year')
     check(struct.unpack_from('<BB', data, 12 + 0x22), (0xbf, human_mask), 'alive and human masks')
@@ -201,7 +221,14 @@ def main():
     corpus = parser.add_mutually_exclusive_group()
     corpus.add_argument('--windows', action='store_true', help='Check the native December 21 Windows archive')
     corpus.add_argument('--sandbox', action='store_true', help='Check the December 22 Windows Sandbox probes')
+    corpus.add_argument('--sandbox-sequential', action='store_true', help='Check the original-host Sandbox game')
     args = parser.parse_args()
+    if args.sandbox_sequential:
+        path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-sequential-2026-12-22.json'
+        entry = json.loads(path.read_bytes())
+        desktop(args.archive, entry, args.checker)
+        verify_sequential(args.archive, entry)
+        return
     if args.sandbox:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-2026-12-22.json'
         manifest = json.loads(path.read_bytes())
