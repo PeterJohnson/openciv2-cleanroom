@@ -624,6 +624,98 @@ def verify_client_campaign(directory, validation, checker):
         verify_client_checkpoint(archived_save(directory, entry['saves'][name]), name)
 
 
+def verify_campaign_save(data, installed, handoff, after_ai=False, settle=False):
+    verify_campaign_events(data)
+    turn = 4 if after_ai else 3 if handoff else 2
+    check(struct.unpack_from('<hh', data, 28), (turn, 99 + 5 * turn), 'campaign calendar')
+    check(data[46:48], bytes([7, 4 if handoff else 6]), 'campaign seats')
+    names = [data[i:i + 24].split(b'\0')[0] for i in (586, 610, 828, 852)]
+    check(names[2:], [b'Scenario Leader 2', b'Scenario People 2'], 'seat two')
+    civs = 12 + 0x14a + 8 * 0xf2
+    check(struct.unpack_from('<ih', data, civs + 2 * 0x594 + 2), (67, 1), 'seat two gold and tribe')
+    gold, tribe = struct.unpack_from('<ih', data, civs + 0x594 + 2)
+    if after_ai and not settle:
+        # V01 may choose a different replacement and site on each run.
+        check(gold, 0, 'restarted treasury')
+        check(owned_cities(data, 1), [], 'restarted cities')
+        print('Restart observation, tribe', tribe)
+    else:
+        check((gold, tribe), (50, 0), 'seat one gold and tribe')
+        check(names[:2], [b'Leader', b'tribes 0'] if installed else [b'Caesar', b'Romans'], 'seat one')
+    if not after_ai:
+        check(struct.unpack_from('<HH', data, 58), (5, 0), 'unit and city extents')
+        start = unit_offset(data)
+        for slot in (0, 4):
+            check(struct.unpack_from('<hh2xBB', data, start + 32 * slot), (53, 29, 0, 1), 'seat one unit')
+    elif settle:
+        print('Settle observation, cities', owned_cities(data, 1))
+    print('Verified', hashlib.sha256(data).hexdigest())
+
+
+def verify_task_state(state, phase):
+    play = state['play']
+    check((play['Observation']['Observer']['Value'], play['Ruler'], play['Civilization'],
+           play['Gold'], play['Units'][0]['Unit']['Position']),
+          (2, 'Scenario Leader 2', 'Scenario People 2', 67, {'X': 24, 'Y': 10}), phase)
+    turn, rounds, can_act, status = {
+        'ready': (2, 0, True, 'Ready'),
+        'paused': (3, 1, False, 'Paused'),
+        'departure': (3, 1, False, 'Paused'),
+        'promoted': (3, 1, True, 'Paused'),
+        'submitted': (4, 2, False, 'Running'),
+        'completed': (4, 2, True, 'Completed'),
+        'stopped': (2, 1, False, 'Stopped'),
+    }[phase]
+    stopped = status == 'Stopped'
+    check((play['Turn'], play['CompletedRounds'], play['CanAct'], play['Stopped']),
+          (turn, rounds, can_act, stopped), phase)
+    detail = 'network-steps.lua' + (f' ({rounds} submitted)' if rounds else '')
+    active = status in ('Paused', 'Running')
+    check(state['automation'], dict(Status=status, Paused=status == 'Paused',
+                                    Detail='Network session ended' if stopped else detail,
+                                    CanStart=not active and not stopped, CanPause=active, CanCancel=active), phase)
+    if phase in ('departure', 'promoted'):
+        check(state['message'], 'You are now hosting.', phase)
+    if stopped:
+        check(state['message'], 'Lost connection to the host.', phase)
+
+
+def verify_campaign_tasks(directory, validation, checker):
+    manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
+    original = json.loads((validation / 'm6-sandbox-rivers-2026-12-22.json').read_bytes())
+    check(manifest['task230']['connections'][0]['rx'], original['connections'][0]['rx'], '220 input')
+    full = {}
+    for name in ('task230', 'lost230'):
+        handoff = name == 'task230'
+        folder, entry = directory / name, manifest[name]
+        wire = folder / 'wire'
+        desktop(wire, entry, checker)
+        for direction in ('rx', 'tx'):
+            path, = wire.glob(f'tcp-*-{direction}.bin')
+            data = path.read_bytes()
+            if handoff:
+                full[direction] = data
+            else:
+                check(full[direction].startswith(data), True, direction + ' prefix before loss')
+        trace, = json.loads((wire / 'final.json').read_bytes())['turnSignals']
+        signals = trace['signals']
+        transfer = [('rx', 14), ('tx', 16), ('rx', 15)] if handoff else []
+        check([(x['direction'], x['kind']) for x in signals if x['kind'] in (162, 14, 16, 15)],
+              [('tx', 162)] + transfer, 'submission and transfer')
+        end = next(x for x in signals if x['kind'] == 162)
+        check((end['civilization'], end['fromHost']), (2, False), 'turn sender')
+        phases = ('ready', 'paused', 'departure', 'promoted', 'submitted', 'completed') if handoff else ('ready', 'stopped')
+        for phase in phases:
+            raw = (folder / (phase + '.json')).read_bytes()
+            check(hashlib.sha256(raw).hexdigest(), entry['states'][phase], phase)
+            verify_task_state(json.loads(raw), phase)
+        if handoff:
+            before, after = entry['saves']
+            for digest in (before, after):
+                verify_campaign_save(archived_save(folder / 'store', digest), installed=False,
+                                     handoff=True, after_ai=digest == after)
+
+
 def verify_campaign_resume(directory, validation):
     trial = directory / 'campaign-original'
     entry = json.loads((validation / 'm6-windows-campaign-2026-12-22.json').read_bytes())
@@ -696,6 +788,7 @@ def main():
     corpus = parser.add_mutually_exclusive_group()
     corpus.add_argument('--windows', action='store_true', help='Check the native December 21 Windows archive')
     corpus.add_argument('--windows-campaign', action='store_true', help='Check the original campaign continuation')
+    corpus.add_argument('--campaign-task', action='store_true', help='Check recorded Lua promotion and loss trials')
     corpus.add_argument('--windows-client-save', action='store_true', help='Check original play from the corrected client NET')
     corpus.add_argument('--sandbox', action='store_true', help='Check the December 22 Windows Sandbox probes')
     corpus.add_argument('--sandbox-sequential', action='store_true', help='Check the original-host Sandbox game')
@@ -798,6 +891,10 @@ def main():
         entry = json.loads(path.read_bytes())
         desktop(args.archive, entry, args.checker)
         verify_spanish_transfer(args.archive, entry)
+        return
+    if args.campaign_task:
+        verify_campaign_tasks(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified campaign task promotion and loss')
         return
     if args.windows_client_save:
         verify_client_campaign(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)

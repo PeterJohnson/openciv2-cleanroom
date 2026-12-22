@@ -3,7 +3,8 @@
 This is a recorded input experiment, not a live original host. Use a fresh
 desktop with the Rivers scenario installed. Join as Player, choose seat two
 and save before ending the first actionable turn. End Turn disconnects
-the replay unless --handoff continues through the recorded host departure.
+the replay by default. Use --handoff for recorded host departure or
+--drop-after-end to close after the submission and heartbeat.
 Use --check-save to validate the resulting manual save offline.
 """
 import argparse
@@ -13,7 +14,7 @@ from pathlib import Path
 import socket
 import struct
 
-from replay_mixed import check, owned_cities, unit_offset, verify_campaign_events
+from replay_mixed import check, verify_campaign_save
 
 
 def recording(root, name):
@@ -46,12 +47,14 @@ def campaign(root, installed, settle):
     return data
 
 
-def feed(peer, data, handoff):
+def feed(peer, data, handoff, drop_after_end=False):
     # Receive boundaries in the 220 timeline, grouped by client replies.
     steps = [(64, (47, 18)), (7296, (48,)), (7424, (46,)),
              (55104, (43,)), (56192, (44,))]
+    if handoff or drop_after_end:
+        steps.append((56192, (21, 162, 43)))
     if handoff:
-        steps.extend([(56192, (21, 162, 43)), (57088, (43,)), (57600, (16,)), (58560, ())])
+        steps.extend([(57088, (43,)), (57600, (16,)), (58560, ())])
     start = 0
     with peer.makefile('rb') as incoming:
         for end, responses in steps:
@@ -67,9 +70,14 @@ def feed(peer, data, handoff):
                 body = incoming.read(size - 28)
                 if len(body) != size - 28:
                     raise EOFError('Incomplete client frame')
-                if kind == 46 and struct.unpack_from('<i', body)[0] != 2:
+                if kind == 46 and body[:4] != struct.pack('<i', 2):
                     raise ValueError('Expected the campaign seat two ruler')
+                if kind == 162 and body[:4] != struct.pack('<i', 2):
+                    raise ValueError('Expected seat two to end the turn')
                 print(f'{end} bytes sent, received {kind}', flush=True)
+        if drop_after_end:
+            print('Disconnecting after the turn submission and heartbeat.', flush=True)
+            return
         if handoff:
             print('Host departure sent. Save at the first local prompt after promotion.', flush=True)
             if incoming.read(1):
@@ -79,54 +87,30 @@ def feed(peer, data, handoff):
         incoming.read(1)
 
 
-def verify_save(path, installed, handoff, after_ai=False, settle=False):
-    data = path.read_bytes()
-    verify_campaign_events(data)
-    turn = 4 if after_ai else 3 if handoff else 2
-    check(struct.unpack_from('<hh', data, 28), (turn, 99 + 5 * turn), 'campaign calendar')
-    check(data[46:48], bytes([7, 4 if handoff else 6]), 'campaign seats')
-    names = [data[i:i + 24].split(b'\0')[0] for i in (586, 610, 828, 852)]
-    check(names[2:], [b'Scenario Leader 2', b'Scenario People 2'], 'seat two')
-    civs = 12 + 0x14a + 8 * 0xf2
-    check(struct.unpack_from('<ih', data, civs + 2 * 0x594 + 2), (67, 1), 'seat two gold and tribe')
-    gold, tribe = struct.unpack_from('<ih', data, civs + 0x594 + 2)
-    if after_ai and not settle:
-        # V01 may choose a different replacement and site on each run.
-        check(gold, 0, 'restarted treasury')
-        check(owned_cities(data, 1), [], 'restarted cities')
-        print('Restart observation, tribe', tribe)
-    else:
-        check((gold, tribe), (50, 0), 'seat one gold and tribe')
-        check(names[:2], [b'Leader', b'tribes 0'] if installed else [b'Caesar', b'Romans'], 'seat one')
-    if not after_ai:
-        check(struct.unpack_from('<HH', data, 58), (5, 0), 'unit and city extents')
-        start = unit_offset(data)
-        for slot in (0, 4):
-            check(struct.unpack_from('<hh2xBB', data, start + 32 * slot), (53, 29, 0, 1), 'seat one unit')
-    elif settle:
-        print('Settle observation, cities', owned_cities(data, 1))
-    print('Verified', hashlib.sha256(data).hexdigest())
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
+    parser.add_argument('--port', type=int, default=4993, help='loopback port matching the test desktop')
     parser.add_argument('--installed', action='store_true')
-    parser.add_argument('--handoff', action='store_true')
+    departure = parser.add_mutually_exclusive_group()
+    departure.add_argument('--handoff', action='store_true')
+    departure.add_argument('--drop-after-end', action='store_true', help='close after turn two without host transfer')
     parser.add_argument('--settle', action='store_true', help='synthetic control changing only type zero to Settle')
     parser.add_argument('--check-save', type=Path)
     parser.add_argument('--after-ai', type=Path, help='also inspect the next turn after the promotion save')
     args = parser.parse_args()
+    if not 1 <= args.port <= 65535:
+        parser.error('expected a TCP port between 1 and 65535')
     if args.after_ai and not (args.check_save and args.handoff):
         parser.error('--after-ai requires --handoff and --check-save')
     data = campaign(args.archive, args.installed, args.settle)
     if args.check_save:
-        verify_save(args.check_save, args.installed, args.handoff)
+        verify_campaign_save(args.check_save.read_bytes(), args.installed, args.handoff)
         if args.after_ai:
-            verify_save(args.after_ai, args.installed, True, after_ai=True, settle=args.settle)
+            verify_campaign_save(args.after_ai.read_bytes(), args.installed, True, after_ai=True, settle=args.settle)
         return
     with socket.socket() as listener:
-        listener.bind(('127.0.0.1', 4993))
+        listener.bind(('127.0.0.1', args.port))
         listener.listen(1)
         listener.settimeout(300)
         print('Waiting for a local test desktop', flush=True)
@@ -134,7 +118,7 @@ def main():
         with peer:
             listener.close()  # Leave the port available to the promoted desktop.
             peer.settimeout(300)
-            feed(peer, data, args.handoff)
+            feed(peer, data, args.handoff, args.drop_after_end)
 
 
 if __name__ == '__main__':

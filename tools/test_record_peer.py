@@ -8,10 +8,52 @@ import struct
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import record_peer
+import replay_campaign_join
 import replay_mixed
+
+
+class CampaignTaskTests(unittest.TestCase):
+    def run_peer(self, handoff, actor=2, heartbeat=43):
+        kinds = [47, 18, 48, 46, 43, 44, 21, 162, heartbeat]
+        if handoff:
+            kinds.extend([43, 16])
+        frames = b''.join(struct.pack('<8I', 32, 0, 20, 0, kind, 20, 0,
+                                      actor if kind == 162 else 2) for kind in kinds)
+        peer = Mock()
+        peer.makefile.return_value = io.BytesIO(frames)
+        data = bytes(range(256)) * 228 + bytes(192)
+        with contextlib.redirect_stdout(io.StringIO()):
+            replay_campaign_join.feed(peer, data, handoff, drop_after_end=not handoff)
+        sent = b''.join(call.args[0] for call in peer.sendall.call_args_list)
+        self.assertEqual(sent, data if handoff else data[:56192])
+
+    def test_loss_stops_before_transfer(self):
+        self.run_peer(False)
+        self.run_peer(True)
+
+    def test_wrong_or_duplicate_turn_submission(self):
+        for handoff in (True, False):
+            with self.assertRaisesRegex(ValueError, 'seat two'):
+                self.run_peer(handoff, actor=1)
+            with self.assertRaisesRegex(ValueError, 'Expected 43'):
+                self.run_peer(handoff, heartbeat=162)
+
+    def test_loss_disables_task_and_preserves_seat(self):
+        state = dict(message='Lost connection to the host.',
+                     automation=dict(Status='Stopped', Detail='Network session ended', Paused=False,
+                                     CanStart=False, CanPause=False, CanCancel=False),
+                     play=dict(Observation=dict(Observer=dict(Value=2)), Ruler='Scenario Leader 2',
+                               Civilization='Scenario People 2', Gold=67, Turn=2, CompletedRounds=1,
+                               CanAct=False, Stopped=True, Units=[dict(Unit=dict(Position=dict(X=24, Y=10)))]))
+        replay_mixed.verify_task_state(state, 'stopped')
+        for obj, key, value in [(state['play']['Observation']['Observer'], 'Value', 1),
+                                (state['play'], 'CompletedRounds', 2),
+                                (state['automation'], 'CanStart', True)]:
+            with patch.dict(obj, {key: value}), self.assertRaises(ValueError):
+                replay_mixed.verify_task_state(state, 'stopped')
 
 
 class MixedArchiveTests(unittest.TestCase):
