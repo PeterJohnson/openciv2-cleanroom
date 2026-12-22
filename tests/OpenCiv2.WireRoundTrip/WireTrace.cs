@@ -7,7 +7,7 @@ using OpenCiv2.Network;
 // One direction only. Counters, queue order and gameplay state belong to the live peer.
 internal static class WireTrace
 {
-    public static int Write(byte[] bytes, bool state, bool popups, bool turns)
+    public static int Write(byte[] bytes, bool state, bool popups, bool turns, bool profile)
     {
         using var stream = StandardOutput.Open();
         using var writer = new Utf8JsonWriter(stream);
@@ -33,7 +33,7 @@ internal static class WireTrace
                     writer.WriteNumber("kind", header.Kind);
                     writer.WriteNumber("sequence", header.Sequence);
                     if (header.Kind is >= 7 and <= 10)
-                    { Image(writer, Messages.DecodeArguments(frame.Payload)); }
+                    { Image(writer, Messages.DecodeArguments(frame.Payload), profile && header.Kind == 9); }
                     if (header.Kind == 6)
                     { writer.WriteNumber("fileKind", NetworkGamePath.Decode(message).Kind); }
                     if (state && header.Kind is 21 or 92)
@@ -127,7 +127,7 @@ internal static class WireTrace
         writer.WriteNumber("trailing", reader.Remaining.Length);
     }
 
-    private static void Image(Utf8JsonWriter writer, ArgumentMessage packet)
+    private static void Image(Utf8JsonWriter writer, ArgumentMessage packet, bool profile)
     {
         // Inspect the producer encoding. A stream alone cannot show whether the
         // receiver reset its global full-image count before applying a delta.
@@ -157,6 +157,18 @@ internal static class WireTrace
                 writer.WriteNumber("mirror", section.MirrorOffset);
                 writer.WriteNumber("sent", section.Checksum);
                 writer.WriteNumber("computed", Sections.Checksum(bytes.AsSpan(offset, section.Size), section.Size));
+                // F06 section offsets. Only report the N01 choice inputs from the
+                // join image, before any subsequent LockData or player changes.
+                if (profile && section.Id == 1 && section.Size == 332)
+                {
+                    writer.WriteNumber("turn", BinaryPrimitives.ReadInt16LittleEndian(bytes.AsSpan(offset + 16)));
+                    writer.WriteNumber("alive", bytes[offset + 34]);
+                    writer.WriteNumber("human", bytes[offset + 35]);
+                }
+                if (profile && section.Id == 11 && section.Size == 1172)
+                {
+                    writer.WriteNumber("claimed", BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(offset + 0x470)));
+                }
                 writer.WriteEndObject();
                 offset += section.Size;
             }

@@ -379,17 +379,71 @@ def verify_fixed(directory, entry):
     check(data[name:name + 16], b'Rome' + bytes(12), 'entire original name field')
 
 
+def profile_masks(checker, path):
+    trace = json.loads(subprocess.check_output([checker, '--profile-trace', path]))
+    join, = [f for f in trace['frames'] if f.get('kind') == 9]
+    globals_, = [s for s in join['sections'] if s['id'] == 1]
+    multiplayer, = [s for s in join['sections'] if s['id'] == 11]
+    for section in (globals_, multiplayer):
+        check(section['sent'], section['computed'], 'join section checksum')
+    alive, human, claimed = globals_['alive'], globals_['human'], multiplayer['claimed']
+    return globals_['turn'], alive, human, claimed, alive & ~(human | claimed) & 0xfe
+
+
+def verify_saved_claims(data, claimed, simultaneous, timer):
+    # These decoded F06 fixtures have neither an event block nor a trailing suffix.
+    multiplayer = data[-1172:]
+    check(struct.unpack_from('<i', multiplayer, 48)[0], timer, 'saved timer limit')
+    check(struct.unpack_from('<h6xh', multiplayer, 308), (1, simultaneous), 'open and simultaneous')
+    check(struct.unpack_from('<H', multiplayer, 0x470)[0], claimed, 'saved claimed mask')
+
+
+def verify_profiles(directory, manifest, checker):
+    def frozen(path, digest):
+        data = path.read_bytes()
+        check(hashlib.sha256(data).hexdigest(), digest, path.name)
+        return data
+
+    check([p['turn'] for p in manifest['profiles']], [4, 5], 'profile turns')
+    for entry in manifest['profiles']:
+        folder = directory / entry['folder']
+        turn = entry['turn']
+        for direction, kinds in [('rx', [None, 40, 4, 6, 9, 19]), ('tx', [47, 18, 50])]:
+            path = folder / f'profile-{direction}.bin'
+            frozen(path, entry['rx'] if direction == 'rx' else manifest['tx'])
+            result = json.loads(subprocess.check_output([checker, path]))
+            check(result['byteEqual'] and result['oneByteAndCoalesced'], True, 'profile framing')
+            frames = json.loads(subprocess.check_output([checker, '--trace', path]))['frames']
+            check([f.get('kind') for f in frames], kinds, 'profile exchange')
+        check(profile_masks(checker, folder / 'profile-rx.bin'), (turn, 11, 8, 10, 0), 'no free seat')
+        save = archived_save(directory / entry['saveFolder'], entry['save'])
+        check(struct.unpack_from('<hh', save, 28), (turn, -4020 + 20 * turn), 'original date')
+        check(tuple(save[46:48]), (11, 8), 'original alive and human masks')
+        verify_saved_claims(save, 10, 1, 60000)
+        check(owned_cities(save, 1), [(4, 22, b'Rome')], 'Roman capital after loss')
+    folder = directory / 'profile229'
+    log = frozen(folder / 'XDaemon.log', manifest['log'])
+    check(re.findall(rb'internal receive buffer size = (\d+)', log)[-2:], [b'32768'] * 2, 'sockets')
+    for name, message in [('profile', 'Game profile'), ('choices', 'No civilizations are available.')]:
+        state = json.loads(frozen(folder / f'{name}.json', manifest[name]))
+        check(state['message'], message, 'separate desktop attempt')
+
+
 def verify_recovery(directory, manifest, checker):
     for name, ruler, turn, mask in [('early', 'Louis XIV', 5, 2), ('late', 'Hammurabi', 7, 6)]:
         entry = manifest[name]
         folder = directory / name
         desktop(folder, entry, checker)
+        stream, = folder.glob('tcp-*-rx.bin')
+        check(profile_masks(checker, stream), (4, 255, 6, 6, 248) if name == 'early'
+              else (6, 255, 2, 2, 252), 'running join availability')
         play = json.loads((folder / 'join.json').read_bytes())['play']
         check((play['Ruler'], play['Turn'], play['CanAct']),
               (ruler, 6 if name == 'early' else 7, False), 'waiting client')
         data = archived_save(folder, entry['saveSha256'])
         check(struct.unpack_from('<hh', data, 28), (turn, -4020 + 20 * turn), 'host checkpoint')
         check(data[46:48], bytes([255, mask]), 'original roster after loss')
+        verify_saved_claims(data, mask, 0, 0)
         check(owned_cities(data, 2), [(30, 30, b'Babylon')], 'recovered city')
         if name == 'late':
             start = unit_offset(data)
@@ -609,7 +663,13 @@ def main():
     corpus.add_argument('--sandbox-rivers', action='store_true', help='Replay mixed campaign transfer')
     corpus.add_argument('--sandbox-installed', action='store_true', help='Replay both installed path rejections')
     corpus.add_argument('--sandbox-rounds', action='store_true', help='Replay the stalled simultaneous timer vote')
+    corpus.add_argument('--sandbox-profiles', action='store_true', help='Check running profiles after simultaneous loss')
     args = parser.parse_args()
+    if args.sandbox_profiles:
+        path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-profiles-2026-12-22.json'
+        verify_profiles(args.archive, json.loads(path.read_bytes()), args.checker)
+        print('Verified both running profiles and the separate desktop rejection')
+        return
     if args.sandbox_rounds:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-rounds-2026-12-22.json'
         entry = json.loads(path.read_bytes())
@@ -619,6 +679,7 @@ def main():
             saved = archived_save(args.archive, digest)
             check(struct.unpack_from('<hh', saved, 28), (turn, -4000 + 20 * (turn - 1)), 'date')
             check(tuple(saved[46:50]), (11, 10 if turn == 1 else 8, 11, 1), 'roster after loss')
+            verify_saved_claims(saved, 10, 1, 0 if turn == 1 else 60000)
             check(owned_cities(saved, 1), [(4, 22, b'Rome')], 'Roman capital')
         for name, revision in [('vote', 15), ('published', 142), ('pending', 143)]:
             state = json.loads((args.archive / f'{name}.json').read_bytes())

@@ -1,0 +1,22 @@
+{
+  "profiles": [
+    {
+      "folder": "profile228",
+      "turn": 4,
+      "rx": "61782da30882d3d67d6b11f651201994f518e0debc87374cc9c42240ebc025be",
+      "saveFolder": "rounds",
+      "save": "927122da825b8d31576d0093d29ab40b7c2a97ec877312f4cdf3c6035f7e7352"
+    },
+    {
+      "folder": "profile229",
+      "turn": 5,
+      "rx": "194ac1673f2998f79acd5ac9c2ee50a4942a93b20e4bfd48574d0dd7add88441",
+      "saveFolder": "profile229",
+      "save": "edc361484d6a6ce9576c1fef5c47de928f2868747dcd051e4925099edf6fbef1"
+    }
+  ],
+  "tx": "f02c5c616e29547b374a15c5d699c28b626d190b217e8b13cffd6522fd945ea8",
+  "log": "76c109f93d5616b622275dcc7ec7bb8ced57d3cabe1f326f4846e68a9e390eb0",
+  "profile": "2ee276d67c48ab4c24a47bbd42a214b97bce5497b44ff973ccbf1e7e1b35f550",
+  "choices": "afaaf3997fde80bdb64be595a15c411f56e63d74b9a7066eb681657e6f35fa77"
+}

@@ -1,0 +1,85 @@
+"""N05/N01 running-game profile observation in the private M6 Windows Sandbox.
+
+Run once per fresh output folder. The only client messages are registration,
+query and cancellation. Keep raw frames private, including join state.
+"""
+import argparse
+import os
+from pathlib import Path
+import socket
+import struct
+import time
+
+
+def request(connection, kind, sequence):
+    if not 1 <= connection <= 6 or kind not in (47, 18, 50):
+        raise ValueError('Expected an assigned player and a profile operation')
+    body = b''
+    if kind == 47:
+        body = struct.pack('<I32s32siiBB2xi', connection, b'127.0.0.2', b'M6Profile', 0, 0, 0, 0, -1)
+    size = 16 + len(body)
+    total = (12 + size + 63) & ~63
+    frame = struct.pack('<7I', total, connection << 24, size, 0x66606660, kind, size, sequence)
+    return (frame + body).ljust(total, b'\0')
+
+
+def observe(peer, rx, tx):
+    deadline = time.monotonic() + 60
+
+    def read(count):
+        data = bytearray()
+        if rx.tell() + count > 8 * 1024 * 1024:
+            raise ValueError('Profile exceeds the capture limit')
+        while len(data) < count:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError('Profile timeout')
+            peer.settimeout(remaining)
+            part = peer.recv(count - len(data))
+            if not part:
+                raise EOFError('Host closed during profile')
+            rx.write(part)
+            data.extend(part)
+        return data
+
+    total, tag, size, connection = struct.unpack_from('<IIIH', read(64))
+    if (total, tag, size) != (64, 0xfa000000, 2):
+        raise ValueError('Unexpected grant')
+
+    def send(kind, sequence):
+        data = request(connection, kind, sequence)
+        peer.sendall(data)
+        tx.write(data)
+
+    send(47, 0)
+    send(18, 1)
+    while True:
+        total, tag, size = struct.unpack('<3I', read(12))
+        if not 16 <= size <= total - 12 or total % 64:
+            raise ValueError('Unexpected frame size')
+        magic, kind, inner = struct.unpack_from('<3I', read(total - 12))
+        if magic != 0x66606660 or inner != size:
+            raise ValueError('Unexpected application header')
+        if kind == 19:
+            send(50, 2)
+            return
+        if kind in (5, 11, 12, 17):
+            raise RuntimeError(f'Host declined with message {kind}')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('trial')
+    args = parser.parse_args()
+    if os.environ.get('USERNAME') != 'WDAGUtilityAccount' or not args.trial.isalnum():
+        parser.error('Use the M6 Sandbox with a fresh alphanumeric trial name')
+    folder = Path(r'C:\M6Results') / args.trial
+    folder.mkdir()
+    with (folder / 'profile-rx.bin').open('xb') as rx, (folder / 'profile-tx.bin').open('xb') as tx:
+        with socket.create_connection(('127.0.0.1', 4993), timeout=10) as peer:
+            peer.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            observe(peer, rx, tx)
+
+
+if __name__ == '__main__':
+    main()
