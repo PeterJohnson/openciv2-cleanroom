@@ -94,7 +94,16 @@ def verify(root, folder, data, before):
     print('Verified early join replay', folder.name)
 
 
-def verify_late(root, folder, data):
+def verify_task(task, phase, scripted):
+    if scripted and phase in ('next', 'closed'):
+        expected = ('Completed', 'Warrior moved north', False)
+    else:
+        expected = ('Ready', 'move.lua' if scripted else 'network-steps.lua', phase == 'orders')
+    check((task['Status'], task['Detail'], task['CanStart']), expected, phase)
+    check((task['CanPause'], task['CanCancel'], task['Paused']), (False, False, False), phase)
+
+
+def verify_late(root, folder, data, scripted):
     rx, = (folder / 'wire').glob('tcp-*-rx.bin')
     tx, = (folder / 'wire').glob('tcp-*-tx.bin')
     check(rx.read_bytes(), data, 'late host bytes')
@@ -118,7 +127,7 @@ def verify_late(root, folder, data):
         check((play['Turn'], play['Gold'], play['CompletedRounds']),
               (7 if moved else 6, 39 if moved or ready else 38, int(moved)), phase)
         check((play['Stopped'], play['CanAct']), (phase == 'closed', ready), phase)
-        check((task['Status'], task['Detail'], task['CanStart']), ('Ready', 'network-steps.lua', ready), phase)
+        verify_task(task, phase, scripted)
         warriors = [(2, 14, 2, 30, 30, spent, order)]
         if ready or moved:
             warriors.append((9, 17, 2, 30, 28 if moved else 30, 3 if moved else 0, -1))
@@ -137,13 +146,16 @@ def main():
     parser.add_argument('--verify', type=Path, help='offline desktop observations and wire folder')
     parser.add_argument('--before', action='store_true', help='check the previous waiting message')
     parser.add_argument('--late', action='store_true', help='replay the successful Babylonian replacement')
+    parser.add_argument('--scripted', action='store_true', help='verify the 247 Lua move instead of keyboard input')
     args = parser.parse_args()
+    if args.scripted and not (args.late and args.verify):
+        parser.error('--scripted requires --late and --verify')
     if args.before and args.late:
         parser.error('--before applies only to the early join')
     data = recording(args.archive, trial='late' if args.late else 'early')
     if args.verify:
         if args.late:
-            verify_late(args.archive, args.verify, data)
+            verify_late(args.archive, args.verify, data, args.scripted)
         else:
             verify(args.archive, args.verify, data, args.before)
         return

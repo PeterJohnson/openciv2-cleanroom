@@ -17,6 +17,21 @@ import replay_mixed
 
 
 class RunningRosterTests(unittest.TestCase):
+    def test_running_join_script_requires_local_input_and_completion(self):
+        ready = dict(Status='Ready', Detail='move.lua', CanStart=True,
+                     CanPause=False, CanCancel=False, Paused=False)
+        done = dict(ready, Status='Completed', Detail='Warrior moved north', CanStart=False)
+        verify = replay_early_join.verify_task
+        verify(ready, 'orders', True)
+        verify(done, 'next', True)
+        verify(done, 'closed', True)
+        for task, phase in [(ready, 'prompt'), (ready, 'next'), (done, 'orders'),
+                            (dict(done, Status='Failed'), 'closed'), (dict(done, CanCancel=True), 'next')]:
+            with self.subTest(phase=phase, task=task), self.assertRaises(ValueError):
+                verify(task, phase, True)
+        with self.assertRaises(ValueError):
+            verify(done, 'next', False)
+
     def test_babylon_replay_allows_only_two_local_draws(self):
         original = bytearray(2304)
         struct.pack_into('<III', original, 839, 3, 2856, 4)
