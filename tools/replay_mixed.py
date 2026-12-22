@@ -462,9 +462,22 @@ def verify_spanish_transfer(directory, entry):
 
 def campaign_path(directory, trace, direction='rx'):
     stream, = [r for r in trace['streams'] if r['file'].endswith(f'-{direction}.bin')]
+    wire = (directory / stream['file']).read_bytes()
+    # The three Rivers captures use different paths but agree on the two
+    # identity sections. Compare only the original host's compressed join
+    # across its two runs. The reverse direction has different globals/events.
+    join, = [f for f in stream['trace']['frames'] if f.get('kind') == 9]
+    check([(s['id'], s['computed']) for s in join['sections'] if s['id'] in (7, 2)],
+          [(7, 2493007741), (2, 2262223362)], 'campaign leaders and civilization names')
+    if direction == 'rx':
+        start = join['offset'] + 12
+        compressed = wire[start + 44:start + join['payload']]
+        check(hashlib.sha256(compressed).hexdigest(),
+              '4ce5f4d34a10547aecba32ddb5e9ca9033def1a16d5dcb05c0d24058f18ebd4a',
+              'original Rivers join payload across directory choices')
     path, = [f for f in stream['trace']['frames'] if f.get('kind') == 6]
     offset = path['offset'] + 12
-    packet = (directory / stream['file']).read_bytes()[offset:offset + 540]
+    packet = wire[offset:offset + 540]
     check(packet[16:32], b'\x01\0Network-1.NET\0', 'loaded NET')
     return packet[278:].split(b'\0')[0]
 
