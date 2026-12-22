@@ -39,5 +39,15 @@
       "save": "49f06f0ce587ba1b103d1fb760abcd3c0c1b117d3d9760365bd0661fb442d71b",
       "log": "7c0709b828f5d9d15809d070b2bc243e40c4d7d885428fe6cc098042ed3d8eb3"
     }
+  },
+  "rename": {
+    "before234": "3c4f889fd7b65d42f5a0e4d76e4df4a9c35bbf973b9c39376b9c6f7034191dda",
+    "idle234": "29197d0be5de14df3cc7f64ab6ae031cd6c71b993241b6f54aa158fb1b905262",
+    "late234": "705094781fb5708c1761d377733115f79db997b0c1cc1f6596a679977b26d3d7",
+    "confirmed234": "efbaeb0636e3e0ef8aacd01dd68b6dc87beb79de95387a4e13cd026721305126",
+    "profile234": {
+      "rx": "6de1f553cf6f3f59483be81f2d41aa6487225faceaecbe4dd6f5d153abbe50e5",
+      "log": "a7958cb3f4c507dc577cacd964ff928fdd38dc182744c429f9fc2f95c3de0d3e"
+    }
   }
 }

@@ -403,7 +403,7 @@ def verify_saved_claims(data, claimed, simultaneous, timer):
     check(struct.unpack_from('<H', multiplayer, 0x470)[0], claimed, 'saved claimed mask')
 
 
-def verify_profiles(directory, manifest, checker, founding=False):
+def verify_profiles(directory, manifest, checker, trial='profiles'):
     def frozen(path, digest):
         data = path.read_bytes()
         check(hashlib.sha256(data).hexdigest(), digest, path.name)
@@ -424,7 +424,28 @@ def verify_profiles(directory, manifest, checker, founding=False):
         verify_saved_claims(save, 10, 1, 60000)
         check(owned_cities(save, 1), [(4, 22, b'Rome')], 'Roman capital after loss')
 
-    if founding:
+    if trial == 'rename':
+        entry = manifest['rename']
+        prior_log = manifest['founding']['next233']['log']
+        for turn, name in enumerate(('before234', 'idle234', 'late234', 'confirmed234'), 8):
+            folder = directory / name
+            frozen(folder / 'XDaemon.log', prior_log)
+            save = frozen(folder / 'Ca_Auto.NET', entry[name])
+            checkpoint(save, turn)
+            expected = b'xTrondheim' if name == 'confirmed234' else b'Trondheim'
+            check(owned_cities(save, 3), [(61, 31, expected)], name)
+            check(struct.unpack_from('<HH', save, 58), (2 if turn == 11 else 1, 2), 'rename extents')
+        folder = directory / 'profile234'
+        exchange(folder, entry['profile234'])
+        frozen(folder / 'Ca_Auto.NET', entry['confirmed234'])
+        log = frozen(folder / 'XDaemon.log', entry['profile234']['log'])
+        before = (directory / 'confirmed234/XDaemon.log').read_bytes()
+        check(log.startswith(before), True, 'pre-query log')
+        check(re.findall(rb'internal receive buffer size = (\d+)', log[len(before):]), [b'32768'], 'last query')
+        check(profile_masks(checker, folder / 'profile-rx.bin'), (11, 11, 8, 10, 0), 'turn eleven claims')
+        return
+
+    if trial == 'founding':
         for name, turn, units, cities in [('production233', 6, 2, 1), ('movement233', 6, 2, 1),
                                           ('naming233', 6, 2, 2), ('expired233', 6, 1, 2), ('next233', 7, 1, 2)]:
             folder, entry = directory / name, manifest['founding'][name]
@@ -943,14 +964,17 @@ def main():
     corpus.add_argument('--sandbox-rivers', action='store_true', help='Replay mixed campaign transfer')
     corpus.add_argument('--sandbox-installed', action='store_true', help='Replay both installed path rejections')
     corpus.add_argument('--sandbox-rounds', action='store_true', help='Replay the stalled simultaneous timer vote')
-    corpus.add_argument('--sandbox-profiles', action='store_true', help='Check running profiles after simultaneous loss')
-    corpus.add_argument('--sandbox-founding', action='store_true', help='Check original profiles through Viking founding')
+    corpus.add_argument('--sandbox-profiles', dest='profile_trial', action='store_const', const='profiles',
+                        help='Check running profiles after simultaneous loss')
+    corpus.add_argument('--sandbox-founding', dest='profile_trial', action='store_const', const='founding',
+                        help='Check original profiles through Viking founding')
+    corpus.add_argument('--sandbox-rename', dest='profile_trial', action='store_const', const='rename',
+                        help='Check original name edits across timed simultaneous turns')
     args = parser.parse_args()
-    if args.sandbox_profiles or args.sandbox_founding:
+    if args.profile_trial:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-profiles-2026-12-22.json'
-        verify_profiles(args.archive, json.loads(path.read_bytes()), args.checker, args.sandbox_founding)
-        print('Verified Viking founding profiles' if args.sandbox_founding else
-              'Verified both running profiles and the separate desktop rejection')
+        verify_profiles(args.archive, json.loads(path.read_bytes()), args.checker, args.profile_trial)
+        print('Verified original simultaneous trial', args.profile_trial)
         return
     if args.sandbox_rounds:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-rounds-2026-12-22.json'
