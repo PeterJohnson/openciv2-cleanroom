@@ -1389,20 +1389,27 @@ def campaign_city_record(data, turn, mask, gold, food, spent):
     return city
 
 
-def river_frames(data):
-    moves = []
-    bodies = []
+def river_packets(data):
     offset = 0
     while offset < len(data):
+        if len(data) - offset < 64:
+            raise ValueError('Short river frame')
         length, _, size, _, kind = struct.unpack_from('<5I', data, offset)
         if length < 64 or length % 64 or offset + length > len(data):
             raise ValueError('Invalid river frame length')
-        if kind in (89, 90, 91, 92, 114, 117):
-            bodies.append((kind, data[offset + 28:offset + 12 + size]))
-        if kind == 90:
-            check(size, 44, 'move size')
-            moves.append(struct.unpack_from('<6i', data, offset + 28))
+        yield kind, data[offset + 28:offset + 12 + size]
         offset += length
+
+
+def river_frames(data):
+    moves = []
+    bodies = []
+    for kind, body in river_packets(data):
+        if kind in (89, 90, 91, 92, 114, 117):
+            bodies.append((kind, body))
+        if kind == 90:
+            check(len(body), 28, 'move body')
+            moves.append(struct.unpack_from('<6i', body))
     return bodies, moves
 
 
@@ -1473,6 +1480,71 @@ def verify_river(directory, validation, checker):
         if trial == '256b':
             check(state['automation']['Detail'].splitlines(), ['River move 1', 'River move 2'], 'Lua log')
     check(comparisons['256b'], comparisons['256'], 'movement bodies and complete guest save except cursor')
+    verify_river_transfer(directory, entry, checker)
+
+
+def transfer_suffix(before, after, host, skip):
+    check(after.startswith(before), True, 'frozen movement prefix')
+    kinds = [k for k, _ in river_packets(after[len(before):]) if k not in (21, 43, 44, 105)]
+    expected = [7, 37, 7, 37, 14, 15, 22, 4] if host else ([117] if skip else []) + [162, 16]
+    check(kinds, expected, 'resynchronization and handoff')
+
+
+def river_checkpoint(data, human, claimed, spent, direction, gold):
+    verify_saved_claims(data[:verify_campaign_events(data)], claimed, 0, 0)
+    check(struct.unpack_from('<hh', data, 28), (10, 149), 'transfer date')
+    check(tuple(data[46:48]), (7, human), 'transfer seats')
+    check(struct.unpack_from('<HH', data, 58), (4, 1), 'transfer slots')
+    civs = 12 + 0x14a + 8 * 0xf2
+    check([struct.unpack_from('<ih', data, civs + i * 0x594 + 2) for i in (1, 2)],
+          [(gold, 2), (67, 1)], 'transfer treasury and tribes')
+    start = unit_offset(data)
+    check(struct.unpack_from('<hh2xBBB2xB', data, start + 32),
+          (22, 10, 0, 2, spent, direction), 'river successor')
+    check(owned_cities(data, 1), [(11, 13, b'')], 'transfer city')
+    city = data[start + 128:start + 216]
+    check(struct.unpack_from('<hh', city, 26), (5, 10), 'one production step')
+    return city
+
+
+def verify_river_transfer(root, entry, checker):
+    original = archived_save(root / 'original256', entry['turn10'])
+    city = river_checkpoint(original, 4, 4, 0, 255, 5)
+    for trial, sample in entry['trials'].items():
+        transfer = sample['handoff']
+        link = transfer['hostLink']
+        for role in ('host', 'guest'):
+            host = role == 'host'
+            folder = root / (role + trial)
+            capture = folder / 'handoff257'
+            desktop(capture, link if host else dict(rx=link['tx'], tx=link['rx']), checker)
+            previous, = (folder / 'frozen').glob('*tx.bin')
+            current, = capture.glob('*tx.bin')
+            transfer_suffix(previous.read_bytes(), current.read_bytes(), host, trial == '256')
+            save = archived_save(folder / 'store/scenarios/Riv229', transfer[role]['save'])
+            check(river_checkpoint(save, 6 if host else 4, 6, 6 if host else 0,
+                                   255 if trial == '256' else 6, 4), city, 'original AD 149 city')
+            for phase in ('sync', 'transfer', 'input'):
+                raw = (folder / (phase + '257.json')).read_bytes()
+                check(hashlib.sha256(raw).hexdigest(), transfer[role][phase], phase)
+                state = json.loads(raw)
+                play = state['play']
+                check((play['Turn'], play['CompletedRounds'], play['Stopped']),
+                      (10, 1, host and phase != 'sync'), phase)
+                check(state['automation']['Status'], 'Ready' if host else sample['status'], 'task state')
+                if phase != 'transfer':
+                    check(play['CanAct'], host == (phase == 'sync'), 'turn authority')
+                if phase == 'transfer':
+                    check(state['message'], 'Host transfer sent.' if host else 'You are now hosting.', phase)
+    join = root / 'join257'
+    desktop(join / 'handoff257', entry['join'], checker)
+    path, = (join / 'handoff257').glob('*rx.bin')
+    promoted = archived_save(root / 'guest256b/store/scenarios/Riv229',
+                             entry['trials']['256b']['handoff']['guest']['save'])
+    check(profile_masks(checker, path, promoted), (10, 7, 4, 6, 0), 'claimed after promotion')
+    raw = (join / 'failed.json').read_bytes()
+    check(hashlib.sha256(raw).hexdigest(), entry['join']['failed'], 'join observation')
+    check(json.loads(raw)['message'], 'No civilizations are available.', 'no free seat')
 
 
 def verify_campaign_city(directory, validation, checker):

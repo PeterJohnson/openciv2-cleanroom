@@ -46,6 +46,17 @@ class TimerVoteReplayTests(unittest.TestCase):
 
 
 class RunningRosterTests(unittest.TestCase):
+    def test_transfer_requires_one_finish_and_ack_without_movement_replay(self):
+        def stream(*kinds):
+            return b''.join(struct.pack('<7I36x', 64, 0, 16, 0x66606660, k, 16, i)
+                            for i, k in enumerate(kinds))
+        before = stream(90, 90)
+        replay_mixed.transfer_suffix(before, before + stream(21, 162, 43, 16), False, False)
+        replay_mixed.transfer_suffix(before, before + stream(117, 162, 16), False, True)
+        for suffix in ((90, 162, 16), (162, 162, 16), (162, 16, 16), (162,), (16, 162)):
+            with self.assertRaises(ValueError):
+                replay_mixed.transfer_suffix(before, before + stream(*suffix), False, False)
+
     def test_river_requests_are_ordered_and_unique(self):
         def move(x, y):
             return struct.pack('<7I6i12x', 64, 0, 44, 0x66606660, 90, 44, 0, 2, -1, 1, 0, x, y)
