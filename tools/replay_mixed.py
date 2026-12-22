@@ -1321,6 +1321,8 @@ def campaign_city_record(data, turn, mask, gold, food, spent):
     check(owned_cities(data, 1), [(11, 13, b'')], 'unnamed city')
     city = data[start + 128:start + 216]
     check(struct.unpack_from('<hh', city, 26), (food, food * 2), 'food and shields')
+    check(city[0x34:0x39], b'\x02\0\0\0\0', 'Palace only')
+    check(struct.unpack_from('<hhh', city, 0x4a), (1, 1, 2) if food else (0, 0, 0), 'science, tax and trade')
     return city
 
 
@@ -1330,19 +1332,38 @@ def verify_campaign_city(directory, validation, checker):
     for turn in range(5, 9):
         save = archived_save(directory / 'original251', entry['original'][f'turn{turn}.NET'])
         records[turn] = campaign_city_record(save, turn, 4, turn - 5, turn - 5, (6, 0))
+    resources = json.loads((validation / 'm6-windows-campaign-2026-12-22.json').read_bytes())
+    client = json.loads((validation / 'm6-windows-client-save-2026-12-22.json').read_bytes())
+    rules = (directory / 'direct229/RULES.TXT').read_bytes()
+    check(hashlib.sha256(rules).hexdigest(), resources['rules'], 'original campaign rules')
+    palace = b'improvements 1,10,1,nil'
+    check(rules.count(palace), 1, 'Palace upkeep row')
+    for trial, capture, cost in [(251, entry, 1), (252, entry['zeroUpkeep'], 0)]:
+        expected = rules if cost else rules.replace(palace, b'improvements 1,10,0,nil')
+        for role in ('host', 'guest'):
+            scenario = directory / f'{role}{trial}' / 'store/scenarios/Riv229'
+            check((scenario / 'RULES.TXT').read_bytes(), expected, 'only Palace upkeep may differ')
+            for file, digest in [('EVENTS.TXT', resources['events']), ('campaign.txt', client['campaign.txt'])]:
+                check(hashlib.sha256((scenario / file).read_bytes()).hexdigest(), digest, file)
+            archived_save(scenario, entry['original']['turn7.NET'])
+        verify_city_pair(directory, checker, capture, trial, records, cost)
+
+
+def verify_city_pair(directory, checker, entry, trial, records, cost):
     host = entry['host']
-    for name in ('host251', 'guest251'):
-        local = name == 'host251'
+    for local in (True, False):
+        name = ('host' if local else 'guest') + str(trial)
         folder = directory / name
         scenario = folder / 'store/scenarios/Riv229'
-        archived_save(scenario, entry['original']['turn7.NET'])
         desktop(folder / 'frozen', host if local else dict(rx=host['tx'], tx=host['rx']), checker)
         for i, phase in enumerate(('restored', 'guestTurn', 'upkeep', 'finished')):
             raw = (folder / (phase + '.json')).read_bytes()
             check(hashlib.sha256(raw).hexdigest(), entry[name][phase], phase)
             state = json.loads(raw)
             play, task = state['play'], state['automation']
-            identity = ('Scenario Leader 2', 'Scenario People 2', 67) if local else ('Leader', 'tribes 2', 2)
+            # The first resumed client input skips upkeep. The next earns one tax and pays the Palace.
+            gold = 2 if i < 2 else 2 + 1 - cost
+            identity = ('Scenario Leader 2', 'Scenario People 2', 67) if local else ('Leader', 'tribes 2', gold)
             check((play['Ruler'], play['Civilization'], play['Gold']), identity, phase)
             rounds = min(i, 2) if local else max(0, i - 1)
             active = local == (i in (0, 3))
@@ -1357,9 +1378,10 @@ def verify_campaign_city(directory, validation, checker):
         for turn in ([9] if local else [8, 9]):
             filename = 'sc_a144.net' if local else f'le_a{99 + turn * 5}.net'
             save = archived_save(scenario, entry[name][filename])
-            city = campaign_city_record(save, turn, 6, 2, turn - 6, (6, 0) if local else (0, 6))
+            gold = 2 if turn == 8 else 2 + 1 - cost
+            city = campaign_city_record(save, turn, 6, gold, turn - 6, (6, 0) if local else (0, 6))
             check(city, records[turn - 1], 'city at equivalent production step')
-    trace, = json.loads((directory / 'host251/frozen/final.json').read_bytes())['turnSignals']
+    trace, = json.loads((directory / f'host{trial}/frozen/final.json').read_bytes())['turnSignals']
     check([(x['direction'], x['kind'], x['civilization']) for x in trace['signals'] if x['kind'] in (105, 162)],
           [('tx', 105, 2)] + [('tx', 105, 0), ('tx', 105, 1), ('rx', 162, 1), ('tx', 105, 2)] * 2,
           'campaign guest turn grants and finishes')
@@ -1639,7 +1661,7 @@ def main():
         return
     if args.campaign_city:
         verify_campaign_city(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
-        print('Verified original AI city and two resumed guest turns')
+        print('Verified original AI city and both resumed Palace upkeep trials')
         return
     if args.campaign_return:
         verify_campaign_return(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)

@@ -74,5 +74,77 @@
         "43": 3
       }
     }
+  },
+  "zeroUpkeep": {
+    "scope": "252. Same original turn seven NET as 251. Two cleanroom desktops using private copies of Riv229 with Palace upkeep set to zero.",
+    "guest252": {
+      "restored": "fadc7099bcdff55d4202300c4efec915ec47f19021cb72650b6c9aec49c8f73e",
+      "guestTurn": "8a8da45a7492569ff6548f1be05294b3c52dfba8b449a2d79a265e9bb0e0fe69",
+      "upkeep": "89e65585c2356ce54c98be96f476f9dbb93307811ea84bcd97ba34cbc4c82212",
+      "finished": "ec269ebe02a5a5a5b60ed1a8505b0065164c19957d64f3e783feef36b056a361",
+      "le_a139.net": "7b34eda936c208e629c1840c9c27f3f3f6335fa542793c364094b3cf26b5c941",
+      "le_a144.net": "8c6fd1c561904c0e99f8d1545b8a5523f12c19785eef51f0e101bc656aee901d"
+    },
+    "host252": {
+      "restored": "10a66d47e2cf647a42a0cb23fa9c817b12a8a9616d095a2f939b919cb699f18a",
+      "guestTurn": "a3cf63e598294aaec4fef822c2e534e6468542ca232988b60436ea2f579d38d3",
+      "upkeep": "c28050b6d9e6752ba3177bf84e8c50b16f0f0fc9293a2748bccdf672d937ec3b",
+      "finished": "25c9c0c107c19d2f522609f6059ac37fdfc0d7ebc153756a51c4e1eb0f719a17",
+      "sc_a144.net": "3fba4c77c95f672d6d3f576f7b55367608fea9135de1f88c56d1144876127c9f"
+    },
+    "host": {
+      "rx": {
+        "bytes": 1728,
+        "sha256": "1e10739558b84942ad9845382c9b0aa9b06f3919f9353ffa04b8bb63f8dee323",
+        "frames": 16,
+        "kinds": {
+          "47": 1,
+          "18": 1,
+          "48": 1,
+          "46": 1,
+          "43": 3,
+          "44": 2,
+          "21": 5,
+          "162": 2
+        }
+      },
+      "tx": {
+        "bytes": 40576,
+        "sha256": "9619986e1f65afaa5e3306f3c0fbda9f5b2e66d09ba4b4c07e598d0a218632bd",
+        "frames": 57,
+        "kinds": {
+          "transport": 1,
+          "19": 1,
+          "4": 2,
+          "40": 3,
+          "6": 1,
+          "9": 1,
+          "42": 2,
+          "38": 1,
+          "10": 1,
+          "7": 1,
+          "37": 1,
+          "22": 3,
+          "51": 1,
+          "23": 1,
+          "24": 1,
+          "25": 1,
+          "26": 1,
+          "27": 1,
+          "28": 1,
+          "29": 1,
+          "30": 1,
+          "33": 1,
+          "34": 1,
+          "35": 1,
+          "36": 1,
+          "156": 1,
+          "44": 3,
+          "21": 13,
+          "105": 7,
+          "43": 2
+        }
+      }
+    }
   }
 }

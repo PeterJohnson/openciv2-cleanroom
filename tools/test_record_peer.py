@@ -205,12 +205,15 @@ class MixedArchiveTests(unittest.TestCase):
             struct.pack_into('<h', data, units + slot * 32, -200)
         city = units + 128
         struct.pack_into('<hh4xB17xhh', data, city, 11, 13, 1, 2, 4)
+        data[city + 0x34] = 2
+        struct.pack_into('<hhh', data, city + 0x4a, 1, 1, 2)
         data[-1172 + 308] = 1
         data[-1172 + 0x470] = 6
         data.extend(self.campaign_events())
         verify = replay_mixed.campaign_city_record
         self.assertEqual(verify(data, 8, 6, 2, 2, (0, 6)), data[city:city + 88])
-        for offset, value in [(city + 26, 3), (city + 28, 6), (city + 32, 65),
+        for offset, value in [(city + 26, 3), (city + 28, 6), (city + 32, 65), (city + 0x34, 0),
+                              (city + 0x34, 6), (city + 0x4c, 0), (city + 0x4e, 3),
                               (civ + 2, 3), (civ + 0x594 + 2, 84), (units + 8, 6)]:
             changed = data.copy()
             changed[offset] = value
