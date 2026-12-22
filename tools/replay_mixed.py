@@ -147,6 +147,36 @@ def verify_founding(directory, data):
     check(owned_cities(data, 3), [(65, 41, b'river')], 'Viking city records')
 
 
+def verify_duel(directory, entry):
+    fixture, before, original, host = entry['saves']
+    for digest in (fixture, before, original, host):
+        data = archived_save(directory, digest)
+        fought = digest in (original, host)
+        check(struct.unpack_from('<hh', data, 28), (4, -3940), 'duel date')
+        check(data[46:48], bytes([255, 0x18]), 'duel seats')
+        start = unit_offset(data)
+        viking = data[start:start + 32]
+        spanish = data[start + 96:start + 128]
+        check(struct.unpack_from('<hhHBBBBB', viking),
+              (64, 14, 0x2040, 2, 3, 3, 16, 7) if fought else (64, 14, 0, 2, 3, 0, 0, 0),
+              'Viking position, flags and damage')
+        check(struct.unpack_from('<hh2xBB2xB', spanish),
+              (-500, -500, 2, 4, 10) if fought else (66, 14, 2, 4, 0), 'Spanish defender')
+        check(struct.unpack_from('<I', spanish, 26)[0] == 0, fought, 'defender freed')
+        civ = 12 + 0x14a + 8 * 0xf2 + 4 * 0x594
+        check((data[civ + 0xda], data[civ + 0x118]), (0, 1) if fought else (1, 0),
+              'active and lost Spanish Warriors')
+        if digest == original:
+            outcome = (viking, spanish)
+        elif digest == host:
+            check((viking, spanish), outcome, 'combat records across peers')
+    for name, active in [('before', False), ('after', True)]:
+        play = json.loads((directory / f'{name}.json').read_bytes())['play']
+        check((play['Ruler'], play['Turn'], play['CanAct']), ('Isabella', 4, active), 'Spanish turn')
+        check([u['Unit']['Position'] for u in play['Units']], [] if active else [{'X': 66, 'Y': 14}],
+              'Spanish unit observation')
+
+
 def verify_worker_failure(directory, entry):
     trace = json.loads((directory / 'final.json').read_bytes())
     signals = trace['turnSignals'][0]['signals']
@@ -484,7 +514,23 @@ def main():
     corpus.add_argument('--sandbox-viking', action='store_true', help='Check Viking rejoin and eastward move')
     corpus.add_argument('--sandbox-canute', action='store_true', help='Include transfer back to Canute')
     corpus.add_argument('--sandbox-worker', action='store_true', help='Verify recovery after failed Lua startup')
+    corpus.add_argument('--windows-duel', action='store_true', help='Check native connection and Sandbox combat')
     args = parser.parse_args()
+    if args.windows_duel:
+        path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-duel-2026-12-22.json'
+        entry = json.loads(path.read_bytes())
+        physical = entry['physical']
+        native = args.archive / 'duel-host'
+        desktop(native, physical, args.checker)
+        log = (native / 'XDaemon.log').read_bytes()
+        socket = physical['socket']
+        check(f"Socket {socket} internal receive buffer size = {physical['receiveBytes']}".encode() in log,
+              True, 'original client receive capacity')
+        check(f'FD_CONNECT on socket {socket}, errors = 0'.encode() in log, True, 'connected socket')
+        sandbox = args.archive / 'Sandbox-AB/Results/duel'
+        desktop(sandbox, entry, args.checker)
+        verify_duel(sandbox, entry)
+        return
     if args.sandbox_worker:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-worker-tcp-2026-12-22.json'
         entry = json.loads(path.read_bytes())
