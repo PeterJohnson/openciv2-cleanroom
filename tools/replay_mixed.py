@@ -147,11 +147,11 @@ def verify_founding(directory, data):
     check(owned_cities(data, 3), [(65, 41, b'river')], 'Viking city records')
 
 
-def verify_duel(directory, entry):
-    fixture, before, original, host = entry['saves']
-    for digest in (fixture, before, original, host):
+def verify_combat_records(directory, initial, completed):
+    outcome = None
+    for digest in (*initial, *completed):
         data = archived_save(directory, digest)
-        fought = digest in (original, host)
+        fought = digest in completed
         check(struct.unpack_from('<hh', data, 28), (4, -3940), 'duel date')
         check(data[46:48], bytes([255, 0x18]), 'duel seats')
         start = unit_offset(data)
@@ -166,15 +166,43 @@ def verify_duel(directory, entry):
         civ = 12 + 0x14a + 8 * 0xf2 + 4 * 0x594
         check((data[civ + 0xda], data[civ + 0x118]), (0, 1) if fought else (1, 0),
               'active and lost Spanish Warriors')
-        if digest == original:
+        if fought:
+            if outcome is not None:
+                check((viking, spanish), outcome, 'combat records across peers')
             outcome = (viking, spanish)
-        elif digest == host:
-            check((viking, spanish), outcome, 'combat records across peers')
+
+
+def verify_duel(directory, entry):
+    fixture, before, original, host = entry['saves']
+    verify_combat_records(directory, (fixture, before), (original, host))
     for name, active in [('before', False), ('after', True)]:
         play = json.loads((directory / f'{name}.json').read_bytes())['play']
         check((play['Ruler'], play['Turn'], play['CanAct']), ('Isabella', 4, active), 'Spanish turn')
         check([u['Unit']['Position'] for u in play['Units']], [] if active else [{'X': 66, 'Y': 14}],
               'Spanish unit observation')
+
+
+def verify_viking_attack(directory, entry):
+    fixture, host = entry['saves']
+    verify_combat_records(directory, (fixture,), (host,))
+    trace = json.loads((directory / 'final.json').read_bytes())
+    check([(s['direction'], s['civilization']) for s in trace['turnSignals'][0]['signals']
+           if s['kind'] == 162], [('tx', 3)], 'one Viking handoff')
+    for name in ('ready', 'confirm', 'after'):
+        state = json.loads((directory / f'{name}.json').read_bytes())
+        play = state['play']
+        check((play['Ruler'], play['Civilization'], play['Turn'], play['CanAct']),
+              ('Canute', 'Vikings', 4, name == 'ready'), name)
+        if name == 'confirm':
+            check('Attack the Spanish?' in state['visiblePrompt'], True, 'attack confirmation')
+        warrior, = play['Units']
+        unit = warrior['Unit']
+        check((unit['Slot']['Value'], unit['Position'], warrior['Name']),
+              (0, {'X': 64, 'Y': 14}, 'Warriors'), 'Viking attacker')
+        check((unit['Damage'], unit['MovesUsed'], warrior['Veteran']),
+              {'ready': (0, 0, False), 'confirm': (0, 3, False), 'after': (7, 3, True)}[name], name)
+        check(state['battles'], ['Your Warriors defeated Spanish Warriors at 66, 14']
+              if name == 'after' else [], 'battle count and target')
 
 
 def verify_worker_failure(directory, entry):
@@ -515,7 +543,14 @@ def main():
     corpus.add_argument('--sandbox-canute', action='store_true', help='Include transfer back to Canute')
     corpus.add_argument('--sandbox-worker', action='store_true', help='Verify recovery after failed Lua startup')
     corpus.add_argument('--windows-duel', action='store_true', help='Check native connection and Sandbox combat')
+    corpus.add_argument('--sandbox-counter', action='store_true', help='Check the cleanroom Viking attack')
     args = parser.parse_args()
+    if args.sandbox_counter:
+        path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-counter-2026-12-22.json'
+        entry = json.loads(path.read_bytes())
+        desktop(args.archive, entry, args.checker)
+        verify_viking_attack(args.archive, entry)
+        return
     if args.windows_duel:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-duel-2026-12-22.json'
         entry = json.loads(path.read_bytes())
