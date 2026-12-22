@@ -4,6 +4,7 @@ Run once per fresh output folder. The only client messages are registration,
 query and cancellation. Keep raw frames private, including join state.
 """
 import argparse
+from contextlib import contextmanager
 import os
 from pathlib import Path
 import socket
@@ -23,7 +24,7 @@ def request(connection, kind, sequence):
     return (frame + body).ljust(total, b'\0')
 
 
-def observe(peer, rx, tx):
+def observe(peer, rx, tx, *, cancel=True):
     deadline = time.monotonic() + 60
 
     def read(count):
@@ -61,24 +62,64 @@ def observe(peer, rx, tx):
         if magic != 0x66606660 or inner != size:
             raise ValueError('Unexpected application header')
         if kind == 19:
-            send(50, 2)
-            return
+            if cancel:
+                send(50, 2)
+            return connection
         if kind in (5, 11, 12, 17):
             raise RuntimeError(f'Host declined with message {kind}')
+
+
+@contextmanager
+def link(folder):
+    folder.mkdir()
+    with (folder / 'profile-rx.bin').open('xb') as rx, (folder / 'profile-tx.bin').open('xb') as tx:
+        with socket.create_connection(('127.0.0.1', 4993), timeout=10) as peer:
+            peer.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            yield peer, rx, tx
+
+
+def overlap(folder):
+    folder.mkdir()
+    with link(folder / 'watch') as (peer, rx, tx):
+        connection = observe(peer, rx, tx, cancel=False)
+        for name, cancel in [('close', False), ('cancel', True)]:
+            with link(folder / name) as other:
+                observe(*other, cancel=cancel)
+            # Sample unsolicited traffic on the first connection for two seconds.
+            end = time.monotonic() + 2
+            while (remaining := end - time.monotonic()) > 0:
+                peer.settimeout(remaining)
+                try:
+                    data = peer.recv(65536)
+                except TimeoutError:
+                    break
+                if not data:
+                    raise EOFError('Host closed the observing connection')
+                rx.write(data)
+                if rx.tell() > 8 * 1024 * 1024:
+                    raise ValueError('Observer traffic exceeds the capture limit')
+            print(name, rx.tell(), flush=True)
+        data = request(connection, 50, 2)
+        peer.sendall(data)
+        tx.write(data)
+    time.sleep(2)
+    with link(folder / 'after') as last:
+        observe(*last)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('trial')
+    parser.add_argument('--overlap', action='store_true', help='compare TCP close and cancellation before seat choice')
     args = parser.parse_args()
     if os.environ.get('USERNAME') != 'WDAGUtilityAccount' or not args.trial.isalnum():
         parser.error('Use the M6 Sandbox with a fresh alphanumeric trial name')
     folder = Path(r'C:\M6Results') / args.trial
-    folder.mkdir()
-    with (folder / 'profile-rx.bin').open('xb') as rx, (folder / 'profile-tx.bin').open('xb') as tx:
-        with socket.create_connection(('127.0.0.1', 4993), timeout=10) as peer:
-            peer.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-            observe(peer, rx, tx)
+    if args.overlap:
+        overlap(folder)
+    else:
+        with link(folder) as trial:
+            observe(*trial)
 
 
 if __name__ == '__main__':

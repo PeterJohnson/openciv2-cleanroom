@@ -1,8 +1,11 @@
 """Synthetic N05/N01 exchange for the Windows running-profile observer."""
 import io
+from contextlib import contextmanager, redirect_stdout
+from pathlib import Path
 import struct
+import tempfile
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import observe_running_profile as profile
 
@@ -17,6 +20,42 @@ def message(kind, size):
 
 
 class RunningProfileTests(unittest.TestCase):
+    def test_close_then_cancel_with_overlapping_observer(self):
+        captures = {}
+        update = message(4, 640)
+
+        @contextmanager
+        def connect(folder):
+            peer = Mock()
+            rx, tx = io.BytesIO(), io.BytesIO()
+            slot = 2 if folder.name in ('close', 'cancel') else 1
+            data = grant(slot) + message(19, 308)
+            stream = io.BytesIO(data)
+            pending = iter([update, None, update, None])
+
+            def receive(count):
+                if part := stream.read(count):
+                    return part
+                part = next(pending)
+                if part is None:
+                    raise TimeoutError
+                return part
+
+            peer.recv.side_effect = receive
+            yield peer, rx, tx
+            self.assertEqual(rx.getvalue(), data + (update * 2 if folder.name == 'watch' else b''))
+            self.assertEqual(tx.getvalue(), b''.join(call.args[0] for call in peer.sendall.call_args_list))
+            captures[folder.name] = tx.getvalue()
+
+        with tempfile.TemporaryDirectory() as root, patch.object(profile, 'link', connect), \
+                patch('observe_running_profile.time.sleep'), redirect_stdout(io.StringIO()):
+            profile.overlap(Path(root) / 'trial')
+        self.assertEqual(list(captures), ['close', 'cancel', 'watch', 'after'])
+        self.assertEqual(captures['watch'], captures['after'])
+        self.assertEqual(captures['close'], profile.request(2, 47, 0) + profile.request(2, 18, 1))
+        self.assertEqual(captures['cancel'], captures['close'] + profile.request(2, 50, 2))
+        self.assertEqual(captures['watch'][-64:], profile.request(1, 50, 2))
+
     def exchange(self, data, chunk=64):
         stream = io.BytesIO(data)
         peer = Mock()

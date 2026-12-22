@@ -72,6 +72,14 @@
       "log": "f76eb179f0d875fcf46b668412c59ce1e161b981821ecd7b8531710b88245c99"
     }
   },
+  "overlap": {
+    "watch": {"rx": "2c59a1dd1b7f8b25f699d3e261d447e53dc52ac9cc945b5105e21e6f332b75a9"},
+    "close": {"rx": "28096fafc0ef9fb32e3d90b0bbc9a50fa51d72a978c1e56022304ef0d7a698a4"},
+    "cancel": {"rx": "bfe4f1d7421a8cb418b5b6506295a8fe7954a0f5e6118cc6f3d745b2d23d0f1b"},
+    "after": {"rx": "e66403ffeba920dbeab0623dc199c13a99fa4dacdbc151e081a5561891c6c823"},
+    "closeTx": "d112bad7b5abf653cbe7ddaa454a7dcc1c5c87bcf89c47c1fe23b13ae9163779",
+    "log": "a59c5a3e7f29cac49563c6acdb7049f1c1f44bfde9772f21c833b94d23b46fe8"
+  },
   "roster": {
     "lan244": {
       "same": "dd7958387ae70dfb0e729a792404ba365ebd4cc3e3f185cc8a25da09790d84d1",

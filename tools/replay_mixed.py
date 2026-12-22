@@ -434,9 +434,12 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
         check(hashlib.sha256(data).hexdigest(), digest, path.name)
         return data
 
-    def exchange(folder, entry, grant=1):
+    def exchange(folder, entry, grant=1, *, broadcasts=None, close_tx=None):
         tx = manifest['tx'] if grant == 1 else manifest['roster']['secondTx']
-        for direction, kinds in [('rx', [None, 40, 4, 6, 9, 19]), ('tx', [47, 18, 50])]:
+        replies = [None, 40, 4, 6, 9, 19] + ([4, 4] if broadcasts is not None else [])
+        if close_tx:
+            tx = close_tx
+        for direction, kinds in [('rx', replies), ('tx', [47, 18] if close_tx else [47, 18, 50])]:
             path = folder / f'profile-{direction}.bin'
             wire = frozen(path, entry['rx'] if direction == 'rx' else tx)
             result = json.loads(subprocess.check_output([checker, path]))
@@ -445,7 +448,11 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
             check([f.get('kind') for f in frames], kinds, 'profile exchange')
             if direction == 'rx':
                 check(struct.unpack_from('<H', wire, 12)[0], grant, 'profile grant')
-                check([f['tag'] for f in frames[1:]], [grant << 16] * 5, 'profile destinations')
+                check([f['tag'] for f in frames[1:]], [grant << 16] * (len(replies) - 1), 'profile destinations')
+                if broadcasts is not None:
+                    for frame in frames[6:]:
+                        offset = frame['offset'] + 28
+                        broadcasts.append(wire[offset:offset + 624])
                 start = frames[2]['offset'] + 12 + 16
                 roster = wire[start:start + 624]
         return roster
@@ -467,6 +474,29 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
         check(log.startswith(before), True, 'pre-query log')
         check(re.findall(rb'internal receive buffer size = (\d+)', log[len(before):]), [b'32768'], 'last query')
         check(profile_masks(checker, folder / 'profile-rx.bin', save), (turn, 11, 8, 10, 0), 'no free seat')
+
+    if trial == 'overlap':
+        entry = manifest[trial]
+        folder = directory / 'overlap248'
+        save = frozen(folder / 'Ca_Auto.NET', manifest['late']['after241'])
+        previous = frozen(directory / 'left244/XDaemon.log', manifest['roster']['left244']['log'])
+        log = frozen(folder / 'XDaemon.log', entry['log'])
+        check(log.startswith(previous), True, 'prior socket log')
+        extra = log[len(previous):]
+        check(re.findall(rb'internal receive buffer size = (\d+)', extra), [b'32768'] * 4, 'receive sizes')
+        check(re.findall(rb'Lost connection to ID (\d+)', extra), [b'2', b'2', b'1', b'1'], 'loss order')
+        base = [(0, 0, b'Titan', 1, 3), (1, 1, b'M6Profile', 0, -1), (2, 1, b'Player', 0, -1)]
+        broadcasts = []
+        for name, grant, slots in [('watch', 1, []), ('close', 2, [3]), ('cancel', 2, [3, 4]), ('after', 1, [4])]:
+            body = exchange(folder / name, entry[name], grant,
+                            broadcasts=broadcasts if name == 'watch' else None,
+                            close_tx=entry['closeTx'] if name == 'close' else None)
+            check(active_profile_rows(body), base + [(slot, 2, b'M6Profile', 0, -1) for slot in slots], name)
+            if grant == 2:
+                check(body, broadcasts.pop(0), 'same PlayerList at both connections')
+            check(struct.unpack_from('<i', body, 596)[0], -1, 'Rome slot')
+            check(profile_masks(checker, folder / name / 'profile-rx.bin', save), (59, 11, 8, 10, 0), name)
+        return
 
     if trial == 'roster':
         entry = manifest[trial]
@@ -1410,6 +1440,8 @@ def main():
                         help='Check edited founding text and concurrent Roman expansion')
     corpus.add_argument('--sandbox-late-founding', dest='profile_trial', action='store_const', const='late',
                         help='Check late founding across turn expiry and the subsequent seat query')
+    corpus.add_argument('--sandbox-overlap', dest='profile_trial', action='store_const', const='overlap',
+                        help='Check overlapping unassigned joins with TCP close and explicit cancellation')
     corpus.add_argument('--sandbox-roster', dest='profile_trial', action='store_const', const='roster',
                         help='Check simultaneous running profiles with and without a second live joiner')
     args = parser.parse_args()
