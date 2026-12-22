@@ -1304,6 +1304,67 @@ def verify_campaign_return(directory, validation, checker):
           [('tx', 105, 2), ('rx', 162, 2), ('tx', 105, 0), ('tx', 105, 1)] * 3, 'return turn order')
 
 
+def campaign_city_record(data, turn, mask, gold, food, spent):
+    verify_saved_claims(data[:verify_campaign_events(data)], mask, 0, 0)
+    check(struct.unpack_from('<hh', data, 28), (turn, 99 + turn * 5), 'campaign date')
+    check(tuple(data[46:48]), (7, mask), 'campaign seats')
+    names = [data[i:i + 24].split(b'\0')[0] for i in (586, 610, 828, 852)]
+    check(names, [b'Leader', b'tribes 2', b'Scenario Leader 2', b'Scenario People 2'], 'campaign rulers')
+    civs = 12 + 0x14a + 8 * 0xf2
+    check([struct.unpack_from('<ih', data, civs + i * 0x594 + 2) for i in (1, 2)],
+          [(gold, 2), (67, 1)], 'gold and tribes')
+    check(struct.unpack_from('<HH', data, 58), (4, 1), 'slot counts')
+    start = unit_offset(data)
+    rows = struct.iter_unpack('<hh2xBBB23x', data[start:start + 128])
+    check([row for row in rows if row[0] >= 0], [(11, 13, 0, 1, spent[0]), (26, 10, 0, 2, spent[1])],
+          'movement on both seats')
+    check(owned_cities(data, 1), [(11, 13, b'')], 'unnamed city')
+    city = data[start + 128:start + 216]
+    check(struct.unpack_from('<hh', city, 26), (food, food * 2), 'food and shields')
+    return city
+
+
+def verify_campaign_city(directory, validation, checker):
+    entry = json.loads((validation / 'm6-windows-campaign-city-2026-12-22.json').read_bytes())
+    records = {}
+    for turn in range(5, 9):
+        save = archived_save(directory / 'original251', entry['original'][f'turn{turn}.NET'])
+        records[turn] = campaign_city_record(save, turn, 4, turn - 5, turn - 5, (6, 0))
+    host = entry['host']
+    for name in ('host251', 'guest251'):
+        local = name == 'host251'
+        folder = directory / name
+        scenario = folder / 'store/scenarios/Riv229'
+        archived_save(scenario, entry['original']['turn7.NET'])
+        desktop(folder / 'frozen', host if local else dict(rx=host['tx'], tx=host['rx']), checker)
+        for i, phase in enumerate(('restored', 'guestTurn', 'upkeep', 'finished')):
+            raw = (folder / (phase + '.json')).read_bytes()
+            check(hashlib.sha256(raw).hexdigest(), entry[name][phase], phase)
+            state = json.loads(raw)
+            play, task = state['play'], state['automation']
+            identity = ('Scenario Leader 2', 'Scenario People 2', 67) if local else ('Leader', 'tribes 2', 2)
+            check((play['Ruler'], play['Civilization'], play['Gold']), identity, phase)
+            rounds = min(i, 2) if local else max(0, i - 1)
+            active = local == (i in (0, 3))
+            check((play['Turn'], play['CompletedRounds'], play['CanAct'], task['CanStart']),
+                  (min(7 + i, 9), rounds, active, active), phase)
+            status = ('Ready', 'Running', 'Running', 'Completed')[i] if local else 'Ready'
+            detail = 'network-steps.lua' + (f' ({rounds} submitted)' if local and i else '')
+            check((task['Status'], task['Detail']), (status, detail), phase)
+            food = 2 if i < 2 else 3
+            check([(c['Name'], c['Size'], c['FoodBox'], c['ShieldBox']) for c in state['cities']['Records']],
+                  [] if local else [('', 1, food, 2 * food)], phase)
+        for turn in ([9] if local else [8, 9]):
+            filename = 'sc_a144.net' if local else f'le_a{99 + turn * 5}.net'
+            save = archived_save(scenario, entry[name][filename])
+            city = campaign_city_record(save, turn, 6, 2, turn - 6, (6, 0) if local else (0, 6))
+            check(city, records[turn - 1], 'city at equivalent production step')
+    trace, = json.loads((directory / 'host251/frozen/final.json').read_bytes())['turnSignals']
+    check([(x['direction'], x['kind'], x['civilization']) for x in trace['signals'] if x['kind'] in (105, 162)],
+          [('tx', 105, 2)] + [('tx', 105, 0), ('tx', 105, 1), ('rx', 162, 1), ('tx', 105, 2)] * 2,
+          'campaign guest turn grants and finishes')
+
+
 def verify_campaign_takeover(data, admitted):
     # Frozen V01 replacement, destination and treasury, specific to this run.
     mask, turn, x, spent, order, gold = (6, 10, 69, 3, -1, 25) if admitted else (4, 9, 71, 6, 27, 0)
@@ -1440,6 +1501,7 @@ def main():
     corpus.add_argument('--windows-campaign', action='store_true', help='Check the original campaign continuation')
     corpus.add_argument('--campaign-task', action='store_true', help='Check recorded Lua promotion and loss trials')
     corpus.add_argument('--campaign-return', action='store_true', help='Check two Lua players resuming original AD 119')
+    corpus.add_argument('--campaign-city', action='store_true', help='Check original AI city and resumed guest upkeep')
     corpus.add_argument('--campaign-transfer', action='store_true', help='Check paused migration and replacement admission')
     corpus.add_argument('--timed-founding', action='store_true', help='Check founding across simultaneous expiry')
     corpus.add_argument('--timed-rename', action='store_true', help='Check simultaneous city edits after original reload')
@@ -1574,6 +1636,10 @@ def main():
     if args.campaign_transfer:
         verify_campaign_transfer(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified paused migration, campaign restart and running admission')
+        return
+    if args.campaign_city:
+        verify_campaign_city(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified original AI city and two resumed guest turns')
         return
     if args.campaign_return:
         verify_campaign_return(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)

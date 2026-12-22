@@ -186,6 +186,37 @@ class MixedArchiveTests(unittest.TestCase):
                 struct.pack_into('<I', changed, offset, value)
                 replay_mixed.verify_campaign_events(changed)
 
+    def test_campaign_city_distinguishes_resumed_input_from_upkeep(self):
+        data = bytearray(20000)
+        struct.pack_into('<hh', data, 28, 8, 139)
+        data[46:48] = bytes([7, 6])
+        struct.pack_into('<HH', data, 58, 4, 1)
+        for offset, name in [(586, b'Leader'), (610, b'tribes 2'), (828, b'Scenario Leader 2'),
+                             (852, b'Scenario People 2')]:
+            struct.pack_into('<24s', data, offset, name)
+        civ = 12 + 0x14a + 8 * 0xf2 + 0x594
+        struct.pack_into('<ih', data, civ + 2, 2, 2)
+        struct.pack_into('<ih', data, civ + 0x594 + 2, 67, 1)
+        data[civ + 0x68] = 1
+        units = replay_mixed.unit_offset(data)
+        struct.pack_into('<hh2xBBB', data, units, 11, 13, 0, 1, 0)
+        struct.pack_into('<hh2xBBB', data, units + 32, 26, 10, 0, 2, 6)
+        for slot in (2, 3):
+            struct.pack_into('<h', data, units + slot * 32, -200)
+        city = units + 128
+        struct.pack_into('<hh4xB17xhh', data, city, 11, 13, 1, 2, 4)
+        data[-1172 + 308] = 1
+        data[-1172 + 0x470] = 6
+        data.extend(self.campaign_events())
+        verify = replay_mixed.campaign_city_record
+        self.assertEqual(verify(data, 8, 6, 2, 2, (0, 6)), data[city:city + 88])
+        for offset, value in [(city + 26, 3), (city + 28, 6), (city + 32, 65),
+                              (civ + 2, 3), (civ + 0x594 + 2, 84), (units + 8, 6)]:
+            changed = data.copy()
+            changed[offset] = value
+            with self.subTest(offset=offset), self.assertRaises(ValueError):
+                verify(changed, 8, 6, 2, 2, (0, 6))
+
     def test_campaign_guest_move_is_not_a_second_award_or_seat_change(self):
         data = bytearray(20000)
         struct.pack_into('<hh', data, 28, 2, 109)

@@ -1,0 +1,78 @@
+{
+  "scope": "251. Original AI on physical Windows from 229, then two cleanroom desktops with a scripted host from the original AD 134 save.",
+  "original": {
+    "turn5.NET": "3bd9e2819cd7ae595fb4ef784aff8b80447f3fdde8222b1d7d65039558e515c3",
+    "turn6.NET": "12d3700c54155b78760a0c16d359a086c2059caf11508d27d4abc3cb61dec8cf",
+    "turn7.NET": "f882c583303f17b0f6784457622a974ad2d926d827c5cc465113a55335c28392",
+    "turn8.NET": "c4ccf42bb9f0fe04d996f41ad77580a13404fa113147a45246555f0ce901b910"
+  },
+  "guest251": {
+    "restored": "fadc7099bcdff55d4202300c4efec915ec47f19021cb72650b6c9aec49c8f73e",
+    "guestTurn": "8a8da45a7492569ff6548f1be05294b3c52dfba8b449a2d79a265e9bb0e0fe69",
+    "upkeep": "cfc8807e94b8fae30067425fe600bb2e7c63b8e32753000c42c649acda58ed92",
+    "finished": "d8fafd66c78cfb552aa3ec027f2e6901c75b7d75826dfa2ca648671248104855",
+    "le_a139.net": "7b34eda936c208e629c1840c9c27f3f3f6335fa542793c364094b3cf26b5c941",
+    "le_a144.net": "41de47a2b21eebad1543e92b5f9a44126551daea493f9a2d03ee47290455976c"
+  },
+  "host251": {
+    "restored": "d239b78142ccbb40d686ca1f66c0d83d51ce563846c07f937483857fcb8752cb",
+    "guestTurn": "c2d7984c069426e7f1c2dcc05c61c9419b920a206e44a7d669de2d5119a11e77",
+    "upkeep": "99ae02d69e57ef067571e8bd2e18de51dc760e3878cae2f1643d7cf90ffe0a4a",
+    "finished": "eba2e5ba81d3be7e648b78018f33d408d051972730bec7c67c2160477985d927",
+    "sc_a144.net": "1beac79a93a89464f3c2c62c3c352b5879f7d43e4f48dd6f10aaf37cecb0ac6b"
+  },
+  "host": {
+    "rx": {
+      "bytes": 1792,
+      "sha256": "227c0643cfb9de465188488273c6a94ec17f917ece5f316e59853ed34282db14",
+      "frames": 17,
+      "kinds": {
+        "47": 1,
+        "18": 1,
+        "48": 1,
+        "46": 1,
+        "43": 3,
+        "44": 3,
+        "21": 5,
+        "162": 2
+      }
+    },
+    "tx": {
+      "bytes": 40640,
+      "sha256": "d3a23a7d9455b5967390657d34f753bd36073e8823cdf14a197745d847caeb8a",
+      "frames": 58,
+      "kinds": {
+        "transport": 1,
+        "19": 1,
+        "4": 2,
+        "40": 3,
+        "6": 1,
+        "9": 1,
+        "42": 2,
+        "38": 1,
+        "10": 1,
+        "7": 1,
+        "37": 1,
+        "22": 3,
+        "51": 1,
+        "23": 1,
+        "24": 1,
+        "25": 1,
+        "26": 1,
+        "27": 1,
+        "28": 1,
+        "29": 1,
+        "30": 1,
+        "33": 1,
+        "34": 1,
+        "35": 1,
+        "36": 1,
+        "156": 1,
+        "44": 3,
+        "21": 13,
+        "105": 7,
+        "43": 3
+      }
+    }
+  }
+}
