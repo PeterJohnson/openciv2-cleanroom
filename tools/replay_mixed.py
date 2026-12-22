@@ -147,6 +147,30 @@ def verify_founding(directory, data):
     check(owned_cities(data, 3), [(65, 41, b'river')], 'Viking city records')
 
 
+def verify_worker_failure(directory, entry):
+    trace = json.loads((directory / 'final.json').read_bytes())
+    signals = trace['turnSignals'][0]['signals']
+    check([(s['kind'], s['direction']) for s in signals if s['kind'] in (14, 15, 16, 162)],
+          [(162, 'tx'), (14, 'rx'), (16, 'tx'), (15, 'rx')], 'manual end then promotion')
+    for name, status, turn, can_act in [('ready', 'Ready', 6, True), ('failed', 'Failed', 6, True),
+                                        ('manual', 'Failed', 6, False), ('promoted', 'Failed', 7, True)]:
+        state = json.loads((directory / f'{name}.json').read_bytes())
+        play = state['play']
+        check((play['Ruler'], play['Observation']['Observer']['Value'], play['Turn'], play['CanAct']),
+              ('Hammurabi', 2, turn, can_act), name)
+        task = state['automation']
+        check((task['Status'], task['Detail']),
+              (status, 'network-steps.lua' if status == 'Ready' else 'script_worker_exited'), name)
+    check(b'0x800711C7' in (directory / 'second.txt').read_bytes(), True, 'worker load error')
+    guest, original, promoted = entry['saves']
+    for digest, turn, humans in [(guest, 6, 12), (original, 6, 12), (promoted, 7, 4)]:
+        data = archived_save(directory, digest)
+        check(struct.unpack_from('<hh', data, 28), (turn, -4020 + 20 * turn), 'manual save date')
+        check(data[46:48], bytes([255, humans]), 'manual save seats')
+        for seat, city in [(2, (51, 37, b'Babylon')), (3, (64, 14, b'Trondheim')), (4, (44, 18, b'river'))]:
+            check(owned_cities(data, seat), [city], 'cities after manual end')
+
+
 def verify_viking_return(directory, entry, transferred):
     trace = json.loads((directory / 'final.json').read_bytes())
     signals = trace['turnSignals'][1]['signals']
@@ -459,7 +483,14 @@ def main():
     corpus.add_argument('--sandbox-rejoin', action='store_true', help='Check the return transfer during Spanish founding')
     corpus.add_argument('--sandbox-viking', action='store_true', help='Check Viking rejoin and eastward move')
     corpus.add_argument('--sandbox-canute', action='store_true', help='Include transfer back to Canute')
+    corpus.add_argument('--sandbox-worker', action='store_true', help='Verify recovery after failed Lua startup')
     args = parser.parse_args()
+    if args.sandbox_worker:
+        path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-worker-tcp-2026-12-22.json'
+        entry = json.loads(path.read_bytes())
+        desktop(args.archive, entry, args.checker)
+        verify_worker_failure(args.archive, entry)
+        return
     if args.sandbox_viking or args.sandbox_canute:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-viking-2026-12-22.json'
         entry = json.loads(path.read_bytes())
