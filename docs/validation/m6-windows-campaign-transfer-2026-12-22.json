@@ -1,0 +1,169 @@
+{
+  "scope": "Three Windows cleanroom processes continuing 231. Campaign transfer, paused task, availability before and after restart and running admission.",
+  "resume231": {
+    "beforeTransfer": "574e6794c9a006ac9258904828674db7d83b24e1bf98cd0c9de2d05a774f4ed0",
+    "afterTransfer": "d60c09c4605cf47952eaeaf019ff2980d9d29cd63a586e7fb2ba57a216a37958"
+  },
+  "connections": [
+    {
+      "rx": {
+        "bytes": 43840,
+        "sha256": "bfb1e8ce9f5f2d33196f05d0198e36d0c728c34ef001f64e6776851132400ab9",
+        "frames": 87,
+        "kinds": {
+          "transport": 1,
+          "19": 1,
+          "4": 3,
+          "40": 3,
+          "6": 1,
+          "9": 1,
+          "42": 2,
+          "38": 1,
+          "10": 1,
+          "7": 2,
+          "37": 2,
+          "22": 6,
+          "51": 1,
+          "23": 1,
+          "24": 1,
+          "25": 1,
+          "26": 1,
+          "27": 1,
+          "28": 1,
+          "29": 1,
+          "30": 1,
+          "33": 1,
+          "34": 1,
+          "35": 1,
+          "36": 1,
+          "156": 1,
+          "44": 9,
+          "21": 22,
+          "105": 12,
+          "43": 4,
+          "14": 1,
+          "15": 1
+        }
+      },
+      "tx": {
+        "bytes": 2752,
+        "sha256": "de13cae842ae2359213662b77ea2e4dca483e119551e6eec2a47ebe5bba44f3e",
+        "frames": 30,
+        "kinds": {
+          "47": 1,
+          "18": 1,
+          "48": 1,
+          "46": 1,
+          "43": 9,
+          "44": 4,
+          "21": 8,
+          "162": 4,
+          "16": 1
+        }
+      }
+    },
+    {
+      "rx": {
+        "bytes": 256,
+        "sha256": "ac3703de39395fe7e297bb487c2007ae8ada56af4651818d17a40b6bd454b107",
+        "frames": 3,
+        "kinds": {
+          "47": 1,
+          "18": 1,
+          "50": 1
+        }
+      },
+      "tx": {
+        "bytes": 7232,
+        "sha256": "66cde561d85f30cc99deea01ee2c5f52055152a5365e3729d2390cdd6a4b406b",
+        "frames": 6,
+        "kinds": {
+          "transport": 1,
+          "40": 1,
+          "4": 1,
+          "6": 1,
+          "9": 1,
+          "19": 1
+        }
+      }
+    },
+    {
+      "rx": {
+        "bytes": 1792,
+        "sha256": "9a691128becd0fc0ed3b11b0c449da44acbb29b7195f7b78824da23ad2749858",
+        "frames": 14,
+        "kinds": {
+          "47": 1,
+          "18": 1,
+          "48": 1,
+          "46": 1,
+          "43": 1,
+          "44": 1,
+          "21": 3,
+          "92": 1,
+          "90": 1,
+          "114": 1,
+          "89": 1,
+          "117": 1
+        }
+      },
+      "tx": {
+        "bytes": 64064,
+        "sha256": "f21a5ee029508569cdbd1dba4783cbbc1f668733b485f1c7fa377617e467e68e",
+        "frames": 46,
+        "kinds": {
+          "transport": 1,
+          "40": 2,
+          "4": 2,
+          "6": 1,
+          "9": 1,
+          "19": 1,
+          "38": 1,
+          "42": 1,
+          "101": 1,
+          "51": 1,
+          "21": 6,
+          "10": 1,
+          "7": 2,
+          "37": 2,
+          "23": 1,
+          "24": 1,
+          "25": 1,
+          "26": 1,
+          "27": 1,
+          "28": 1,
+          "29": 1,
+          "30": 1,
+          "33": 1,
+          "34": 1,
+          "35": 1,
+          "36": 1,
+          "22": 2,
+          "156": 1,
+          "102": 1,
+          "44": 1,
+          "105": 2,
+          "106": 1,
+          "43": 1,
+          "92": 1,
+          "91": 1
+        }
+      }
+    }
+  ],
+  "sc_a144.net": "5c3f877d92fda8d59887e50efffbe4dd3dc2c84f0422fe235198c54a4b16eef5",
+  "join231": {
+    "beforeTransfer": "af3afe6645f89578fc67b359ead43d1296dcd4bfee91ba9f169f7883d736153a",
+    "afterTransfer": "685ca53090797ce0a9776a044bf66566c4564be6fa2f10da1ae763b37f38b3e8",
+    "resumed": "530f80e758792aa77f35dfa854bc1bd48b18bbc4f8dff4f063df93ce92885023",
+    "sync": "fc15a29360bc616e733fad2965b2a5955a0fb85cd8a1da59593b00728123b16b",
+    "admitted": "34471d1382c6279c88c5d5ac5cdd3b45ad82128d75fb2b932caec8baaf0ee66a"
+  },
+  "le_a149.net": "644dad953b39cc9d614cbf36c91f6870b1ec76658b416fd16e67dbfd65623069",
+  "back232": {
+    "noSeat": "9898616be73820f56fc9acc048ad8a780657f13aed28cd06050a7ad307046031",
+    "available": "6a9f125dcc48beb3e178e3c2d56284a432532f6756963e9bef3d573c256f7c65",
+    "sync": "e8c12ca4e0b04e2b86ae3c9fb181572540e7f8d3aa694ca5d5d2dcd28b11398d",
+    "admitted": "ac9a43a891bbe247be71d6083aac6e74b4a5dec9147ea548e2cd3f2e17175803"
+  }
+}

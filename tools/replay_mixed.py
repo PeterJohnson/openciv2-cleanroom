@@ -758,6 +758,68 @@ def verify_campaign_return(directory, validation, checker):
           [('tx', 105, 2), ('rx', 162, 2), ('tx', 105, 0), ('tx', 105, 1)] * 3, 'return turn order')
 
 
+def verify_campaign_takeover(data, admitted):
+    # Frozen V01 replacement, destination and treasury, specific to this run.
+    mask, turn, x, spent, order, gold = (6, 10, 69, 3, -1, 25) if admitted else (4, 9, 71, 6, 27, 0)
+    verify_saved_claims(data[:verify_campaign_events(data)], mask, 0, 0)
+    check(struct.unpack_from('<hh', data, 28), (turn, 99 + turn * 5), 'takeover date')
+    check(tuple(data[46:48]), (7, mask), 'takeover seats')
+    civs = 12 + 0x14a + 8 * 0xf2
+    check(struct.unpack_from('<ih', data, civs + 0x594 + 2), (gold, 9), 'replacement tribe')
+    check(struct.unpack_from('<ih', data, civs + 2 * 0x594 + 2), (67, 1), 'promoted tribe')
+    start = unit_offset(data)
+    check(struct.unpack_from('<hh2xBBB6xb2xhh', data, start),
+          (x, 13, 0, 1, spent, order, 69, 13), 'inherited go-to')
+    check(struct.unpack_from('<hh2xBB', data, start + 32), (26, 10, 0, 2), 'promoted unit')
+
+
+def verify_campaign_transfer(directory, validation, checker):
+    entry = json.loads((validation / 'm6-windows-campaign-transfer-2026-12-22.json').read_bytes())
+    links = entry['connections']
+    reverse = [dict(rx=c['tx'], tx=c['rx']) for c in links]
+    desktop(directory / 'resume231/frozen232', reverse[0], checker)
+    desktop(directory / 'join231/frozen232', entry, checker)
+    desktop(directory / 'back232/frozen232', dict(connections=reverse[1:]), checker)
+    trace = json.loads((directory / 'join231/frozen232/final.json').read_bytes())
+    transfer, sync = trace['turnSignals']
+    check([(x['direction'], x['kind']) for x in transfer['signals'] if x['kind'] in (162, 14, 16, 15)],
+          [('tx', 162)] * 4 + [('rx', 14), ('tx', 16), ('rx', 15)], '231 and 232 submissions and handoff')
+    check([(x['direction'], x['kind']) for x in sync['signals'] if x['kind'] in (101, 156, 102)],
+          [('tx', 101), ('tx', 156), ('tx', 102)], 'host resync')
+    profiles = {hashlib.sha256(p.read_bytes()).hexdigest(): profile_masks(checker, p)
+                for p in (directory / 'back232/frozen232').glob('tcp-*-rx.bin')}
+    check([profiles[c['tx']['sha256']] for c in links[1:]],
+          [(8, 7, 4, 6, 0), (9, 7, 4, 4, 2)], 'available before and after restart')
+
+    def snapshot(name, phase):
+        raw = (directory / name / (phase + '.json')).read_bytes()
+        check(hashlib.sha256(raw).hexdigest(), entry[name][phase], phase)
+        return json.loads(raw)
+
+    for phase, promoted in [('beforeTransfer', False), ('afterTransfer', True)]:
+        old = snapshot('resume231', phase)['play']
+        check((old['Turn'], old['CanAct'], old['Stopped']), (8, not promoted, promoted), 'old host')
+        state = snapshot('join231', phase)
+        task = state['automation']
+        check((state['play']['CanAct'], task['Status'], task['Paused'], task['Detail']),
+              (promoted, 'Paused', True, 'network-steps.lua (1 submitted)'), phase)
+    for phase, turn, can_act in [('resumed', 9, True), ('sync', 9, True), ('admitted', 10, False)]:
+        state = snapshot('join231', phase)
+        play, task = state['play'], state['automation']
+        check((play['Turn'], play['Observation']['Observer']['Value'], play['Gold'], play['CanAct'],
+               task['Status'], task['Detail']), (turn, 2, 67, can_act, 'Completed', 'network-steps.lua (2 submitted)'), phase)
+    check(snapshot('back232', 'noSeat')['message'], 'No civilizations are available.', 'first choice')
+    check(snapshot('back232', 'available')['message'], 'Select a civilization and confirm your choice.', 'retry')
+    for phase, admitted in [('sync', False), ('admitted', True)]:
+        play = snapshot('back232', phase)['play']
+        unit = play['Units'][0]['Unit']
+        check((play['Civilization'], play['CanAct'], play['Turn'], play['Gold'], unit['Position']['X'],
+               unit['MovesUsed'], unit['Orders']), ('tribes 9', admitted, 10, 25, 69, 3, -1) if admitted
+              else ('tribes 9', admitted, 9, 0, 71, 6, 27), phase)
+        folder, key = ('back232', 'le_a149.net') if admitted else ('join231', 'sc_a144.net')
+        verify_campaign_takeover(archived_save(directory / folder / 'store/scenarios/Riv229', entry[key]), admitted)
+
+
 def verify_campaign_resume(directory, validation):
     trial = directory / 'campaign-original'
     entry = json.loads((validation / 'm6-windows-campaign-2026-12-22.json').read_bytes())
@@ -832,6 +894,7 @@ def main():
     corpus.add_argument('--windows-campaign', action='store_true', help='Check the original campaign continuation')
     corpus.add_argument('--campaign-task', action='store_true', help='Check recorded Lua promotion and loss trials')
     corpus.add_argument('--campaign-return', action='store_true', help='Check two Lua players resuming original AD 119')
+    corpus.add_argument('--campaign-transfer', action='store_true', help='Check paused migration and replacement admission')
     corpus.add_argument('--windows-client-save', action='store_true', help='Check original play from the corrected client NET')
     corpus.add_argument('--sandbox', action='store_true', help='Check the December 22 Windows Sandbox probes')
     corpus.add_argument('--sandbox-sequential', action='store_true', help='Check the original-host Sandbox game')
@@ -934,6 +997,10 @@ def main():
         entry = json.loads(path.read_bytes())
         desktop(args.archive, entry, args.checker)
         verify_spanish_transfer(args.archive, entry)
+        return
+    if args.campaign_transfer:
+        verify_campaign_transfer(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified paused migration, campaign restart and running admission')
         return
     if args.campaign_return:
         verify_campaign_return(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
