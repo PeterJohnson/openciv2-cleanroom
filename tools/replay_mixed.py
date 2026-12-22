@@ -485,6 +485,10 @@ def campaign_path(directory, trace, direction='rx'):
 def verify_rivers(directory, entry):
     trace = json.loads((directory / 'final.json').read_bytes())
     check(campaign_path(directory, trace), b'', 'no advertised scenario directory')
+    stream, = [r for r in trace['streams'] if r['file'].endswith('-rx.bin')]
+    units, = [f for f in stream['trace']['frames'] if f.get('kind') == 27]
+    wire = (directory / stream['file']).read_bytes()
+    check(wire[units['offset'] + 12 + 44 + 18], 0, 'original type zero Attack role')
     signals = trace['turnSignals'][0]['signals']
     check([(s['kind'], s['direction']) for s in signals if s['kind'] in (162, 14, 16, 15)],
           [(162, 'tx'), (14, 'rx'), (16, 'tx'), (15, 'rx')], 'campaign transfer')
@@ -505,6 +509,15 @@ def verify_rivers(directory, entry):
         check(struct.unpack_from('<hh', data, 28), (turn, 99 + 5 * turn), 'campaign calendar')
         check(data[46:48], bytes([7, humans]), 'campaign seats')
         check(data[586:610].split(b'\0')[0], ruler, 'seat one observation')
+        # Frozen 220 observations only. A later restart may select another tribe.
+        first = 12 + 0x14a + 8 * 0xf2 + 0x594
+        check(struct.unpack_from('<ih', data, first + 2),
+              (0, 18) if digest == promoted else (50, 0), 'seat one treasury and tribe')
+        start = unit_offset(data)
+        count, = struct.unpack_from('<H', data, 58)
+        rows = struct.iter_unpack('<hh2xBB24x', data[start:start + 32 * count])
+        check([(x, y, kind) for x, y, kind, seat in rows if seat == 1 and x >= 0],
+              [(26, 10, 0)] if digest == promoted else [(53, 29, 0)] * 2, 'seat one active units')
         check(struct.unpack_from('<i', data, 12 + 0x14a + 8 * 0xf2 + 2 * 0x594 + 2)[0],
               67, 'campaign award across transfer')
 
