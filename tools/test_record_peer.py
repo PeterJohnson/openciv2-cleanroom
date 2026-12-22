@@ -15,6 +15,26 @@ import replay_campaign_join
 import replay_mixed
 
 
+class CampaignDifferenceTests(unittest.TestCase):
+    def test_word_then_partial_raw_update(self):
+        compressed = struct.pack('<HBH2s', 4, 65, 0x8002, b'BC')
+        wire = bytes(56 + 12) + compressed + bytes(12) + b'DE'
+        changes = [dict(id=2, offset=0, codec='word', encoded=len(compressed), size=6),
+                   dict(id=2, offset=1, codec='raw', encoded=2, size=2)]
+        frames = [dict(kind=21, offset=0, changes=changes)]
+        sections = {2: bytearray()}
+        replay_mixed.campaign_differences(wire, frames, sections)
+        self.assertEqual(sections[2], b'ADEABC')
+        changes[1]['offset'] = 7
+        with self.assertRaisesRegex(ValueError, 'gap in campaign section'):
+            replay_mixed.campaign_differences(wire, frames, {2: bytearray()})
+
+    def test_incomplete_or_oversized_word_record(self):
+        for encoded in (b'\x02', b'\x02\x80X', b'\x03\x00X', b'\x01\x00X'):
+            with self.subTest(encoded=encoded), self.assertRaises(ValueError):
+                replay_mixed.campaign_word_record(encoded, 2)
+
+
 class CampaignTaskTests(unittest.TestCase):
     def test_manual_guest_turn_does_not_count_as_a_third_script_submission(self):
         state = dict(play=dict(Observation=dict(Observer=dict(Value=2)), Ruler='Scenario Leader 2',

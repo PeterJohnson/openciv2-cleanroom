@@ -678,7 +678,136 @@ def campaign_path(directory, trace, direction='rx'):
     return packet[278:].split(b'\0')[0]
 
 
-def verify_rivers(directory, entry):
+def campaign_word_record(encoded, size):
+    """Independent N02 word expansion for the bounded differences in 220."""
+    result = bytearray()
+    pos = 0
+    while pos < len(encoded):
+        if len(encoded) - pos < 3:
+            raise ValueError('short campaign token')
+        code, = struct.unpack_from('<H', encoded, pos)
+        pos += 2
+        count = code & 0x7fff
+        if code == 32767 or count > size - len(result):
+            raise ValueError('invalid campaign token extent')
+        if code < 32767:
+            result.extend(encoded[pos:pos + 1] * count)
+            pos += 1
+        else:
+            if pos + count > len(encoded):
+                raise ValueError('short campaign literal')
+            result.extend(encoded[pos:pos + count])
+            pos += count
+    check(len(result), size, 'campaign difference size')
+    return result
+
+
+def campaign_differences(wire, frames, sections):
+    # The desktop replay already checked these offsets against the wire checker.
+    for frame in frames:
+        if frame.get('kind') not in (21, 92):
+            continue
+        pos = frame['offset'] + 12 + 44
+        for change in frame['changes']:
+            pos += 12
+            data = wire[pos:pos + change['encoded']]
+            pos += change['encoded']
+            section = change['id']
+            if section not in sections:
+                continue
+            size, offset = change['size'], change['offset']
+            if change['codec'] == 'word':
+                data = campaign_word_record(data, size)
+            else:
+                check(change['codec'], 'raw', 'campaign difference codec')
+            check(len(data), size, 'campaign difference length')
+            target = sections[section]
+            if offset > len(target):
+                raise ValueError(f'gap in campaign section {section}')
+            target[offset:offset + size] = data
+
+
+def campaign_save_sections(save):
+    # F06 §2, five unit slots, no cities, two stored leaders. Omit wire padding.
+    check(struct.unpack_from('<HH', save, 58), (5, 0), 'campaign entity extents')
+    pos = 12 + 0x14a
+    sections = {}
+
+    def take(key, length):
+        nonlocal pos
+        sections[key] = save[pos:pos + length]
+        pos += length
+
+    take(2, 8 * 0xf2)
+    take(3, 8 * 0x594)
+    take(12, 14)
+    _, _, area, _, _, cw, ch = struct.unpack('<7H', sections[12])
+    for layer in range(15, 22):
+        take(layer, area)
+    take(22, 6 * area)
+    take(13, cw * ch)
+    take(14, cw * ch)
+    take(4, 0x400)
+    take(5, 5 * 32)
+    pos += 63 + 4 + 2 * 48  # tribe cursors, map cursor and stored leaders
+    take(8, 1200)
+    pos += 106 + 80  # window layout and map views
+    take(9, 100)
+    take(10, 338)
+    take(11, 1172)
+    check(pos, verify_campaign_events(save), 'campaign suffix position')
+    return sections
+
+
+def verify_rivers_differences(directory, trace, source, guest, original, checker):
+    rx, = [s for s in trace['streams'] if s['file'].endswith('-rx.bin')]
+    tx, = [s for s in trace['streams'] if s['file'].endswith('-tx.bin')]
+    incoming = (directory / rx['file']).read_bytes()
+    frames = rx['trace']['frames']
+    client = campaign_save_sections(guest)
+    host = campaign_save_sections(original)
+    sections = {key: bytearray() for key in client}
+    profile = profile_sections(checker, directory / rx['file'])
+    compare_profile_records(profile, source)
+
+    def compare(saved, seat):
+        for key, expected in saved.items():
+            received = sections[key][:len(expected)]
+            if key == 11:
+                check((received[0x464], expected[0x464]), (0, seat), 'local resume seat')
+                received[0x464] = seat
+            check(received, expected, f'campaign section {key} for seat {seat}')
+
+    # Before the guest submits, only the local name projection and resume seat differ.
+    campaign_differences(incoming, (f for f in frames if f['offset'] < 56192), sections)
+    for key in (2, 3):
+        check(hashlib.sha256(sections[key]).hexdigest(), profile[key]['sha256'], 'profile vs initial differences')
+    check(sum(a != b for a, b in zip(sections[2], client[2], strict=True)), 103, 'guest name bytes')
+    compare({k: v for k, v in client.items() if k != 2}, 2)
+    sent, = [f for f in tx['trace']['frames'] if f.get('kind') == 21]
+    check(sent['offset'], 704, 'guest submission')
+    campaign_differences((directory / tx['file']).read_bytes(), [sent], sections)
+    check(sections[2], client[2], 'guest names on submission')
+    spent = bytearray(client[5])
+    check(spent[40], 0, 'guest movement before submission')
+    spent[40] = 6
+    check(sections[5][:160], spent, 'only guest movement spent')
+
+    # Include the host's name corrections and stop before the transfer.
+    campaign_differences(incoming, (f for f in frames if 56192 <= f['offset'] < 57088), sections)
+    compare(host, 1)
+
+    # N01 §12. A pre-quit claim change precedes the new resume seat.
+    tail = [f for f in frames if f['offset'] >= 57088]
+    check([f['kind'] for f in tail], [44, 106, 42, 21, 116, 14, 15, 21, 22, 4], 'departure order')
+    campaign_differences(incoming, tail[:6], sections)
+    check(struct.unpack_from('<B11xH', sections[11], 0x464), (0, 4), 'claim before ServerQuit')
+    campaign_differences(incoming, tail[6:], sections)
+    check(struct.unpack_from('<B11xH', sections[11], 0x464), (2, 4), 'resume after ServerQuit')
+    check(sections[5][8:160:32], bytes([6, 6, 0, 0, 6]), 'spent movement before StartCivilization')
+
+
+def verify_rivers(directory, entry, checker):
     trace = json.loads((directory / 'final.json').read_bytes())
     check(campaign_path(directory, trace), b'', 'no advertised scenario directory')
     stream, = [r for r in trace['streams'] if r['file'].endswith('-rx.bin')]
@@ -698,6 +827,8 @@ def verify_rivers(directory, entry):
             check(state['message'], 'You are now hosting.', 'campaign promotion')
     # Record the observed disagreement, not a target for future game behavior.
     source, guest, original, promoted = entry['saves']
+    verify_rivers_differences(directory, trace, archived_save(directory, source), archived_save(directory, guest),
+                              archived_save(directory, original), checker)
     for digest, turn, humans, ruler in [(source, 2, 2, b'Leader'), (guest, 2, 6, b'Caesar'),
                                         (original, 3, 6, b'Leader'), (promoted, 4, 4, b'Xerxes')]:
         data = archived_save(directory, digest)
@@ -1233,7 +1364,7 @@ def main():
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-rivers-2026-12-22.json'
         entry = json.loads(path.read_bytes())
         desktop(args.archive, entry, args.checker)
-        verify_rivers(args.archive, entry)
+        verify_rivers(args.archive, entry, args.checker)
         return
     if args.sandbox_counter:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-counter-2026-12-22.json'
