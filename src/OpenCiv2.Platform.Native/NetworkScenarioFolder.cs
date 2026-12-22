@@ -6,7 +6,19 @@ namespace OpenCiv2.Platform.Native;
 /// <summary>N01 §6. Only immediate, locally installed scenario folders may be selected by ServerPath.</summary>
 public sealed record NetworkScenarioFolder(string DirectoryPath, string SelectedPath)
 {
+    private const string ClassicPrefix = @"\SCENARIO\";
+
     public static string Home(string storage) => Path.Combine(Path.GetFullPath(storage), "scenarios");
+
+    // Only for a new local host. A promoted client relays the received path.
+    public static NetworkGamePath Advertise(NetworkGamePath local)
+    {
+        if (local.Subdirectory.Length == 0)
+        { return local; }
+        var path = local with { Subdirectory = ClassicPrefix + local.Subdirectory };
+        _ = path.Packet();
+        return path;
+    }
 
     public static bool IsInstalled(string storage, ClassicStorage source)
     {
@@ -19,15 +31,20 @@ public sealed record NetworkScenarioFolder(string DirectoryPath, string Selected
     public static NetworkScenarioFolder? Find(string storage, NetworkGamePath request)
     {
         string home = Home(storage);
-        if (!Directory.Exists(home) || request.Subdirectory.Length == 0 || request.Filename.Length == 0 ||
-            request.Subdirectory.IndexOfAny(['/', '\\', ':', '\0']) >= 0 ||
+        // Original Windows hosts include this installation-relative prefix
+        // on restored campaigns. Keep the original ServerPath intact for relay.
+        string name = request.Subdirectory;
+        if (name.StartsWith(ClassicPrefix, StringComparison.OrdinalIgnoreCase))
+        { name = name[ClassicPrefix.Length..]; }
+        if (!Directory.Exists(home) || name.Length == 0 || request.Filename.Length == 0 ||
+            name.IndexOfAny(['/', '\\', ':', '\0']) >= 0 ||
             request.Filename.IndexOfAny(['/', '\\', ':', '\0']) >= 0)
         { return null; }
 
         // Match local directory entries only. Never open a save named by the
         // server. Its basename selects at most an installed briefing text.
         var matches = new DirectoryInfo(home).EnumerateDirectories()
-            .Where(d => ClassicStorage.PathEqual(d.Name, request.Subdirectory) &&
+            .Where(d => ClassicStorage.PathEqual(d.Name, name) &&
                 (d.Attributes & FileAttributes.ReparsePoint) == 0).Take(2).ToArray();
         if (matches.Length != 1)
         { return null; }

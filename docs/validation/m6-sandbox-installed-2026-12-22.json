@@ -1,0 +1,30 @@
+{
+  "scope": "Original installed campaign, pre-fix cleanroom rejection, Windows Sandbox 221.",
+  "connections": [
+    {
+      "rx": {
+        "bytes": 7232,
+        "sha256": "5b4b78f6abf5a87a346cf1be0a401f975f7a2a9289b5ab6b039128df8c20cfd0",
+        "frames": 6,
+        "kinds": {
+          "transport": 1,
+          "19": 1,
+          "4": 1,
+          "40": 1,
+          "6": 1,
+          "9": 1
+        }
+      },
+      "tx": {
+        "bytes": 256,
+        "sha256": "ac3703de39395fe7e297bb487c2007ae8ada56af4651818d17a40b6bd454b107",
+        "frames": 3,
+        "kinds": {
+          "47": 1,
+          "18": 1,
+          "50": 1
+        }
+      }
+    }
+  ]
+}

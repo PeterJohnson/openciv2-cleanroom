@@ -6005,6 +6005,18 @@ public sealed partial class DesktopNetworkTests
             Assert.True(found.HasBriefing);
             Assert.Equal(folder.FullName, found.DirectoryPath);
             Assert.Equal("Story.SCN", Path.GetFileName(found.SelectedPath));
+            var ordinary = new NetworkGamePath(1, "Network-1.NET", "");
+            Assert.Same(ordinary, NetworkScenarioFolder.Advertise(ordinary));
+            var packet = NetworkScenarioFolder.Advertise(ordinary with { Subdirectory = "Two Rivers" }).Packet();
+            packet[539] = 0x55;
+            var restored = NetworkGamePath.Decode(Messages.Decode(packet));
+            Assert.Equal(@"\SCENARIO\Two Rivers", restored.Subdirectory);
+            Assert.Equal(folder.FullName, NetworkScenarioFolder.Find(root, restored)!.DirectoryPath);
+            Assert.Equal(packet, restored.Packet());
+            Assert.Equal(found, NetworkScenarioFolder.Find(root, request with { Subdirectory = @"\scenario\TWO RIVERS" }));
+            foreach (var invalid in new[] { @"\SCENARIO\", @"\SCENARIO\\Two Rivers", @"\SCENARIO\Nested\Two Rivers",
+                                            @"\SCENARIO\..\Two Rivers", @"\OTHER\Two Rivers", @"\\SCENARIO\Two Rivers" })
+            { Assert.Null(NetworkScenarioFolder.Find(root, restored with { Subdirectory = invalid })); }
             foreach (var invalid in new[] { "", "..\\Two Rivers", "Two Rivers/.", "Z:story", folder.FullName })
             {
                 Assert.Null(NetworkScenarioFolder.Find(root, request with { Filename = invalid }));
@@ -6063,7 +6075,7 @@ public sealed partial class DesktopNetworkTests
             Assert.Contains("Hold both banks.", a.Briefing);
             Assert.Contains("Flood warning", a.Briefing);
             Assert.True(a.ScenarioSetup);
-            host.Lobby.GamePath = host.Lobby.GamePath with { Subdirectory = "Rivers" };
+            host.Lobby.GamePath = NetworkScenarioFolder.Advertise(host.Lobby.GamePath with { Subdirectory = "Rivers" });
             string installed = Directory.CreateDirectory(Path.Combine(NetworkScenarioFolder.Home(directory), "rivers")).FullName;
             File.WriteAllText(Path.Combine(installed, "rivers.txt"), "@SCENARIO\n^Read the local briefing.\n\n");
             File.WriteAllText(Path.Combine(installed, "EVENTS.TXT"), "guest must not parse this");
@@ -6128,7 +6140,7 @@ public sealed partial class DesktopNetworkTests
         }
         Assert.Equal(scenario ? 2 : 1, guest.Lobby.GamePath.Kind);
         Assert.Equal(scenario ? "rivers.SCN" : "network.NET", guest.Lobby.GamePath.Filename);
-        Assert.Equal(scenario ? "Rivers" : "", guest.Lobby.GamePath.Subdirectory);
+        Assert.Equal(scenario ? @"\SCENARIO\Rivers" : "", guest.Lobby.GamePath.Subdirectory);
         a.Choose(saved.Multiplayer!.ResumeCiv, guestFile ? "Lee" : "Ada");
         if (!guestFile && !scenario)
         {

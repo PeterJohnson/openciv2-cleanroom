@@ -148,6 +148,7 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
                 }
                 else
                 { Setup.Load(ClassicStorage.ClassicPath(save), files, input); }
+                connection.Lobby.GamePath = NetworkScenarioFolder.Advertise(connection.Lobby.GamePath);
             }
         }
         catch

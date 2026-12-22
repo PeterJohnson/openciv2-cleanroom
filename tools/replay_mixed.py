@@ -460,14 +460,18 @@ def verify_spanish_transfer(directory, entry):
               [(44, 18)] if turn == 1 else [], 'saved Spanish founder')
 
 
+def campaign_path(directory, trace, direction='rx'):
+    stream, = [r for r in trace['streams'] if r['file'].endswith(f'-{direction}.bin')]
+    path, = [f for f in stream['trace']['frames'] if f.get('kind') == 6]
+    offset = path['offset'] + 12
+    packet = (directory / stream['file']).read_bytes()[offset:offset + 540]
+    check(packet[16:32], b'\x01\0Network-1.NET\0', 'loaded NET')
+    return packet[278:].split(b'\0')[0]
+
+
 def verify_rivers(directory, entry):
     trace = json.loads((directory / 'final.json').read_bytes())
-    rx, = [r for r in trace['streams'] if r['file'].endswith('-rx.bin')]
-    path, = [f for f in rx['trace']['frames'] if f.get('kind') == 6]
-    offset = path['offset'] + 12
-    packet = (directory / rx['file']).read_bytes()[offset:offset + 540]
-    check(packet[16:32], b'\x01\0Network-1.NET\0', 'loaded NET')
-    check(packet[278], 0, 'no advertised scenario directory')
+    check(campaign_path(directory, trace), b'', 'no advertised scenario directory')
     signals = trace['turnSignals'][0]['signals']
     check([(s['kind'], s['direction']) for s in signals if s['kind'] in (162, 14, 16, 15)],
           [(162, 'tx'), (14, 'rx'), (16, 'tx'), (15, 'rx')], 'campaign transfer')
@@ -577,7 +581,20 @@ def main():
     corpus.add_argument('--windows-duel', action='store_true', help='Check native connection and Sandbox combat')
     corpus.add_argument('--sandbox-counter', action='store_true', help='Check the cleanroom Viking attack')
     corpus.add_argument('--sandbox-rivers', action='store_true', help='Replay mixed campaign transfer')
+    corpus.add_argument('--sandbox-installed', action='store_true', help='Replay both installed path rejections')
     args = parser.parse_args()
+    if args.sandbox_installed:
+        for name, direction, expected in [('installed', 'rx', rb'\SCENARIO\Rivers'), ('bare', 'tx', b'Rivers')]:
+            path = Path(__file__).resolve().parents[1] / f'docs/validation/m6-sandbox-{name}-2026-12-22.json'
+            directory = args.archive / name
+            desktop(directory, json.loads(path.read_bytes()), args.checker)
+            trace = json.loads((directory / 'final.json').read_bytes())
+            check(campaign_path(directory, trace, direction), expected, 'campaign directory')
+            other, = [s for s in trace['streams'] if not s['file'].endswith(f'-{direction}.bin')]
+            check([f.get('kind') for f in other['trace']['frames']], [47, 18, 50], 'join then cancel')
+        state = json.loads((args.archive / 'installed/rejected.json').read_bytes())
+        check(state['message'], r'Scenario data unavailable for \SCENARIO\Rivers.', 'pre-fix rejection')
+        return
     if args.sandbox_rivers:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-rivers-2026-12-22.json'
         entry = json.loads(path.read_bytes())
