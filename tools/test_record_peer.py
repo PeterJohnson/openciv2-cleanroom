@@ -15,6 +15,16 @@ import replay_mixed
 
 
 class MixedArchiveTests(unittest.TestCase):
+    def test_roman_roster_keeps_host_flag_and_signed_civilization_separate_from_connection(self):
+        packet = bytearray(640)
+        struct.pack_into('<i', packet, 16, 2)
+        for offset, connection, name, host, civ in [(20, 4, b'Host', 1, 1), (104, 2, b'Guest', 0, -1)]:
+            struct.pack_into('<i32x32s8xBB2xi', packet, offset, connection, name, host, 1, civ)
+        self.assertEqual(replay_mixed.roman_roster(packet), [(b'Host', 1, 1, 1), (b'Guest', 0, 1, -1)])
+        packet[16] = 1
+        with self.assertRaisesRegex(ValueError, 'lobby count'):
+            replay_mixed.roman_roster(packet)
+
     def test_sandbox_capacity_comes_from_the_single_accepted_socket(self):
         listener = b"(  1) Socket 12 internal receive buffer size = 65536\r\n"
         accepted = b"(  5) Socket 34 internal receive buffer size = 120000\r\n"

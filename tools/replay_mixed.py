@@ -184,7 +184,58 @@ def verify_sequential(directory, entry):
         check(owned_cities(data, 6), [] if turn == 2 else [(49, 27, b'Athens')], 'AI founding')
 
 
+def roman_roster(packet):
+    check(struct.unpack_from('<i', packet, 16)[0], 2, 'lobby count')
+    seats = []
+    for offset in (20, 20 + 84):
+        name = packet[offset + 36:offset + 68].split(b'\0')[0]
+        host, active, civ = struct.unpack_from('<BB2xi', packet, offset + 76)
+        seats.append((name, host, active, civ))
+    return seats
+
+
+def verify_roman_host(directory, fixed):
+    trace = json.loads((directory / 'final.json').read_bytes())
+    stream, = [r for r in trace['streams'] if r['file'].endswith('-tx.bin')]
+    wire = (directory / stream['file']).read_bytes()
+    rosters, cities, gold = [], [], []
+    frames = stream['trace']['frames']
+    check([f.get('kind') for f in frames if f.get('kind') in (19, 4, 7)], [19, 4, 4, 7],
+          'host reply, rosters and initial world')
+    for frame in frames:
+        # The 12-byte TCP wrapper precedes the N02 application header.
+        start = frame['offset'] + 12
+        packet = wire[start:start + frame['payload']]
+        kind = frame.get('kind')
+        if kind == 19:
+            check(packet[16 + 0x90:16 + 0x90 + 7], b'Player\0', 'advertised host')
+        if kind == 4:
+            rosters.append(roman_roster(packet))
+        if kind == 7:
+            check([s['size'] for s in frame['sections'] if s['id'] == 6], [0], 'initial city bytes')
+        if kind not in (21, 92):
+            continue
+        position = 44
+        for change in frame['changes']:
+            position += 12
+            if change['id'] == 6:
+                cities.append((change['offset'], change['size']))
+            if change['id'] == 3 and change['offset'] == 0x594:
+                check((change['codec'], change['size']), ('raw', 4), 'Roman treasury word')
+                gold.append(struct.unpack_from('<H', packet, position + 2)[0])
+            position += change['encoded']
+    check(rosters, [[(b'Player', 1, 1, first), (b'Titan', 0, 1, second)]
+                    for first, second in [(-1, -1), (1, 3)]], 'host and guest assignments')
+    if fixed:
+        check(cities[:1], [(0, 88)], 'complete first city update')
+    else:
+        check(gold, [51, 52, 53], 'outgoing Roman treasury low words')
+        check([(o, n) for o, n in cities if o < 224 and o + n > 208],
+              [(208, 4)], 'pre-fix partial name update')
+
+
 def verify_simultaneous(directory, entry):
+    verify_roman_host(directory, False)
     state = json.loads((directory / 'join.json').read_bytes())
     play = state['play']
     check((play['Turn'], play['Ruler'], play['Gold']), (4, 'Caesar', 53), 'host after three turns')
@@ -196,9 +247,20 @@ def verify_simultaneous(directory, entry):
         # Frozen failure from increment 206, never a target spelling.
         check(owned_cities(data, 1), [(65, 9, b'Romeepolis')], 'stale original city suffix')
         check(owned_cities(data, 3), [(29, 19, b'Trondheim')], 'Viking capital')
+        units = struct.unpack_from('<H', data, 12 + 0x2e)[0]
+        start = unit_offset(data)
+        records = struct.iter_unpack('<hh2xBB24x', data[start:start + 32 * units])
+        settlers = sorted((owner, x, y) for x, y, kind, owner in records
+                          if x >= 0 and kind == 0 and owner in (1, 3))
+        check(settlers, [(1, 67, 9), (3, 31, 19)] if turn == 2 else [(1, 65, 9), (3, 33, 17)],
+              'original human settlers')
+        civs = 12 + 0x14a + 8 * 0xf2
+        check([struct.unpack_from('<i', data, civs + i * 0x594 + 2)[0] for i in (1, 3)],
+              [51 if turn == 2 else 52, 50], 'original treasury checkpoints')
 
 
 def verify_fixed(directory, entry):
+    verify_roman_host(directory, True)
     state = json.loads((directory / 'join.json').read_bytes())
     check((state['play']['Turn'], state['play']['Ruler']), (1, 'Caesar'), 'host founding turn')
     check([(c['Name'], c['Size']) for c in state['cities']['Records']], [('Rome', 1)], 'host city')
