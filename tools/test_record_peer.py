@@ -274,6 +274,10 @@ class MixedArchiveTests(unittest.TestCase):
         struct.pack_into('<80s', body, 0xbc, b'Authored campaign')
         struct.pack_into('<5h', body, 0x118, 4, 80, 50, 0, 3)
         replay_mixed.verify_successor_advertisement(body)
+        struct.pack_into('<32s', body, 0x70, b'rTitan')
+        replay_mixed.verify_successor_advertisement(body, b'rTitan')
+        with self.assertRaisesRegex(ValueError, 'game and successor'):
+            replay_mixed.verify_successor_advertisement(body, b'Titan')
         for game, host in [(b'Titan', b'Titan'), (b'Player', b'Player')]:
             struct.pack_into('<32s32s', body, 0x70, game, host)
             with self.assertRaisesRegex(ValueError, 'game and successor'):

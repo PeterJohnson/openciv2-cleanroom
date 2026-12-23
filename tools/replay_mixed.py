@@ -1740,9 +1740,10 @@ def verify_rivers_returns(root, validation, checker):
     # end-turn and one transfer acknowledgement. Only 280 became the host.
     for name, original in [('return278', 'rivers277'), ('return280', 'rivers279')]:
         folder = root / name
-        rx, = (folder / 'wire').glob('tcp-*-rx.bin')
-        tx, = (folder / 'wire').glob('tcp-*-tx.bin')
-        check(hashlib.sha256(rx.read_bytes()).hexdigest(), manifest[original]['rx.bin'], name)
+        # The promoted desktop also recorded incoming connections in 281–282.
+        rx, = (p for p in (folder / 'wire').glob('tcp-*-rx.bin')
+               if hashlib.sha256(p.read_bytes()).hexdigest() == manifest[original]['rx.bin'])
+        tx = rx.with_name(rx.name.removesuffix('rx.bin') + 'tx.bin')
         check(tx.read_bytes(), (guest / 'tx.bin').read_bytes(), 'exact unsaved replies')
         frames = json.loads(subprocess.check_output([checker, '--state-trace', tx]))['frames']
         change, = [frame for frame in frames if frame['kind'] == 21]
@@ -1781,13 +1782,49 @@ def verify_rivers_returns(root, validation, checker):
                   (True, False, 1, 'Stopped', 'Host transfer failed.'), 'incomplete transfer')
 
 
-def verify_successor_advertisement(body):
+def verify_successor_advertisement(body, game_name=b'Titan'):
     # N02 Appendix A. A game can retain its name when its host changes.
     check(len(body), 292, 'ServerAnswer extent')
     game, host = struct.unpack_from('<32s32s', body, 0x70)
-    check((game.split(b'\0')[0], host.split(b'\0')[0]), (b'Titan', b'Player'), 'game and successor')
+    check((game.split(b'\0')[0], host.split(b'\0')[0]), (game_name, b'Player'), 'game and successor')
     check(body[0xbc:0x10c].split(b'\0')[0], b'Authored campaign', 'scenario name')
     check(struct.unpack_from('<5h', body, 0x118), (4, 80, 50, 0, 3), 'running scenario')
+
+
+def verify_successor_selection(root, validation, checker):
+    manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
+    expected = manifest['successor281']
+    host = root / 'return280'
+    save = archived_save(host / 'store/scenarios/Rivers', manifest['return280']['save'])
+    client = (root / 'Sandbox-AB/Results/client281/client.bin').read_bytes()
+    check(hashlib.sha256(client).hexdigest(), expected['client'], 'original registration and selection')
+    check((root / 'seat282/client.bin').read_bytes(), client, 'unchanged original input')
+    for label, folder, request, kinds in [
+            ('profile', 'profile281', 'profile-tx.bin', [47, 18, 50]),
+            ('response', 'seat282', 'client.bin', [47, 18, 48])]:
+        tx, = (p for p in (host / 'wire').glob('tcp-*-tx.bin')
+               if hashlib.sha256(p.read_bytes()).hexdigest() == expected[label])
+        rx = tx.with_name(tx.name.removesuffix('tx.bin') + 'rx.bin')
+        check(rx.read_bytes(), (root / folder / request).read_bytes(), 'host received exact request')
+        incoming = json.loads(subprocess.check_output([checker, '--trace', rx]))['frames']
+        check([f['kind'] for f in incoming], kinds, 'client messages')
+        data = tx.read_bytes()
+        frames = json.loads(subprocess.check_output([checker, '--trace', tx]))['frames']
+        tail = [38, 42] if label == 'response' else []
+        check([f.get('kind') for f in frames], [None, 40, 4, 6, 9, 19] + tail, 'host messages')
+        check(active_profile_rows(data[frames[2]['offset'] + 28:]),
+              [(0, 0, b'Player', 1, 2), (1, 1, b'M6Profile', 0, -1)], 'running roster')
+        start = frames[5]['offset'] + 28
+        verify_successor_advertisement(data[start:start + 292], b'rTitan')
+        if label == 'profile':
+            check((root / folder / 'profile-rx.bin').read_bytes(), data, 'recorded profile')
+            check((root / 'Sandbox-AB/Input/client281/profile-rx.bin').read_bytes(), data, 'guest input')
+            check(profile_masks(checker, tx, save), (4, 7, 4, 4, 2), 'only seat one available')
+        else:
+            check(struct.unpack_from('<ii', client, incoming[-1]['offset'] + 28), (0, 1), 'lock seat one')
+            check((root / folder / 'reply.bin').read_bytes(), data[:7168], 'second profile')
+            check((root / folder / 'next.bin').read_bytes(), data[7168:7232], 'received acceptance')
+            check(struct.unpack_from('<i', data, frames[-1]['offset'] + 28), (6,), 'both seats locked')
 
 
 def verify_campaign_profile(directory, validation, checker):
@@ -2541,6 +2578,7 @@ def main():
     corpus.add_argument('--windows', action='store_true', help='Check the native December 21 Windows archive')
     corpus.add_argument('--windows-campaign', action='store_true', help='Check the original campaign continuation')
     corpus.add_argument('--rivers-returns', action='store_true', help='Check interrupted and complete Rivers transfers')
+    corpus.add_argument('--rivers-selection', action='store_true', help='Check the original seat request after promotion')
     corpus.add_argument('--rivers-host', action='store_true', help='Check original host with installed270 client bytes')
     corpus.add_argument('--campaign-profile', action='store_true', help='Check installed Rivers profiles after promotion')
     corpus.add_argument('--campaign-task', action='store_true', help='Check recorded Lua promotion and loss trials')
@@ -2707,6 +2745,10 @@ def main():
     if args.campaign_return:
         verify_campaign_return(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified original campaign return and two task completions')
+        return
+    if args.rivers_selection:
+        verify_successor_selection(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified the promoted profile, original seat selection and desktop acceptance')
         return
     if args.rivers_returns:
         verify_rivers_returns(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)

@@ -1,5 +1,11 @@
 {
   "scope": "Native Windows desktop Lua task against recorded 220 input on loopback ports 14993 and 15002. installed270 substitutes the 221 scenario directory. No live remote authority.",
+  "successor281": {
+    "scope": "Port 15003 running profile, isolated original client replay through LockNation and separate desktop replay of that request. No world transfer.",
+    "profile": "1072837b6cfba4ea4fccadcd2c31cdabe57b1b11b530d86af5e6eac5c51c0588",
+    "client": "03db6b80280b94e4bb1fce912fe568e7a3652fa5235bd82eab8fb882c96f1246",
+    "response": "c2571773ce6cd4e44ed5adcbb87a4cc30c94f4018a7f214d540065cbc62c9395"
+  },
   "task230": {
     "connections": [
       {
