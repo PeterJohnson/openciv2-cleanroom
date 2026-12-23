@@ -1654,10 +1654,13 @@ def verify_campaign_restart(data, source, turn, tribe, x, y):
         check(struct.unpack_from('<h', data, start + 32 * slot)[0] < 0, True, 'unused unit')
 
 
-def verify_rivers_host(directory, validation, checker):
+def verify_rivers_host(directory, validation, checker, *, roster=False):
     manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
-    entry = manifest['rivers277']
-    entry['tx.bin'] = manifest['installed270']['connections'][0]['tx']['sha256']
+    entry = manifest['rivers279' if roster else 'rivers277']
+    if roster:
+        check(entry['tx.bin'], manifest['return278']['tx'], 'unsaved client recording')
+    else:
+        entry['tx.bin'] = manifest['installed270']['connections'][0]['tx']['sha256']
 
     def read(name):
         data = (directory / name).read_bytes()
@@ -1672,9 +1675,12 @@ def verify_rivers_host(directory, validation, checker):
 
     rx, tx = read('rx.bin'), read('tx.bin')
     incoming, outgoing = trace('rx.bin'), trace('tx.bin')
-    check(len(incoming), 93, 'original frames through confirmation')
+    check(len(incoming), 96 if roster else 93, 'original frame count')
     check([f['kind'] for f in outgoing], [47, 18, 48, 46, 43, 44, 21, 162, 43, 43, 16], 'recorded client')
-    check([f['kind'] for f in incoming[-2:]], [14, 15], 'original transfer')
+    tail = [14, 15, 21, 22, 4] if roster else [14, 15]
+    check([f['kind'] for f in incoming[-len(tail):]], tail, 'original transfer')
+    if roster:
+        check(active_profile_rows(rx[incoming[-1]['offset'] + 28:]), [(0, 0, b'Player', 1, 2)], 'successor')
     epoch = read('XDaemon.log').split(b'XDaemon reset on')[-2]
     check(re.findall(rb'internal receive buffer size = (\d+)', epoch), [b'32768'] * 2, 'original sockets')
     check(b'Sockets unloaded successfully' in epoch, True, 'host shutdown')
@@ -1695,7 +1701,7 @@ def verify_rivers_host(directory, validation, checker):
 
     peer = Recording()
     steps = io.StringIO()
-    replay_rivers_client.exchange(peer, tx, io.BytesIO(), io.BytesIO(), steps)
+    replay_rivers_client.exchange(peer, tx, io.BytesIO(), io.BytesIO(), steps, through_roster=roster)
     check(peer.output.getvalue(), tx, 'fragmented replay')
     check(steps.getvalue().splitlines(), read('steps.txt').decode().splitlines(), 'reply boundaries')
 
@@ -1708,18 +1714,71 @@ def verify_rivers_host(directory, validation, checker):
     campaign_differences(tx, outgoing, sections)
     check(sections[5][40], 6, 'submitted movement')
     submitted = bytes(sections[2])
-    campaign_differences(rx, incoming[boundary:], sections)
-    check(sections[2], submitted, 'no subsequent leader correction')
+    campaign_differences(rx, incoming[boundary:-3] if roster else incoming[boundary:], sections)
+    if roster:
+        check([submitted[i * 242 + 2:i * 242 + 26].split(b'\0')[0] for i in (5, 6, 7)], names, 'unchanged guest names')
+        check([sections[2][i * 242 + 2:i * 242 + 9] for i in (5, 6, 7)], [b'Leader\0'] * 3, 'host leader changes')
+    else:
+        check(sections[2], submitted, 'no subsequent leader correction')
     source = read('Network-1.NET')
     verify_campaign_events(source)
-    for name in ('Le_Auto.NET', 'le_a114.net'):
+    for name in (('Le_Auto.NET',) if roster else ('Le_Auto.NET', 'le_a114.net')):
         save = read(name)
         records = campaign_save_sections(save)
-        check(records[2], submitted, 'original retained submitted names')
+        check(records[2], sections[2], 'original saved names')
         check(records[5], sections[5][:160], 'five original unit slots')
         check(struct.unpack_from('<hh', save, 28), (3, 114), 'original date')
         check(save[46:48], bytes([7, 6]), 'two human players')
         check(struct.unpack_from('<i', save, 2280 + 1428 * 2)[0], 67, 'single campaign award')
+
+
+def verify_rivers_returns(root, validation, checker):
+    manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
+    guest = root / 'Sandbox-AB/Results/rivers279'
+    verify_rivers_host(guest, validation, checker, roster=True)
+    # Both desktops emitted the same eleven messages, including exactly one
+    # end-turn and one transfer acknowledgement. Only 280 became the host.
+    for name, original in [('return278', 'rivers277'), ('return280', 'rivers279')]:
+        folder = root / name
+        rx, = (folder / 'wire').glob('tcp-*-rx.bin')
+        tx, = (folder / 'wire').glob('tcp-*-tx.bin')
+        check(hashlib.sha256(rx.read_bytes()).hexdigest(), manifest[original]['rx.bin'], name)
+        check(tx.read_bytes(), (guest / 'tx.bin').read_bytes(), 'exact unsaved replies')
+        frames = json.loads(subprocess.check_output([checker, '--state-trace', tx]))['frames']
+        change, = [frame for frame in frames if frame['kind'] == 21]
+        check([(c['id'], c['offset'], c['size']) for c in change['changes']], [(5, 40, 4)], 'movement only')
+        states = []
+        for index, digest in enumerate(manifest[name]['states'], 1):
+            data = (folder / 'phases' / f'{index:03}.json').read_bytes()
+            check(hashlib.sha256(data).hexdigest(), digest, f'{name} observation {index}')
+            states.append(json.loads(data))
+        verify_task_state(states[0], 'ready')
+        check(states[4]['visiblePrompt'], 'Leader Leader has left the game. The computer will play the tribes 0.',
+              'departure before second submission')
+        promoted = name == 'return280'
+        check(len(states), 11 if promoted else 7, 'sampled phases')
+        for index, state in enumerate(states[1:-1], 2):
+            play = state['play']
+            count = 0 if index == 2 else 1 if index < 8 else 2
+            turn = 2 if index < 4 else 3 if index < 9 else 4
+            check((play['Turn'], play['CompletedRounds'], play['Stopped']), (turn, count, False), 'task progress')
+            check((state['automation']['Status'], state['automation']['Detail']),
+                  ('Running', f'network-steps.lua ({count} submitted)'), 'unpaused script')
+            if index >= 5:
+                check(state['message'], 'You are now hosting.' if promoted else 'Waiting for the new host…',
+                      'transfer authority')
+        if promoted:
+            verify_task_state(states[-1], 'completed')
+            check(states[-1]['message'], 'You are now hosting.', 'successor')
+            save = archived_save(folder / 'store/scenarios/Rivers', manifest[name]['save'])
+            verify_campaign_save(save, installed=True, handoff=True, after_ai=True)
+            check(campaign_event_content(save), campaign_event_content((guest / 'Le_Auto.NET').read_bytes()),
+                  'consumed campaign events through promotion')
+        else:
+            end = states[-1]
+            check((end['play']['Stopped'], end['play']['CanAct'], end['play']['CompletedRounds'],
+                   end['automation']['Status'], end['message']),
+                  (True, False, 1, 'Stopped', 'Host transfer failed.'), 'incomplete transfer')
 
 
 def verify_successor_advertisement(body):
@@ -2481,6 +2540,7 @@ def main():
     corpus = parser.add_mutually_exclusive_group()
     corpus.add_argument('--windows', action='store_true', help='Check the native December 21 Windows archive')
     corpus.add_argument('--windows-campaign', action='store_true', help='Check the original campaign continuation')
+    corpus.add_argument('--rivers-returns', action='store_true', help='Check interrupted and complete Rivers transfers')
     corpus.add_argument('--rivers-host', action='store_true', help='Check original host with installed270 client bytes')
     corpus.add_argument('--campaign-profile', action='store_true', help='Check installed Rivers profiles after promotion')
     corpus.add_argument('--campaign-task', action='store_true', help='Check recorded Lua promotion and loss trials')
@@ -2647,6 +2707,10 @@ def main():
     if args.campaign_return:
         verify_campaign_return(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified original campaign return and two task completions')
+        return
+    if args.rivers_returns:
+        verify_rivers_returns(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified the stopped task, original host roster and completed successor task')
         return
     if args.rivers_host:
         verify_rivers_host(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)

@@ -1,4 +1,5 @@
-"""Replay the recorded 270 client to a fresh original Rivers lobby in the M6 guest."""
+"""Replay the recorded 270 or 278 client to a fresh original Rivers lobby in the M6 guest."""
+import argparse
 import hashlib
 import os
 from pathlib import Path
@@ -7,7 +8,7 @@ import struct
 import time
 
 
-def exchange(peer, source, rx, tx, log):
+def exchange(peer, source, rx, tx, log, *, through_roster=False):
     deadline = time.monotonic() + 1200
 
     def read(length):
@@ -34,6 +35,9 @@ def exchange(peer, source, rx, tx, log):
         raise ValueError('Expected the first guest connection')
     send(192)
     installed = granted = second = False
+    confirmed = restarted = False
+    # The unsaved client has a shorter kind 21. Both end in 43 and 16.
+    submitted = len(source) - 128
     while rx.tell() < 8 * 1024 * 1024:
         total, _, size = struct.unpack('<III', read(12))
         if not 16 <= size <= total - 12 or total % 64 or total > 1048576:
@@ -61,30 +65,41 @@ def exchange(peer, source, rx, tx, log):
             send(640)
         elif kind == 105:
             second = value == 2
-            if value == 1 and tx.tell() == 1024:
-                send(1088)
+            if value == 1 and tx.tell() == submitted:
+                send(submitted + 64)
         elif kind == 43 and tx.tell() == 640 and second and not body:
             send(704)
-            send(1024)
-        elif kind == 14 and tx.tell() == 1088 and not body:
-            send(1152)
-        elif kind == 15 and tx.tell() == 1152:
+            send(submitted)
+        elif kind == 14 and tx.tell() == submitted + 64 and not body:
+            send(len(source))
+        elif kind == 15 and tx.tell() == len(source):
+            if not through_roster:
+                return
+            confirmed = True
+        elif kind == 22 and confirmed:
+            restarted = True
+        elif kind == 4 and restarted:
             return
     raise ValueError('Capture limit')
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--unsaved', action='store_true', help='use the 278 client and read through the new roster')
+    args = parser.parse_args()
     if os.environ.get('USERNAME') != 'WDAGUtilityAccount':
         raise SystemExit('Run inside the M6 Windows Sandbox only')
     source = Path(__file__).with_name('client.bin').read_bytes()
-    if hashlib.sha256(source).hexdigest() != '4e6aa94587b76ed99e2e8fd9b30ee381575aad7408045a3ea46b92e9a0561ed6':
-        raise ValueError('Expected installed270 client recording')
-    root = Path(r'C:\M6Results\rivers277')
+    expected = ('fce08cb51cb8ae51361edb215520e6b0811d795d97733241a0c505810b3f7d0b' if args.unsaved else
+                '4e6aa94587b76ed99e2e8fd9b30ee381575aad7408045a3ea46b92e9a0561ed6')
+    if hashlib.sha256(source).hexdigest() != expected:
+        raise ValueError('Unexpected campaign client recording')
+    root = Path(r'C:\M6Results') / ('rivers279' if args.unsaved else 'rivers277')
     root.mkdir()
     with (root / 'rx.bin').open('xb', buffering=0) as rx, (root / 'tx.bin').open('xb', buffering=0) as tx:
         with socket.create_connection(('127.0.0.1', 4993), timeout=10) as peer, (root / 'steps.txt').open('x') as log:
             peer.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-            exchange(peer, source, rx, tx, log)
+            exchange(peer, source, rx, tx, log, through_roster=args.unsaved)
 
 
 if __name__ == '__main__':

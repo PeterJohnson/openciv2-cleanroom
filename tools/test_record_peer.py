@@ -161,7 +161,7 @@ class CampaignTaskTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'return task'):
             replay_mixed.verify_return_player(state, 2, 3)
 
-    def run_peer(self, handoff, actor=2, heartbeat=43):
+    def run_peer(self, handoff, actor=2, heartbeat=43, rivers_host=False, roster=False):
         kinds = [47, 18, 48, 46, 43, 44, 21, 162, heartbeat]
         if handoff:
             kinds.extend([43, 16])
@@ -171,9 +171,23 @@ class CampaignTaskTests(unittest.TestCase):
         peer.makefile.return_value = io.BytesIO(frames)
         data = bytes(range(256)) * 228 + bytes(192)
         with contextlib.redirect_stdout(io.StringIO()):
-            replay_campaign_join.feed(peer, data, handoff, drop_after_end=not handoff)
+            replay_campaign_join.feed(peer, data, handoff, drop_after_end=not handoff,
+                                      rivers_host=rivers_host, roster=roster)
         sent = b''.join(call.args[0] for call in peer.sendall.call_args_list)
+        if rivers_host or roster:
+            self.assertEqual(sent, data[:58496 if roster else 57536])
+            self.assertEqual([len(call.args[0]) for call in peer.sendall.call_args_list],
+                             [64, 7232, 128, 47744, 1088, 576] + ([704, 960] if roster else [640, 64]))
+            return
         self.assertEqual(sent, data if handoff else data[:56192])
+
+    def test_installed_host_stops_at_confirmation(self):
+        self.run_peer(True, rivers_host=True)
+
+    def test_installed_host_includes_successor_roster(self):
+        self.run_peer(True, roster=True)
+        with self.assertRaisesRegex(ValueError, 'Expected seat 2'):
+            self.run_peer(True, actor=1, roster=True)
 
     def test_loss_stops_before_transfer(self):
         self.run_peer(False)

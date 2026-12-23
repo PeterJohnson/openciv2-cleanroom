@@ -1,4 +1,4 @@
-"""Feed the private 220 campaign to one loopback desktop.
+"""Feed the private 220, 277 or 279 campaign to one loopback desktop.
 
 This is a recorded input experiment, not a live original host. Use a fresh
 desktop with the Rivers scenario installed. Join as Player, choose seat two
@@ -6,6 +6,8 @@ and save before ending the first actionable turn. End Turn disconnects
 the replay by default. Use --handoff for recorded host departure or
 --drop-after-end to close after the submission and heartbeat.
 Use --check-save to validate the resulting manual save offline.
+Use --rivers-host with the rivers277 folder to replay installed host input
+through the transfer confirmation, or --roster with rivers279 for the full handoff.
 """
 import argparse
 import hashlib
@@ -67,13 +69,18 @@ def exchange(peer, incoming, data, steps, seat):
             print(f'{end} bytes sent, received {kind}', flush=True)
 
 
-def feed(peer, data, handoff, drop_after_end=False):
+def feed(peer, data, handoff, drop_after_end=False, *, rivers_host=False, roster=False):
     # Receive boundaries in the 220 timeline, grouped by client replies.
     steps = [(64, (47, 18)), (7296, (48,)), (7424, (46,)),
              (55104, (43,)), (56192, (44,))]
-    if handoff or drop_after_end:
+    if rivers_host or roster:
+        # Receive boundaries in the 277 and 279 guest logs.
+        request, end = (57536, 58496) if roster else (57472, 57536)
+        steps = steps[:3] + [(55168, (43,)), (56256, (44, 21, 162, 43)),
+                             (56832, (43,)), (request, (16,)), (end, ())]
+    elif handoff or drop_after_end:
         steps.append((56192, (21, 162, 43)))
-    if handoff:
+    if handoff and not (rivers_host or roster):
         steps.extend([(57088, (43,)), (57600, (16,)), (58560, ())])
     with peer.makefile('rb') as incoming:
         exchange(peer, incoming, data, steps, 2)
@@ -81,7 +88,12 @@ def feed(peer, data, handoff, drop_after_end=False):
             print('Disconnecting after the turn submission and heartbeat.', flush=True)
             return
         if handoff:
-            print('Host departure sent. Save at the first local prompt after promotion.', flush=True)
+            if rivers_host:
+                print('Stopped at confirmation. Check that the client never takes authority.', flush=True)
+            elif roster:
+                print('Successor roster sent. Save after the script completes.', flush=True)
+            else:
+                print('Host departure sent. Save at the first local prompt after promotion.', flush=True)
             if incoming.read(1):
                 raise ValueError('Unexpected client data after host departure')
             return
@@ -95,6 +107,8 @@ def main():
     parser.add_argument('--port', type=int, default=4993, help='loopback port matching the test desktop')
     parser.add_argument('--installed', action='store_true')
     departure = parser.add_mutually_exclusive_group()
+    departure.add_argument('--roster', action='store_true', help='replay installed host input through the 279 roster')
+    departure.add_argument('--rivers-host', action='store_true', help='use unmodified installed host stream from 277')
     departure.add_argument('--handoff', action='store_true')
     departure.add_argument('--drop-after-end', action='store_true', help='close after turn two without host transfer')
     parser.add_argument('--settle', action='store_true', help='synthetic control changing only type zero to Settle')
@@ -103,9 +117,19 @@ def main():
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error('expected a TCP port between 1 and 65535')
+    if args.rivers_host or args.roster:
+        if args.settle or args.installed:
+            parser.error('the capture already contains the installed campaign and original rules')
+        args.installed = args.handoff = True
     if args.after_ai and not (args.check_save and args.handoff):
         parser.error('--after-ai requires --handoff and --check-save')
-    data = campaign(args.archive, args.installed, args.settle)
+    if args.rivers_host or args.roster:
+        manifest = Path(__file__).resolve().parents[1] / 'docs/validation/m6-windows-campaign-task-2026-12-22.json'
+        data = (args.archive / 'rx.bin').read_bytes()
+        key = 'rivers279' if args.roster else 'rivers277'
+        check(hashlib.sha256(data).hexdigest(), json.loads(manifest.read_bytes())[key]['rx.bin'], key)
+    else:
+        data = campaign(args.archive, args.installed, args.settle)
     if args.check_save:
         verify_campaign_save(args.check_save.read_bytes(), args.installed, args.handoff)
         if args.after_ai:
@@ -120,7 +144,7 @@ def main():
         with peer:
             listener.close()  # Leave the port available to the promoted desktop.
             peer.settimeout(300)
-            feed(peer, data, args.handoff, args.drop_after_end)
+            feed(peer, data, args.handoff, args.drop_after_end, rivers_host=args.rivers_host, roster=args.roster)
 
 
 if __name__ == '__main__':
