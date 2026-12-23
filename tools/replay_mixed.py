@@ -634,6 +634,16 @@ def verify_viking_loss_save(before, saved):
     check(saved[-1172:], expected, 'only Roman claim cleared in multiplayer block')
 
 
+def viking_profile_reference(save, step):
+    # F06. The turn 34 profile already had the first two Roman standing
+    # goals saved on turn 35. Keep the other fourteen in the comparison.
+    start = 12 + 0x14a + 8 * 0xf2 + 0x594 + 0x534
+    empty = struct.pack('<hhbb', 0, 0, -1, 0) * 2
+    goals = struct.pack('<hhbbhhbb', 10, 22, 5, 2, 9, 19, 5, 2)
+    check(save[start:start + 12], empty if step < 2 else goals, 'saved Roman standing goals')
+    return save[:start] + goals + save[start + 12:] if step == 1 else save
+
+
 def verify_profiles(directory, manifest, checker, trial='profiles'):
     def frozen(path, digest):
         data = path.read_bytes()
@@ -806,6 +816,43 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
         check(re.findall(rb'internal receive buffer size = (\d+)', suffix), [b'32768'], 'observer buffer')
         check(re.findall(rb'errors = (\d+)|Lost connection to ID (\d+)|Sockets unloaded (successfully)', suffix),
               [(b'0', b'', b''), (b'', b'1', b''), (b'', b'', b'successfully')], 'observer exit then shutdown')
+        previous_log = shutdown
+        current = entry['joined.net']
+        backup = entry['choice.net']
+        expected_units = vikings(saved) + [(9, 2, 59, 31)]
+        for step, name in enumerate(('resume274', 'next274', 'third274', 'fourth274')):
+            path = directory / name
+            snapshot = manifest[name]
+            log = frozen(path / 'XDaemon.log', snapshot['log'])
+            check(log.startswith(previous_log), True, 'continuous Viking reload log')
+            extra = log[len(previous_log):]
+            check(re.findall(rb'internal receive buffer size = (\d+)', extra),
+                  [b'32768'] * (2 if step == 0 else 1), name)
+            check(re.findall(rb'Lost connection to ID (\d+)', extra), [b'1'], name)
+            previous_log = log
+            # F04 §9. Turn 36 keeps turn 34 as the backup.
+            if (33 + step) % 8 < 4:
+                backup = current
+            frozen(path / 'Ca_Auto2.NET', backup)
+            current = snapshot['save']
+            data = frozen(path / 'Ca_Auto.NET', current)
+            verify_saved_claims(data, 8, 1, 60000)
+            check(data[-1172 + 0x464], 3 if step else 0, 'saved resume seat')
+            check(struct.unpack_from('<hh', data, 28), (33 + step, -3360 + 20 * step), name)
+            check(tuple(data[46:48]), (11, 8), 'Canute alone human')
+            check(data[342:civs], saved[342:civs], 'Viking reload leaders')
+            check(struct.unpack_from('<i', data, civs + 0x594 + 2)[0], 78 + step, 'Roman treasury')
+            check(struct.unpack_from('<i2xhh', data, civs + 3 * 0x594 + 2),
+                  (110 + 2 * step, 2 + 2 * step, 8), 'Viking treasury and Bronze Working')
+            check(struct.unpack_from('<HH', data, 58), (10, 2), 'one new unit')
+            check(vikings(data), expected_units, 'one new Warrior and no repeated move')
+            check(owned_cities(data, 3), [(59, 31, b'Trondheim')], name)
+            city = unit_offset(data) + 10 * 32 + 88
+            check(struct.unpack_from('<hh', data, city + 26), (4 + 2 * step, step), 'Trondheim food and shields')
+            body = exchange(path, snapshot)
+            check(active_profile_rows(body), [(0, 0, b'Titan', 1, 3), (1, 1, b'M6Profile', 0, -1)], name)
+            check(profile_masks(checker, path / 'profile-rx.bin', viking_profile_reference(data, step)),
+                  (33 + step, 11, 8, 8, 2), name)
         return
 
     if trial == 'seatedLoss':

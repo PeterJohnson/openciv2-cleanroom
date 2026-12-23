@@ -261,6 +261,20 @@ class MixedArchiveTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(body, masks)
 
+    def test_viking_reload_profile_advances_only_two_roman_goals_on_turn_34(self):
+        prefix = bytes(5038)
+        tail = b'other standing goals'
+        saved = prefix + bytes.fromhex('00000000ff00' * 2) + tail
+        updated = prefix + bytes.fromhex('0a0016000502090013000502') + tail
+        reference = replay_mixed.viking_profile_reference
+        self.assertEqual(reference(saved, 0), saved)
+        self.assertEqual(reference(saved, 1), updated)
+        self.assertEqual(reference(updated, 2), updated)
+        with self.assertRaises(ValueError):
+            reference(updated, 1)
+        with self.assertRaises(ValueError):
+            reference(saved, 2)
+
     def test_loss_during_roman_quit_preserves_viking_move_and_claim(self):
         before = bytearray(20000)
         before[46:48] = bytes([11, 10])
