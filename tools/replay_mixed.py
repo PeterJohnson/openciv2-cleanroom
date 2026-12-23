@@ -668,6 +668,50 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
         check(struct.unpack_from('<i', body, 596)[0], -1, 'Rome slot')
         check(profile_masks(checker, path / 'profile-rx.bin', save), (59, 11, 8, 10, 0), path.name)
 
+    if trial == 'seatedLoss':
+        previous = b''
+        observer = (1, b'M6Profile', 0, -1)
+        for index, name in enumerate(('loss266', 'later266', 'move266', 'progress266')):
+            folder = directory / name
+            entry = manifest[trial][name]
+            log = frozen(folder / 'XDaemon.log', entry['log'])
+            check(log.startswith(previous), True, 'prior socket log')
+            previous = log
+            epoch = log.rsplit(b'XDaemon reset on', 1)[-1]
+            check(re.findall(rb'internal receive buffer size = (\d+)', epoch), [b'32768'] * (3 + index), name)
+            check(re.findall(rb'FD_CLOSE on socket \d+, errors = (\d+)', epoch),
+                  [b'10053'] + [b'0'] * (index + 1), 'client loss then observer exits')
+            check(re.findall(rb'Lost connection to ID (\d+)', epoch), [b'1'] * (index + 2), name)
+            body = exchange(folder, entry)
+            second = observer if index else (1, b'Player', 0, 3)
+            check(active_profile_rows(body), [(0, 0, b'Titan', 1, 1), (1, *second), (2, *observer)], name)
+            check(struct.unpack_from('<i', body, 604)[0], -1 if index else 1, 'Viking slot')
+
+            # The first query preceded cancellation. Its archived save followed it.
+            save = frozen(folder / 'Ca_Auto.NET', entry['save'])
+            advanced = name == 'progress266'
+            turn = 31 if advanced else 30
+            check(struct.unpack_from('<hh', save, 28), (turn, -4020 + 20 * turn), name)
+            check(tuple(save[46:48]), (11, 2), 'Rome alone human')
+            verify_saved_claims(save, 10, 1, 60000)
+            base = 12 + 0x14a + 8 * 0xf2
+            gold = [struct.unpack_from('<i', save, base + civ * 0x594 + 2)[0] for civ in (1, 3)]
+            check(gold, [74, 102] if advanced else [73, 100], 'treasuries')
+            units = [struct.unpack_from('<hh2xBB', save, unit_offset(save) + 32 * i) for i in (1, 2, 4, 7)]
+            check(units, [(10, 22, 3, 1), (70, 26, 2, 3), (68, 36, 2, 3), (57, 31, 2, 3)] if advanced else
+                  [(8, 22, 3, 1), (70, 28, 2, 3), (68, 34, 2, 3), (59, 31, 2, 3)], 'post-loss moves')
+            records = bytearray(save)
+            if advanced:
+                # Only the Viking record changed between this autosave and the next profile.
+                for offset, before, after in [(0x66, 4, 5), (0xe7, 0, 1), (0x54c, 0, 71),
+                                              (0x54e, 0, 27), (0x550, 255, 5), (0x551, 0, 2)]:
+                    position = base + 3 * 0x594 + offset
+                    check(records[position], before, 'saved Viking field')
+                    records[position] = after
+            check(profile_masks(checker, folder / 'profile-rx.bin', records if index else None),
+                  (turn if index else 29, 11, 2 if index else 10, 10, 0), name)
+        return
+
     if trial == 'desktopCounts':
         entry = manifest[trial]
         folder, after = directory / 'updates255', directory / 'after255'
@@ -2016,6 +2060,8 @@ def main():
                         help='Check edited founding text and concurrent Roman expansion')
     corpus.add_argument('--sandbox-late-founding', dest='profile_trial', action='store_const', const='late',
                         help='Check late founding across turn expiry and the subsequent seat query')
+    corpus.add_argument('--sandbox-seated-loss', dest='profile_trial', action='store_const', const='seatedLoss',
+                        help='verify assigned player loss, connection reuse and original host continuation')
     corpus.add_argument('--sandbox-desktop-counts', dest='profile_trial', action='store_const', const='desktopCounts',
                         help='verify observer rosters around the live desktop choice failure')
     corpus.add_argument('--sandbox-updates', dest='profile_trial', action='store_const', const='updates',

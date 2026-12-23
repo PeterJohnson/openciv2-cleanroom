@@ -151,5 +151,27 @@
     "after": {
       "rx": "5804b96ad2d0ca0d5677a434410d1611dbd455b6482a6fd24fc3423cdd66f148"
     }
+  },
+  "seatedLoss": {
+    "loss266": {
+      "rx": "f930733e31e4dc07c743174c0aa29a6a3a0e0504c65248383ae579bf31b20b9e",
+      "log": "70dea8aeb2bcf1b88d37994112827c461183eb73de296118e03ca95f7e3e7c31",
+      "save": "fd089868b566cd35368655bfadb5bc619e8cc74d33dc4cd4f8c7debf6a9aa6ff"
+    },
+    "later266": {
+      "rx": "328a1f1fc16433185948a5ec271b9eff01a5dd149642bd26e0e6a46b1a3555f1",
+      "log": "9bd76eca86e700e5229272ee22686ffa701859a97117221d8e26f1f19a21c5df",
+      "save": "fd089868b566cd35368655bfadb5bc619e8cc74d33dc4cd4f8c7debf6a9aa6ff"
+    },
+    "move266": {
+      "rx": "b98bc1c9f7bb5d51eb73606714c4d644a408756487e8947036a406b020d22154",
+      "log": "b93f1b0cf76826b81e521cfd08605d4e90f9db8628b9037afce5fb17bfe18600",
+      "save": "fd089868b566cd35368655bfadb5bc619e8cc74d33dc4cd4f8c7debf6a9aa6ff"
+    },
+    "progress266": {
+      "rx": "c908a4bf1b689a091cd3ec96c3b40839da8d6c280b5f898385178f8260132354",
+      "log": "7a212f441114ef4f8201ea3b9772071c696c4847503082dae7128e67d859cc26",
+      "save": "f974afcd6dba54c2665bfc28d7b88fa87ea84596b172d4e045ca39f3d4d60ada"
+    }
   }
 }
