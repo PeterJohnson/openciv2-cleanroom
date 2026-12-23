@@ -14,6 +14,7 @@ import record_peer
 import replay_campaign_join
 import replay_early_join
 import replay_mixed
+import replay_rivers_client
 import replay_timer_vote
 
 
@@ -230,6 +231,28 @@ class MixedArchiveTests(unittest.TestCase):
         struct.pack_into('<II36xi', data, award, 4, 0x2048, -1)
         struct.pack_into('<Iii', data, award + 372, 0x88776655, 2, 17)
         return data
+
+    def test_rivers_replay_requires_seat_two_before_submission(self):
+        def frame(kind, body=b''):
+            size = 16 + len(body)
+            total = (size + 12 + 63) & ~63
+            header = struct.pack('<7I', total, 0, size, 0x66606660, kind, size, 0)
+            # Header-only messages can have unrelated bytes in their padding.
+            return (header + body).ljust(total, b'\xff')
+
+        grant = struct.pack('<IIIH', 64, 0xfa000000, 2, 1).ljust(64, b'\0')
+        path = struct.pack('<h260s262s', 1, b'Network-1.NET', b'\\SCENARIO\\Rivers')
+        start = grant + frame(6, path) + frame(42, struct.pack('<I', 2))
+        accepted = frame(38) + frame(42, struct.pack('<I', 6)) + frame(156)
+        for owner, expected in [(1, 640), (2, 1024)]:
+            turn = frame(105, struct.pack('<I', owner)) + frame(43) * 2
+            peer = Mock()
+            peer.recv.side_effect = io.BytesIO(start + accepted + turn).read
+            sent = io.BytesIO()
+            with self.assertRaises(EOFError):
+                replay_rivers_client.exchange(peer, bytes(1152), io.BytesIO(), sent, io.StringIO())
+            self.assertEqual(sent.tell(), expected)
+            self.assertEqual(peer.sendall.call_count, 4 if owner == 1 else 6)
 
     def test_successor_keeps_game_name_but_advertises_its_own_player(self):
         body = bytearray(292)

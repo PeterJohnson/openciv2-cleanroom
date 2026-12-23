@@ -216,6 +216,15 @@
       "e4d86f1b9ce9d4683df03b11e88f7c227ade2c5f7460a19357148d0eacbd9065"
     ]
   },
+  "rivers277": {
+    "scope": "Live original installed Rivers host, recorded installed270 client through transfer confirmation.",
+    "Network-1.NET": "daea24c82733677bf30e31ea1778b81259cc100f1c69852dbd3cedadef603f66",
+    "rx.bin": "a65727c4a76a9d6d883d1ebe6f1ab5eefb61eb9e3e30f840ea1466ccb0329b1c",
+    "steps.txt": "b536af967bb529518bf4e547d6ebe2201c196d76a68f0b0e9c25688fdb72ab25",
+    "Le_Auto.NET": "bb1996991aaaca6003d2a4bb532cfee8f596f8761370794860b5ed996d84efcc",
+    "le_a114.net": "cf40b568f471e7b470ddbe4bbae18c48ac90d01db5a0841634e6e47c5677eb13",
+    "XDaemon.log": "573226ed4f101defd752b09ec6943de7790648f67263fb36d71230970bcd0a83"
+  },
   "profile276": {
     "scope": "Two loopback profile queries after installed270 promotion. No original client.",
     "rx": "3f79dc5118aa7d7863e4ce424686a6fb76c035330ef6e6c5eeaec98d9e515d7b",

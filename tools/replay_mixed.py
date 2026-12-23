@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 from contextlib import redirect_stdout
 import hashlib
+import io
 from itertools import chain
 import json
 import os
@@ -12,6 +13,7 @@ import subprocess
 from pathlib import Path
 
 from record_peer import replay
+import replay_rivers_client
 
 
 def check(actual, expected, label):
@@ -1652,6 +1654,74 @@ def verify_campaign_restart(data, source, turn, tribe, x, y):
         check(struct.unpack_from('<h', data, start + 32 * slot)[0] < 0, True, 'unused unit')
 
 
+def verify_rivers_host(directory, validation, checker):
+    manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
+    entry = manifest['rivers277']
+    entry['tx.bin'] = manifest['installed270']['connections'][0]['tx']['sha256']
+
+    def read(name):
+        data = (directory / name).read_bytes()
+        check(hashlib.sha256(data).hexdigest(), entry[name], name)
+        return data
+
+    def trace(name):
+        path = directory / name
+        report = json.loads(subprocess.check_output([checker, path]))
+        check(report['byteEqual'] and report['oneByteAndCoalesced'], True, name)
+        return json.loads(subprocess.check_output([checker, '--state-trace', path]))['frames']
+
+    rx, tx = read('rx.bin'), read('tx.bin')
+    incoming, outgoing = trace('rx.bin'), trace('tx.bin')
+    check(len(incoming), 93, 'original frames through confirmation')
+    check([f['kind'] for f in outgoing], [47, 18, 48, 46, 43, 44, 21, 162, 43, 43, 16], 'recorded client')
+    check([f['kind'] for f in incoming[-2:]], [14, 15], 'original transfer')
+    epoch = read('XDaemon.log').split(b'XDaemon reset on')[-2]
+    check(re.findall(rb'internal receive buffer size = (\d+)', epoch), [b'32768'] * 2, 'original sockets')
+    check(b'Sockets unloaded successfully' in epoch, True, 'host shutdown')
+
+    class Recording:
+        def __init__(self):
+            self.input = io.BytesIO(rx)
+            self.output = io.BytesIO()
+
+        def settimeout(self, seconds):
+            pass
+
+        def recv(self, size):
+            return self.input.read(min(size, 7))
+
+        def sendall(self, data):
+            self.output.write(data)
+
+    peer = Recording()
+    steps = io.StringIO()
+    replay_rivers_client.exchange(peer, tx, io.BytesIO(), io.BytesIO(), steps)
+    check(peer.output.getvalue(), tx, 'fragmented replay')
+    check(steps.getvalue().splitlines(), read('steps.txt').decode().splitlines(), 'reply boundaries')
+
+    sections = {2: bytearray(), 5: bytearray()}
+    boundary = next(i for i, f in enumerate(incoming) if f['offset'] == 56256)
+    campaign_differences(rx, incoming[:boundary], sections)
+    names = [sections[2][i * 242 + 2:i * 242 + 26].split(b'\0')[0] for i in (5, 6, 7)]
+    check(names, [f'Scenario Leader {i}'.encode() for i in (5, 6, 7)], 'initial inactive names')
+    check(sections[5][40], 0, 'initial movement')
+    campaign_differences(tx, outgoing, sections)
+    check(sections[5][40], 6, 'submitted movement')
+    submitted = bytes(sections[2])
+    campaign_differences(rx, incoming[boundary:], sections)
+    check(sections[2], submitted, 'no subsequent leader correction')
+    source = read('Network-1.NET')
+    verify_campaign_events(source)
+    for name in ('Le_Auto.NET', 'le_a114.net'):
+        save = read(name)
+        records = campaign_save_sections(save)
+        check(records[2], submitted, 'original retained submitted names')
+        check(records[5], sections[5][:160], 'five original unit slots')
+        check(struct.unpack_from('<hh', save, 28), (3, 114), 'original date')
+        check(save[46:48], bytes([7, 6]), 'two human players')
+        check(struct.unpack_from('<i', save, 2280 + 1428 * 2)[0], 67, 'single campaign award')
+
+
 def verify_successor_advertisement(body):
     # N02 Appendix A. A game can retain its name when its host changes.
     check(len(body), 292, 'ServerAnswer extent')
@@ -2411,6 +2481,7 @@ def main():
     corpus = parser.add_mutually_exclusive_group()
     corpus.add_argument('--windows', action='store_true', help='Check the native December 21 Windows archive')
     corpus.add_argument('--windows-campaign', action='store_true', help='Check the original campaign continuation')
+    corpus.add_argument('--rivers-host', action='store_true', help='Check original host with installed270 client bytes')
     corpus.add_argument('--campaign-profile', action='store_true', help='Check installed Rivers profiles after promotion')
     corpus.add_argument('--campaign-task', action='store_true', help='Check recorded Lua promotion and loss trials')
     corpus.add_argument('--campaign-return', action='store_true', help='Check two Lua players resuming original AD 119')
@@ -2576,6 +2647,10 @@ def main():
     if args.campaign_return:
         verify_campaign_return(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified original campaign return and two task completions')
+        return
+    if args.rivers_host:
+        verify_rivers_host(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified live original Rivers host and recorded client through transfer confirmation')
         return
     if args.campaign_profile:
         verify_campaign_profile(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
