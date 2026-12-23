@@ -405,6 +405,38 @@ def verify_mixed_turns(directory, hashes):
                         (4, 22, 3, 1, 3), (east - 2, 31, 2, 3, 3), (8, 22, 15, 1, 6)],
               'original village award and Viking AI ' + phase)
 
+    profile = json.loads(read('profile264.json'))
+    check(profile['controls']['network-profile']['enabled'], True, 'running profile')
+    warriors = [(59, 31), (70, 28), (68, 34), (59, 31)]
+    for phase, turn, seconds in (('join', 25, ''), ('vote', 26, '0:52'), ('timeout', 26, '0:52'),
+                                 ('resume', 26, '0:36'), ('next', 27, '0:00'), ('active', 27, '0:00')):
+        state = json.loads(read(phase + '264.json'))
+        play, vote = state['play'], state['networkVote']
+        check((play['Ruler'], play['Turn'], play['CompletedRounds'], play['Gold']),
+              ('Canute', turn, int(turn == 27), 90 + 2 * (turn - 25)), phase)
+        units = [row['Unit'] for row in play['Units']]
+        check([(u['Type']['Value'], u['Position']['X'], u['Position']['Y']) for u in units],
+              [(2, x, y) for x, y in warriors[:3 if turn == 25 else 4]], phase)
+        notice = None if phase in ('join', 'vote') else 'Timer change rejected.'
+        check((vote['TimerSeconds'], vote['VoteNotice']), (60, notice), phase)
+        check(state['turnTimer'].split()[-1:], [seconds] if seconds else [], phase)
+        if phase in ('join', 'next'):
+            check(state['message'], 'Waiting for production…', phase)
+        if phase == 'active':
+            check(state['visiblePrompt'], 'Warlord Canute, it is your turn. Other players may move at the same time.', phase)
+
+    for phase, turn, mask, gold in (('join', 25, 2, 90), ('vote', 26, 10, 90), ('active', 27, 10, 94)):
+        save = read(phase + '264.net')
+        check(struct.unpack_from('<hh', save, 28), (turn, -4020 + turn * 20), phase)
+        check(tuple(save[46:48]), (11, mask), phase)
+        verify_saved_claims(save, mask, 1, 60000)
+        check(struct.unpack_from('<i', save, civs + 3 * 0x594 + 2)[0], gold, phase)
+        if turn == 27:
+            start = unit_offset(save)
+            count, = struct.unpack_from('<H', save, 58)
+            units = struct.iter_unpack('<hh2xBB24x', save[start:start + count * 32])
+            check([(x, y) for x, y, kind, owner in units if owner == 3 and kind == 2], warriors, phase)
+
 
 def verify_sequential(directory, entry):
     state = json.loads((directory / 'join.json').read_bytes())
@@ -1985,7 +2017,7 @@ def main():
     if args.sandbox_mixed_turns:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-mixed259-2026-12-22.json'
         verify_mixed_turns(args.archive, json.loads(path.read_bytes()))
-        print('Verified twelve original saves, 23 Roman observations and original shutdown through reload')
+        print('Verified 15 original saves, 30 desktop observations and original shutdown through timer denial')
         return
     if args.profile_trial:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-profiles-2026-12-22.json'
