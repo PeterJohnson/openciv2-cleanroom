@@ -282,6 +282,32 @@ class MixedArchiveTests(unittest.TestCase):
             changed[offset] ^= 1
             self.assertNotEqual(content(changed), expected)
 
+    def test_campaign_restart_keeps_human_and_inactive_seats(self):
+        data = bytearray(20000)
+        struct.pack_into('<hh', data, 28, 4, 119)
+        data[46:48] = bytes([7, 4])
+        struct.pack_into('<HH', data, 58, 4, 0)
+        struct.pack_into('<24s', data, 610, b'tribes 9')
+        civ = 342 + 8 * 0xf2 + 0x594
+        struct.pack_into('<ih', data, civ + 2, 0, 9)
+        struct.pack_into('<ih', data, civ + 0x594 + 2, 67, 1)
+        units = replay_mixed.unit_offset(data)
+        struct.pack_into('<hh2xBBB', data, units, 44, 20, 0, 1, 6)
+        struct.pack_into('<hh2xBBB', data, units + 32, 24, 10, 0, 2, 0)
+        for slot in (2, 3):
+            struct.pack_into('<h', data, units + slot * 32, -200)
+        data[-1172 + 308] = 1
+        data[-1172 + 0x470] = 4
+        data.extend(self.campaign_events())
+        verify = replay_mixed.verify_campaign_restart
+        verify(data, data, 4, 9, 44, 20)
+        for offset in (28, 47, 58, 610, 828, 1554, civ + 2, civ + 6, civ + 0x594 + 2,
+                       units, units + 7, units + 32, units + 65):
+            changed = data.copy()
+            changed[offset] ^= 128
+            with self.subTest(offset=offset), self.assertRaises(ValueError):
+                verify(changed, data, 4, 9, 44, 20)
+
     def test_campaign_city_distinguishes_resumed_input_from_upkeep(self):
         data = bytearray(20000)
         struct.pack_into('<hh', data, 28, 8, 139)

@@ -1506,6 +1506,25 @@ def verify_installed_submission(wire, report, save):
     check(sections[5][:160], spent, 'only installed guest movement spent')
 
 
+def verify_campaign_restart(data, source, turn, tribe, x, y):
+    events = campaign_event_content(data)
+    check(events, campaign_event_content(source), 'consumed events after restart')
+    verify_saved_claims(data[:-len(events)], 4, 0, 0)
+    check(struct.unpack_from('<hh', data, 28), (turn, 99 + 5 * turn), 'restart date')
+    check(data[46:48], bytes([7, 4]), 'restart seats')
+    check(struct.unpack_from('<HH', data, 58), (4, 0), 'restart unit and city extents')
+    civs = 342 + 8 * 0xf2
+    check(data[826:civs], source[826:civs], 'human and inactive leaders')
+    check(data[610:634].split(b'\0')[0], f'tribes {tribe}'.encode(), 'replacement name')
+    check(struct.unpack_from('<ih', data, civs + 0x594 + 2), (0, tribe), 'replacement treasury and tribe')
+    check(struct.unpack_from('<ih', data, civs + 2 * 0x594 + 2), (67, 1), 'human treasury and tribe')
+    start = unit_offset(data)
+    check(struct.unpack_from('<hh2xBBB', data, start), (x, y, 0, 1, 6), 'replacement unit')
+    check(struct.unpack_from('<hh2xBBB', data, start + 32), (24, 10, 0, 2, 0), 'human unit')
+    for slot in (2, 3):
+        check(struct.unpack_from('<h', data, start + 32 * slot)[0] < 0, True, 'unused unit')
+
+
 def verify_campaign_tasks(directory, validation, checker):
     manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
     original = json.loads((validation / 'm6-sandbox-rivers-2026-12-22.json').read_bytes())
@@ -1553,6 +1572,20 @@ def verify_campaign_tasks(directory, validation, checker):
             for digest in (before, after):
                 verify_campaign_save(archived_save(store, digest), installed=installed,
                                      handoff=True, after_ai=digest == after)
+            if installed:
+                source = archived_save(store, before)
+                # Sampled V01 choices belong to these recordings only.
+                verify_campaign_restart(archived_save(store, after), source, 4, 6, 23, 19)
+                original = directory / 'original271'
+                reload_hash, *turns = manifest['original271']['saves']
+                loaded = archived_save(original, reload_hash)
+                verify_campaign_save(loaded, installed=True, handoff=True)
+                end = 342 + 8 * (0xf2 + 0x594)
+                check(loaded[342:end], source[342:end], 'reloaded leaders and civilizations')
+                check(campaign_event_content(loaded), campaign_event_content(source), 'reloaded events')
+                observations = [(4, 9, 44, 20), (5, 12, 18, 46), (6, 5, 37, 19)]
+                for digest, sample in zip(turns, observations, strict=True):
+                    verify_campaign_restart(archived_save(original, digest), source, *sample)
 
 
 def verify_return_player(state, seat, rounds):
