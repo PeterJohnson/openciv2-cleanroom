@@ -215,6 +215,13 @@ class MixedArchiveTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'timed phase sequence'):
                 replay_mixed.verify_timed_rounds(changed)
 
+    def test_viking_resume_requires_one_upkeep_and_production_rollover(self):
+        replay_mixed.verify_viking_upkeep(8, 6, 6, 53)
+        replay_mixed.verify_viking_upkeep(10, 10, 0, 55)
+        for turn, food, shields, gold in [(8, 4, 4, 52), (8, 8, 8, 54), (10, 10, 10, 55), (11, 12, 2, 55)]:
+            with self.assertRaisesRegex(ValueError, 'Viking upkeep'):
+                replay_mixed.verify_viking_upkeep(turn, food, shields, gold)
+
     @staticmethod
     def campaign_events():
         data = bytearray(b'EVNT' + struct.pack('<i', 2) + bytes(888) + b'Flood warning\0Scenario People 2\0')

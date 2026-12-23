@@ -1115,6 +1115,30 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
             check(owned_cities(save, 3), [(61, 31, expected)], name)
             check(struct.unpack_from('<HH', save, 58), (2 if turn == 11 else 1, 2), 'rename extents')
         post_query(entry, 'profile234', 'confirmed234', 11)
+        reload = manifest['reload275']
+        folder = directory / 'reload275'
+        for turn in range(8, 12):
+            log = frozen(folder / f'turn{turn}.log', reload['log'])
+            epoch = log.rsplit(b'XDaemon reset on', 1)[-1]
+            check(re.findall(rb'internal receive buffer size = (\d+)', epoch), [b'32768'], 'listener only')
+            save = frozen(folder / f'turn{turn}.net', reload['saves'][str(turn)])
+            check(struct.unpack_from('<hh', save, 28), (turn, -4020 + 20 * turn), 'reload date')
+            check(tuple(save[46:48]), (11, 8), 'reload roster')
+            verify_saved_claims(save, 8, 1, 60000)
+            check(save[-1172 + 0x464], 0 if turn == 8 else 3, 'reload seat')
+            check(owned_cities(save, 3), [(61, 31, b'Trondheim')], 'unmodified Viking capital')
+            check(owned_cities(save, 1), [(4, 22, b'Rome')], 'AI capital')
+            slots, cities = struct.unpack_from('<HH', save, 58)
+            start = unit_offset(save)
+            capital = start + 32 * slots + 88
+            rows = struct.iter_unpack('<hh2xBB24x', save[start:capital - 88])
+            vikings = [(x, y, kind) for x, y, kind, owner in rows if owner == 3 and x >= 0]
+            check(vikings, [] if turn < 10 else [(61, 31, 2)], 'Trondheim Warrior')
+            check((cities, save[capital + 8]), (2, 3), 'second city belongs to Vikings')
+            food, shields = struct.unpack_from('<hh', save, capital + 26)
+            gold, = struct.unpack_from('<i', save, 2280 + 1428 * 3)
+            check(struct.unpack_from('<i', save, 2280 + 1428)[0], 30 + turn, 'AI Roman gold')
+            verify_viking_upkeep(turn, food, shields, gold)
         return
 
     if trial == 'founding':
@@ -1783,6 +1807,12 @@ def verify_timed_founding(directory, validation, checker):
                       [(61, 31, 2), (57, 31, 3)], 'surviving Viking units')
 
 
+def verify_viking_upkeep(turn, food, shields, gold):
+    # Original reload 275 and cleanroom host 235 share the local seat only.
+    expected = {8: (6, 6, 53), 9: (8, 8, 54), 10: (10, 0, 55), 11: (12, 2, 56)}
+    check((food, shields, gold), expected[turn], f'Viking upkeep on turn {turn}')
+
+
 def verify_timed_rename(directory, validation, checker):
     entry = json.loads((validation / 'm6-windows-timed-rename-2026-12-22.json').read_bytes())
     original = json.loads((validation / 'm6-sandbox-profiles-2026-12-22.json').read_bytes())
@@ -1815,9 +1845,8 @@ def verify_timed_rename(directory, validation, checker):
             check(state['cityOpen'], seat == 3 and turn < 10, 'city closure')
             city, = state['cities']['Records']
             if seat == 3:
-                check((city['Name'], city['FoodBox'], city['ShieldBox'], play['Gold']),
-                      ('xTrondheim' if turn == 11 else 'Trondheim',) +
-                      {8: (6, 6, 53), 9: (8, 8, 54), 10: (10, 0, 55), 11: (12, 2, 56)}[turn], phase)
+                check(city['Name'], 'xTrondheim' if turn == 11 else 'Trondheim', phase)
+                verify_viking_upkeep(turn, city['FoodBox'], city['ShieldBox'], play['Gold'])
             else:
                 check(city['Name'], 'Rome', 'guest city')
                 check(play['Gold'], {9: 38, 10: 39, 11: 40}[turn], 'Roman treasury')
