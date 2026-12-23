@@ -246,6 +246,21 @@ class MixedArchiveTests(unittest.TestCase):
         struct.pack_into('<Iii', data, award + 372, 0x88776655, 2, 17)
         return data
 
+    def test_rivers_admission_preserves_consumed_events_and_pool_references(self):
+        save = self.campaign_events()
+        pool = bytearray(50000)
+        pool[:444] = save[8:452]
+        pool[452:896] = save[452:896]
+        pool[904:936] = save[896:]
+        for offset, value in [(56, 905), (444, 453), (824, 919), (900, 1)]:
+            struct.pack_into('<I', pool, offset, value)
+        replay_mixed.verify_rivers_pool(pool, save)
+        for offset in (5, 56, 444, 457, 824, 832, 900, 904, 918):
+            changed = pool.copy()
+            changed[offset] ^= 0x20
+            with self.subTest(offset=offset), self.assertRaises(ValueError):
+                replay_mixed.verify_rivers_pool(changed, save)
+
     def test_rivers_replay_requires_seat_two_before_submission(self):
         def frame(kind, body=b''):
             size = 16 + len(body)

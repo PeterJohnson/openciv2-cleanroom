@@ -6,6 +6,13 @@
     "client": "03db6b80280b94e4bb1fce912fe568e7a3652fa5235bd82eab8fb882c96f1246",
     "response": "c2571773ce6cd4e44ed5adcbb87a4cc30c94f4018a7f214d540065cbc62c9395"
   },
+  "admission285": {
+    "scope": "Separate original client and successor replays through Hot Join. No playable turn.",
+    "player": "c2a7a6bc574f9b5453d631ced4a11dfe204321c43681665d4f2d419ed30a7bcc",
+    "world": "e452b737a341b208b0667f5bc6bcfdd03441ec847a186baebecb153a045775db",
+    "cancel": "35a869f4608b4c91cd86fa984474ecad16a51361009dc1e746f128badfc883d2",
+    "join": "9d98b6299d838feb608b07e5ccb93180d00b77286e5b37ed7e7f3cfc15778515"
+  },
   "task230": {
     "connections": [
       {

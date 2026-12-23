@@ -1827,6 +1827,81 @@ def verify_successor_selection(root, validation, checker):
             check(struct.unpack_from('<i', data, frames[-1]['offset'] + 28), (6,), 'both seats locked')
 
 
+def verify_rivers_pool(pool, save):
+    # F02/F06. The two 452-byte nodes precede both strings in this desktop
+    # image. References are one-based pool offsets, unlike NET presence tokens.
+    content = campaign_event_content(save)
+    check(len(pool), 50000, 'event pool size')
+    check(struct.unpack_from('<II', pool, 444), (453, 0), 'notice links')
+    check(struct.unpack_from('<II', pool, 896), (0, 1), 'award links')
+    for start, field, reference in [(0, 56, 905), (452, 372, 919)]:
+        check(struct.unpack_from('<I', pool, start + field), (reference,), 'scenario string offset')
+        node = bytearray(pool[start:start + 444])
+        node[field:field + 4] = bytes(4)
+        pos = 8 if start == 0 else 452
+        check(node, content[pos:pos + 444], 'consumed scenario event')
+    check(pool[904:936], content[896:], 'scenario strings')
+
+
+def verify_rivers_admission(root, validation, checker):
+    manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
+    expected = manifest['admission285']
+    host = root / 'return280'
+    save = archived_save(host / 'store/scenarios/Rivers', manifest['return280']['save'])
+    guest = root / 'Sandbox-AB'
+
+    def recording(path, label, kinds):
+        data = path.read_bytes()
+        check(hashlib.sha256(data).hexdigest(), expected[label], label)
+        trace = json.loads(subprocess.check_output([checker, '--state-trace', path]))['frames']
+        check([f.get('kind') for f in trace], kinds, label)
+        return data, trace
+
+    acceptance = (guest / 'Input/client283/response.bin').read_bytes()
+    check(hashlib.sha256(acceptance).hexdigest(), manifest['successor281']['response'], '282 response')
+    steps = [47, 18, 48, 46]
+    player, _ = recording(guest / 'Results/client283/original.bin', 'player', steps)
+    check(struct.unpack_from('<4i', player, 284), (1, 16, 0, 0), 'original PlayerInfo')
+    check((root / 'seat284/original.bin').read_bytes(), player, 'desktop replay input')
+    world, frames = recording(root / 'seat284/rx.bin', 'world', [
+        None, 40, 4, 6, 9, 19, 38, 42, 101, 51, 4, 21, 21, 10, 7, 37,
+        23, 24, 25, 26, 27, 28, 29, 30, 33, 34, 35, 36, 40, 22, 156, 102])
+    tx, = (p for p in (host / 'wire').glob('tcp-*-tx.bin') if p.read_bytes() == world)
+    check(tx.with_name(tx.name.removesuffix('tx.bin') + 'rx.bin').read_bytes(), player, 'host received PlayerInfo')
+    check([i for i, (a, b) in enumerate(zip(world, acceptance)) if a != b],
+          [f['offset'] + 24 for f in frames[1:8]], 'only sequence bytes changed through LockData')
+    check(active_profile_rows(world[frames[10]['offset'] + 28:]),
+          [(0, 0, b'Player', 1, 2), (1, 1, b'M6Profile', 0, 1)], 'admitted roster')
+    check(profile_masks(checker, tx, save), (4, 7, 4, 4, 2), 'profile before admission')
+
+    full = frames[14]
+    start = full['offset'] + 56
+    raw = campaign_word_record(world[start:start + full['payload'] - 44], 95684)
+    sections = {}
+    pos = 0
+    for index in range(24):
+        size, _, key = struct.unpack_from('<3I', raw, pos)
+        check(key, index, 'full section order')
+        sections[key] = raw[pos + 20:pos + 20 + size]
+        pos += 20 + size
+    check(pos, len(raw), 'full image extent')
+    check(sections[1][:330], save[12:342], 'saved globals')
+    check(sections[2], save[342:2278], 'saved leaders')
+    check(sections[3], save[2278:13702], 'saved civilizations')
+    units = unit_offset(save)
+    check(sections[5], save[units:units + 128], 'four saved unit slots')
+    events = verify_campaign_events(save)
+    multiplayer = bytearray(save[events - 1172:events])
+    check((multiplayer[1124], multiplayer[1136]), (2, 4), 'saved resume and claims')
+    multiplayer[1124], multiplayer[1136] = 0, 6
+    check(sections[11], multiplayer, 'resume cleared and both seats locked')
+    verify_rivers_pool(sections[23], save)
+    check((guest / 'Input/client285/response.bin').read_bytes(), world, 'guest world input')
+    recording(guest / 'Results/client285/renamed.bin', 'cancel', [47, 18, 50])
+    joined, _ = recording(guest / 'Results/client285/original.bin', 'join', steps + [43, 43])
+    check(joined[284:576], player[284:], 'same PlayerInfo body and padding')
+
+
 def verify_campaign_profile(directory, validation, checker):
     manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
     request = json.loads((validation / 'm6-sandbox-profiles-2026-12-22.json').read_bytes())['tx']
@@ -2579,6 +2654,7 @@ def main():
     corpus.add_argument('--windows-campaign', action='store_true', help='Check the original campaign continuation')
     corpus.add_argument('--rivers-returns', action='store_true', help='Check interrupted and complete Rivers transfers')
     corpus.add_argument('--rivers-selection', action='store_true', help='Check the original seat request after promotion')
+    corpus.add_argument('--rivers-admission', action='store_true', help='Check the recorded Rivers hot join world')
     corpus.add_argument('--rivers-host', action='store_true', help='Check original host with installed270 client bytes')
     corpus.add_argument('--campaign-profile', action='store_true', help='Check installed Rivers profiles after promotion')
     corpus.add_argument('--campaign-task', action='store_true', help='Check recorded Lua promotion and loss trials')
@@ -2745,6 +2821,10 @@ def main():
     if args.campaign_return:
         verify_campaign_return(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified original campaign return and two task completions')
+        return
+    if args.rivers_admission:
+        verify_rivers_admission(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified the recorded PlayerInfo, successor world and original hot join replies')
         return
     if args.rivers_selection:
         verify_successor_selection(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
