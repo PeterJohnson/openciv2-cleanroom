@@ -256,6 +256,29 @@ class MixedArchiveTests(unittest.TestCase):
         for prior in [(33, 11, 10, 10, 0), (33, 11, 8, 10, 0)]:
             with self.subTest(prior=prior), self.assertRaises(ValueError):
                 verify(body, prior)
+        struct.pack_into('<I', body, 4 + 2 * 84, 1)
+        verify(body, masks, observer=1)
+        with self.assertRaises(ValueError):
+            verify(body, masks)
+
+    def test_loss_during_roman_quit_preserves_viking_move_and_claim(self):
+        before = bytearray(20000)
+        before[46:48] = bytes([11, 10])
+        struct.pack_into('<HH', before, 58, 9, 2)
+        struct.pack_into('<i', before, len(before) - 1172 + 48, 60000)
+        struct.pack_into('<h6xh', before, len(before) - 1172 + 308, 1, 1)
+        before[-1172 + 0x470] = 10
+        warrior = replay_mixed.unit_offset(before) + 7 * 32
+        struct.pack_into('<hh', before, warrior, 58, 32)
+        saved = before[:-1220] + before[-1172:]
+        saved[47] = saved[-1172 + 0x470] = 8
+        verify = replay_mixed.verify_viking_loss_save
+        verify(before, saved)
+        for offset in (47, warrior, warrior + 64, -1172 + 0x464, -1172 + 0x470):
+            changed = saved.copy()
+            changed[offset] ^= 8
+            with self.subTest(offset=offset), self.assertRaises(ValueError):
+                verify(before, changed)
 
     def test_campaign_relations_preserve_direction_and_distinguish_chat_setting(self):
         civs = 12 + 0x14a + 8 * 0xf2

@@ -609,13 +609,29 @@ def active_profile_rows(body):
     return rows
 
 
-def verify_pending_roman_departure(body, masks):
+def verify_pending_roman_departure(body, masks, *, observer=2):
     # A clear claim does not imply a vacant seat. Titan is still in the
     # roster and the original still maps Rome to the host slot.
     check(masks, (33, 11, 8, 8, 2), 'Roman human and claim bits cleared')
     check(active_profile_rows(body), [(0, 0, b'Titan', 1, 1), (1, 1, b'Player', 0, 3),
-                                      (2, 2, b'M6Profile', 0, -1)], 'roster during quit')
+                                      (2, observer, b'M6Profile', 0, -1)], 'roster during quit')
     check(struct.unpack_from('<i4xi', body, 596), (0, 1), 'Roman and Viking slots')
+
+
+def verify_viking_loss_save(before, saved):
+    # Compare the two manual saves on either side of Quit and client loss.
+    # Variable-length sections between cities and multiplayer can change.
+    verify_saved_claims(before, 10, 1, 60000)
+    verify_saved_claims(saved, 8, 1, 60000)
+    check(tuple(before[46:48]), (11, 10), 'both humans before quit')
+    check(tuple(saved[46:48]), (11, 8), 'Viking still human after loss')
+    check(struct.unpack_from('<HH', before, 58), (9, 2), 'turn 33 entity extents')
+    end = unit_offset(before) + 9 * 32 + 2 * 88
+    check(saved[:47], before[:47], 'header through alive mask')
+    check(saved[48:end], before[48:end], 'world through cities after loss')
+    expected = bytearray(before[-1172:])
+    struct.pack_into('<H', expected, 0x470, 8)
+    check(saved[-1172:], expected, 'only Roman claim cleared in multiplayer block')
 
 
 def verify_profiles(directory, manifest, checker, trial='profiles'):
@@ -770,6 +786,26 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
             frozen(path / 'join.json.tmp', entry['temp.json'])
             frozen(path / 'Ca_Auto.NET', entry['joined.net'])
             frozen(path / 'XDaemon.log', manifest['later272' if name == 'after272' else 'again268']['log'])
+        loss = directory / 'loss273'
+        saved = frozen(loss / 'manual.net', manifest['loss273']['save'])
+        verify_viking_loss_save(read('manual.net'), saved)
+        lost = frozen(loss / 'XDaemon.log', manifest['loss273']['log'])
+        frozen(loss / 'saved.log', manifest['loss273']['log'])
+        check(lost.startswith(after), True, 'loss follows pending quit')
+        check(re.findall(rb'errors = (\d+)|Lost connection to ID (\d+)', lost[len(after):]),
+              [(b'10053', b''), (b'', b'1')], 'only Viking connection lost')
+        probe = directory / 'probe273'
+        for path in (loss, probe):
+            frozen(path / 'Ca_Auto.NET', entry['joined.net'])
+        body = exchange(probe, manifest['probe273'], images=images)
+        verify_pending_roman_departure(body, profile_masks(checker, probe / 'profile-rx.bin', saved), observer=1)
+        check(images[4], images[3], 'join image after loss before cancellation')
+        shutdown = frozen(probe / 'XDaemon.log', manifest['probe273']['log'])
+        check(shutdown.startswith(lost), True, 'observer follows loss')
+        suffix = shutdown[len(lost):]
+        check(re.findall(rb'internal receive buffer size = (\d+)', suffix), [b'32768'], 'observer buffer')
+        check(re.findall(rb'errors = (\d+)|Lost connection to ID (\d+)|Sockets unloaded (successfully)', suffix),
+              [(b'0', b'', b''), (b'', b'1', b''), (b'', b'', b'successfully')], 'observer exit then shutdown')
         return
 
     if trial == 'seatedLoss':
