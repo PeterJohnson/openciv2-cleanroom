@@ -452,6 +452,50 @@ public sealed partial class DesktopNetworkTests
         Assert.Equal(2, lobby.Count);
     }
 
+    [Fact]
+    public void CancelReusedConnectionRemovesFirstAssignmentButRetainsClaim()
+    {
+        // M6 266. Registration succeeded before the prior transport loss was reconciled.
+        var lobby = new SimulatedPeer(true).Lobby;
+        void Register(string name)
+        {
+            var body = new byte[84];
+            new LobbyPlayer(1, "127.0.0.1", name).Write(body);
+            lobby.Dispatch(1, new(new(47, 100), new(body)));
+        }
+
+        Assert.True(lobby.RequestNation(1, 0));
+        Assert.True(lobby.Assign(0, 1));
+        Register("Player");
+        var request = new byte[28];
+        BinaryPrimitives.WriteInt32LittleEndian(request.AsSpan(4), 3);
+        lobby.Dispatch(1, new(new(48, 44), new(request)));
+        Assert.True(lobby.Assign(1, 3));
+        lobby.Humans = 0x0a;
+
+        Register("M6Profile");
+        Assert.Equal(3, lobby.Count);
+        Assert.Equal(1, lobby.Mappings[3]);
+        Assert.Equal("Player", lobby.Players[1].Name);
+        var observer = lobby.Players[2];
+        Assert.Equal("M6Profile", observer.Name);
+        lobby.Dispatch(1, new(new(50, 16), new(Array.Empty<byte>())));
+        Assert.Equal(2, lobby.Count);
+        Assert.Equal(0, lobby.Players[1].Active);
+        Assert.Equal(observer, lobby.Players[2]);
+        Assert.Equal(-1, lobby.Mappings[3]);
+        Assert.Equal(0x02, lobby.Humans);
+        Assert.Equal(0x0a, lobby.Claimed);
+
+        Register("M6Profile");
+        Assert.Equal(3, lobby.Count);
+        Assert.Equal(observer, lobby.Players[1]);
+        Assert.Equal(observer, lobby.Players[2]);
+        Assert.Equal(0, lobby.Mappings[1]);
+        Assert.Equal(1, lobby.Players[0].Civilization);
+        Assert.Equal(0, 0x0a & ~(lobby.Humans | lobby.Claimed));
+    }
+
     private sealed record RejectedJoin(uint Kind, bool Profile = false, bool Existing = false, bool Successor = false);
 
     [Theory]

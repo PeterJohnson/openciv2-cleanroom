@@ -668,6 +668,73 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
         check(struct.unpack_from('<i', body, 596)[0], -1, 'Rome slot')
         check(profile_masks(checker, path / 'profile-rx.bin', save), (59, 11, 8, 10, 0), path.name)
 
+    if trial == 'reload267':
+        entry = manifest[trial]
+        folder = directory / trial
+
+        def read(name):
+            return frozen(folder / name, entry[name])
+
+        source = frozen(directory / 'progress266/Ca_Auto.NET', manifest['seatedLoss']['progress266']['save'])
+        verify_saved_claims(source, 10, 1, 60000)
+        check(struct.unpack_from('<hh', source, 28), (31, -3400), 'reload source')
+        civs = 12 + 0x14a + 8 * 0xf2
+        check([struct.unpack_from('<i', source, civs + i * 0x594 + 2)[0] for i in (1, 3)], [74, 102], 'source gold')
+        check(active_profile_rows(exchange(folder, entry)),
+              [(0, 0, b'Titan', 1, 1), (1, 1, b'M6Profile', 0, -1)], 'fresh roster')
+        check(profile_masks(checker, folder / 'profile-rx.bin', read('Ca_Auto.NET')),
+              (31, 11, 2, 2, 8), 'Vikings available after reload')
+        log = read('XDaemon.log')
+        after = read('after.log')
+        check(after.startswith(log), True, 'reload log prefix')
+        epoch = after.rsplit(b'XDaemon reset on', 1)[-1]
+        check(re.findall(rb'internal receive buffer size = (\d+)', epoch), [b'32768'] * 3, 'reload sockets')
+        check(re.findall(rb'Lost connection to ID (\d+)', epoch), [b'1'], 'only observer disconnected')
+        check(b'Client Addr = 127.0.0.1' in after[len(log):], True, 'desktop connection')
+
+        def vikings(data):
+            count, = struct.unpack_from('<H', data, 58)
+            start = unit_offset(data)
+            records = struct.iter_unpack('<hh2xBB24x', data[start:start + count * 32])
+            return [(slot, kind, x, y) for slot, (x, y, kind, owner) in enumerate(records) if owner == 3 and x >= 0]
+
+        for name, turn, mask, roman, research in [
+                ('Ca_Auto.NET', 31, 2, 75, (104, 21, 46)), ('choice.net', 32, 2, 76, (106, 22, 46)),
+                ('joined.net', 33, 10, 77, (106, 22, 46)), ('manual.net', 33, 10, 77, (108, 0, 8))]:
+            save = read(name)
+            check(struct.unpack_from('<hh', save, 28), (turn, -4020 + 20 * turn), name)
+            check(tuple(save[46:48]), (11, mask), name)
+            verify_saved_claims(save, mask, 1, 60000)
+            check(struct.unpack_from('<i', save, civs + 0x594 + 2)[0], roman, 'Roman gold')
+            check(struct.unpack_from('<i2xhh', save, civs + 3 * 0x594 + 2), research, 'Viking gold and research')
+            check(owned_cities(save, 3), [(59, 31, b'Trondheim')], name)
+            if turn < 33:
+                check(vikings(save), vikings(source), name)
+            else:
+                x = 58 if name == 'manual.net' else 56
+                check(vikings(save), [(0, 2, 59, 31), (2, 2, 70, 24), (4, 2, 68, 38),
+                                      (7, 2, x, 32), (8, 4, 56, 32)], name)
+
+        for phase, control in [('joining', 'network-profile'), ('choice', 'network-confirm')]:
+            check(json.loads(read(phase + '.json'))['controls'][control]['enabled'], True, phase)
+        check(json.loads(read('waiting.json'))['message'].startswith('Joining a game in progress'), True, 'join')
+        for phase, revision in [('joined', 13), ('moved', 173), ('temp', 174)]:
+            state = json.loads(read(phase + '.json'))
+            play = state['play']
+            check((play['Ruler'], play['Civilization'], play['Turn'], play['CompletedRounds'], play['Gold']),
+                  ('Canute', 'Vikings', 33, 0, 108), phase)
+            check(play['Observation']['Revision'], revision, phase)
+            check([a['Id'] for a in play['Research']['Discovered']].count(46), 1, 'Map Making')
+            check(play['Research']['Advance'], None if phase == 'joined' else 8, phase)
+            units = [u['Unit'] for u in play['Units']]
+            check([(u['Slot']['Value'], u['Type']['Value'], u['Position']['X'], u['Position']['Y']) for u in units],
+                  vikings(read('joined.net' if phase == 'joined' else 'manual.net')), phase)
+            if phase != 'joined':
+                check(state['turnTimer'].split()[-1], '0:50', phase)
+        frozen(folder / 'ended.json', entry['moved.json'])
+        frozen(folder / 'after.net', entry['joined.net'])
+        return
+
     if trial == 'seatedLoss':
         previous = b''
         observer = (1, b'M6Profile', 0, -1)
@@ -2060,6 +2127,8 @@ def main():
                         help='Check edited founding text and concurrent Roman expansion')
     corpus.add_argument('--sandbox-late-founding', dest='profile_trial', action='store_const', const='late',
                         help='Check late founding across turn expiry and the subsequent seat query')
+    corpus.add_argument('--sandbox-loss-reload', dest='profile_trial', action='store_const', const='reload267',
+                        help='verify the Viking seat after original reload, running join and movement')
     corpus.add_argument('--sandbox-seated-loss', dest='profile_trial', action='store_const', const='seatedLoss',
                         help='verify assigned player loss, connection reuse and original host continuation')
     corpus.add_argument('--sandbox-desktop-counts', dest='profile_trial', action='store_const', const='desktopCounts',
