@@ -733,6 +733,23 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
                 check(state['turnTimer'].split()[-1], '0:50', phase)
         frozen(folder / 'ended.json', entry['moved.json'])
         frozen(folder / 'after.net', entry['joined.net'])
+        images = []
+        for name in ('held268', 'again268'):
+            path = directory / name
+            snapshot = manifest[name]
+            log = frozen(path / 'XDaemon.log', snapshot['log'])
+            check(log.startswith(after), True, 'continuous host socket log')
+            extra = log[len(after):]
+            check(re.findall(rb'internal receive buffer size = (\d+)', extra), [b'32768'], name)
+            check(re.findall(rb'Lost connection to ID (\d+)', extra), [b'2'], name)
+            after = log
+            frozen(path / 'Ca_Auto.NET', entry['joined.net'])
+            body = exchange(path, snapshot, grant=2, images=images)
+            check(active_profile_rows(body), [(0, 0, b'Titan', 1, 1), (1, 1, b'Player', 0, 3),
+                                              (2, 2, b'M6Profile', 0, -1)], name)
+            check(struct.unpack_from('<i', body, 604)[0], 1, 'Viking slot')
+            check(profile_masks(checker, path / 'profile-rx.bin', read('manual.net')), (33, 11, 10, 10, 0), name)
+        check(images[1], images[0], 'unchanged join image during movement wait')
         return
 
     if trial == 'seatedLoss':
