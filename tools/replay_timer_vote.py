@@ -59,6 +59,19 @@ def observations(folder, resumed):
         revision = play['Observation']['Revision']
 
 
+def ballot_observations(folder):
+    question = {'Kind': 64, 'Sender': 'Titan', 'Description': '01:00'}
+    for phase, seconds, rounds in [('pending', 0, 0), ('approved', 0, 0), ('timer', 60, 0), ('complete', 60, 1)]:
+        state = json.loads((folder / f'{phase}.json').read_bytes())
+        vote = state['networkVote']
+        check(vote['Question'], question if phase == 'pending' else None, phase)
+        check(vote['VoteNotice'], None if phase == 'pending' else 'Timer change approved.', phase)
+        check((vote['Voting'], vote['TimerSeconds']), (False, seconds), phase)
+        check((state['play']['Ruler'], state['play']['CompletedRounds']), ('Caesar', rounds), phase)
+        if phase == 'complete':
+            check(state['turnTimer'].split()[-1], '0:00', phase)
+
+
 def expiry(signals):
     events = [s for s in signals if s['kind'] in (108, 143)]
     check([(s['direction'], s['kind']) for s in events], [('rx', 108), ('tx', 143)],
@@ -87,7 +100,9 @@ def verify(archive, root, checker):
         tx = path.read_bytes()
         check(tx[:1088], live[:1088], 'through timer acknowledgment')
         check(struct.unpack_from('<6i', tx, 1088 + 28), (1, 0, 0, 0, 0, 0), 'completion arguments')
-        if name != 'wire253':
+        if name == 'vote265':
+            ballot_observations(folder)
+        elif name != 'wire253':
             observations(folder, 15 if name == 'timer253' else 17)
         print(f'{name}: Roman completion at +{elapsed} ms')
 

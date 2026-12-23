@@ -2214,7 +2214,7 @@ internal sealed partial class SinglePlayerView : UserControl
         visiblePrompt = dialog.IsVisible ? dialog.VisiblePrompt : null,
         message = message.Text,
         resynchronizationPending = owner is INetworkSetup { ResynchronizationPending: true },
-        networkVote = owner is INetworkSetup votes ? new { votes.TimerSeconds, votes.Voting, votes.VoteNotice, votes.CurrentOptions } : null,
+        networkVote = owner is INetworkSetup votes ? new { votes.TimerSeconds, votes.Voting, votes.Question, votes.VoteNotice, votes.CurrentOptions } : null,
         turnTimer = boundPlayer is null ? null : TimerText,
         meeting = owner is INetworkSetup { Parley: { } parley } ? new
         {

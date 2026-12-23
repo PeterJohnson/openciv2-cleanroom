@@ -437,6 +437,19 @@ def verify_mixed_turns(directory, hashes):
             units = struct.iter_unpack('<hh2xBB24x', save[start:start + count * 32])
             check([(x, y) for x, y, kind, owner in units if owner == 3 and kind == 2], warriors, phase)
 
+    save = read('rounds265.net')
+    check(struct.unpack_from('<hh', save, 28), (29, -3440), 'third round after takeover')
+    check(tuple(save[46:48]), (11, 10), 'continued human seats')
+    verify_saved_claims(save, 10, 1, 60000)
+    check(struct.unpack_from('<i', save, civs + 3 * 0x594 + 2)[0], 96, 'Viking autosave balance')
+    for phase, seconds in (('rounds', '0:41'), ('temp', '0:40')):
+        state = json.loads(read(phase + '265.json'))
+        play = state['play']
+        check((play['Ruler'], play['Turn'], play['CompletedRounds'], play['Gold']),
+              ('Canute', 29, 3, 98), phase)
+        check(state['turnTimer'].split()[-1], seconds, phase)
+        check(state['networkVote']['VoteNotice'], 'Timer change rejected.', phase)
+
 
 def verify_sequential(directory, entry):
     state = json.loads((directory / 'join.json').read_bytes())
@@ -2017,7 +2030,7 @@ def main():
     if args.sandbox_mixed_turns:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-mixed259-2026-12-22.json'
         verify_mixed_turns(args.archive, json.loads(path.read_bytes()))
-        print('Verified 15 original saves, 30 desktop observations and original shutdown through timer denial')
+        print('Verified 16 original saves, 32 desktop observations and original shutdown through turn 29')
         return
     if args.profile_trial:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-profiles-2026-12-22.json'

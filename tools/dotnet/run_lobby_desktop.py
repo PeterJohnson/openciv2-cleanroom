@@ -906,14 +906,14 @@ def main():
                 if turn == 3:
                     break
                 window = windows[role]
-                def wait(predicate):
+                def wait(predicate, peer=role):
                     deadline = time.monotonic() + 12
                     while time.monotonic() < deadline:
                         time.sleep(.08)
-                        snapshot = read(role)
+                        snapshot = read(peer)
                         if predicate(snapshot):
                             return snapshot
-                    raise TimeoutError(f'{role} move menu')
+                    raise TimeoutError(f'{peer} move menu')
                 if args.drag and turn == 1:
                     driver.activate(window)
                     area = state['worldMap']
@@ -1394,6 +1394,10 @@ def main():
                         for key in ('1', '8', '0', 'Return'):
                             driver.key(key)
                         dialog = child_window('join')
+                        ballot = wait(lambda s: s['networkVote']['Question'] is not None, 'join')['networkVote']
+                        assert ballot['Question']['Kind'] == 64
+                        assert ballot['Question']['Description'] == '03:00'
+                        assert not ballot['Voting']
                         subprocess.run(['import', '-window', str(dialog), str(root / 'vote.png')], check=True)
                         if args.lose_host:
                             processes[0].terminate()
@@ -1428,6 +1432,7 @@ def main():
                                     result = read(peer)
                                     assert result['networkVote']['TimerSeconds'] == initial
                                     assert not result['networkVote']['Voting']
+                                    assert result['networkVote']['Question'] is None
                                     (root / f'{peer}-timeout.json').write_text(json.dumps(result))
                                     subprocess.run(['import', '-window', str(windows[peer]),
                                                     str(root / f'{peer}-timeout.png')], check=True)

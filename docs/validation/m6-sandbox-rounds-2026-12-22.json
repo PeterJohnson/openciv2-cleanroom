@@ -61,7 +61,7 @@
     }
   ],
   "timerReplays": {
-    "elapsedMs": {"timer253": 61459, "plain253": 61441, "wire253": 61381},
+    "elapsedMs": {"timer253": 61459, "plain253": 61441, "wire253": 61381, "vote265": 61835},
     "tx": {
       "bytes": 1344,
       "sha256": "a543641c8f983554897b5473abc9a41b96cc3aa14e522eb96304e42010beb22a",
