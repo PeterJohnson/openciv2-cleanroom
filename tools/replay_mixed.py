@@ -307,6 +307,32 @@ def verify_mixed_turns(directory, hashes):
         check([(c['Name'], c['FoodBox'], c['ShieldBox']) for c in state['cities']['Records']],
               [('Rome', 2 * (turn - 1), 2 * (turn - 1))], name)
 
+    for turn, (phase, gold, treaty) in enumerate((
+            ('before', (55, 54), 1), ('after', (49, 62), 5), ('next', (50, 63), 5)), 7):
+        save = read(phase + '260.net')
+        check(struct.unpack_from('<hh', save, 28), (turn, -4020 + turn * 20), phase)
+        check(tuple(save[46:48]), (11, 10), 'human diplomacy roster')
+        verify_saved_claims(save, 10, 1, 60000)
+        for seat, peer, balance in ((1, 3, gold[0]), (3, 1, gold[1])):
+            row = civs + seat * 0x594
+            check(struct.unpack_from('<i', save, row + 2)[0], balance, 'original gold ' + phase)
+            check(struct.unpack_from('<I', save, row + 32 + 4 * peer)[0], treaty, 'treaty ' + phase)
+
+    for phase, turn, stage, gold in (
+            ('chat', 7, 'Closed', 56), ('granted', 7, 'Accepted', 56),
+            ('gift', 7, 'AwaitOffer', 49), ('offer', 7, 'Review', 49),
+            ('peace', 7, 'Compose', 49), ('after', 8, 'Closed', 50), ('next', 9, 'Closed', 51)):
+        state = json.loads(read(phase + '260.json'))
+        play, meeting = state['play'], state['meeting']
+        check((play['Ruler'], play['Turn'], play['CompletedRounds'], play['Gold']),
+              ('Caesar', turn, turn - 1, gold), phase)
+        check((meeting['stage'], meeting['Balance']), (stage, gold), phase)
+        check((state['chat']['Open'], state['chat']['contacts']), (phase == 'chat', 1), phase)
+        if stage != 'Closed':
+            check(state['turnTimer'].split()[-1], '0:00', phase)
+        if phase == 'gift':
+            check(meeting['Notice'], 'Offer accepted.', phase)
+
 
 def verify_sequential(directory, entry):
     state = json.loads((directory / 'join.json').read_bytes())
@@ -1887,7 +1913,7 @@ def main():
     if args.sandbox_mixed_turns:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-mixed259-2026-12-22.json'
         verify_mixed_turns(args.archive, json.loads(path.read_bytes()))
-        print('Verified four original saves and four Roman observations')
+        print('Verified seven original saves and eleven Roman observations through human diplomacy')
         return
     if args.profile_trial:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-profiles-2026-12-22.json'
