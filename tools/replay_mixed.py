@@ -1874,17 +1874,7 @@ def verify_rivers_admission(root, validation, checker):
           [(0, 0, b'Player', 1, 2), (1, 1, b'M6Profile', 0, 1)], 'admitted roster')
     check(profile_masks(checker, tx, save), (4, 7, 4, 4, 2), 'profile before admission')
 
-    full = frames[14]
-    start = full['offset'] + 56
-    raw = campaign_word_record(world[start:start + full['payload'] - 44], 95684)
-    sections = {}
-    pos = 0
-    for index in range(24):
-        size, _, key = struct.unpack_from('<3I', raw, pos)
-        check(key, index, 'full section order')
-        sections[key] = raw[pos + 20:pos + 20 + size]
-        pos += 20 + size
-    check(pos, len(raw), 'full image extent')
+    sections = rivers_world_sections(world, frames[14])
     check(sections[1][:330], save[12:342], 'saved globals')
     check(sections[2], save[342:2278], 'saved leaders')
     check(sections[3], save[2278:13702], 'saved civilizations')
@@ -1900,6 +1890,91 @@ def verify_rivers_admission(root, validation, checker):
     recording(guest / 'Results/client285/renamed.bin', 'cancel', [47, 18, 50])
     joined, _ = recording(guest / 'Results/client285/original.bin', 'join', steps + [43, 43])
     check(joined[284:576], player[284:], 'same PlayerInfo body and padding')
+
+
+def rivers_world_sections(world, full):
+    check(full['kind'], 7, 'full Rivers world')
+    start = full['offset'] + 56
+    raw = campaign_word_record(world[start:start + full['payload'] - 44], 95684)
+    sections = {}
+    pos = 0
+    for index in range(24):
+        size, _, key = struct.unpack_from('<3I', raw, pos)
+        check(key, index, 'full section order')
+        sections[key] = raw[pos + 20:pos + 20 + size]
+        pos += 20 + size
+    check(pos, len(raw), 'full image extent')
+    return sections
+
+
+def verify_rivers_first_input(sections, save):
+    check(struct.unpack_from('<hh', save, 28), (5, 124), 'first playable date')
+    check(save[46:48], bytes([7, 6]), 'original human seats')
+    check(struct.unpack_from('<HH', save, 58), (4, 0), 'original slots')
+    check(sections[1][16:20], save[28:32], 'published date')
+    check(sections[1][34:36], save[46:48], 'published seats')
+    check(sections[2], save[342:2278], 'original leaders')
+    check(sections[3], save[2278:13702], 'original civilizations')
+    check(struct.unpack_from('<ih', sections[3], 1428 + 2), (0, 14), 'returning tribe')
+    check(struct.unpack_from('<ih', sections[3], 2856 + 2), (67, 1), 'successor treasury and tribe')
+    units = unit_offset(save)
+    check(sections[5], save[units:units + 128], 'original units before movement')
+    check(struct.unpack_from('<hh3xBB', sections[5]), (5, 13, 1, 0), 'fresh unit at origin')
+    events = verify_campaign_events(save)
+    saved = save[events - 1172:events]
+    check([(i, a, b) for i, (a, b) in enumerate(zip(sections[11], saved)) if a != b],
+          [(1124, 0, 1)], 'original resume seat')
+    verify_rivers_pool(sections[23], save)
+
+
+def verify_rivers_first_turn(root, validation, checker):
+    manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
+    expected = manifest['firstTurn287']
+    folder = root / 'seat286'
+    sandbox = root / 'Sandbox-AB'
+    guest = sandbox / 'Results/client287'
+
+    def read(path, label):
+        data = path.read_bytes()
+        check(hashlib.sha256(data).hexdigest(), expected[label], label)
+        return data
+
+    for label, turn, year, rounds, can_act in [('before', 4, 119, 2, True), ('after', 5, 124, 3, False)]:
+        state = json.loads(read(folder / (label + '.json'), label))
+        play = state['play']
+        check((play['Turn'], play['Year'], play['CompletedRounds'], play['CanAct'], play['Gold']),
+              (turn, year, rounds, can_act, 67), label)
+        check((play['Stopped'], state['automation']['Status'], state['automation']['Detail']),
+              (False, 'Completed', 'network-steps.lua (2 submitted)'), 'no further scripted submission')
+
+    world = read(folder / 'rx.bin', 'host')
+    wire = root / 'return280/wire'
+    tx, = (p for p in wire.glob('tcp-*-tx.bin') if p.read_bytes() == world)
+    request = (sandbox / 'Results/client285/original.bin').read_bytes()
+    check(hashlib.sha256(request).hexdigest(), manifest['admission285']['join'], '285 client')
+    check((folder / 'tx.bin').read_bytes(), request, 'all recorded requests')
+    check(tx.with_name(tx.name.removesuffix('tx.bin') + 'rx.bin').read_bytes(), request, 'desktop received requests')
+    check((sandbox / 'Input/client287/response.bin').read_bytes(), world, 'unmodified successor recording')
+    frames = json.loads(subprocess.check_output([checker, '--state-trace', tx]))['frames']
+    check([f.get('kind') for f in frames], [
+        None, 40, 4, 6, 9, 19, 38, 42, 101, 51, 4, 10, 7, 37, 23, 24, 25, 26, 27, 28, 29, 30, 33, 34,
+        35, 36, 40, 22, 156, 102, 44, 21, 21, 105, 21, 105, 22, 106, 44, 43], 'successor through heartbeat')
+    check([struct.unpack_from('<i', world, f['offset'] + 28)[0] for f in frames if f.get('kind') == 105],
+          [0, 1], 'barbarians then returning player')
+    sections = rivers_world_sections(world, frames[12])
+    campaign_differences(world, frames[13:], sections)
+    player = read(guest / 'original.bin', 'client')
+    replies = json.loads(subprocess.check_output([checker, '--state-trace', guest / 'original.bin']))['frames']
+    check([f['kind'] for f in replies], [47, 18, 48, 46, 43, 44, 43, 92, 21, 21, 92, 90] +
+          [114] * 6 + [21, 117, 162], 'original input through timeout')
+    campaign_differences(player, replies[:9], sections)
+    verify_rivers_first_input(sections, read(guest / 'Le_Auto.NET', 'save'))
+    campaign_differences(player, replies[9:11], sections)
+    check(struct.unpack_from('<hh3xBB', sections[5]), (5, 13, 1, 3), 'spent movement before host relocation')
+    check(struct.unpack_from('<6i', player, replies[11]['offset'] + 28), (1, -1, 0, 0, 7, 13), 'one east request')
+    log = read(guest / 'XDaemon.log', 'log').split(b'XDaemon reset on')[-2]
+    check(b'internal receive buffer size = 32768' in log and b'FD_CONNECT on socket 3936, errors = 0' in log,
+          True, 'guest connection')
 
 
 def verify_campaign_profile(directory, validation, checker):
@@ -2655,6 +2730,7 @@ def main():
     corpus.add_argument('--rivers-returns', action='store_true', help='Check interrupted and complete Rivers transfers')
     corpus.add_argument('--rivers-selection', action='store_true', help='Check the original seat request after promotion')
     corpus.add_argument('--rivers-admission', action='store_true', help='Check the recorded Rivers hot join world')
+    corpus.add_argument('--rivers-first-turn', action='store_true', help='Check first original input after Rivers hot join')
     corpus.add_argument('--rivers-host', action='store_true', help='Check original host with installed270 client bytes')
     corpus.add_argument('--campaign-profile', action='store_true', help='Check installed Rivers profiles after promotion')
     corpus.add_argument('--campaign-task', action='store_true', help='Check recorded Lua promotion and loss trials')
@@ -2821,6 +2897,10 @@ def main():
     if args.campaign_return:
         verify_campaign_return(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified original campaign return and two task completions')
+        return
+    if args.rivers_first_turn:
+        verify_rivers_first_turn(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified the original AD 124 autosave and eastward request before timeout')
         return
     if args.rivers_admission:
         verify_rivers_admission(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)

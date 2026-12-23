@@ -246,7 +246,7 @@ class MixedArchiveTests(unittest.TestCase):
         struct.pack_into('<Iii', data, award + 372, 0x88776655, 2, 17)
         return data
 
-    def test_rivers_admission_preserves_consumed_events_and_pool_references(self):
+    def rivers_pool(self):
         save = self.campaign_events()
         pool = bytearray(50000)
         pool[:444] = save[8:452]
@@ -254,6 +254,33 @@ class MixedArchiveTests(unittest.TestCase):
         pool[904:936] = save[896:]
         for offset, value in [(56, 905), (444, 453), (824, 919), (900, 1)]:
             struct.pack_into('<I', pool, offset, value)
+        return pool
+
+    def test_rivers_first_turn_checks_the_returning_seat_and_fresh_unit(self):
+        save = bytearray(18000)
+        struct.pack_into('<hh', save, 28, 5, 124)
+        save[46:48] = bytes([7, 6])
+        save[58] = 4
+        struct.pack_into('<ih', save, 2278 + 1430, 0, 14)
+        struct.pack_into('<ih', save, 2278 + 2858, 67, 1)
+        units = replay_mixed.unit_offset(save)
+        struct.pack_into('<hh3xBB', save, units, 5, 13, 1, 0)
+        sections = {1: save[12:342], 2: save[342:2278], 3: save[2278:13702],
+                    5: save[units:units + 128], 11: save[-1172:], 23: self.rivers_pool()}
+        save[-1172 + 1124] = 1
+        save.extend(self.campaign_events())
+        verify = replay_mixed.verify_rivers_first_input
+        verify(sections, save)
+        for key, offset in [(1, 16), (1, 35), (2, 242), (3, 1434), (3, 2858),
+                            (5, 0), (5, 8), (11, 1124), (23, 457)]:
+            changed = sections[key].copy()
+            changed[offset] ^= 1
+            with self.subTest(key=key, offset=offset), self.assertRaises(ValueError):
+                verify({**sections, key: changed}, save)
+
+    def test_rivers_admission_preserves_consumed_events_and_pool_references(self):
+        save = self.campaign_events()
+        pool = self.rivers_pool()
         replay_mixed.verify_rivers_pool(pool, save)
         for offset in (5, 56, 444, 457, 824, 832, 900, 904, 918):
             changed = pool.copy()

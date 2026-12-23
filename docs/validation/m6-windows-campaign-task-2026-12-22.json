@@ -13,6 +13,15 @@
     "cancel": "35a869f4608b4c91cd86fa984474ecad16a51361009dc1e746f128badfc883d2",
     "join": "9d98b6299d838feb608b07e5ccb93180d00b77286e5b37ed7e7f3cfc15778515"
   },
+  "firstTurn287": {
+    "scope": "Separate host and original client replays through first input. No stack acknowledgement.",
+    "before": "bc0d804095f2513546b8d054f40acac2c3b30783ba908d883e82b9e5a0b26474",
+    "after": "19a3b20cfe6ed2639bb2891a8831a6d1d626c97df1a4b317ad3203590775bd0a",
+    "host": "0439e95d9ffb3735601863729e315b8a78b92e35daa3969a2663d04ad3645ac6",
+    "client": "b8dfa6348550c6fed7f4884db318af38774085b232d960bf461fd9febb393fea",
+    "save": "dafbf1621d0337090cda4b76f9d3c2b81ee3b1314bd8668b66879af28f938384",
+    "log": "b5215bbed0d8e1273124478676360f8cbcb5c5e0535b7dfad3dfc396af4a7750"
+  },
   "task230": {
     "connections": [
       {
