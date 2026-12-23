@@ -333,6 +333,32 @@ def verify_mixed_turns(directory, hashes):
         if phase == 'gift':
             check(meeting['Notice'], 'Offer accepted.', phase)
 
+    save = read('before261.net')
+    check(struct.unpack_from('<hh', save, 28), (11, -3800), 'production wait date')
+    check(tuple(save[46:48]), (11, 10), 'pre-transfer seats')
+    verify_saved_claims(save, 10, 1, 60000)
+    check(owned_cities(save, 3), [(59, 31, b'Trondheim')], 'departing capital')
+    for phase, turn, rounds, advance, progress in (
+            ('before', 10, 9, 'Ceremonial Burial', 9), ('pending', 11, 10, None, 0),
+            ('quit', 11, 10, None, 0), ('left', 11, 10, 'Code of Laws', 0),
+            ('host', 12, 10, 'Code of Laws', 1), ('continued', 13, 11, 'Code of Laws', 2)):
+        state = json.loads(read(phase + '261.json'))
+        play = state['play']
+        research = play['Research']
+        check((play['Ruler'], play['Turn'], play['CompletedRounds'], play['Gold']),
+              ('Caesar', turn, rounds, turn + 42), phase)
+        check((research['Name'], research['Progress']), (advance, progress), phase)
+        check(sum(a['Id'] == 9 for a in research['Discovered']), int(turn >= 11), phase)
+        units = [row['Unit'] for row in play['Units']]
+        check([(u['Type']['Value'], u['Position']['X'], u['Position']['Y']) for u in units],
+              [(3, 4, 22)] if turn >= 11 else [], phase)
+        if phase in ('pending', 'quit'):
+            check(state['visiblePrompt'], 'Choose the next advance.', phase)
+        elif phase == 'left':
+            check(state['visiblePrompt'], 'Warlord Canute has left the game. The computer will play the Vikings.', phase)
+        elif phase == 'host':
+            check(state['message'], 'You are now hosting.', phase)
+
 
 def verify_sequential(directory, entry):
     state = json.loads((directory / 'join.json').read_bytes())
@@ -1913,7 +1939,7 @@ def main():
     if args.sandbox_mixed_turns:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-mixed259-2026-12-22.json'
         verify_mixed_turns(args.archive, json.loads(path.read_bytes()))
-        print('Verified seven original saves and eleven Roman observations through human diplomacy')
+        print('Verified eight original saves and seventeen Roman observations through host transfer')
         return
     if args.profile_trial:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-profiles-2026-12-22.json'
