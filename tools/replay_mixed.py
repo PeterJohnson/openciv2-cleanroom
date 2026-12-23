@@ -359,6 +359,40 @@ def verify_mixed_turns(directory, hashes):
         elif phase == 'host':
             check(state['message'], 'You are now hosting.', phase)
 
+    for phase, turn, xs in (
+            ('hot', 16, [4]), ('rejoin', 17, [6]), ('sync', 18, [6, 4]),
+            ('after', 19, [6, 4]), ('move', 19, [8, 4]), ('temp', 19, [8, 4])):
+        state = json.loads(read(phase + '262.json'))
+        play = state['play']
+        check((play['Ruler'], play['Turn'], play['CompletedRounds'], play['Gold']),
+              ('Caesar', turn, turn - 2, turn + 42), phase)
+        check(state['resynchronizationPending'], phase == 'sync', phase)
+        units = [row['Unit'] for row in play['Units']]
+        expected = [(3, x, 22) for x in xs]
+        if phase in ('move', 'temp'):
+            expected.append((4, 8, 22))
+            check(state['turnTimer'].split()[-1], '0:31' if phase == 'move' else '0:30', phase)
+        check([(u['Type']['Value'], u['Position']['X'], u['Position']['Y']) for u in units],
+              expected, phase)
+
+    for phase, turn, open_word in (('rejoin', 17, -5088), ('after', 19, 1)):
+        save = read(phase + '262.net')
+        check(struct.unpack_from('<hh', save, 28), (turn, -4020 + turn * 20), phase)
+        check(tuple(save[46:48]), (11, 10), phase)
+        verify_saved_claims(save, 10, 1, 60000, open_word=open_word)
+        check(owned_cities(save, 1), [(4, 22, b'Rome')], phase)
+        check(owned_cities(save, 3), [(59, 31, b'Trondheim')], phase)
+        start = unit_offset(save)
+        count, = struct.unpack_from('<H', save, 58)
+        records = list(struct.iter_unpack('<hh2xBB24x', save[start:start + count * 32]))
+        expected = [(59, 31, 2, 3), (6, 22, 3, 1), (61, 31, 2, 3)]
+        if turn == 19:
+            expected.extend([(4, 22, 3, 1), (59, 31, 2, 3)])
+        check(records, expected, phase)
+    log = read('exit262.log').rsplit(b'Attempting connection to IP address 127.0.0.2', 1)
+    check(len(log), 2, 'return to promoted host')
+    check(b'Sockets unloaded successfully' in log[1], True, 'original shutdown')
+
 
 def verify_sequential(directory, entry):
     state = json.loads((directory / 'join.json').read_bytes())
@@ -497,11 +531,11 @@ def profile_masks(checker, path, save=None):
     return globals_['turn'], alive, human, claimed, alive & ~(human | claimed) & 0xfe
 
 
-def verify_saved_claims(data, claimed, simultaneous, timer):
+def verify_saved_claims(data, claimed, simultaneous, timer, *, open_word=1):
     # These decoded F06 fixtures have neither an event block nor a trailing suffix.
     multiplayer = data[-1172:]
     check(struct.unpack_from('<i', multiplayer, 48)[0], timer, 'saved timer limit')
-    check(struct.unpack_from('<h6xh', multiplayer, 308), (1, simultaneous), 'open and simultaneous')
+    check(struct.unpack_from('<h6xh', multiplayer, 308), (open_word, simultaneous), 'open and simultaneous')
     check(struct.unpack_from('<H', multiplayer, 0x470)[0], claimed, 'saved claimed mask')
 
 
@@ -1939,7 +1973,7 @@ def main():
     if args.sandbox_mixed_turns:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-mixed259-2026-12-22.json'
         verify_mixed_turns(args.archive, json.loads(path.read_bytes()))
-        print('Verified eight original saves and seventeen Roman observations through host transfer')
+        print('Verified ten original saves, 23 Roman observations and original shutdown through rejoin')
         return
     if args.profile_trial:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-profiles-2026-12-22.json'
