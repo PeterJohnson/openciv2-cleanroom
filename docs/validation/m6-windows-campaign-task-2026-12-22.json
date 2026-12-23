@@ -308,5 +308,15 @@
     "Sandbox-AB/Results/client290/Le_Auto.NET": "bf7799a76410472ea60571a2c73ed026d1dbaaad268a7e87f306923f6637efab",
     "Sandbox-AB/Results/client290/le_a124.net": "faa6a4c9bf33bb6c1cbc16bde57d0a12dc49ab73fa997bb274500647196b5a8f",
     "Sandbox-AB/Results/client290/XDaemon.log": "b884b20c94d3da75dca971a90b7c47267e50f769bb64b5a5913f8b1fb6c798d4"
+  },
+  "returnedTurn": {
+    "291": [
+      "cf72234e5cf5a2d8e24c59837dc74b4c9aa4a5b2c0e7f1d6c6642cee8eb99fe3",
+      "44b66040c7f7cd62d7cbebc777d6486a518a7d2eb26f8735fa7d91c307494e55"
+    ],
+    "292": [
+      "78fcc4ed2fdf219f5fdff23d35508151a7f6b0bf2349e72161332edc98f83170",
+      "9b36d53bf7508bfd20d79b25a1bc9b6807028aaa8088caf5882a9b4edef85d14"
+    ]
   }
 }

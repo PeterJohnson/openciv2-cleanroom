@@ -2033,6 +2033,58 @@ def verify_rivers_move(root, validation, checker):
     check(campaign_event_content(save), campaign_event_content(after), 'scenario events')
 
 
+def rivers_dispatch(sections, wire, batches):
+    # N02 chooses priority before ordinary among messages already queued.
+    # This models two arrival schedules. The captures do not log dequeue times.
+    for batch in batches:
+        ordered = sorted(batch, key=lambda frame: not 42 <= frame['kind'] <= 102)
+        campaign_differences(wire, ordered, sections)
+
+
+def verify_rivers_returned_turn(root, validation, checker):
+    manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
+    client = root / 'Sandbox-AB/Results/client290/original.bin'
+    request = client.read_bytes()
+    check(hashlib.sha256(request).hexdigest(), manifest['move290']['Sandbox-AB/Results/client290/original.bin'],
+          '290 complete input')
+    sent = json.loads(subprocess.check_output([checker, '--state-trace', client]))['frames']
+    check([f['offset'] for f in (sent[6], sent[9], sent[12], sent[-1])], [704, 1728, 1984, 3200], 'write cuts')
+    check([f['kind'] for f in sent[6:11]], [92, 21, 21, 92, 90], 'overlapping recovery and movement')
+    check([f['kind'] for f in sent].count(162), 1, 'one finish')
+    check(struct.unpack_from('<i', request, sent[-1]['offset'] + 28), (1,), 'seat one finish')
+    streams = []
+    for run in (291, 292):
+        folder = root / f'seat{run}'
+        world = (folder / 'rx.bin').read_bytes()
+        save = (folder / 'returned.net').read_bytes()
+        hashes = manifest['returnedTurn'][str(run)]
+        check([hashlib.sha256(data).hexdigest() for data in (world, save)], hashes, 'response and save')
+        check((folder / 'tx.bin').read_bytes(), request, 'whole guest stream')
+        tx, = (p for p in (root / 'return280/wire').glob('tcp-*-tx.bin') if p.read_bytes() == world)
+        check(tx.with_name(tx.name.removesuffix('tx.bin') + 'rx.bin').read_bytes(), request, 'desktop received')
+        frames = json.loads(subprocess.check_output([checker, '--state-trace', tx]))['frames'][:47]
+        check([f.get('kind') for f in frames[39:]], [43, 92, 91, 21, 21, 21, 105, 21], 'one relocation and return')
+        check([struct.unpack_from('<i', world, f['offset'] + 28)[0] for f in frames if f.get('kind') == 105],
+              [2, 0, 1, 2], 'seat order')
+        streams.append(world[:39616])
+        sections = rivers_world_sections(world, frames[12])
+        campaign_differences(world, frames[13:40], sections)
+        batches = [sent[6:12]] if run == 291 else [sent[6:9], sent[9:12]]
+        rivers_dispatch(sections, request, batches)
+        campaign_differences(world, frames[40:42], sections)
+        campaign_differences(request, sent[12:], sections)
+        campaign_differences(world, frames[42:], sections)
+        start = unit_offset(save)
+        check(struct.unpack_from('<hhH1xBB', save, start), (7, 13, 0 if run == 291 else 64, 1, 6), 'movement')
+        check(struct.unpack_from('<hh', save, 28), (5, 124), 'returned date')
+        check(save[46:48], bytes([7, 6]), 'both players connected')
+        check(sections[5], save[start:start + 128], 'dispatch model and saved units')
+        check(sections[2], save[342:2278], 'leaders')
+        check(sections[3], save[2278:13702], 'civilizations')
+        verify_rivers_pool(sections[23], save)
+    check([i for i, (a, b) in enumerate(zip(*streams)) if a != b], [39574], 'only final civilization delta differs')
+
+
 def verify_campaign_profile(directory, validation, checker):
     manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
     request = json.loads((validation / 'm6-sandbox-profiles-2026-12-22.json').read_bytes())['tx']
@@ -2786,6 +2838,7 @@ def main():
     corpus.add_argument('--rivers-returns', action='store_true', help='Check interrupted and complete Rivers transfers')
     corpus.add_argument('--rivers-selection', action='store_true', help='Check the original seat request after promotion')
     corpus.add_argument('--rivers-admission', action='store_true', help='Check the recorded Rivers hot join world')
+    corpus.add_argument('--rivers-returned-turn', action='store_true', help='Compare recorded Rivers turn timings')
     corpus.add_argument('--rivers-move', action='store_true', help='Check Rivers relocation and original save')
     corpus.add_argument('--rivers-first-turn', action='store_true', help='Check first original input after Rivers hot join')
     corpus.add_argument('--rivers-host', action='store_true', help='Check original host with installed270 client bytes')
@@ -2954,6 +3007,10 @@ def main():
     if args.campaign_return:
         verify_campaign_return(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified original campaign return and two task completions')
+        return
+    if args.rivers_returned_turn:
+        verify_rivers_returned_turn(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified both historical turn returns and timing-dependent Moved flag')
         return
     if args.rivers_move:
         verify_rivers_move(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)

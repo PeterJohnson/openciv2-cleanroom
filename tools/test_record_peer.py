@@ -41,6 +41,18 @@ class RiversMovementTests(unittest.TestCase):
         self.assertEqual(b''.join(chunks), world)
         return list(map(len, chunks))
 
+    def test_turn_start_clear_can_overtake_movement_in_saved_state(self):
+        wire = bytearray()
+        frames = []
+        for kind, flags in [(92, 0x40), (21, 0), (92, 0x40)]:
+            frames.append(dict(kind=kind, offset=len(wire), changes=[
+                dict(id=5, offset=4, size=4, encoded=4, codec='raw')]))
+            wire.extend(bytes(68) + struct.pack('<I', flags))
+        for batches, expected in [([frames], 0), ([frames[:2], frames[2:]], 0x40)]:
+            sections = {5: bytearray(32)}
+            replay_mixed.rivers_dispatch(sections, wire, batches)
+            self.assertEqual(sections[5][4], expected)
+
     def test_optional_heartbeat(self):
         for extra, sizes in [([], [256]), ([43], [64, 192])]:
             with self.subTest(extra=extra):
