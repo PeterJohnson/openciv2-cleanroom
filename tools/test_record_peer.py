@@ -250,6 +250,23 @@ class MixedArchiveTests(unittest.TestCase):
                 struct.pack_into('<I', changed, offset, value)
                 replay_mixed.verify_campaign_events(changed)
 
+    def test_campaign_reload_compares_all_event_bytes_except_nonzero_string_tokens(self):
+        data = self.campaign_events()
+        content = replay_mixed.campaign_event_content
+        expected = content(data)
+        tokens = {8 + 56, 8 + 444 + 372}
+        for offset in tokens:
+            changed = data.copy()
+            struct.pack_into('<I', changed, offset, 0)
+            with self.assertRaises(ValueError):
+                content(changed)
+            struct.pack_into('<I', data, offset, 1)
+        self.assertEqual(content(b'header' + data), expected)
+        for offset in (8 + 55, 8 + 60, 8 + 444 + 371, 8 + 444 + 384):
+            changed = data.copy()
+            changed[offset] ^= 1
+            self.assertNotEqual(content(changed), expected)
+
     def test_campaign_city_distinguishes_resumed_input_from_upkeep(self):
         data = bytearray(20000)
         struct.pack_into('<hh', data, 28, 8, 139)

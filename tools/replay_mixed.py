@@ -1847,6 +1847,40 @@ def verify_river_audience(root, entry, checker):
     raw = (client / 'after258.json').read_bytes()
     check(hashlib.sha256(raw).hexdigest(), case['refusal'], 'second refusal')
     check(json.loads(raw)['message'], 'No civilizations are available.', 'post-gift seat refusal')
+    verify_original_gift_reload(root / 'original269', entry['original269'], gifted)
+
+
+def campaign_event_content(data):
+    # F06 presence tokens belong to the producing process. Verify both
+    # nonzero tokens before comparing every other event and string byte.
+    block = bytearray(data[verify_campaign_events(data):])
+    for offset in (8 + 56, 8 + 444 + 372):
+        block[offset:offset + 4] = bytes(4)
+    return block
+
+
+def verify_original_gift_reload(folder, hashes, gifted):
+    check(len(hashes), 4, 'original reload and three turns')
+    source_events = campaign_event_content(gifted)
+    names = 12 + 0x14a
+    civs = names + 8 * 0xf2
+    for step, digest in enumerate(hashes):
+        data = archived_save(folder, digest)
+        check(campaign_event_content(data), source_events, 'consumed campaign events')
+        verify_saved_claims(data[:-len(source_events)], 4, 0, 0)
+        check(struct.unpack_from('<hh', data, 28), (10 + step, 149 + 5 * step), 'original continuation date')
+        check(tuple(data[46:48]), (7, 4), 'seat two alone human')
+        check(data[names:civs], gifted[names:civs], 'scenario leader records')
+        if not step:
+            check(data[civs:civs + 8 * 0x594], gifted[civs:civs + 8 * 0x594], 'reloaded civilizations')
+        treaty = 5 if step else 0x804005
+        check(river_relations(data), ((54 + step, 17), (treaty, treaty)), 'gift balance and mutual peace')
+        check(struct.unpack_from('<HH', data, 58), (4, 1), 'original entity extents')
+        start = unit_offset(data)
+        check(struct.unpack_from('<hh2xBBB2xB', data, start + 32),
+              (22, 10, 0, 2, 0, 255 if step else 6), 'scripted destination then Space')
+        check(owned_cities(data, 1), [(11, 13, b'')], 'AI city')
+        check(struct.unpack_from('<hh', data, start + 4 * 32 + 26), (5 + step, 10 + 2 * step), 'AI production')
 
 
 def transfer_suffix(before, after, host, skip):
