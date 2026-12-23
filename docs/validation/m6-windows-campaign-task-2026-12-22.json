@@ -296,5 +296,17 @@
       "381e45c11ef808a271a6444db83c05266f72b49399cdb33ff324cd02eb7ee6c6",
       "f6b9c4123a20b3baa9f8b28e4039de463ec782c5cea70f131a10e461483d1d01"
     ]
+  },
+  "move290": {
+    "seat288/rx.bin": "3a12c894e059d35bf369b6763ba5d13613ebce3e5364fd91641007bd2415b097",
+    "seat288/tx.bin": "05301a8d0be19a323d9470bb51d9952968ff2e0861035bf5a3a28f064edf2979",
+    "seat288/after.net": "04cda94f5bc87bb61cb7cd3e9866109cb9b698922e037cef1060a90c1457de82",
+    "Sandbox-AB/Results/client289/original.bin": "d0201b4a8c251589932b7981f26f9c7c2fa453abe471ab0a154da4a3a5574740",
+    "Sandbox-AB/Results/out289.txt": "2921c95e841859d84f5c41d66cd5b911fc4a3ce73db557a6f75d1745c7c78449",
+    "Sandbox-AB/Results/out290.txt": "07bb7e8c05ce9373cc0a9fd07ea8f1b09cbdd180a31abec5884692a6ae8bec53",
+    "Sandbox-AB/Results/client290/original.bin": "558bce768af61abdbbd0699a3651e03c788a9b22966d262f38fdb572db2b1828",
+    "Sandbox-AB/Results/client290/Le_Auto.NET": "bf7799a76410472ea60571a2c73ed026d1dbaaad268a7e87f306923f6637efab",
+    "Sandbox-AB/Results/client290/le_a124.net": "faa6a4c9bf33bb6c1cbc16bde57d0a12dc49ab73fa997bb274500647196b5a8f",
+    "Sandbox-AB/Results/client290/XDaemon.log": "b884b20c94d3da75dca971a90b7c47267e50f769bb64b5a5913f8b1fb6c798d4"
   }
 }

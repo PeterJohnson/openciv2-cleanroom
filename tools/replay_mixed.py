@@ -1977,6 +1977,62 @@ def verify_rivers_first_turn(root, validation, checker):
           True, 'guest connection')
 
 
+def verify_rivers_move(root, validation, checker):
+    manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
+    for name, digest in manifest['move290'].items():
+        check(hashlib.sha256((root / name).read_bytes()).hexdigest(), digest, name)
+
+    host = root / 'seat288'
+    sandbox = root / 'Sandbox-AB'
+    guest = sandbox / 'Results/client290'
+
+    def trace(path):
+        return path.read_bytes(), json.loads(subprocess.check_output([checker, '--state-trace', path]))['frames']
+
+    world, frames = trace(host / 'rx.bin')
+    request, sent = trace(host / 'tx.bin')
+    earlier = (sandbox / 'Results/client287/original.bin').read_bytes()
+    check(hashlib.sha256(earlier).hexdigest(), manifest['firstTurn287']['client'], '287 client')
+    check(request, earlier[:2048], 'through first move only')
+    tx, = (p for p in (root / 'return280/wire').glob('tcp-*-tx.bin') if p.read_bytes() == world)
+    check(tx.with_name(tx.name.removesuffix('tx.bin') + 'rx.bin').read_bytes(), request, 'desktop input')
+    for run in (289, 290):
+        check((sandbox / f'Input/client{run}/response.bin').read_bytes(), world, 'same recorded host')
+    check([f.get('kind') for f in frames], [
+        None, 19, 4, 40, 6, 9, 42, 38, 42, 40, 4, 10, 7, 37, 22, 40, 51, 23, 24, 25, 26, 27, 28, 29, 30,
+        33, 34, 35, 36, 156, 44, 21, 105, 21, 21, 105, 21, 105, 22, 43, 44, 92, 91], 'reload and one reply')
+    check([(c['id'], c['offset'], c['size']) for c in frames[-2]['changes']],
+          [(5, 0, 4), (11, 308, 4), (22, 3132, 12)], 'stack update')
+    player, replies = trace(guest / 'original.bin')
+    prefix = [47, 18, 48, 46, 43, 44, 92, 21, 21, 92, 90] + [114] * 6
+    _, failed = trace(sandbox / 'Results/client289/original.bin')
+    check([f['kind'] for f in failed], prefix + [21, 117, 162], 'missing second heartbeat control')
+    check([f['kind'] for f in replies], prefix + [89, 21, 117, 21, 21, 117, 21, 162], 'original through skip')
+    for wire, inputs in [(request, sent), (player, replies[:11])]:
+        move, = (f for f in inputs if f['kind'] == 90)
+        check(struct.unpack_from('<6i', wire, move['offset'] + 28), (1, -1, 0, 0, 7, 13), 'east once')
+        sections = rivers_world_sections(world, frames[12])
+        campaign_differences(world, frames[13:-2], sections)
+        if wire == player:
+            campaign_differences(wire, inputs[:8], sections)
+            verify_rivers_first_input(sections, (guest / 'Le_Auto.NET').read_bytes())
+            inputs = inputs[8:]
+        campaign_differences(wire, inputs, sections)
+        check(struct.unpack_from('<hh3xBB', sections[5]), (5, 13, 1, 3), 'spent before relocation')
+        campaign_differences(world, frames[-2:], sections)
+        check(struct.unpack_from('<hh3xBB', sections[5]), (7, 13, 1, 3), 'host relocation')
+        if wire == player:
+            campaign_differences(player, replies[11:19], sections)
+            save = (guest / 'le_a124.net').read_bytes()
+            start = unit_offset(save)
+            check(sections[5], save[start:start + 128], 'all original unit records after move')
+            verify_rivers_pool(sections[23], save)
+    after = (host / 'after.net').read_bytes()
+    check(struct.unpack_from('<hh3xBB', after, unit_offset(after)), (7, 13, 1, 6), 'after disconnect')
+    check((save[46:48], after[46:48]), (bytes([7, 6]), bytes([7, 4])), 'distinct human masks')
+    check(campaign_event_content(save), campaign_event_content(after), 'scenario events')
+
+
 def verify_campaign_profile(directory, validation, checker):
     manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
     request = json.loads((validation / 'm6-sandbox-profiles-2026-12-22.json').read_bytes())['tx']
@@ -2730,6 +2786,7 @@ def main():
     corpus.add_argument('--rivers-returns', action='store_true', help='Check interrupted and complete Rivers transfers')
     corpus.add_argument('--rivers-selection', action='store_true', help='Check the original seat request after promotion')
     corpus.add_argument('--rivers-admission', action='store_true', help='Check the recorded Rivers hot join world')
+    corpus.add_argument('--rivers-move', action='store_true', help='Check Rivers relocation and original save')
     corpus.add_argument('--rivers-first-turn', action='store_true', help='Check first original input after Rivers hot join')
     corpus.add_argument('--rivers-host', action='store_true', help='Check original host with installed270 client bytes')
     corpus.add_argument('--campaign-profile', action='store_true', help='Check installed Rivers profiles after promotion')
@@ -2897,6 +2954,10 @@ def main():
     if args.campaign_return:
         verify_campaign_return(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified original campaign return and two task completions')
+        return
+    if args.rivers_move:
+        verify_rivers_move(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified Rivers relocation, acknowledgement and original AD 124 save')
         return
     if args.rivers_first_turn:
         verify_rivers_first_turn(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)

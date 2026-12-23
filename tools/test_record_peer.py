@@ -15,7 +15,45 @@ import replay_campaign_join
 import replay_early_join
 import replay_mixed
 import replay_rivers_client
+import replay_rivers_move
 import replay_timer_vote
+
+
+class RiversMovementTests(unittest.TestCase):
+    @staticmethod
+    def frame(kind, x=7):
+        data = bytearray(64)
+        size = 44 if kind == 90 else 16
+        struct.pack_into('<7I', data, 0, 64, 65536, size, 0x66606660, kind, size, 1)
+        if kind == 90:
+            struct.pack_into('<6i', data, 28, 1, -1, 0, 0, x, 13)
+        return data
+
+    def run_exchange(self, kinds, tail=b''):
+        stream = b''.join(self.frame(k) for k in kinds) + tail
+        self.peer = Mock()
+        output = io.BytesIO()
+        world = bytes(range(256)) * 152 + bytes(128)
+        with contextlib.redirect_stdout(io.StringIO()):
+            replay_rivers_move.exchange(self.peer, world, io.BytesIO(stream), output)
+        self.assertEqual(output.getvalue(), stream)
+        chunks = [call.args[0] for call in self.peer.sendall.call_args_list]
+        self.assertEqual(b''.join(chunks), world)
+        return list(map(len, chunks))
+
+    def test_optional_heartbeat(self):
+        for extra, sizes in [([], [256]), ([43], [64, 192])]:
+            with self.subTest(extra=extra):
+                self.assertEqual(self.run_exchange([47, 18, 48, 46, 43, 44] + extra + [90, 162]),
+                                 [64, 7168, 128, 30528, 896] + sizes)
+
+    def test_wrong_early_or_duplicate_move(self):
+        for kinds, x, limit in [([], 7, 64), ([18, 48, 46, 43], 9, 38784),
+                                ([18, 48, 46, 43, 90], 7, 39040)]:
+            with self.subTest(kinds=kinds):
+                with self.assertRaisesRegex(ValueError, 'Unexpected movement'):
+                    self.run_exchange(kinds, self.frame(90, x))
+                self.assertEqual(sum(len(c.args[0]) for c in self.peer.sendall.call_args_list), limit)
 
 
 class TimerVoteReplayTests(unittest.TestCase):
