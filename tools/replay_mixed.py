@@ -2085,6 +2085,59 @@ def verify_rivers_returned_turn(root, validation, checker):
     check([i for i, (a, b) in enumerate(zip(*streams)) if a != b], [39574], 'only final civilization delta differs')
 
 
+def verify_original_rivers_burst(root, validation, checker):
+    manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
+    folder = root / 'Sandbox-AB/Results/rivers293'
+    for name, digest in manifest['rivers293'].items():
+        check(hashlib.sha256((folder / name).read_bytes()).hexdigest(), digest, name)
+    log = (folder / 'XDaemon.log').read_bytes().split(b'XDaemon reset on')[-1]
+    check(re.findall(rb'internal receive buffer size = (\d+)', log), [b'32768'] * 2, 'original sockets')
+    check(b'Lost connection to ID 1' in log, True, 'observer disconnect')
+    world = (folder / 'rx.bin').read_bytes()
+    request = (folder / 'tx.bin').read_bytes()
+    check(hashlib.sha256(request).hexdigest(), manifest['move290']['Sandbox-AB/Results/client290/original.bin'],
+          '290 client input')
+    host = (root / 'seat291/returned.net').read_bytes()
+    check(hashlib.sha256(host).hexdigest(), manifest['returnedTurn']['291'][1], 'desktop burst save')
+    frames, sent = [json.loads(subprocess.check_output([checker, '--state-trace', folder / name]))['frames']
+                    for name in ('rx.bin', 'tx.bin')]
+    check([struct.unpack_from('<i', world, f['offset'] + 28)[0] for f in frames if f.get('kind') == 105],
+          [2, 0, 1, 2], 'original seat order')
+    check([f['kind'] for f in frames[80:]], [43, 92, 91, 21, 92, 21, 105, 21, 106, 42, 21, 116, 14],
+          'original relocation through quit request')
+    check([(c['id'], c['offset'], c['size']) for c in frames[81]['changes']],
+          [(5, 0, 4), (22, 3132, 12)], 'original relocation records')
+    check([f['offset'] for f in sent[6:13]], [704, 1408, 1600, 1728, 1856, 1920, 1984], 'burst boundaries')
+    check([line for line in (folder / 'steps.txt').read_text().splitlines() if line.startswith('sent')],
+          [f'sent through {n}' for n in (192, 256, 576, 640, 704, 1984, 3264)], 'client writes')
+
+    sections = {k: bytearray() for k in (2, 3, 5, 11)}
+    campaign_differences(world, frames[:81], sections)
+    check(struct.unpack_from('<hhH1xBB', sections[5]), (5, 13, 64, 1, 0), 'before guest turn')
+    check(struct.unpack_from('<hh', sections[11], 308), (1, 0), 'original open and retirement settings')
+    rivers_dispatch(sections, request, [sent[6:12]])
+    check(struct.unpack_from('<hh', sections[11], 308), (-5088, 0), 'client open and retirement settings')
+    check(struct.unpack_from('<hh', host, verify_campaign_events(host) - 1172 + 308),
+          (1, 0), 'historical desktop normalization')
+    campaign_differences(world, frames[81:83], sections)
+    campaign_differences(request, sent[12:], sections)
+    campaign_differences(world, frames[83:88], sections)
+    for name in ('Sc_Auto.NET', 'sc_a124.net'):
+        save = (folder / name).read_bytes()
+        start = unit_offset(save)
+        check(struct.unpack_from('<hh', save, 28), (5, 124), 'original returned date')
+        check(save[46:48], bytes([7, 6]), 'both seats')
+        check(struct.unpack_from('<hhH1xBB', save, start), (7, 13, 0, 1, 6), 'original cleared Moved')
+        check(save[start:start + 128], host[unit_offset(host):unit_offset(host) + 128], 'same four units')
+        check(save[start:start + 128], sections[5][:128], 'burst dispatch model')
+        check(save[342:2278], sections[2], 'original leaders')
+        check(save[2278:13702], sections[3], 'original civilizations')
+        events = verify_campaign_events(save)
+        check([(i, a, b) for i, (a, b) in enumerate(zip(sections[11], save[events - 1172:events])) if a != b],
+              [(1124, 0, 2)], 'resume seat')
+        check(campaign_event_content(save), campaign_event_content(host), 'consumed events')
+
+
 def verify_campaign_profile(directory, validation, checker):
     manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
     request = json.loads((validation / 'm6-sandbox-profiles-2026-12-22.json').read_bytes())['tx']
@@ -2838,6 +2891,7 @@ def main():
     corpus.add_argument('--rivers-returns', action='store_true', help='Check interrupted and complete Rivers transfers')
     corpus.add_argument('--rivers-selection', action='store_true', help='Check the original seat request after promotion')
     corpus.add_argument('--rivers-admission', action='store_true', help='Check the recorded Rivers hot join world')
+    corpus.add_argument('--original-rivers-burst', action='store_true', help='Compare original and desktop burst saves')
     corpus.add_argument('--rivers-returned-turn', action='store_true', help='Compare recorded Rivers turn timings')
     corpus.add_argument('--rivers-move', action='store_true', help='Check Rivers relocation and original save')
     corpus.add_argument('--rivers-first-turn', action='store_true', help='Check first original input after Rivers hot join')
@@ -3007,6 +3061,10 @@ def main():
     if args.campaign_return:
         verify_campaign_return(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified original campaign return and two task completions')
+        return
+    if args.original_rivers_burst:
+        verify_original_rivers_burst(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified original host burst and matching desktop unit records')
         return
     if args.rivers_returned_turn:
         verify_rivers_returned_turn(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)

@@ -53,6 +53,35 @@ class RiversMovementTests(unittest.TestCase):
             replay_mixed.rivers_dispatch(sections, wire, batches)
             self.assertEqual(sections[5][4], expected)
 
+    def test_rivers_movement_waits_for_our_grant_and_one_ack(self):
+        def frame(kind, body=b''):
+            size = 16 + len(body)
+            total = (size + 75) // 64 * 64
+            header = struct.pack('<7I', total, 65536, size, 0x66606660, kind, size, 0)
+            return (header + body).ljust(total, b'\xff')
+
+        grant = struct.pack('<IIIH', 64, 0xfa000000, 2, 1).ljust(64, b'\0')
+        path = struct.pack('<h260s262s', 1, b'sc_a119.net', b'\\SCENARIO\\Rivers')
+        first, second = struct.pack('<I', 1), struct.pack('<I', 2)
+        start = grant + frame(6, path) + frame(42, struct.pack('<I', 4)) + frame(38)
+        ready = start + frame(42, struct.pack('<I', 6)) + frame(156) + frame(105, second) + frame(43)
+        turn = ready + frame(105, first) + frame(43) + frame(43)
+        for mode, data, ends in [('burst', ready, []), ('burst', turn, [704, 1984]),
+                                 ('burst', turn + frame(91) * 2, [704, 1984, 3264]),
+                                 ('paced', turn + frame(91), [704, 1728, 1984, 3264])]:
+            with self.subTest(mode=mode, ends=ends), patch.object(replay_rivers_client.time, 'sleep') as sleep:
+                peer = Mock()
+                peer.recv.side_effect = io.BytesIO(data + frame(14)).read
+                sent = io.BytesIO()
+                replay_rivers_client.exchange(peer, bytes(3264), io.BytesIO(), sent, io.StringIO(), movement=mode)
+                cuts = [0, 192, 256, 576, 640] + ends
+                self.assertEqual([len(call.args[0]) for call in peer.sendall.call_args_list],
+                                 [b - a for a, b in zip(cuts, cuts[1:])])
+                if mode == 'paced':
+                    sleep.assert_called_once_with(2)
+                else:
+                    sleep.assert_not_called()
+
     def test_optional_heartbeat(self):
         for extra, sizes in [([], [256]), ([43], [64, 192])]:
             with self.subTest(extra=extra):
