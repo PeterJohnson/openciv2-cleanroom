@@ -1652,6 +1652,67 @@ def verify_campaign_restart(data, source, turn, tribe, x, y):
         check(struct.unpack_from('<h', data, start + 32 * slot)[0] < 0, True, 'unused unit')
 
 
+def verify_successor_advertisement(body):
+    # N02 Appendix A. A game can retain its name when its host changes.
+    check(len(body), 292, 'ServerAnswer extent')
+    game, host = struct.unpack_from('<32s32s', body, 0x70)
+    check((game.split(b'\0')[0], host.split(b'\0')[0]), (b'Titan', b'Player'), 'game and successor')
+    check(body[0xbc:0x10c].split(b'\0')[0], b'Authored campaign', 'scenario name')
+    check(struct.unpack_from('<5h', body, 0x118), (4, 80, 50, 0, 3), 'running scenario')
+
+
+def verify_campaign_profile(directory, validation, checker):
+    manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
+    request = json.loads((validation / 'm6-sandbox-profiles-2026-12-22.json').read_bytes())['tx']
+    host = directory / 'installed270'
+    save = archived_save(host / 'store/scenarios/Rivers', manifest['installed270']['saves'][-1])
+    original = manifest['installed270']['connections'][0]['rx']['sha256']
+    incoming = (path.read_bytes() for path in (host / 'wire').glob('tcp-*-rx.bin'))
+    source, = [data for data in incoming if hashlib.sha256(data).hexdigest() == original]
+    check(struct.unpack_from('<II', source, 64 + 16), (19, 308), 'initial ServerAnswer')
+    names = struct.unpack_from('<32s32s', source, 64 + 28 + 0x70)
+    check([name.split(b'\0')[0] for name in names], [b'Titan', b'Titan'], 'initial game and host')
+    expected = manifest['profile276']
+    replies = {}
+    for path in (host / 'wire').glob('tcp-*-tx.bin'):
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest in (expected['rx'], expected['repeat']):
+            replies[digest] = path
+    previous = None
+    for name, digest in [('profile276', expected['rx']), ('profile276b', expected['repeat'])]:
+        folder = directory / name
+        reply = replies[digest]
+
+        def capture(direction, peer, kinds):
+            path = folder / f'profile-{direction}.bin'
+            data = path.read_bytes()
+            check(hashlib.sha256(data).hexdigest(), request if direction == 'tx' else digest, direction)
+            check(peer.read_bytes(), data, 'both endpoints')
+            result = json.loads(subprocess.check_output([checker, path]))
+            check(result['byteEqual'] and result['oneByteAndCoalesced'], True, 'campaign profile framing')
+            frames = json.loads(subprocess.check_output([checker, '--trace', path]))['frames']
+            check([f.get('kind') for f in frames], kinds, 'campaign profile messages')
+            return path, data, frames
+
+        capture('tx', reply.with_name(reply.name.removesuffix('tx.bin') + 'rx.bin'), [47, 18, 50])
+        path, data, frames = capture('rx', reply, [None, 40, 4, 6, 9, 19])
+        normalized = bytearray(data)
+        for frame in frames[1:]:
+            struct.pack_into('<I', normalized, frame['offset'] + 24, 0)
+        if previous is not None:
+            check(normalized, previous, 'same reply except message sequences')
+        previous = normalized
+        check(profile_masks(checker, path, save), (4, 7, 4, 4, 2), 'seat one available')
+        bodies = {f['kind']: data[f['offset'] + 28:frames[i + 1]['offset']]
+                  for i, f in enumerate(frames) if f.get('kind') in (4, 6)}
+        check(active_profile_rows(bodies[4]), [(0, 0, b'Player', 1, 2), (1, 1, b'M6Profile', 0, -1)],
+              'successor and unassigned observer')
+        kind, filename, scenario = struct.unpack_from('<h260s262s', bodies[6])
+        check((kind, filename.split(b'\0')[0], scenario.split(b'\0')[0]),
+              (1, b'Network-1.NET', b'\\SCENARIO\\Rivers'), 'installed scenario path')
+        verify_successor_advertisement(data[frames[-1]['offset'] + 28:])
+
+
 def verify_campaign_tasks(directory, validation, checker):
     manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
     original = json.loads((validation / 'm6-sandbox-rivers-2026-12-22.json').read_bytes())
@@ -2350,6 +2411,7 @@ def main():
     corpus = parser.add_mutually_exclusive_group()
     corpus.add_argument('--windows', action='store_true', help='Check the native December 21 Windows archive')
     corpus.add_argument('--windows-campaign', action='store_true', help='Check the original campaign continuation')
+    corpus.add_argument('--campaign-profile', action='store_true', help='Check installed Rivers profiles after promotion')
     corpus.add_argument('--campaign-task', action='store_true', help='Check recorded Lua promotion and loss trials')
     corpus.add_argument('--campaign-return', action='store_true', help='Check two Lua players resuming original AD 119')
     corpus.add_argument('--campaign-city', action='store_true', help='Check original AI city and resumed guest upkeep')
@@ -2514,6 +2576,10 @@ def main():
     if args.campaign_return:
         verify_campaign_return(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified original campaign return and two task completions')
+        return
+    if args.campaign_profile:
+        verify_campaign_profile(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified both post-promotion Rivers profiles and cancellation streams')
         return
     if args.campaign_task:
         verify_campaign_tasks(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)

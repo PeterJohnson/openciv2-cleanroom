@@ -231,6 +231,17 @@ class MixedArchiveTests(unittest.TestCase):
         struct.pack_into('<Iii', data, award + 372, 0x88776655, 2, 17)
         return data
 
+    def test_successor_keeps_game_name_but_advertises_its_own_player(self):
+        body = bytearray(292)
+        struct.pack_into('<32s32s', body, 0x70, b'Titan', b'Player')
+        struct.pack_into('<80s', body, 0xbc, b'Authored campaign')
+        struct.pack_into('<5h', body, 0x118, 4, 80, 50, 0, 3)
+        replay_mixed.verify_successor_advertisement(body)
+        for game, host in [(b'Titan', b'Titan'), (b'Player', b'Player')]:
+            struct.pack_into('<32s32s', body, 0x70, game, host)
+            with self.assertRaisesRegex(ValueError, 'game and successor'):
+                replay_mixed.verify_successor_advertisement(body)
+
     def test_installed_task_preserves_every_byte_outside_path_including_retained_tail(self):
         source = bytearray(2048)
         struct.pack_into('<II', source, 1152 + 16, 6, 540)

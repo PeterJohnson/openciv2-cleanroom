@@ -216,6 +216,11 @@
       "e4d86f1b9ce9d4683df03b11e88f7c227ade2c5f7460a19357148d0eacbd9065"
     ]
   },
+  "profile276": {
+    "scope": "Two loopback profile queries after installed270 promotion. No original client.",
+    "rx": "3f79dc5118aa7d7863e4ce424686a6fb76c035330ef6e6c5eeaec98d9e515d7b",
+    "repeat": "301755c45d072a39c23d6533fea6e8b760f5bcc417ea3505741bc853c8bfe71d"
+  },
   "original271": {
     "scope": "Native original multiplayer reload of installed270 AD 114, alone with AI. Manual save then three autosaves.",
     "saves": [
