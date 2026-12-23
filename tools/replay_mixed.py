@@ -609,6 +609,15 @@ def active_profile_rows(body):
     return rows
 
 
+def verify_pending_roman_departure(body, masks):
+    # A clear claim does not imply a vacant seat. Titan is still in the
+    # roster and the original still maps Rome to the host slot.
+    check(masks, (33, 11, 8, 8, 2), 'Roman human and claim bits cleared')
+    check(active_profile_rows(body), [(0, 0, b'Titan', 1, 1), (1, 1, b'Player', 0, 3),
+                                      (2, 2, b'M6Profile', 0, -1)], 'roster during quit')
+    check(struct.unpack_from('<i4xi', body, 596), (0, 1), 'Roman and Viking slots')
+
+
 def verify_profiles(directory, manifest, checker, trial='profiles'):
     def frozen(path, digest):
         data = path.read_bytes()
@@ -734,7 +743,7 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
         frozen(folder / 'ended.json', entry['moved.json'])
         frozen(folder / 'after.net', entry['joined.net'])
         images = []
-        for name in ('held268', 'again268'):
+        for name in ('held268', 'again268', 'profile272', 'later272'):
             path = directory / name
             snapshot = manifest[name]
             log = frozen(path / 'XDaemon.log', snapshot['log'])
@@ -745,11 +754,22 @@ def verify_profiles(directory, manifest, checker, trial='profiles'):
             after = log
             frozen(path / 'Ca_Auto.NET', entry['joined.net'])
             body = exchange(path, snapshot, grant=2, images=images)
+            masks = profile_masks(checker, path / 'profile-rx.bin', read('manual.net'))
+            if name in ('profile272', 'later272'):
+                verify_pending_roman_departure(body, masks)
+                continue
             check(active_profile_rows(body), [(0, 0, b'Titan', 1, 1), (1, 1, b'Player', 0, 3),
                                               (2, 2, b'M6Profile', 0, -1)], name)
             check(struct.unpack_from('<i', body, 604)[0], 1, 'Viking slot')
-            check(profile_masks(checker, path / 'profile-rx.bin', read('manual.net')), (33, 11, 10, 10, 0), name)
+            check(masks, (33, 11, 10, 10, 0), name)
         check(images[1], images[0], 'unchanged join image during movement wait')
+        check(images[3], images[2], 'unchanged join image after quit')
+        for name in ('before272', 'quit272', 'after272'):
+            path = directory / name
+            frozen(path / 'join.json', entry['moved.json'])
+            frozen(path / 'join.json.tmp', entry['temp.json'])
+            frozen(path / 'Ca_Auto.NET', entry['joined.net'])
+            frozen(path / 'XDaemon.log', manifest['later272' if name == 'after272' else 'again268']['log'])
         return
 
     if trial == 'seatedLoss':

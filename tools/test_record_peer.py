@@ -239,6 +239,24 @@ class MixedArchiveTests(unittest.TestCase):
             with self.subTest(offset=offset), self.assertRaises(ValueError):
                 replay_mixed.verify_installed_task_input(source, changed)
 
+    def test_roman_quit_clears_claim_before_host_row_and_mapping(self):
+        body = bytearray(624)
+        struct.pack_into('<i', body, 0, 3)
+        for slot, (name, civ) in enumerate([(b'Titan', 1), (b'Player', 3), (b'M6Profile', -1)]):
+            struct.pack_into('<I32x32s8xBB2xi', body, 4 + 84 * slot, slot, name, slot == 0, 1, civ)
+        struct.pack_into('<i', body, 604, 1)
+        verify = replay_mixed.verify_pending_roman_departure
+        masks = (33, 11, 8, 8, 2)
+        verify(body, masks)
+        for offset in (4 + 76, 4 + 80, 596, 604):
+            changed = body.copy()
+            changed[offset] ^= 1
+            with self.subTest(offset=offset), self.assertRaises(ValueError):
+                verify(changed, masks)
+        for prior in [(33, 11, 10, 10, 0), (33, 11, 8, 10, 0)]:
+            with self.subTest(prior=prior), self.assertRaises(ValueError):
+                verify(body, prior)
+
     def test_campaign_relations_preserve_direction_and_distinguish_chat_setting(self):
         civs = 12 + 0x14a + 8 * 0xf2
         block = civs + 8 * 0x594
