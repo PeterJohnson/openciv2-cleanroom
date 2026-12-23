@@ -1,5 +1,5 @@
 {
-  "scope": "Native Windows desktop Lua task against recorded 220 input on loopback port 14993. No live remote authority.",
+  "scope": "Native Windows desktop Lua task against recorded 220 input on loopback ports 14993 and 15002. installed270 substitutes the 221 scenario directory. No live remote authority.",
   "task230": {
     "connections": [
       {
@@ -138,5 +138,82 @@
       "ready": "2bff59a3ff2140155a35a9740652936cd2713e4bd8a7066e41471fba0f6c9312",
       "stopped": "a53a351e8277ab32e83e30a3297a64a07e7d91345582d3877ff08433ca21dfc2"
     }
+  },
+  "installed270": {
+    "connections": [
+      {
+        "rx": {
+          "bytes": 58560,
+          "sha256": "134eea6f35d6734ba3942bc8797035b3bb08d669138fdb1f986112a3bb366330",
+          "frames": 96,
+          "kinds": {
+            "transport": 1,
+            "19": 1,
+            "4": 3,
+            "40": 3,
+            "6": 1,
+            "9": 1,
+            "42": 3,
+            "38": 1,
+            "10": 1,
+            "21": 46,
+            "37": 1,
+            "22": 3,
+            "51": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "156": 1,
+            "44": 3,
+            "105": 4,
+            "117": 2,
+            "92": 3,
+            "43": 1,
+            "106": 1,
+            "116": 1,
+            "14": 1,
+            "15": 1
+          }
+        },
+        "tx": {
+          "bytes": 1152,
+          "sha256": "4e6aa94587b76ed99e2e8fd9b30ee381575aad7408045a3ea46b92e9a0561ed6",
+          "frames": 11,
+          "kinds": {
+            "47": 1,
+            "18": 1,
+            "48": 1,
+            "46": 1,
+            "43": 3,
+            "44": 1,
+            "21": 1,
+            "162": 1,
+            "16": 1
+          }
+        }
+      }
+    ],
+    "states": {
+      "ready": "fc30403f11ac48c8d565cb2419a8bf7d2794d846cbd9e8d3b20f1b7c29b7429f",
+      "paused": "5d49f0990e74fa0814b03f72769e306606bf8608114687e3576f0dc3c0ac0b86",
+      "departure": "1928872a45a000633009b8880432d9ec3f3974fbf3824c6e48afadc4d7f758cf",
+      "promoted": "762e4bf6b421d0d391ef9e4e9427fad913183c3af451945b07b3e4387c897e32",
+      "submitted": "83cc8d689ff7f179223c687897c2f06aa6d4fe0ec159d644df00b335a1950211",
+      "completed": "33b3fd3fd215d68264a4e2f977b6ef391a07a013687cf271917907f1b8e3d7b8"
+    },
+    "saves": [
+      "2142ab679854557d0cae99fec0dc7f4467c7f0b780fc38e3cd3e3541f83eb74f",
+      "420b767f754ad78ffde2045f154324b6697784bc077bbbaad56f5dcf3bce7af8",
+      "e4d86f1b9ce9d4683df03b11e88f7c227ade2c5f7460a19357148d0eacbd9065"
+    ]
   }
 }

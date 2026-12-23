@@ -224,6 +224,21 @@ class MixedArchiveTests(unittest.TestCase):
         struct.pack_into('<Iii', data, award + 372, 0x88776655, 2, 17)
         return data
 
+    def test_installed_task_preserves_every_byte_outside_path_including_retained_tail(self):
+        source = bytearray(2048)
+        struct.pack_into('<II', source, 1152 + 16, 6, 540)
+        start = 1152 + 12 + 278
+        path = b'\\SCENARIO\\Rivers\0'
+        source[start + len(path)] = 37
+        installed = source.copy()
+        installed[start:start + len(path)] = path
+        replay_mixed.verify_installed_task_input(source, installed)
+        for offset in (0, start - 1, start, start + len(path) - 1, start + len(path), -1):
+            changed = installed.copy()
+            changed[offset] ^= 1
+            with self.subTest(offset=offset), self.assertRaises(ValueError):
+                replay_mixed.verify_installed_task_input(source, changed)
+
     def test_campaign_relations_preserve_direction_and_distinguish_chat_setting(self):
         civs = 12 + 0x14a + 8 * 0xf2
         block = civs + 8 * 0x594

@@ -1476,24 +1476,59 @@ def verify_task_state(state, phase):
         check(state['message'], 'Lost connection to the host.', phase)
 
 
+def verify_installed_task_input(original, installed):
+    # 220 kind 6. Substitute the directory up to and including its NUL.
+    # Even the bytes after the new terminator must remain as recorded.
+    frame = 1152
+    check(struct.unpack_from('<II', original, frame + 16), (6, 540), 'recorded ServerPath')
+    start = frame + 12 + 278
+    check(original[start], 0, 'empty recorded directory')
+    path = b'\\SCENARIO\\Rivers\0'
+    check(installed, original[:start] + path + original[start + len(path):], 'only installed directory changed')
+
+
+def verify_installed_submission(wire, report, save):
+    client = campaign_save_sections(save)
+    sections = {2: bytearray(), 5: bytearray()}
+    rx, = (row for row in report['streams'] if row['file'].endswith('-rx.bin'))
+    tx, = (row for row in report['streams'] if row['file'].endswith('-tx.bin'))
+    initial = (f for f in rx['trace']['frames'] if f['offset'] < 56192)
+    campaign_differences((wire / rx['file']).read_bytes(), initial, sections)
+    check(sections[5][:160], client[5], 'installed units before submission')
+    sent, = (f for f in tx['trace']['frames'] if f.get('kind') == 21)
+    check([(c['id'], c['offset'], c['size']) for c in sent['changes']],
+          [(2, 1212, 20), (2, 1452, 20), (2, 1696, 20), (5, 40, 4)], 'installed submission')
+    campaign_differences((wire / tx['file']).read_bytes(), [sent], sections)
+    check(sections[2], client[2], 'installed names on submission')
+    spent = bytearray(client[5])
+    check(spent[40], 0, 'installed movement before submission')
+    spent[40] = 6
+    check(sections[5][:160], spent, 'only installed guest movement spent')
+
+
 def verify_campaign_tasks(directory, validation, checker):
     manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
     original = json.loads((validation / 'm6-sandbox-rivers-2026-12-22.json').read_bytes())
     check(manifest['task230']['connections'][0]['rx'], original['connections'][0]['rx'], '220 input')
     full = {}
-    for name in ('task230', 'lost230'):
-        handoff = name == 'task230'
+    for name in ('task230', 'lost230', 'installed270'):
+        installed = name == 'installed270'
+        handoff = name != 'lost230'
         folder, entry = directory / name, manifest[name]
         wire = folder / 'wire'
         desktop(wire, entry, checker)
         for direction in ('rx', 'tx'):
             path, = wire.glob(f'tcp-*-{direction}.bin')
             data = path.read_bytes()
-            if handoff:
+            if installed:
+                if direction == 'rx':
+                    verify_installed_task_input(full[direction], data)
+            elif handoff:
                 full[direction] = data
             else:
                 check(full[direction].startswith(data), True, direction + ' prefix before loss')
-        trace, = json.loads((wire / 'final.json').read_bytes())['turnSignals']
+        report = json.loads((wire / 'final.json').read_bytes())
+        trace, = report['turnSignals']
         signals = trace['signals']
         transfer = [('rx', 14), ('tx', 16), ('rx', 15)] if handoff else []
         check([(x['direction'], x['kind']) for x in signals if x['kind'] in (162, 14, 16, 15)],
@@ -1506,9 +1541,17 @@ def verify_campaign_tasks(directory, validation, checker):
             check(hashlib.sha256(raw).hexdigest(), entry['states'][phase], phase)
             verify_task_state(json.loads(raw), phase)
         if handoff:
-            before, after = entry['saves']
+            store = folder / 'store'
+            if installed:
+                store = store / 'scenarios' / 'Rivers'
+                initial, before, after = entry['saves']
+                save = archived_save(store, initial)
+                verify_campaign_save(save, installed=True, handoff=False)
+                verify_installed_submission(wire, report, save)
+            else:
+                before, after = entry['saves']
             for digest in (before, after):
-                verify_campaign_save(archived_save(folder / 'store', digest), installed=False,
+                verify_campaign_save(archived_save(store, digest), installed=installed,
                                      handoff=True, after_ai=digest == after)
 
 
