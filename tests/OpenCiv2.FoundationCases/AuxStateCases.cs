@@ -37,7 +37,6 @@ public static partial class FoundationSuite
         var stored = ClassicRecords.DecodeMultiplayerRecord(Enumerable.Repeat((byte)0xa5, 1172).ToArray()); var live = StateConversion.ToLive(stored);
         var expected = stored with
         {
-            OpenGame = 1,
             KillOnRetirement = 1,
             ChatFromStart = 1,
             AutoplayActive = 1,
@@ -47,7 +46,14 @@ public static partial class FoundationSuite
             PlayerSetup = new(Enumerable.Range(0, 8).Select(_ => new OwnedList<byte>(new byte[32]))),
         };
         Equal(expected, StateConversion.ToStored(live)); var retained = StateConversion.PreserveOpaque(expected, stored);
-        Equal(stored with { Introduced = expected.Introduced, OpenGame = 1, KillOnRetirement = 1, ChatFromStart = 1, AutoplayActive = 1 }, retained);
+        Equal(stored with { Introduced = expected.Introduced, KillOnRetirement = 1, ChatFromStart = 1, AutoplayActive = 1 }, retained);
+        var joined = StateConversion.ToLive(stored with { OpenGame = -5088 });
+        Equal(true, joined.OpenGame);
+        Equal((short)-5088, StateConversion.ToStored(joined).OpenGame);
+        joined.OpenGame = false;
+        Equal((short)0, StateConversion.ToStored(joined).OpenGame);
+        joined.OpenGame = true;
+        Equal((short)1, StateConversion.ToStored(joined).OpenGame);
         Equal(live, StateConversion.ToLive(ClassicRecords.DecodeMultiplayerRecord(ClassicRecords.Encode(retained))));
         // N01 sends signed words from the F06 payload, including after a
         // load. An explicit option edit still produces ordinary 0/1 values.

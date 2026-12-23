@@ -216,6 +216,15 @@ public static partial class FoundationSuite
         var inconsistent = extended[..^32];
         inconsistent[^6] = 1; // Low byte now conflicts with the inactive simultaneous flag.
         Throws<InvalidDataException>(() => NativeWorldRecordCodec.Decode(NativeRecordSeal(inconsistent)));
+        words.Multiplayer.Saved.OpenGameWord = -5088;
+        var opened = NativeWorldRecordCodec.Encode(words);
+        Equal(true, opened.AsSpan().StartsWith("OC2REC05"u8));
+        NativeWorldRecordCodec.Decode(opened).Apply(restored);
+        Equal(words.Multiplayer, restored.Multiplayer);
+        var closed = opened[..^32];
+        closed[^2] = closed[^1] = 0;
+        Throws<InvalidDataException>(() => NativeWorldRecordCodec.Decode(NativeRecordSeal(closed)));
+        Throws<InvalidDataException>(() => NativeWorldRecordCodec.Decode(NativeRecordSeal(opened[..^33])));
         var corrupt = valid.ToArray(); corrupt[20] ^= 1; Throws<InvalidDataException>(() => NativeWorldRecordCodec.Decode(corrupt));
         var body = valid[..^32]; body[8] = 2; Throws<InvalidDataException>(() => NativeWorldRecordCodec.Decode(NativeRecordSeal(body)));
         body = valid[..^32]; body[66] = 2; // ActiveUnit presence after the logical flags and turn fields.

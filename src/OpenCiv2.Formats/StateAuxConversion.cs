@@ -137,7 +137,7 @@ public static partial class StateConversion
 
         result.TurnTimeLimit = value.TurnTimeLimit;
         result.Passwords = PasswordConversion.Decode(value.EncodedPasswords);
-        result.OpenGame = value.OpenGame != 0;
+        result.OpenGameWord = value.OpenGame;
         result.KillOnRetirement = value.KillOnRetirement != 0;
         result.ShowHumanStarts = value.ShowHumanStarts;
         result.ChatFromStart = value.ChatFromStart != 0;
@@ -161,7 +161,7 @@ public static partial class StateConversion
         Introduced = new(((ReadOnlySpan<short>)value.Introduced).ToArray()),
         TurnTimeLimit = value.TurnTimeLimit,
         EncodedPasswords = PasswordConversion.Encode(value.Passwords),
-        OpenGame = value.OpenGame ? (short)1 : (short)0,
+        OpenGame = value.OpenGameWord,
         KillOnRetirement = value.KillOnRetirement ? (short)1 : (short)0,
         ShowHumanStarts = value.ShowHumanStarts,
         ChatFromStart = value.ChatFromStart ? (short)1 : (short)0,

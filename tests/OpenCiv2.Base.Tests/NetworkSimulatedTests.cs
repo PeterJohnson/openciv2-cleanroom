@@ -16,6 +16,35 @@ public sealed partial class DesktopNetworkTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public void ReceivedOpenGameWordDoesNotEchoOnRecapture(bool priority)
+    {
+        using var runtime = new SessionRuntime(new(), new(293));
+        runtime.World.Map.Allocate(new(8, 6));
+        runtime.World.Map.CoarseGrid(0).Fill(0);
+        runtime.World.Map.CoarseGrid(1).Fill(0);
+        runtime.World.Multiplayer.NetworkHost = true;
+        runtime.World.Multiplayer.Saved.OpenGame = true;
+        var host = new NetworkWorldImage(runtime.World.Map.Geometry, true);
+        var guest = new NetworkWorldImage(runtime.World.Map.Geometry, false);
+        var events = new byte[50000];
+        foreach (var image in new[] { host, guest })
+        {
+            image.Capture(runtime, events);
+            Sections.AllocateMirror(image.Mirror, image.Data, image == host);
+        }
+        // M6 293. The guest replaces the signed word in the aligned section 11 update.
+        BinaryPrimitives.WriteInt16LittleEndian(guest.Data[11].Backing.AsSpan(0x134), -5088);
+        Assert.Equal(4, guest.SendTurnChanges(2, priority, bytes =>
+            host.ReceiveDifferences(runtime, Messages.Decode(bytes), () => { })));
+        Assert.True(runtime.World.Multiplayer.Saved.OpenGame);
+        host.Capture(runtime, events);
+        Assert.Equal(-5088, BinaryPrimitives.ReadInt16LittleEndian(host.Data[11].Backing.AsSpan(0x134)));
+        Assert.Equal(0, host.SendTurnChanges(2, true, _ => Assert.Fail()));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public void NewlyScannedRecordsReplacePreviousGameBytes(bool priority)
     {
         var host = new NetworkWorldImage(new(8, 6), true);

@@ -13,7 +13,14 @@ public record struct MultiplayerValues
     public CivilizationArray<short> Introduced;
     public int TurnTimeLimit;
     public OwnedList<string> Passwords = new(Enumerable.Repeat("", EntityLimits.Civilizations));
-    public bool OpenGame, KillOnRetirement, ChatFromStart;
+    public bool KillOnRetirement, ChatFromStart;
+    // N01 join can supply a noncanonical true word. Preserve it until an explicit edit.
+    public short OpenGameWord;
+    public bool OpenGame
+    {
+        readonly get => OpenGameWord != 0;
+        set => OpenGameWord = (short)(value ? 1 : 0);
+    }
     /// <summary>N01/F06 live signed word; P07 tests nonzero, preserving imported values.</summary>
     public short ShowHumanStarts;
     public int CheatTurnTime;

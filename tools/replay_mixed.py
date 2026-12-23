@@ -2138,6 +2138,57 @@ def verify_original_rivers_burst(root, validation, checker):
         check(campaign_event_content(save), campaign_event_content(host), 'consumed events')
 
 
+def verify_rivers_open_word(root, validation, checker):
+    manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
+    trial = root / 'seat294'
+    original = root / 'Sandbox-AB/Results/rivers293'
+    request = (trial / 'tx.bin').read_bytes()
+    check(hashlib.sha256(request).hexdigest(), manifest['rivers293']['tx.bin'], 'same original burst input')
+    wire = (trial / 'rx.bin').read_bytes()
+    save = (trial / 'returned.net').read_bytes()
+    check([hashlib.sha256(data).hexdigest() for data in (wire, save)], manifest['open294'], 'updated desktop')
+    tx, = (trial / 'wire').glob('tcp-*-tx.bin')
+    check(tx.read_bytes(), wire, 'desktop output')
+    check(tx.with_name(tx.name.removesuffix('tx.bin') + 'rx.bin').read_bytes(), request, 'desktop input')
+    reference = (original / 'sc_a124.net').read_bytes()
+    check(hashlib.sha256(reference).hexdigest(), manifest['rivers293']['sc_a124.net'], 'original save')
+    frames = json.loads(subprocess.check_output([checker, '--state-trace', tx]))['frames']
+    check([struct.unpack_from('<i', wire, f['offset'] + 28)[0] for f in frames if f.get('kind') == 105],
+          [2, 0, 1, 2], 'updated host grants')
+    ack, = (i for i, f in enumerate(frames) if f.get('kind') == 91)
+    check(frames[ack - 1]['kind'], 92, 'priority before acknowledgement')
+    check([(c['id'], c['offset'], c['size']) for c in frames[ack - 1]['changes']],
+          [(5, 0, 4), (22, 3132, 12)], 'same relocation as original')
+    original_wire = (original / 'rx.bin').read_bytes()
+    check(hashlib.sha256(original_wire).hexdigest(), manifest['rivers293']['rx.bin'], 'original host response')
+    check(frames[ack - 1]['payload'], 84, 'relocation length')
+    start = frames[ack - 1]['offset'] + 28
+    check(wire[start:start + 68], original_wire[56512 + 28:56512 + 96], 'relocation body')
+    for data in (reference, save):
+        check(struct.unpack_from('<hh', data, verify_campaign_events(data) - 1172 + 308), (-5088, 0),
+              'retained open and retirement words')
+        check(struct.unpack_from('<hh', data, 28), (5, 124), 'returned turn')
+        check(data[46:48], bytes([7, 6]), 'both seats')
+    check(save[unit_offset(save):unit_offset(save) + 128], reference[unit_offset(reference):unit_offset(reference) + 128],
+          'same four units as original')
+    check(campaign_event_content(save), campaign_event_content(reference), 'same events')
+    check(save[342:2278], reference[342:2278], 'same CivNames records')
+    check([(i, a, b) for i, (a, b) in enumerate(zip(reference[2278:13702], save[2278:13702])) if a != b],
+          [(2878, 35, 56)], 'observed seat two diplomacy random byte')
+
+    def multiplayer(data):
+        end = verify_campaign_events(data)
+        return data[end - 1172:end]
+
+    check([(i, a, b) for i, (a, b) in enumerate(zip(multiplayer(reference), multiplayer(save))) if a != b],
+          [(36, 1, 0)], 'remaining seat two introduction difference')
+    boundaries = [12, 342, 2278, 13702, 41455, 41551, 42751, 42857, 42937, 43037, 43375, 44547, 45475]
+    check([sum(a != b for a, b in zip(reference[i:j], save[i:j])) for i, j in zip(boundaries, boundaries[1:])],
+          [2, 0, 1, 0, 76, 0, 27, 5, 0, 0, 1, 6], 'F06 block differences')
+    check((len(reference), len(save), sum(a != b for a, b in zip(reference, save))),
+          (45475, 45475, 118), 'whole save comparison')
+
+
 def verify_campaign_profile(directory, validation, checker):
     manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
     request = json.loads((validation / 'm6-sandbox-profiles-2026-12-22.json').read_bytes())['tx']
@@ -2891,6 +2942,7 @@ def main():
     corpus.add_argument('--rivers-returns', action='store_true', help='Check interrupted and complete Rivers transfers')
     corpus.add_argument('--rivers-selection', action='store_true', help='Check the original seat request after promotion')
     corpus.add_argument('--rivers-admission', action='store_true', help='Check the recorded Rivers hot join world')
+    corpus.add_argument('--rivers-open-word', action='store_true', help='Compare corrected desktop with original host')
     corpus.add_argument('--original-rivers-burst', action='store_true', help='Compare original and desktop burst saves')
     corpus.add_argument('--rivers-returned-turn', action='store_true', help='Compare recorded Rivers turn timings')
     corpus.add_argument('--rivers-move', action='store_true', help='Check Rivers relocation and original save')
@@ -3061,6 +3113,10 @@ def main():
     if args.campaign_return:
         verify_campaign_return(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified original campaign return and two task completions')
+        return
+    if args.rivers_open_word:
+        verify_rivers_open_word(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified preserved open-game word and original relocation records')
         return
     if args.original_rivers_burst:
         verify_original_rivers_burst(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)

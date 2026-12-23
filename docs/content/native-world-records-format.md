@@ -1,6 +1,6 @@
-# Native world records v1/v2/v3/v4
+# Native world records v1 through v5
 
-`OC2REC01` / `OC2REC02` / `OC2REC03` / `OC2REC04` preserve F02 logical globals, civilizations, names, setup, multiplayer,
+`OC2REC01` through `OC2REC05` preserve F02 logical globals, civilizations, names, setup, multiplayer,
 scenario parameters, views and histories without F06 load transformations. It is
 one native continuation component, not a saved owner. Entity/map/workspace and
 event components, process/rules/RNG, command/task authority and atomic candidate
@@ -23,12 +23,17 @@ Versions 1 and 2 decode the latch as false; their byte representations remain
 unchanged. The enclosing world container accepts these component versions
 independently. This runtime latch adds no field to classic F06 files.
 
-Version 4 is emitted if any of the simultaneous, double production or double
+With open game set to 0 or 1, version 4 is emitted if any of the simultaneous, double production or double
 movement settings has a signed value outside 0 and 1. It uses the version 3
 body including the departure latch, then appends those three signed i16 words
 in that order before the digest. Their boolean fields must match the low byte
 being nonzero for simultaneous play and the entire word being nonzero for each
 doubling option. The classic F06 block and N02 messages retain their own layouts.
+
+Version 5 preserves the F06 open-game word when it differs from 0 and 1.
+It uses the version 4 body, including all three option words, and adds the
+signed i16 open-game word before the digest. Its nonzero test must match
+the stored boolean. Earlier versions decode that boolean as 0 or 1.
 
 The stream begins with eight ASCII magic bytes and ends with SHA-256 of all
 preceding bytes. Integers are little-endian; no CLR storage layout is used.
@@ -359,7 +364,7 @@ encodings above. MapPoint/Rectangle coordinates are i32, without classic narrowi
 | `Handoff` | `bool` |
 | `Vote` | `OptionVoteState` |
 
-`PlayerHasQuit` is the v3/v4 top-level boolean described above;
+`PlayerHasQuit` is the v3 through v5 top-level boolean described above;
 it is not inserted into this embedded record.
 
 ## MultiplayerValues
@@ -367,7 +372,7 @@ it is not inserted into this embedded record.
 | Field | Encoding |
 | --- | --- |
 | `Centers` | `MapPoint × 8` |
-| `Introduced` | v1: `bool × 8`; v2/v3/v4: signed `i16 × 8` |
+| `Introduced` | v1: `bool × 8`; v2 through v5: signed `i16 × 8` |
 | `TurnTimeLimit` | `int` |
 | `Passwords` | `OwnedList<string>` |
 | `OpenGame` | `bool` |
