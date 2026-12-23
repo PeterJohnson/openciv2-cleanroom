@@ -393,6 +393,18 @@ def verify_mixed_turns(directory, hashes):
     check(len(log), 2, 'return to promoted host')
     check(b'Sockets unloaded successfully' in log[1], True, 'original shutdown')
 
+    for phase, turn, east in (('hut', 21, 63), ('expiry', 22, 65)):
+        save = read(phase + '263.net')
+        check(struct.unpack_from('<hh', save, 28), (turn, -4020 + turn * 20), phase)
+        check(tuple(save[46:48]), (11, 2), 'original Caesar alone')
+        verify_saved_claims(save, 2, 1, 60000)
+        start = unit_offset(save)
+        count, = struct.unpack_from('<H', save, 58)
+        records = list(struct.iter_unpack('<hh2xBBB23x', save[start:start + count * 32]))
+        check(records, [(59, 31, 2, 3, 3), (8, 22, 3, 1, 3), (east, 31, 2, 3, 3),
+                        (4, 22, 3, 1, 3), (east - 2, 31, 2, 3, 3), (8, 22, 15, 1, 6)],
+              'original village award and Viking AI ' + phase)
+
 
 def verify_sequential(directory, entry):
     state = json.loads((directory / 'join.json').read_bytes())
@@ -1973,7 +1985,7 @@ def main():
     if args.sandbox_mixed_turns:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-mixed259-2026-12-22.json'
         verify_mixed_turns(args.archive, json.loads(path.read_bytes()))
-        print('Verified ten original saves, 23 Roman observations and original shutdown through rejoin')
+        print('Verified twelve original saves, 23 Roman observations and original shutdown through reload')
         return
     if args.profile_trial:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-profiles-2026-12-22.json'
