@@ -270,6 +270,44 @@ def owned_cities(data, civilization):
     return owned
 
 
+def verify_mixed_turns(directory, hashes):
+    def read(name):
+        data = (directory / name).read_bytes()
+        check(hashlib.sha256(data).hexdigest(), hashes[name], name)
+        return data
+
+    log = read('XDaemon.log').rsplit(b'XDaemon reset on', 1)[-1]
+    check(re.findall(rb'internal receive buffer size = (\d+)', log), [b'32768'] * 2, 'host sockets')
+    civs = 12 + 0x14a + 8 * 0xf2
+    # Autosaves can precede arrival of the current Roman production update.
+    for turn, name in enumerate(('wait', 'expiry', 'turn3', 'turn4'), 1):
+        save = read('Ca_Auto.NET' if turn == 1 else f'turn{turn}.net')
+        date = (turn, -4020 + turn * 20)
+        check(struct.unpack_from('<hh', save, 28), date, 'original date')
+        check(tuple(save[46:48]), (11, 10), 'alive and human seats')
+        verify_saved_claims(save, 10, 1, 0 if turn == 1 else 60000)
+        check(owned_cities(save, 1), [(4, 22, b'Rome')], 'Roman capital')
+        check(owned_cities(save, 3), [(59, 31, b'Trondheim')] if turn == 4 else [], 'Viking capital')
+        start = unit_offset(save)
+        end = start + 32 * struct.unpack_from('<H', save, 58)[0]
+        units = struct.iter_unpack('<hh2xBB24x', save[start:end])
+        check([u for u in units if u[0] >= 0],
+              [] if turn == 4 else [(59 if turn == 3 else 61, 31, 0, 3)], 'live settler')
+        updates = (0, 0, 1, 3)[turn - 1]
+        check(struct.unpack_from('<i', save, civs + 0x594 + 2)[0], 50 + updates, 'saved Roman gold')
+        check(struct.unpack_from('<HH', save, end + 26), (2 * updates,) * 2, 'saved Rome stores')
+
+        state = json.loads(read(name + '.json'))
+        play = state['play']
+        check((play['Turn'], play['Year']), date, name)
+        check((play['Ruler'], play['Civilization'], play['CompletedRounds'], play['Gold']),
+              ('Caesar', 'Romans', max(1, turn - 1), 49 + turn), name)
+        check((play['Research']['Name'], play['Research']['Progress']),
+              ('Ceremonial Burial' if turn >= 3 else None, turn - 1), name)
+        check([(c['Name'], c['FoodBox'], c['ShieldBox']) for c in state['cities']['Records']],
+              [('Rome', 2 * (turn - 1), 2 * (turn - 1))], name)
+
+
 def verify_sequential(directory, entry):
     state = json.loads((directory / 'join.json').read_bytes())
     play = state['play']
@@ -1822,6 +1860,7 @@ def main():
     corpus.add_argument('--sandbox-rivers', action='store_true', help='Replay mixed campaign transfer')
     corpus.add_argument('--sandbox-installed', action='store_true', help='Replay both installed path rejections')
     corpus.add_argument('--sandbox-rounds', action='store_true', help='Replay the stalled simultaneous timer vote')
+    corpus.add_argument('--sandbox-mixed-turns', action='store_true', help='Check three original-host simultaneous turns')
     corpus.add_argument('--sandbox-profiles', dest='profile_trial', action='store_const', const='profiles',
                         help='Check running profiles after simultaneous loss')
     corpus.add_argument('--sandbox-founding', dest='profile_trial', action='store_const', const='founding',
@@ -1845,6 +1884,11 @@ def main():
     corpus.add_argument('--sandbox-roster', dest='profile_trial', action='store_const', const='roster',
                         help='Check simultaneous running profiles with and without a second live joiner')
     args = parser.parse_args()
+    if args.sandbox_mixed_turns:
+        path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-mixed259-2026-12-22.json'
+        verify_mixed_turns(args.archive, json.loads(path.read_bytes()))
+        print('Verified four original saves and four Roman observations')
+        return
     if args.profile_trial:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-profiles-2026-12-22.json'
         verify_profiles(args.archive, json.loads(path.read_bytes()), args.checker, args.profile_trial)
