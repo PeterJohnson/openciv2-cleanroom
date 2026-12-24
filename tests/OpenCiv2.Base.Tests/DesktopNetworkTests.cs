@@ -1268,6 +1268,7 @@ public sealed partial class DesktopNetworkTests
         bool cancel = false;
         bool prompts = opponents == 0 && !interrupt && !transfer && attack == 0 && !assets && !diplomacy;
         int notices = 0, closures = 0;
+        HashSet<NetworkTurns> introduced = [], prompted = [];
         if (prompts)
         {
             local.ShowTurnPrompts = remote.ShowTurnPrompts = true;
@@ -1369,8 +1370,23 @@ public sealed partial class DesktopNetworkTests
                     Assert.True(player.Reply(room.Id, -1).Accepted);
                     Assert.False(player.Reply(room.Id, -1).Accepted);
                 }
+                else if (prompts && command.Interaction is { } intro && intro.Spec.Prompt.StartsWith("In the Beginning", StringComparison.Ordinal))
+                {
+                    Assert.True(introduced.Add(turns));
+                    Assert.Equal(!simultaneous && turns == remote, prompted.Contains(turns));
+                    Assert.Equal(0, runtime.World.Multiplayer.Saved.Introduced[runtime.World.Multiplayer.LocalHuman]);
+                    Assert.Contains(player.ObserveSinglePlayer()!.Civilization, intro.Spec.Prompt);
+                    Assert.True(player.Reply(intro.Id, 0).Accepted);
+                    Assert.False(player.Reply(intro.Id, 0).Accepted);
+                }
                 else if (prompts && command.Interaction is { } notice && notice.Spec.Prompt.Contains("it is your turn.", StringComparison.Ordinal))
                 {
+                    if (prompted.Add(turns))
+                    {
+                        bool alreadyShown = simultaneous || turns == local;
+                        Assert.Equal(alreadyShown, introduced.Contains(turns));
+                        Assert.Equal(alreadyShown ? 1 : 0, runtime.World.Multiplayer.Saved.Introduced[runtime.World.Multiplayer.LocalHuman]);
+                    }
                     Assert.Equal(simultaneous, notice.Spec.Prompt.Contains("at the same time", StringComparison.Ordinal));
                     notices++;
                     if (notice.Spec.Choices.Count == 2)
@@ -4947,6 +4963,10 @@ public sealed partial class DesktopNetworkTests
             Assert.Equal(turn, remote.CompletedRounds);
             if (prompts)
             {
+                Assert.Equal(2, introduced.Count);
+                Assert.Equal(2, prompted.Count);
+                Assert.Equal(1, first.World.Multiplayer.Saved.Introduced[a.LocalCivilization]);
+                Assert.Equal(1, second.World.Multiplayer.Saved.Introduced[b.LocalCivilization]);
                 foreach (int kind in simultaneous ? new[] { 139, 140, 141, 142, 143 } : new[] { 22, 162 })
                 { Assert.Equal(turn, dispatched[kind]); }
                 if (simultaneous)
@@ -5277,6 +5297,12 @@ public sealed partial class DesktopNetworkTests
     public void ThirdPeerReconnectsToPromotedHost(bool promoteDecidingPlayer, bool paidHelp = false, bool simultaneous = false) =>
         ThreePeers(paidHelp ? TransferCase.AcceptAid : TransferCase.Government, promoteDecidingPlayer, simultaneous);
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void IntroductionAfterPromotionPreservesReconnectedTurn(bool promoteDecidingPlayer) =>
+        ThreePeers(TransferCase.Government, promoteDecidingPlayer, false, introduceAfterPromotion: true);
+
     [Fact]
     public void GovernmentNoticesVisitRemoteObserversInCivilizationOrder() =>
         ThreePeers(TransferCase.GovernmentNotices, false, false);
@@ -5388,7 +5414,7 @@ public sealed partial class DesktopNetworkTests
 
     private enum TransferCase { Palace, PalaceTimeout, Bribe, CommittedBribe, GovernmentNotices, Government, AcceptAid, RefuseAid, AfterLift, PoliticalOffer, PoliticalPlacement }
 
-    private static void ThreePeers(TransferCase scenario, bool promoteDecidingPlayer, bool simultaneous)
+    private static void ThreePeers(TransferCase scenario, bool promoteDecidingPlayer, bool simultaneous, bool introduceAfterPromotion = false)
     {
         bool governmentNotices = scenario == TransferCase.GovernmentNotices;
         bool bribe = scenario == TransferCase.Bribe;
@@ -5573,6 +5599,7 @@ public sealed partial class DesktopNetworkTests
         Until(() => !remaining.Parley.Active, "close");
         Assert.True(promoted.Chat.Show());
         promoted.Chat.Close();
+        List<string> promotionPrompts = [];
         void Run(SessionRuntime runtime, NetworkTurns session, string name)
         {
             var client = session.Player!;
@@ -5580,6 +5607,11 @@ public sealed partial class DesktopNetworkTests
             Until(() =>
             {
                 command = client.Result(command.Correlation.Command)!;
+                if (introduceAfterPromotion && session == promoted && command.Interaction is { } notice)
+                {
+                    promotionPrompts.Add(notice.Spec.Prompt);
+                    Assert.True(client.Reply(notice.Id, 0).Accepted);
+                }
                 if ((refuse || afterLift) && command.Interaction is { } research)
                 {
                     Assert.Equal("Choose the next advance.", research.Spec.Prompt);
@@ -5998,6 +6030,8 @@ public sealed partial class DesktopNetworkTests
             promoted.Synchronize();
             Until(() => third.World.Civilizations[c.LocalCivilization].Gold == 30001, "simultaneous treasury");
         }
+        if (introduceAfterPromotion)
+        { promoted.ShowTurnPrompts = true; }
         StartRound(second, promoted, (third, remaining));
         if (simultaneous)
         {
@@ -6019,7 +6053,17 @@ public sealed partial class DesktopNetworkTests
         Assert.True(promoted.Player!.ObserveSinglePlayer()!.CanAct);
         if (scenario == TransferCase.Government)
         {
-            Assert.Equal(b.LocalCivilization, third.World.Multiplayer.ResumeCiv);
+            if (introduceAfterPromotion)
+            {
+                Assert.Collection(promotionPrompts,
+                    text => Assert.StartsWith("In the Beginning", text),
+                    text => Assert.Contains("it is your turn.", text));
+                Assert.Equal(1, third.World.Multiplayer.Saved.Introduced[b.LocalCivilization]);
+                // N02 updates this field on section 11. The N03 loop retains its own resume seat.
+                Assert.Equal(third.World.Globals.SavedCurrentCiv, third.World.Multiplayer.ResumeCiv);
+            }
+            else
+            { Assert.Equal(b.LocalCivilization, third.World.Multiplayer.ResumeCiv); }
             second.World.Civilizations[c.LocalCivilization].Gold = 30001;
             promoted.Synchronize();
             Until(() => third.World.Civilizations[c.LocalCivilization].Gold == 30001, "reconnected treasury");

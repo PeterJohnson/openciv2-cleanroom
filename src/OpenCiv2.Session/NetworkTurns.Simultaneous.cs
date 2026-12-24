@@ -230,6 +230,11 @@ public sealed partial class NetworkTurns
                 inbox.ControlHeader(255, 142);
                 return Barrier(Stage.BeginHuman);
             case Stage.BeginHuman:
+                stage = Stage.PublishLocal;
+                if (Introduction() is { } intro)
+                { return intro; }
+                goto case Stage.PublishLocal;
+            case Stage.PublishLocal:
                 StartActor(Local);
                 stage = Stage.Notice;
                 if (TurnPrompt() is { } prompt)
@@ -253,6 +258,11 @@ public sealed partial class NetworkTurns
             case Stage.WaitMovement:
                 inbox.ResetCount(142);
                 StartActor(Local);
+                stage = Stage.ClientPrompt;
+                if (Introduction() is { } clientIntro)
+                { return clientIntro; }
+                goto case Stage.ClientPrompt;
+            case Stage.ClientPrompt:
                 stage = Stage.Human;
                 return TurnPrompt() ?? Step();
             case Stage.Finish:

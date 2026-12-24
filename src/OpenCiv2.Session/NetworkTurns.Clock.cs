@@ -54,6 +54,38 @@ public sealed partial class NetworkTurns
     private int openedAt;
     private IContinuation? TurnPrompt() => ShowTurnPrompts && !World.Multiplayer.Saved.AutoplayActive ? new TurnNotice(this) : null;
 
+    // N03 Show intro(c). Only the sequential host retains a fixed actor across the dialog.
+    private IContinuation? Introduction(int? actor = null)
+    {
+        ref var settings = ref World.Multiplayer.Saved;
+        if (!ShowTurnPrompts || settings.AutoplayActive || settings.Introduced[actor ?? Local] != 0)
+        { return null; }
+        return new CivilizationIntroduction(this, actor);
+    }
+
+    private sealed class CivilizationIntroduction(NetworkTurns session, int? actor) : IContinuation
+    {
+        private bool shown;
+        public OperationStep Resume(OperationContext context, OperationInput input)
+        {
+            int civilization = actor ?? session.Local;
+            if (shown)
+            {
+                session.World.Multiplayer.Saved.Introduced[civilization] = 1;
+                return new();
+            }
+            var player = session.Player!.ObserveSinglePlayer()!;
+            string advances = WorldEntry.StartingAdvanceList(session.World, session.runtime.Process.Rules, civilization);
+            string message = $"In the Beginning\n\n{player.RulerTitle} {player.Ruler}, you lead the {player.Civilization}.";
+            if (advances.Length != 0)
+            { message += $"\n\nStarting advances: {advances.TrimEnd(' ', ',')}."; }
+            shown = true;
+            return new(CommandStatus.AwaitingInteraction, Interaction: new(message, session.recipient(civilization), null, new([0]))
+            { Options = new([new(0, "Continue")]) });
+        }
+        public void Dispose() { }
+    }
+
     private sealed class TurnNotice(NetworkTurns session) : IContinuation
     {
         public OperationStep Resume(OperationContext context, OperationInput input)

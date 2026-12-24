@@ -20,7 +20,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
         BeginRound, AfterGlobal, Retirement, CheckOutcome, EndSent, Reports, Close, PublishActor, SentTurn, Global, AIProduction, BeginProduction,
         LocalProduction, LocalUpkeep, ClientNotices, BeginAI, BeginHuman, SentMovement,
         ProductionBegin, ProductionEnd, ReportProduction, WaitProduction, CheckProduction,
-        AIMovement, WaitAI, WaitMovement, WaitHuman, CheckHuman, FinishRound
+        AIMovement, WaitAI, WaitMovement, WaitHuman, CheckHuman, FinishRound,
+        PublishLocal, ClientIntroduction, ClientPrompt
     }
     private Stage stage;
     private readonly MessageInbox inbox;
@@ -588,6 +589,11 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                     return null;
                 }
                 newPlayer[actor] = false;
+                stage = Stage.PublishLocal;
+                if (actor == Local && Introduction(actor) is { } intro)
+                { return intro; }
+                goto case Stage.PublishLocal;
+            case Stage.PublishLocal:
                 Announce();
                 stage = Stage.Notice;
                 goto case Stage.Notice;
@@ -644,9 +650,14 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 {
                     Synchronize();
                 }
-                stage = Stage.Human;
+                stage = Host ? Stage.Human : Stage.ClientIntroduction;
                 return new HumanTurnNoticesOperation(notices.Begin(actor, Call + "/notices"), recipient,
                     c => Gameplay.BeginCouncil(c, recipient(c)));
+            case Stage.ClientIntroduction:
+                stage = Stage.Human;
+                if (Introduction() is { } clientIntro)
+                { return clientIntro; }
+                goto case Stage.Human;
             case Stage.Human:
                 if (human == null)
                 {

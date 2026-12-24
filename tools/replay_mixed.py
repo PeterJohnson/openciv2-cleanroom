@@ -2189,6 +2189,90 @@ def verify_rivers_open_word(root, validation, checker):
           (45475, 45475, 118), 'whole save comparison')
 
 
+def verify_rivers_introduction(root, validation, checker):
+    manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
+    desktop = root / 'seat295'
+    trial = desktop / 'accepted'
+    original = root / 'Sandbox-AB/Results/rivers293'
+    wire, save, intro, turn = [p.read_bytes() for p in
+                               (trial / 'rx.bin', trial / 'returned.net', desktop / 'intro.json', desktop / 'turn.json')]
+    check([hashlib.sha256(data).hexdigest() for data in (wire, save, intro, turn)], manifest['intro295'], 'trial')
+    for index, (data, text) in enumerate(((intro, 'In the Beginning\n\nLeader Scenario Leader 2, you lead the Scenario People 2.'),
+                                          (turn, 'Leader Scenario Leader 2, it is your turn.')), 1):
+        state = json.loads(data)
+        check(state['command']['Interaction']['Id']['Value'], index, 'interaction order')
+        check(state['visiblePrompt'], text, 'seat two prompt')
+    request = (trial / 'tx.bin').read_bytes()
+    check(hashlib.sha256(request).hexdigest(), manifest['rivers293']['tx.bin'], 'original client stream')
+    tx, = (p for p in (desktop / 'wire').glob('tcp-*-tx.bin') if p.read_bytes() == wire)
+    check(tx.with_name(tx.name.removesuffix('tx.bin') + 'rx.bin').read_bytes(), request, 'accepted connection')
+    reference = (original / 'sc_a124.net').read_bytes()
+    check(hashlib.sha256(reference).hexdigest(), manifest['rivers293']['sc_a124.net'], 'original save')
+    previous = (root / 'seat294/returned.net').read_bytes()
+    check(hashlib.sha256(previous).hexdigest(), manifest['open294'][1], 'previous desktop save')
+    check(len(save), len(reference), 'save size')
+    check([i for i, (a, b) in enumerate(zip(previous, save)) if a != b], [5156, 43411], 'desktop changes')
+    end = verify_campaign_events(save)
+    check(end, verify_campaign_events(reference), 'event offset')
+    check(save[end - 1172:end], reference[end - 1172:end], 'full multiplayer block')
+    check(struct.unpack_from('<h', save, end - 1172 + 36)[0], 1, 'introduced seat two')
+
+    def bodies(path):
+        stream = path.read_bytes()
+        frames = json.loads(subprocess.check_output([checker, '--state-trace', path]))['frames']
+        grants = [i for i, f in enumerate(frames) if f.get('kind') == 105]
+        check([struct.unpack_from('<i', stream, frames[i]['offset'] + 28)[0] for i in grants],
+              [2, 0, 1, 2], 'turn grants')
+        update, = (i for i, f in enumerate(frames) if any(
+            (r['id'], r['offset'], r['size']) == (11, 36, 4) for r in f.get('changes', [])))
+        check(update, grants[0] + 1, 'introduction after first grant')
+        ack, = (i for i, f in enumerate(frames) if f.get('kind') == 91)
+        result = []
+        for i, kind, size in ((update, 21, 60), (ack - 1, 92, 84)):
+            frame = frames[i]
+            check((frame['kind'], frame['payload']), (kind, size), 'update and relocation')
+            result.append(stream[frame['offset'] + 28:frame['offset'] + 12 + size])
+        return result
+
+    original_tx = original / 'rx.bin'
+    check(hashlib.sha256(original_tx.read_bytes()).hexdigest(), manifest['rivers293']['rx.bin'], 'original host')
+    check(bodies(tx), bodies(original_tx), 'introduction and relocation bodies')
+    verify_introduction_reload(desktop, save, manifest['reload295'])
+
+
+def verify_introduction_reload(desktop, source, hashes):
+    snapshots = [(desktop / f'turn{turn}.net').read_bytes() for turn in range(5, 9)]
+    check([hashlib.sha256(data).hexdigest() for data in snapshots], hashes, 'original reload and three turns')
+    manual = snapshots[0]
+    check(manual[342:13702], source[342:13702], 'original reload CivNames and civilizations')
+    start = unit_offset(source)
+    check([i for i in range(128) if manual[start + i] != source[start + i]], [26, 58], 'renewed unit IDs')
+    before = verify_campaign_events(source) - 1172
+    after = verify_campaign_events(manual) - 1172
+    check([i for i in range(1172) if manual[after + i] != source[before + i]], [308, 309, 1136],
+          'open game and claimed seats on reload')
+    for turn, data in enumerate(snapshots, 5):
+        end = verify_campaign_events(data)
+        mp = data[end - 1172:end]
+        check(struct.unpack_from('<hh', mp, 34), (1, 1), 'both introduction words')
+        check(struct.unpack_from('<h', mp, 308)[0], 1, 'original solo reload open word')
+        check(mp[1136], 4, 'claimed seat two')
+        check(struct.unpack_from('<hh', data, 28), (turn, 99 + turn * 5), 'reload date')
+        check(data[46:48], bytes([7, 4]), 'sole human seat two')
+        check(struct.unpack_from('<ih', data, 2280 + 2 * 1428), (67, 1), 'human treasury and tribe')
+        check(struct.unpack_from('<hh2xBBB', data, unit_offset(data) + 32), (24, 10, 0, 2, 0), 'human unit')
+        check(campaign_event_content(data), campaign_event_content(source), 'consumed events on reload')
+    verify_campaign_restart(snapshots[1], manual, 6, 6, 39, 25)
+    verify_campaign_restart(snapshots[2], manual, 7, 2, 15, 35)
+    # At AD 139 the original showed "Leader Leader" and wrote Le_Auto.NET.
+    previous, last = snapshots[-2:]
+    check(struct.unpack_from('<ih', last, 2280 + 1428), (0, 1), 'replacement also uses tribe one')
+    check(struct.unpack_from('<hh2xBBB', last, unit_offset(last)), (25, 41, 0, 1, 6), 'third replacement')
+    check(last[610:634].split(b'\0')[0], b'tribes 2', 'retained seat one tribe name')
+    check(last[828:852].split(b'\0')[0], b'Leader', 'changed human ruler')
+    check(last[852:1068], previous[852:1068], 'retained human civilization and titles')
+
+
 def verify_campaign_profile(directory, validation, checker):
     manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
     request = json.loads((validation / 'm6-sandbox-profiles-2026-12-22.json').read_bytes())['tx']
@@ -2943,6 +3027,7 @@ def main():
     corpus.add_argument('--rivers-selection', action='store_true', help='Check the original seat request after promotion')
     corpus.add_argument('--rivers-admission', action='store_true', help='Check the recorded Rivers hot join world')
     corpus.add_argument('--rivers-open-word', action='store_true', help='Compare corrected desktop with original host')
+    corpus.add_argument('--rivers-introduction', action='store_true', help='Compare introduction and multiplayer save block')
     corpus.add_argument('--original-rivers-burst', action='store_true', help='Compare original and desktop burst saves')
     corpus.add_argument('--rivers-returned-turn', action='store_true', help='Compare recorded Rivers turn timings')
     corpus.add_argument('--rivers-move', action='store_true', help='Check Rivers relocation and original save')
@@ -3113,6 +3198,10 @@ def main():
     if args.campaign_return:
         verify_campaign_return(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified original campaign return and two task completions')
+        return
+    if args.rivers_introduction:
+        verify_rivers_introduction(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified introduction order, original update, relocation and multiplayer block')
         return
     if args.rivers_open_word:
         verify_rivers_open_word(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
