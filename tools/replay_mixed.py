@@ -5437,11 +5437,67 @@ def verify_original_loss(trial):
               ['rx' if folder == trial else 'tx'] * 2, 'new guest ends')
 
 
+def verify_loss_reload(trial):
+    # The original hosted both seats. A new session on the former Viking
+    # guest loaded its checkpoint after the original process disappeared.
+    for folder, seat, ruler, status in [(trial, 3, 'Gunnhild', 'Paused'),
+                                        (trial / 'second', 2, 'Ishtari', 'Running')]:
+        def read(stage):
+            return json.loads((folder / (stage + '.json')).read_bytes())
+
+        old = read('paused' if seat == 3 else 'started')['automation']
+        check((old['Status'], old['Detail']), (status, 'network-steps.lua (1 submitted)'), 'old script')
+        loss = read('loss')
+        check((loss['kind'], loss['play']['Stopped'], loss['play']['CanAct'], loss['automation']['Status']),
+              ('network-disconnected', True, False, 'Stopped'), 'loss before reload')
+        before = read('checkpoint')['play']
+        restored = read('play')['play']
+        for key in ('Year', 'Units', 'Civilization', 'Government', 'Rates'):
+            check(restored[key], before[key], 'reclaimed ' + key)
+        for name, turn, rounds in [('checkpoint', 31, 0), ('play', 31, 0), ('done', 33, 2), ('post', 34, 3)]:
+            view = read(name)
+            play, task = view['play'], view['automation']
+            check((play['Ruler'], play['Turn'], play['CompletedRounds'], play['CanAct']),
+                  (ruler, turn, rounds, True), 'recovered player ' + name)
+            expected = ('Completed', 'network-steps.lua (2 submitted)') if rounds else ('Ready', 'network-steps.lua')
+            check((task['Status'], task['Detail']), expected, 'new script ' + name)
+
+        # Distinguish the two timelines by their barriers, independent of file order.
+        traces = sorted(read('final')['turnSignals'], key=lambda t: sum(s['kind'] == 143 for s in t['signals']))
+        original, recovered = traces
+        movement = [139, 140, 141, 142, 143]
+        for trace, sequence, direction, civ in [
+                (original, movement, 'tx', seat),
+                (recovered, movement * 3 + movement[:-1], 'rx' if seat == 3 else 'tx', 2)]:
+            signals = trace['signals']
+            check([s['kind'] for s in signals if s['kind'] != 109], [22, 156] + sequence, 'movement barriers')
+            check([(s['direction'], s['civilization']) for s in signals if s['kind'] == 143],
+                  [(direction, civ)] * sequence.count(143), 'movement submissions')
+
+    # N03 simultaneous host resume runs local upkeep again without advancing
+    # the calendar. Babylon is a resumed client and skips that first upkeep.
+    base = 12 + 0x14a + 8 * 0xf2
+    for names, turn, mask, expected in [
+            (('load.net', 'babylon.NET'), 31, 14, [(50, 0, -1), (106, 30, 46)]),
+            (('host31.NET', 'guest31.NET'), 31, 12, [(50, 0, -1), (108, 0, 8)]),
+            (('ui/join/Network-3.NET', 'second/ui/join/Network-2.NET'), 33, 12, [(52, 4, 8), (112, 4, 8)])]:
+        records = []
+        for name in names:
+            data = (trial / name).read_bytes()
+            check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, mask), name)
+            check([struct.unpack_from('<i2xhh', data, base + seat * 0x594 + 2) for seat in (2, 3)],
+                  expected, 'gold, research progress and advance ' + name)
+            check(unit_offset(data), 41260, 'east map')
+            records.append(data[41260:41812])
+        check(records[0], records[1], 'paired unit and city tables ' + str(turn))
+
+
 def verify_linux_trio(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-trio-2026-12-24.json', checker)
     verify_guest_pan(root)
     verify_guest_end(root)
     verify_original_loss(root / 'lxtriodrop')
+    verify_loss_reload(root / 'lxrecover381')
     verify_lan_trio(root / 'lxlantrio', fixed=False)
     verify_lan_trio(root / 'lxlanfixed', fixed=True)
     verify_last_step_transfer(root / 'lxlanlast')
