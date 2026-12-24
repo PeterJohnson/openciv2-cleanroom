@@ -58,6 +58,7 @@ public sealed class NativeClassicTests : IDisposable
     {
         // F04 §9 / F06 §5: actual LocalGame command, storage and decoded saves.
         var disk = new ClassicStorage(directory);
+        string working = disk.Working;
         using var game = new LocalGame(null, autosave: new(directory,
             new(disk, disk.Rename, disk.ChangeDirectory, () => "Auto")));
         void Turn()
@@ -77,7 +78,7 @@ public sealed class NativeClassicTests : IDisposable
         Assert.Equal(first, File.ReadAllBytes(backup));
         byte[] second = File.ReadAllBytes(current); Assert.Equal((short)3, ClassicFiles.DecodeStoredSave(second).Globals.Turn);
         Assert.Equal(LocalLoadResult.Loaded, game.LoadClassic(second)); Assert.Equal(second, File.ReadAllBytes(current));
-        Assert.Equal(first, File.ReadAllBytes(backup)); Assert.Equal(disk.Working, Path.GetFullPath(directory));
+        Assert.Equal(first, File.ReadAllBytes(backup)); Assert.Equal(working, disk.Working);
         File.Delete(current); Directory.CreateDirectory(current);
         Turn(); Assert.True(Directory.Exists(current)); Assert.Equal(first, File.ReadAllBytes(backup));
         Assert.Equal(4, game.Player.ObserveLocalPlay()!.Turn); // Failed replace does not roll back upkeep.

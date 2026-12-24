@@ -52,8 +52,8 @@ public sealed class ClassicTextCaptureTests : IDisposable
         var restored = ClassicTextSnapshotCodec.Decode(image);
         Assert.Equal(image, ClassicTextSnapshotCodec.Encode(restored)); Array.Fill(image, (byte)0);
         Directory.Delete(home, true); Directory.Delete(scenario, true);
-        Assert.Equal(expected, Exercise((directory, name) => restored.Open(root, directory, name)));
-        Assert.Throws<InvalidDataException>(() => restored.Open(root, home, "UNDECLARED.TXT"));
+        Assert.Equal(expected, Exercise((directory, name) => restored.Open(native.Working, directory, name)));
+        Assert.Throws<InvalidDataException>(() => restored.Open(native.Working, home, "UNDECLARED.TXT"));
     }
     [Fact]
     public void Captured_streams_match_native_physical_seek_windows_and_controls()
@@ -91,10 +91,12 @@ public sealed class ClassicTextCaptureTests : IDisposable
         Put("Data.Txt", "first\n"); Put("Other/Data.Txt", "second\n");
         var native = new ClassicStorage(root); var capture = new ClassicTextCapture(native);
         Assert.Equal("first\n", Read(capture.Open(".", "DATA.TXT")));
+        // Replay keys use the canonical working directory, even when TMPDIR crosses a symlink.
+        string firstWorking = native.Working;
         native.ChangeDirectory(other);
         Assert.Equal("second\n", Read(capture.Open(".", "DATA.TXT")));
         var saved = ClassicTextSnapshotCodec.Decode(ClassicTextSnapshotCodec.Encode(capture.Capture()));
-        Assert.Equal("first\n", Read(saved.Open(root, ".", "DATA.TXT")));
+        Assert.Equal("first\n", Read(saved.Open(firstWorking, ".", "DATA.TXT")));
         Assert.Equal("second\n", Read(saved.Open(native.Working, ".", "DATA.TXT")));
         if (!OperatingSystem.IsWindows())
         {
@@ -102,7 +104,7 @@ public sealed class ClassicTextCaptureTests : IDisposable
             var linked = new ClassicTextCapture(new(root));
             Assert.Equal("second\n", Read(linked.Open(".", "link\\..\\DATA.TXT")));
             var image = linked.Capture(); Directory.Delete(Path.Combine(root, "link"));
-            Assert.Equal("second\n", Read(image.Open(root, ".", "link\\..\\DATA.TXT")));
+            Assert.Equal("second\n", Read(image.Open(firstWorking, ".", "link\\..\\DATA.TXT")));
         }
     }
     [Fact]

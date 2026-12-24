@@ -20,7 +20,7 @@ public sealed class ClassicAssetImportFileTests : IDisposable
         var source = new ClassicAssetSheet(Enumerable.Repeat((byte)42, 640 * 480).ToArray(), new uint[256]);
         // The whole selected path chooses the BMP decoder despite the final GIF suffix.
         File.WriteAllBytes(path, source.EncodeBmp());
-        var storage = new ClassicStorage(root);
+        var storage = new ClassicStorage(root); string working = storage.Working;
         var picker = ClassicAssetImportFile.Load(storage, ClassicAssetKind.Unit, "custom.bmp/UNITS.GIF", new uint[256]);
         Assert.Equal(ClassicAssetImportFormat.Bmp, picker.Format);
         Assert.Equal("custom.bmp\\UNITS.GIF", picker.SourcePath);
@@ -34,7 +34,7 @@ public sealed class ClassicAssetImportFileTests : IDisposable
         var restored = ClassicGameplayResourcesCodec.Decode(ClassicGameplayResourcesCodec.Encode(resources));
         Assert.Equal((byte)42, restored.Graphics.Family("UNITS")!.OpenFamily().Sprite(ClassicAssetKind.Unit, 62).Pixel(0, 0));
         Assert.Empty(Directory.GetFileSystemEntries(root));
-        Assert.Equal(cwd, Directory.GetCurrentDirectory()); Assert.Equal(root, storage.Working);
+        Assert.Equal(cwd, Directory.GetCurrentDirectory()); Assert.Equal(working, storage.Working);
     }
 
     [Fact]

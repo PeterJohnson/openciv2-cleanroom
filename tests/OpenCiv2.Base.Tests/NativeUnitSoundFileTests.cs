@@ -28,14 +28,14 @@ public sealed class NativeUnitSoundFileTests : IDisposable
         string folder = Path.Combine(root, "sOuNd"); Directory.CreateDirectory(folder);
         string path = Path.Combine(folder, "fire---.wav"); byte[] prior = Wave(127), chosen = Wave(129);
         File.WriteAllBytes(path, prior); File.WriteAllBytes(Path.Combine(folder, "other.wav"), prior);
-        var storage = new ClassicStorage(root); string cwd = Environment.CurrentDirectory;
+        var storage = new ClassicStorage(root); string working = storage.Working; string cwd = Environment.CurrentDirectory;
         using var old = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
         var prepared = ClassicUnitSoundFile.Prepare(root, UnitSoundEffect.Fire, chosen, storage.EntryExists);
         Array.Fill(chosen, (byte)0); ClassicUnitSoundFile.Publish(storage, prepared);
         Assert.Equal(Wave(129), File.ReadAllBytes(path)); Assert.Equal(4, WaveAudio.Decode(File.ReadAllBytes(path)).Frames);
         byte[] retained = new byte[prior.Length]; old.ReadExactly(retained); Assert.Equal(prior, retained);
         Assert.Equal(prior, File.ReadAllBytes(Path.Combine(folder, "other.wav"))); Assert.Equal(2, Directory.GetFiles(folder).Length);
-        Assert.Equal(cwd, Environment.CurrentDirectory); Assert.Equal(root, storage.Working); NoStaging();
+        Assert.Equal(cwd, Environment.CurrentDirectory); Assert.Equal(working, storage.Working); NoStaging();
     }
 
     [Fact]
