@@ -4960,7 +4960,7 @@ def verify_village_return(trial):
               (85, 67, 3, 1, -1, -1, 1), save)
 
 
-def verify_picker_stall(trial):
+def verify_picker_stall(trial, *, fixed):
     def read(stage):
         return json.loads((trial / (stage + '.json')).read_bytes())
 
@@ -4968,7 +4968,15 @@ def verify_picker_stall(trial):
     check(read('blocked')['turnTimer'], 'Time remaining  0:32', 'start of hold')
     recovered = read('recovered')
     check((recovered['play']['Turn'], bool(recovered['savePicker'])), (19, True), 'save picker after move')
-    check(read('check'), recovered, 'historical stall with picker open')
+    if fixed:
+        late = read('late')
+        check((late['turnTimer'], bool(late['savePicker'])), ('Time remaining  0:10', True),
+              'live clock behind save picker')
+        expired = read('expired')
+        check((expired['play']['Turn'], expired['play']['CanAct'], expired['savePicker'], expired['message']),
+              (19, False, None, 'Waiting for other players…'), 'expired destination')
+    else:
+        check(read('check'), recovered, 'historical stall with picker open')
     check(read('turn20')['play']['Turn'], 20, 'next human turn')
     check(read('sent')['message'], 'Host transfer sent.', 'transfer after lock')
     for save, turn, humans in [('ui/host/Network-1.NET', 20, 6), ('guest20.NET', 20, 6),
@@ -4982,7 +4990,8 @@ def verify_linux_returns(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-returns-2026-12-24.json', checker)
     verify_timed_drag(root)
     verify_village_return(root / 'lxpanearly')
-    verify_picker_stall(root / 'lxblocked')
+    verify_picker_stall(root / 'lxblocked', fixed=False)
+    verify_picker_stall(root / 'lxpickerfixed', fixed=True)
     for name in ('lxtransfer', 'lxlate'):
         trial = root / name
         check(json.loads((trial / 'sync.json').read_bytes())['resynchronizationPending'], True, 'queued resync')
