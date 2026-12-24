@@ -126,8 +126,12 @@ public sealed partial class NetworkTurns
     public int LostHeartbeats { get; private set; }
     // Stop retains seconds for Resume. A finished player cannot use
     // those seconds. A later 109 can still start the peer's countdown.
+    // The simultaneous host prepares its next caption only after production
+    // and AI movement. Until then even a global report can hold the old time.
     private bool WaitingWithStoppedTimer => !timer.Registered && timer.Seconds != 0 &&
-        stage is Stage.Wait or Stage.ProductionBegin or Stage.WaitHuman or Stage.CheckHuman;
+        (simultaneous && Host
+            ? stage is not (Stage.Notice or Stage.Human or Stage.AutoplayEnd)
+            : stage is Stage.Wait or Stage.ProductionBegin or Stage.WaitHuman or Stage.CheckHuman);
     public string TimerText => !Stopped && timer.Shown && World.Multiplayer.Saved.TurnTimeLimit != 0 && !WaitingWithStoppedTimer
         ? $"Time remaining  {timer.Seconds / 60}:{timer.Seconds % 60:00}" : "";
 

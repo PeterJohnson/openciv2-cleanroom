@@ -2699,6 +2699,11 @@ public sealed partial class DesktopNetworkTests
             if (simultaneous)
             {
                 Assert.False(one.ObserveSinglePlayer()!.CanAct);
+                if (prompts && turn == 2)
+                {
+                    Assert.Equal("production", local.WaitingFor);
+                    Assert.Empty(local.TimerText);
+                }
                 Until(() => two.ObserveSinglePlayer()!.CanAdvance);
                 Run(second, remote, NetworkTurns.Advance);
                 Assert.False(two.ObserveSinglePlayer()!.CanAct);

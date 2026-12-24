@@ -4749,7 +4749,8 @@ def verify_rivers_founding(folder, task, flood_save):
 def verify_timed_drag(root):
     for name, award, offsets, durations in [
             ('lxdrag', 16, [0, 48, 48, 48, 48], [308, 18]),
-            ('lxpan', 4, [0, 48, 96, 96, 0], [10759, 653])]:
+            ('lxpan', 4, [0, 48, 96, 96, 0], [10759, 653]),
+            ('lxpanreturn', 15, [0, 48, 96, 96, 0], [10801, 652])]:
         trial = root / name
 
         def read(stage):
@@ -4765,13 +4766,40 @@ def verify_timed_drag(root):
         check(all(v['play']['Turn'] == 19 and v['play']['CanAct'] for v in views), True, 'active drag')
         check(views[2]['play']['Observation']['Revision'] > views[1]['play']['Observation']['Revision'],
               True, 'tick during drag')
-        link, = read('final')['turnSignals']
+        link, *returns = read('final')['turnSignals']
         signals = link['signals']
         drag = [s for s in signals if s['kind'] in (93, 94)]
         check([(s['direction'], s['kind']) for s in drag], [('tx', 93), ('tx', 94)] * 2, name)
         check([end['elapsedMs'] - start['elapsedMs'] for start, end in zip(drag[::2], drag[1::2])],
               durations, 'drag durations')
         expired = read('expired')
+        if name == 'lxpanreturn':
+            replacement, = returns
+            check([s['kind'] for s in replacement['signals']],
+                  [139, 141, 142, 109, 101, 22, 156, 102, 139, 140, 141, 142, 109, 109, 143, 14, 16, 15, 22],
+                  'return over expiry and promotion')
+            for seconds in (31, 30, 29):
+                view = read(f'at{seconds}')
+                check((view['play']['Turn'], view['play']['CanAct'], view['turnTimer']),
+                      (19, True, f'Time remaining  0:{seconds}'), 'disconnected countdown')
+            check((expired['play']['CanAct'], expired['turnTimer'], expired['message']),
+                  (False, 'Time remaining  0:00', read('lost')['message']), 'solo expiry')
+            # Preserve the observed pre-fix stale caption at the 140 barrier.
+            production = read('production')
+            check((production['play']['Turn'], production['message'], production['turnTimer']),
+                  (21, 'Waiting for production…', 'Time remaining  0:26'), 'old production wait')
+            check(read('ack')['turnTimer'], 'Time remaining  1:00', 'new local turn')
+            check((read('afterEnter')['message'], read('afterEnter')['turnTimer']),
+                  ('Host transfer sent.', ''), 'original takes over')
+            for save, turn, humans in [('h20.NET', 20, 2), ('ui/host/Network-1.NET', 21, 6),
+                                       ('guest.NET', 21, 6), ('successor.NET', 21, 4)]:
+                data = (trial / save).read_bytes()
+                check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, humans), save)
+                for slot, kind, above, below, identity in [(0, 3, 3, -1, 1), (3, award, -1, 0, 10)]:
+                    check(struct.unpack_from('<hhxxBB14xhhIxx', data, unit_offset(data) + slot * 32),
+                          (85, 67, kind, 1, above, below, identity), save)
+            continue
+        check(returns, [], name)
         check((expired['play']['CanAct'], expired['turnTimer'], expired['message']),
               (False, 'Time remaining  0:00', 'Waiting for other players…'), name)
         host = (trial / 'h19.NET').read_bytes()
@@ -4797,9 +4825,42 @@ def verify_timed_drag(root):
         check((struct.unpack_from('<h', successor, 28)[0], successor[47]), (20, 4), 'original successor')
 
 
+def verify_village_return(trial):
+    def read(stage):
+        return json.loads((trial / (stage + '.json')).read_bytes())
+
+    first, replacement = read('final')['turnSignals']
+    check(first['signals'][-1]['kind'], 109, 'original timer before loss')
+    check([s['kind'] for s in replacement['signals']],
+          [101, 22, 156, 102, 139, 140, 141, 142, 109, 109, 143,
+           139, 140, 141, 142, 109, 109, 143, 14, 16, 15, 22], 'early return and transfer')
+    check(read('active19')['play']['Gold'], 50, 'before village')
+    for stage, seconds in [('at31', 31), ('played', 30), ('at29', 29), ('joined', 10), ('expired', 0)]:
+        view = read(stage)
+        play = view['play']
+        check((play['Turn'], play['Gold'], play['CanAct'], view['turnTimer']),
+              (19, 100, seconds > 0, f'Time remaining  0:{seconds:02d}'), stage)
+    check(read('history2')['turnTimer'], '', 'report after host end')
+    production = read('production')
+    check((production['play']['Turn'], production['message'], production['turnTimer']),
+          (21, 'Waiting for production…', ''), 'production after host end')
+    check(read('ack')['turnTimer'], 'Time remaining  1:00', 'local clock initialized')
+    check((read('promotion')['message'], read('promotion')['turnTimer']),
+          ('Host transfer sent.', ''), 'successor active')
+    for save, turn, humans in [('h19.NET', 19, 2), ('h20.NET', 20, 6), ('guest20.NET', 20, 6),
+                               ('ui/host/Network-1.NET', 21, 6), ('guest21.NET', 21, 6),
+                               ('promoted.NET', 21, 4), ('successor.NET', 22, 4)]:
+        data = (trial / save).read_bytes()
+        check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, humans), save)
+        check(struct.unpack_from('<i', data, 12 + 0x14a + 8 * 0xf2 + 0x594 + 2)[0], 100, save)
+        check(struct.unpack_from('<hhxxBB14xhhIxx', data, unit_offset(data)),
+              (85, 67, 3, 1, -1, -1, 1), save)
+
+
 def verify_linux_returns(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-returns-2026-12-24.json', checker)
     verify_timed_drag(root)
+    verify_village_return(root / 'lxpanearly')
     for name in ('lxtransfer', 'lxlate'):
         trial = root / name
         check(json.loads((trial / 'sync.json').read_bytes())['resynchronizationPending'], True, 'queued resync')
