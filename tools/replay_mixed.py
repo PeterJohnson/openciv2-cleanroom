@@ -4646,8 +4646,61 @@ def verify_linux_rivers(root, validation, checker):
             check(packet[262:].split(b'\0')[0].lower(), rb'\scenario\rivers', 'installed campaign')
 
 
+def verify_guest_pan(root):
+    trial = root / 'lxguestpan'
+
+    def read(folder, name):
+        return json.loads((folder / (name + '.json')).read_bytes())
+
+    check((trial / 'input.NET').read_bytes() == (root / 'east.net').read_bytes(), True, 'Roman clock input')
+    views = [read(trial, stage + '32') for stage in ('beforeDrag', 'drag', 'held', 'released', 'again')]
+    check([v['camera']['X'] - views[0]['camera']['X'] for v in views],
+          [0, 48, 96, 96, 0], 'guest capture, release and recapture')
+    check(all(v['play']['Turn'] == 32 and v['play']['CanAct'] for v in views), True, 'guest turn')
+    check(views[0]['turnTimer'] != views[2]['turnTimer'], True, 'guest clock advanced')
+    for folder, civ, advance in [(trial, 'Vikings', 8), (trial / 'second', 'Babylonians', 1)]:
+        for turn in (31, 32, 33, 34):
+            view = read(folder, 'active' if turn == 31 else f'play{turn}')
+            play = view['play']
+            check((play['Turn'], play['Civilization'], play['CanAct']), (turn, civ, True), folder.name)
+            if turn > 31:
+                check(play['Research']['Advance'], advance, 'local research')
+        original, replacement = read(folder, 'final')['turnSignals']
+        signals = original['signals']
+        check([s['kind'] for s in signals if s['kind'] != 109],
+              [22, 156] + [139, 140, 141, 142, 143] * 4 + [14, 16, 15, 22], 'guest barriers and transfer')
+        check([s['kind'] for s in replacement['signals']], [139, 140, 141, 142, 109, 109, 143,
+                                                            139, 140, 141, 142, 109, 109], 'rejoined rounds')
+        if folder == trial:
+            finish = [s for s in signals if s['kind'] == 143][2]
+            tick = signals[signals.index(finish) - 1]
+            check((tick['kind'], finish['civilization'], finish['elapsedMs'] - tick['elapsedMs']),
+                  (109, 3, 61665), 'Viking expiry')
+        balances = [read(folder, name)['play']['Gold'] for name in ('play34', 'post', 'final35')]
+        check(balances, [112, 114, 116] if folder == trial else [53, 53, 54], 'resumed upkeep')
+        final = read(folder, 'final35')
+        check((final['play']['Turn'], final['play']['CanAct'], final['resynchronizationPending']),
+              (35, True, False), 'after host change')
+    for seconds in ('31', '30', '29', '02', '01'):
+        view = read(trial, 'at' + seconds)
+        check((view['play']['Turn'], view['play']['CanAct'], view['turnTimer']),
+              (33, True, 'Time remaining  0:' + seconds), 'guest deadline')
+    zero = read(trial, 'at00')
+    check((zero['play']['Turn'], zero['turnTimer'], zero['message']),
+          (34, 'Time remaining  0:00', 'Waiting for production…'), 'after expiry')
+    check(read(trial, 'sync')['resynchronizationPending'], True, 'new host queued resync')
+    for left, right, turn, mask, differences in [
+            ('v34.NET', 'b34.NET', 34, 14, [39, 40, 41, 41875, 41877, 44871]),
+            ('vpost.NET', 'bpost.NET', 34, 12, [39, 40, 41, 41875, 41877, 44823]),
+            ('ui/join/Network-3.NET', 'second/ui/join/Network-2.NET', 35, 12, [40, 41, 41875, 41877, 44823])]:
+        v, b = ((trial / path).read_bytes() for path in (left, right))
+        check((struct.unpack_from('<h', v, 28)[0], v[47], len(v)), (turn, mask, len(b)), left)
+        check([i for i, pair in enumerate(zip(v, b)) if pair[0] != pair[1]], differences, right)
+
+
 def verify_linux_trio(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-trio-2026-12-24.json', checker)
+    verify_guest_pan(root)
     for trial in ('lxtrio', 'lxyield', 'lxsteps'):
         verify_trio_transfer(root, trial)
 
