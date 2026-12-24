@@ -5193,9 +5193,52 @@ def verify_guest_pan(root):
         check([i for i, pair in enumerate(zip(v, b)) if pair[0] != pair[1]], differences, right)
 
 
+def verify_guest_end(root):
+    trial = root / 'lxendhold'
+
+    def read(folder, name):
+        return json.loads((folder / (name + '.json')).read_bytes())
+
+    check((trial / 'input.NET').read_bytes() == (root / 'east.net').read_bytes(), True, 'same Roman game')
+    check((trial / 'host33.NET').read_bytes() == (trial / 'still.NET').read_bytes(), True, 'unchanged autosave')
+    check(read(trial, 'moved'), read(trial, 'frozen'), 'published view held while ending turn')
+    for stage, x, left in [('warrior', 62, 3), ('moved', 64, 2), ('ended', 64, 0)]:
+        play = read(trial, stage)['play']
+        unit, = [u for u in play['Units'] if u['Unit']['Slot']['Value'] == 7]
+        check((play['Turn'], unit['Unit']['Position'], unit['MovesLeft']), (33, {'X': x, 'Y': 40}, left), stage)
+    for folder, civ in [(trial, 3), (trial / 'second', 2)]:
+        late = read(folder, 'late')
+        check((late['play']['Turn'], late['play']['CanAct'], late['message']),
+              (33, False, 'Waiting for other players…'), 'wait for original')
+        signals = read(folder, 'final')['turnSignals'][0]['signals']
+        ends = [s for s in signals if s['kind'] == 143]
+        production = [s for s in signals if s['kind'] == 139]
+        check([s['civilization'] for s in ends[:3]], [civ] * 3, 'one completion per turn')
+        for index in (0, 2):
+            elapsed = production[index + 1]['elapsedMs'] - ends[index]['elapsedMs']
+            check(elapsed > 60000, True, 'host wait beyond the nominal minute')
+        check([s['kind'] for s in signals if s['kind'] != 109],
+              [22, 156] + [139, 140, 141, 142, 143] * 4 + [14, 16, 15, 22], 'original through handover')
+        resumed = read(folder, 'final')['turnSignals'][1]['signals']
+        check([s['kind'] for s in resumed if s['kind'] != 109],
+              [139, 140, 141, 142, 143, 139, 140, 141, 142], 'reconnected through production')
+        final = read(folder, 'final35')
+        check((final['play']['Turn'], final['play']['CanAct'], final['resynchronizationPending']),
+              (35, True, False), 'play after resync')
+    check(read(trial, 'sync')['resynchronizationPending'], True, 'successor requested sync')
+    for name, turn, mask in [('host34.NET', 34, 14), ('v34.NET', 34, 14), ('b34.NET', 34, 14),
+                             ('vpost.NET', 34, 12), ('bpost.NET', 34, 12),
+                             ('ui/join/Network-3.NET', 35, 12), ('second/ui/join/Network-2.NET', 35, 12)]:
+        data = (trial / name).read_bytes()
+        check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, mask), name)
+        check(struct.unpack_from('<hhxxBB', data, unit_offset(data) + 7 * 32), (64, 40, 2, 3), name)
+    check((trial / 'rome33.png').read_bytes() == (trial / 'rome33late.png').read_bytes(), True, 'same host display')
+
+
 def verify_linux_trio(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-trio-2026-12-24.json', checker)
     verify_guest_pan(root)
+    verify_guest_end(root)
     verify_roman_name(root)
     for trial in ('lxtrio', 'lxyield', 'lxsteps'):
         verify_trio_transfer(root, trial)
