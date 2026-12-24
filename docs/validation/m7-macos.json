@@ -1,0 +1,466 @@
+{
+  "baseline": {
+    "counts": {
+      "total": 4080,
+      "failed": 50,
+      "succeeded": 4019,
+      "skipped": 11
+    },
+    "failures": {
+      "NativeUnitSoundFileTests.Replaces_exact_resource_preserves_other_files_and_open_reader": "temporary directory alias vs canonical path",
+      "ClassicAssetImportFileTests.Selected_native_paths_capture_owned_pixels_and_bulk_import_survives_source_removal_and_cancel": "temporary directory alias vs canonical path",
+      "ClassicTextCaptureTests.Relative_lookups_keep_working_context_and_native_alias_resolution": "Xunit.MicrosoftTestingPlatform.XunitException: System.IO.InvalidDataException : Replay requested an uncaptured classic text resource",
+      "ClassicTextCaptureTests.Captured_section_and_file_fallback_survive_removed_sources": "Xunit.MicrosoftTestingPlatform.XunitException: System.IO.InvalidDataException : Replay requested an uncaptured classic text resource",
+      "NativeClassicTests.Local_turns_save_and_rotate_real_classic_files_before_movement": "temporary directory alias vs canonical path",
+      "DesktopNetworkTests.GeneratedWorldAndTurnsWithMovement(simultaneous: False, opponents: 0, interrupt: False, transfer: False, attack: 0, assets: True, diplomacy: False, retirement: False, ballotHostLoss: null, apollo: False, setters: False)": "expected 100, actual 87",
+      "DesktopNetworkTests.TransferAfterLift(promoteResponder: False, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.TransferAfterLift(promoteResponder: False, simultaneous: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.TransferAfterLift(promoteResponder: True, simultaneous: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.TransferAfterLift(promoteResponder: True, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PromotionTimeoutDistinguishesPartialArrival(schedule: FirstOnly)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PromotionTimeoutDistinguishesPartialArrival(schedule: ReplaceArrival)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PromotionTimeoutDistinguishesPartialArrival(schedule: LostDuringPublication)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PromotionTimeoutDistinguishesPartialArrival(schedule: LostGreeting)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PromotionTimeoutDistinguishesPartialArrival(schedule: LostArrival)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PoliticalOfferDuringTransfer(promoteResponder: True, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PoliticalOfferDuringTransfer(promoteResponder: True, simultaneous: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PoliticalOfferDuringTransfer(promoteResponder: False, simultaneous: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PoliticalOfferDuringTransfer(promoteResponder: False, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.CommittedBribeDuringTransfer(promotePayer: False)": "reconnect at 42309, 1 players, 1 awaited",
+      "DesktopNetworkTests.CommittedBribeDuringTransfer(promotePayer: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.ThirdPeerReconnectsToPromotedHost(promoteDecidingPlayer: False, paidHelp: True, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.ThirdPeerReconnectsToPromotedHost(promoteDecidingPlayer: True, paidHelp: False, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.ThirdPeerReconnectsToPromotedHost(promoteDecidingPlayer: True, paidHelp: True, simultaneous: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.ThirdPeerReconnectsToPromotedHost(promoteDecidingPlayer: True, paidHelp: True, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.ThirdPeerReconnectsToPromotedHost(promoteDecidingPlayer: False, paidHelp: False, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.ThirdPeerReconnectsToPromotedHost(promoteDecidingPlayer: False, paidHelp: True, simultaneous: True)": "reconnect at 28881, 1 players, 1 awaited",
+      "DesktopNetworkTests.BribeQuoteDuringTransfer(promoteResponder: False, simultaneous: False)": "reconnect at 9050, 1 players, 1 awaited",
+      "DesktopNetworkTests.BribeQuoteDuringTransfer(promoteResponder: False, simultaneous: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.BribeQuoteDuringTransfer(promoteResponder: True, simultaneous: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.BribeQuoteDuringTransfer(promoteResponder: True, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PoliticalPlacementDuringTransfer(promoteResponder: True, simultaneous: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PoliticalPlacementDuringTransfer(promoteResponder: False, simultaneous: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PoliticalPlacementDuringTransfer(promoteResponder: True, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PoliticalPlacementDuringTransfer(promoteResponder: False, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.IntroductionAfterPromotionPreservesReconnectedTurn(promoteDecidingPlayer: True)": "reconnect at 43403, 1 players, 1 awaited",
+      "DesktopNetworkTests.IntroductionAfterPromotionPreservesReconnectedTurn(promoteDecidingPlayer: False)": "reconnect at 17056, 1 players, 1 awaited",
+      "DesktopNetworkTests.RefuseAidDuringTransfer(promoteResponder: True, simultaneous: False)": "reconnect at 52951, 1 players, 1 awaited",
+      "DesktopNetworkTests.RefuseAidDuringTransfer(promoteResponder: False, simultaneous: True)": "reconnect at 45545, 1 players, 1 awaited",
+      "DesktopNetworkTests.RefuseAidDuringTransfer(promoteResponder: True, simultaneous: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.RefuseAidDuringTransfer(promoteResponder: False, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PalaceDecisionDuringTransfer(promoteResponder: False, simultaneous: False, expire: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PalaceDecisionDuringTransfer(promoteResponder: False, simultaneous: True, expire: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PalaceDecisionDuringTransfer(promoteResponder: True, simultaneous: True, expire: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PalaceDecisionDuringTransfer(promoteResponder: False, simultaneous: True, expire: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PalaceDecisionDuringTransfer(promoteResponder: True, simultaneous: False, expire: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PalaceDecisionDuringTransfer(promoteResponder: True, simultaneous: False, expire: False)": "reconnect at 41298, 1 players, 1 awaited",
+      "DesktopNetworkTests.PalaceDecisionDuringTransfer(promoteResponder: False, simultaneous: False, expire: True)": "reconnect at 65674, 1 players, 1 awaited",
+      "DesktopNetworkTests.PalaceDecisionDuringTransfer(promoteResponder: True, simultaneous: True, expire: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.NetworkFoundingAtExpiry(simultaneous: True, guestFounds: False, replyBeforeExpiry: True, draft: \"Ignored\")": "String:       \"Time remaining  0:10\" expected suffix 0:00"
+    },
+    "skips": [
+      "NativeVideoTests.Playback_paces_frames_and_reports_missing_audio_without_changing_completion",
+      "NativeVorbisTests.Vorbis_preserves_channels_rate_duration_and_owned_input",
+      "NativeVideoTests.Closed_range_preserves_frame_identity_pixels_and_audio(compressed: False, sound: False)",
+      "NativeVideoTests.Closed_range_preserves_frame_identity_pixels_and_audio(compressed: True, sound: False)",
+      "NativeVideoTests.Closed_range_preserves_frame_identity_pixels_and_audio(compressed: True, sound: True)",
+      "NativeVideoTests.Closed_range_preserves_frame_identity_pixels_and_audio(compressed: False, sound: True)",
+      "NativeVideoTests.Cancellation_callback_failure_and_bad_input_release_the_decoder",
+      "NativeVideoTests.Cancelled_playback_releases_the_next_request_without_delivering_late_frames",
+      "NativeVideoTests.Fractional_video_rate_preserves_exact_audio_sample_boundaries",
+      "NativeAudioTests.Native_output_completion_loop_cancellation_and_replacement",
+      "PlatformStorageTests.Denied_replacement_preserves_the_previous_value_and_releases_staging"
+    ]
+  },
+  "canonicalWorkingDirectory": {
+    "counts": {
+      "total": 4080,
+      "failed": 46,
+      "succeeded": 4023,
+      "skipped": 11
+    },
+    "failures": {
+      "DesktopNetworkTests.GeneratedWorldAndTurnsWithMovement(simultaneous: False, opponents: 0, interrupt: False, transfer: False, attack: 0, assets: True, diplomacy: False, retirement: False, ballotHostLoss: null, apollo: False, setters: False)": "expected 100, actual 87",
+      "DesktopNetworkTests.TransferAfterLift(promoteResponder: False, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.TransferAfterLift(promoteResponder: False, simultaneous: True)": "reconnect at 51757, 1 players, 1 awaited",
+      "DesktopNetworkTests.TransferAfterLift(promoteResponder: True, simultaneous: True)": "reconnect at 9342, 1 players, 1 awaited",
+      "DesktopNetworkTests.TransferAfterLift(promoteResponder: True, simultaneous: False)": "reconnect at 12431, 1 players, 1 awaited",
+      "DesktopNetworkTests.PromotionTimeoutDistinguishesPartialArrival(schedule: FirstOnly)": "rebind at 10070",
+      "DesktopNetworkTests.PromotionTimeoutDistinguishesPartialArrival(schedule: ReplaceArrival)": "rebind at 27512",
+      "DesktopNetworkTests.PromotionTimeoutDistinguishesPartialArrival(schedule: LostDuringPublication)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PromotionTimeoutDistinguishesPartialArrival(schedule: LostGreeting)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PromotionTimeoutDistinguishesPartialArrival(schedule: LostArrival)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PoliticalOfferDuringTransfer(promoteResponder: True, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PoliticalOfferDuringTransfer(promoteResponder: True, simultaneous: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PoliticalOfferDuringTransfer(promoteResponder: False, simultaneous: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PoliticalOfferDuringTransfer(promoteResponder: False, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.CommittedBribeDuringTransfer(promotePayer: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.CommittedBribeDuringTransfer(promotePayer: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.ThirdPeerReconnectsToPromotedHost(promoteDecidingPlayer: False, paidHelp: True, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.ThirdPeerReconnectsToPromotedHost(promoteDecidingPlayer: True, paidHelp: False, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.ThirdPeerReconnectsToPromotedHost(promoteDecidingPlayer: True, paidHelp: True, simultaneous: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.ThirdPeerReconnectsToPromotedHost(promoteDecidingPlayer: True, paidHelp: True, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.ThirdPeerReconnectsToPromotedHost(promoteDecidingPlayer: False, paidHelp: False, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.ThirdPeerReconnectsToPromotedHost(promoteDecidingPlayer: False, paidHelp: True, simultaneous: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.BribeQuoteDuringTransfer(promoteResponder: False, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.BribeQuoteDuringTransfer(promoteResponder: False, simultaneous: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.BribeQuoteDuringTransfer(promoteResponder: True, simultaneous: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.BribeQuoteDuringTransfer(promoteResponder: True, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PoliticalPlacementDuringTransfer(promoteResponder: True, simultaneous: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PoliticalPlacementDuringTransfer(promoteResponder: False, simultaneous: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PoliticalPlacementDuringTransfer(promoteResponder: True, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PoliticalPlacementDuringTransfer(promoteResponder: False, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.IntroductionAfterPromotionPreservesReconnectedTurn(promoteDecidingPlayer: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.IntroductionAfterPromotionPreservesReconnectedTurn(promoteDecidingPlayer: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.RefuseAidDuringTransfer(promoteResponder: True, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.RefuseAidDuringTransfer(promoteResponder: False, simultaneous: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.RefuseAidDuringTransfer(promoteResponder: True, simultaneous: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.RefuseAidDuringTransfer(promoteResponder: False, simultaneous: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PalaceDecisionDuringTransfer(promoteResponder: False, simultaneous: False, expire: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PalaceDecisionDuringTransfer(promoteResponder: False, simultaneous: True, expire: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PalaceDecisionDuringTransfer(promoteResponder: True, simultaneous: True, expire: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PalaceDecisionDuringTransfer(promoteResponder: False, simultaneous: True, expire: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PalaceDecisionDuringTransfer(promoteResponder: True, simultaneous: False, expire: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PalaceDecisionDuringTransfer(promoteResponder: True, simultaneous: False, expire: False)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PalaceDecisionDuringTransfer(promoteResponder: False, simultaneous: False, expire: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.PalaceDecisionDuringTransfer(promoteResponder: True, simultaneous: True, expire: True)": "Actual:   \"The host did not assign a connection ID.\"",
+      "DesktopNetworkTests.NetworkFoundingAtExpiry(simultaneous: True, guestFounds: False, replyBeforeExpiry: False, draft: null)": "String:       \"Time remaining  0:10\" expected suffix 0:00",
+      "DesktopNetworkTests.NetworkFoundingAtExpiry(simultaneous: True, guestFounds: False, replyBeforeExpiry: False, draft: \"xUppsala\")": "String:       \"Time remaining  0:10\" expected suffix 0:00"
+    },
+    "skips": [
+      "NativeVideoTests.Playback_paces_frames_and_reports_missing_audio_without_changing_completion",
+      "NativeVideoTests.Closed_range_preserves_frame_identity_pixels_and_audio(compressed: False, sound: False)",
+      "NativeVideoTests.Closed_range_preserves_frame_identity_pixels_and_audio(compressed: True, sound: False)",
+      "NativeVideoTests.Closed_range_preserves_frame_identity_pixels_and_audio(compressed: True, sound: True)",
+      "NativeVideoTests.Closed_range_preserves_frame_identity_pixels_and_audio(compressed: False, sound: True)",
+      "NativeVideoTests.Cancellation_callback_failure_and_bad_input_release_the_decoder",
+      "NativeVideoTests.Cancelled_playback_releases_the_next_request_without_delivering_late_frames",
+      "NativeVideoTests.Fractional_video_rate_preserves_exact_audio_sample_boundaries",
+      "NativeVorbisTests.Vorbis_preserves_channels_rate_duration_and_owned_input",
+      "NativeAudioTests.Native_output_completion_loop_cancellation_and_replacement",
+      "PlatformStorageTests.Denied_replacement_preserves_the_previous_value_and_releases_staging"
+    ]
+  },
+  "native-input-cpu-stable": {
+    "passed": true,
+    "checks": [
+      "observer-filtered-units",
+      "pending-without-effects",
+      "cancel-without-effects",
+      "confirmed-change-once",
+      "repeat-is-no-op",
+      "decline-without-effects",
+      "observer-filtered-units",
+      "fresh-console-keyboard-confirm",
+      "foreign-target-rejected",
+      "native-menu-dispatch-once",
+      "dialog-tab-cycle",
+      "native-menu-tracking-dispatcher-responsive",
+      "escape-cancels-dialog",
+      "native-command-enter",
+      "native-menu-checked-state",
+      "native-command-g",
+      "text-entry-shortcut-isolation",
+      "native-fullscreen-preserves-dialog",
+      "native-fullscreen-restore-keyboard-cancel",
+      "native-file-library-opens",
+      "native-file-picker-services-responsive",
+      "native-file-picker-cancel",
+      "native-file-import",
+      "native-file-export-byte-exact",
+      "native-preferences-committed",
+      "observer-filtered-units",
+      "native-preferences-survive-restart",
+      "native-file-survives-restart",
+      "native-file-removal"
+    ],
+    "sessions": [
+      {
+        "phase": "buttons",
+        "exitCode": 0,
+        "verifiedCompiledInputs": 1587,
+        "nativeCloseButtonPassed": true
+      },
+      {
+        "phase": "console-menus",
+        "exitCode": 0,
+        "verifiedCompiledInputs": 1587,
+        "nativeCloseButtonPassed": true
+      },
+      {
+        "phase": "storage-restart",
+        "exitCode": 0,
+        "verifiedCompiledInputs": 1587,
+        "nativeCloseButtonPassed": true
+      }
+    ]
+  },
+  "native-input-cpu-mapstable": {
+    "passed": true,
+    "checks": [
+      "observer-filtered-units",
+      "native-river-road-pick",
+      "native-forest-resource-pick",
+      "native-city-pick",
+      "native-pointer-drag-pan",
+      "native-keyboard-pan",
+      "native-wheel-zoom",
+      "native-map-order-and-escape",
+      "native-console-isolates-map-keys"
+    ],
+    "sessions": [
+      {
+        "phase": "map",
+        "exitCode": 0,
+        "verifiedCompiledInputs": 1587,
+        "nativeCloseButtonPassed": true
+      }
+    ]
+  },
+  "safari": [
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Safari/605.1.15",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Safari/605.1.15",
+    {
+      "afterNavigation": [
+        0,
+        42,
+        127,
+        255
+      ],
+      "list": "[\"Mac試保存\"]"
+    },
+    {
+      "removed": null
+    },
+    {
+      "injectedDenial": "SecurityError: denied"
+    },
+    {
+      "name": "Test 試.sav",
+      "bytes": "ACp//w=="
+    },
+    {
+      "exportBlob": [
+        0,
+        42,
+        127,
+        255
+      ]
+    },
+    {
+      "ready": true,
+      "content": true,
+      "observer": "1",
+      "scaling": 1,
+      "error": ""
+    },
+    {
+      "audioDenied": "unavailable"
+    },
+    {
+      "pageExitAudio": "cancelled"
+    },
+    "pagehide"
+  ],
+  "safariPicker": [
+    {
+      "warm": false,
+      "ms": 5745.48,
+      "transfer": 308915951,
+      "ready": true
+    },
+    {
+      "warm": true,
+      "ms": 5408.84,
+      "transfer": 249811305,
+      "ready": true
+    },
+    {
+      "restored": [
+        1,
+        3,
+        5
+      ]
+    },
+    "picker-ready",
+    {
+      "gestureAudio": "completed"
+    },
+    "cancelled",
+    {
+      "gestureAudio": "completed"
+    },
+    {
+      "importMatch": true
+    },
+    "export-requested"
+  ],
+  "receipts": {
+    "core.log": "43a157019a0aa067ce1b8f5548a4cac4e1e05a682dff653e40067e9ac0e3c085",
+    "core2.log": "af0532f7967bb1ea84dfb93bd580215eeab170fe23a75d8d5781e332d84ef9a8",
+    "conformance-native.json": "b5a58ffcdd746fd99be2b447dbdff3377b3d901d79abf73cbe8783e79727cc22",
+    "package-base.json": "c6f8471b731df51dc869edf3b238623193413df2b61853e949f1c4a74dd7e362",
+    "package-sqlite.json": "465dc4d2f2b36a2b246790e065853491cce36eb9b4e918abc717004b26295b24",
+    "native-input-cpu-stable/report.json": "26f721c8ebfacaf238b9ca58e0b5a78e8702eb456c72252e762b58b85deec6d1",
+    "native-input-cpu-mapstable/report.json": "1e0b27e3de73a8e7b8d5283755c556345cdf41f5c36af8df96f54dc07734acaa",
+    "perf/performance.json": "f7764d948bae92bf46947407f9c7b35289ed746b7a86a3be1b1a85e0cb9ebc46",
+    "pcm.json": "fa651dc325732b8a9ab50997de29579870ef88346312e1fa3845937a3e41e88f",
+    "video.log": "ae27fe263b00f9919a4bdc69d3f8f4bc136f10162c1d4327f56b2ba6befdc48e",
+    "vorbis.log": "9e66a3a19275d7b8d61273880fee477e20ff3381656a331da6e8ca22b21e6251",
+    "aot2.log": "f49f2d2337611c8068b01871f92221c6b41e1f8508eed2744e629a42ad9a0add",
+    "webpub.log": "b47aab4693004620da18f67b6e54cbab9618eff75f758fbf7466d65d7e656b3f",
+    "mappub.log": "9e565f1b2fe84b4fade078f62e6a2dfdbf65e9b5263f490d53549f92ed91f78d",
+    "gallery.log": "1f987113212cc47c071bcb8987d3a909b7e3c011cdd438fd84ddb8c6318e4d98",
+    "interaction.py": "d373f79ce8d45d6bb7fe0c4d49138aec87babac817960e572a8b96b85db6fadb",
+    "bench.py": "ea21e76c26ab4f533d36988d49e25cc5357140b540421b35c61d03958edda157",
+    "safari.py": "82f5c0b281aaff8d7595981de41f1246e4f459b88c6e55437e52ba4cfc33d86e",
+    "final_play.py": "dfdab1b33e2465161828aeda7ecf83dca4194ba249eb2b506c46db03e74f2934",
+    "pass.py": "073b0a2dc51f84dbfbc23770798c8a57bc3f281f9a6e041ac67ce9860d5d8e4e",
+    "ui.py": "9f31e850758f0f2dc11edee3292736cdf63a273ff9d77f741fddb3b58a9ef9c6",
+    "startup.json": "691331c941d331610ec09dd2409e7ba61de813061cfdd7d8898f0f4216a9e2dd",
+    "dirty.json": "140680aec6f2115b07d5aeda06f06f4703c36ee01ad7dcfb32079589293cd035",
+    "final.log": "34716b594bf0be35c0566daa979eda53013fa5f89c3e060364b5672679f259e0",
+    "candidateSaved.json": "f2a0dbc00d6a6441e0a719883e756773cce26d4751bb7fa28136947ad6f9fc11",
+    "candidateReopened.json": "180ce006cc10e17ba09b950525dd287b6618c798f6a79a40e58bd774849d4d2e",
+    "candidateContinued.json": "94967fed545f267231ab8b56de1c4b01cccfd3d18215946eb3c26cab6b7f8414",
+    "safari2.py": "e852fd4958b1dd0c03a20ef2971320cec63a0e6e016ae89d3baccc796e704f5e",
+    "picker.py": "561d4736d3e65507b7b56b84b2186858bd87d3ef015dc2378d9440d560590042",
+    "safari-physical.jsonl": "b53697d328979fcf3f4aa1b3277210c92f1d2eec7ada99d89f5781b7334a6713",
+    "denied.log": "72d5cb8d3f84dc7b3d9794932492afe9247ca9fd547c571eafe00de46da0eedd",
+    "ax.log": "9b3460fe38620ecccdcbfe4b8b3e688f4aa22c825caa8b4ffe00d8140081362e",
+    "finder.log": "8c5455397ed6a74249c265989710de699ae740926289ccdcdf9530f65fde6f10",
+    "ime.log": "c06720ae3944f8a7b1dd2f59ec8be321668a420beadcad0774e88f97642ebb46",
+    "archive2.log": "571a9dc9bbac8b16f15ba862b4e7ee74a625d935d98c9eafc1342ef7d2de8142",
+    "stockdecode.log": "2e3ba3032cdd735d89f451854e8acb030407be5d0aaea997d75dfd06fa2b400a",
+    "presentation.log": "747943730abd90de7a7c24124d74ba428a78c65efc8e408e1994b2174ae77f3a",
+    "music2.log": "080fef231dccee6a2bccbbaac90523a30c2f5e0a25ba90e597b926bc454e56a6",
+    "bundled-startup.log": "5586732839554335cffe2e6618ed9e16268dd146e5e124f6f01f45e2b6ef971f",
+    "resume-joined.log": "5adcc8bcb73d83eac71fa45f8b72ee68882b3fc29764117a529b517407e6f968",
+    "autosave-joined.log": "5e7dc60c0eb97cea5dac064136a7840f954212c1cb8859fe6329e8473aa68d3b",
+    "dirty.log": "232e254b8e3cbc8308fe26f94b655553e8258233cf7af319ef2236e6d28d34c0",
+    "endpoints.log": "f0724a01bc80d5326e901d5a97e8c44d0d73e4858709ce28d6c95e1f31fcec65",
+    "map.targets": "80f5a80f8d23c499c783f4cefe1fd59fb795ce862ce1a616cc873f02e57cfa0f",
+    "NativeMapMatrix.cs": "80d86ba14a1ee895ca7f6f268272628e6618459f2aca19e0cba2e6266c8e0ce4"
+  },
+  "startup": {
+    "measuredMs": [
+      773.103,
+      790.968,
+      770.168,
+      768.999,
+      778.53,
+      778.832,
+      768.325,
+      759.859,
+      766.711,
+      771.81,
+      775.589,
+      762.974,
+      756.582,
+      763.138,
+      756.556
+    ],
+    "maxRssMiB": 621.8125
+  },
+  "offscreen": [
+    {
+      "Width": 1920,
+      "Height": 1080,
+      "Density": 1,
+      "run": 1,
+      "verified": 300,
+      "p50Ms": 4.2792,
+      "p95Ms": 5.4898,
+      "p99Ms": 9.0452,
+      "maxMs": 20.5812
+    },
+    {
+      "Width": 1920,
+      "Height": 1080,
+      "Density": 1,
+      "run": 2,
+      "verified": 300,
+      "p50Ms": 4.4265,
+      "p95Ms": 5.2807,
+      "p99Ms": 6.2727,
+      "maxMs": 12.7551
+    },
+    {
+      "Width": 1920,
+      "Height": 1080,
+      "Density": 1,
+      "run": 3,
+      "verified": 300,
+      "p50Ms": 4.5046,
+      "p95Ms": 5.4877,
+      "p99Ms": 6.2353,
+      "maxMs": 7.8402
+    },
+    {
+      "Width": 3840,
+      "Height": 2160,
+      "Density": 1,
+      "run": 1,
+      "verified": 300,
+      "p50Ms": 7.0846,
+      "p95Ms": 8.182,
+      "p99Ms": 8.8277,
+      "maxMs": 9.1896
+    },
+    {
+      "Width": 3840,
+      "Height": 2160,
+      "Density": 1,
+      "run": 2,
+      "verified": 300,
+      "p50Ms": 7.1975,
+      "p95Ms": 8.2985,
+      "p99Ms": 11.0487,
+      "maxMs": 21.0075
+    },
+    {
+      "Width": 3840,
+      "Height": 2160,
+      "Density": 1,
+      "run": 3,
+      "verified": 300,
+      "p50Ms": 7.084,
+      "p95Ms": 7.9829,
+      "p99Ms": 8.6467,
+      "maxMs": 9.2994
+    },
+    {
+      "Width": 5120,
+      "Height": 2880,
+      "Density": 2,
+      "run": 1,
+      "verified": 300,
+      "p50Ms": 9.061,
+      "p95Ms": 10.0123,
+      "p99Ms": 11.416,
+      "maxMs": 12.3787
+    },
+    {
+      "Width": 5120,
+      "Height": 2880,
+      "Density": 2,
+      "run": 2,
+      "verified": 300,
+      "p50Ms": 9.2809,
+      "p95Ms": 10.4651,
+      "p99Ms": 11.3285,
+      "maxMs": 12.9946
+    },
+    {
+      "Width": 5120,
+      "Height": 2880,
+      "Density": 2,
+      "run": 3,
+      "verified": 300,
+      "p50Ms": 9.3606,
+      "p95Ms": 10.3435,
+      "p99Ms": 11.5567,
+      "maxMs": 26.3529
+    }
+  ]
+}
