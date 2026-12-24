@@ -3735,11 +3735,64 @@ def verify_simultaneous_task(directory, saved, resumed):
     check(owned_cities(resumed, 2), [(24, 10, b'Babylon')], 'original autosave')
 
 
+def verify_linux_clocks(root, validation, checker):
+    manifest = json.loads((validation / 'm6-linux-clock-2026-12-24.json').read_bytes())
+    for trial, entry in manifest.items():
+        desktop(root / trial, entry, checker)
+        for name, digest in entry['files'].items():
+            check(hashlib.sha256((root / trial / name).read_bytes()).hexdigest(), digest, name)
+
+    def state(name, turn, rounds):
+        snapshot = json.loads((root / (name + '.json')).read_bytes())
+        play = snapshot['play']
+        check((play['Turn'], play['CompletedRounds']), (turn, rounds), name)
+        return snapshot
+
+    def position(snapshot, slot):
+        unit, = (row['Unit'] for row in snapshot['play']['Units'] if row['Unit']['Slot']['Value'] == slot)
+        return unit['Token']['Value'], unit['Position']['X'], unit['Position']['Y']
+
+    def signals(name):
+        report = json.loads((root / name / 'final.json').read_bytes())
+        # Each connection has its own clock. Only the first German visit sent QuitRequest.
+        for link in report['turnSignals']:
+            if name != 'lx32c' or any(row['file'] == link['link'] + '-tx.bin' and
+                                      any(f.get('kind') == 45 for f in row['trace']['frames'])
+                                      for row in report['streams']):
+                return link['signals']
+        raise ValueError('Missing original connection')
+
+    def times(events, direction, kind):
+        return [e['elapsedMs'] for e in events if (e['direction'], e['kind']) == (direction, kind)]
+
+    host = state('lx19/after-move', 19, 1)
+    check((position(host, 0), host['resynchronizationPending']), ((1, 85, 67), False), 'Roman move')
+    events = signals('lx19')
+    check(times(events, 'rx', 143)[1] - times(events, 'tx', 109)[1] > 60000, True, 'late German completion')
+    for name, outgoing in [('lx19', 'tx'), ('lx33', 'rx')]:
+        check([(e['direction'], e['kind']) for e in signals(name) if e['kind'] in (14, 16, 15)],
+              [(outgoing, 14), ('rx' if outgoing == 'tx' else 'tx', 16), (outgoing, 15)], name)
+    state('lx19/turn22', 22, 1)
+    check(state('lx33/turn35', 35, 2)['message'], 'You are now hosting.', 'German promotion')
+    events = signals('lx32c')
+    ends = times(events, 'tx', 143)
+    check(len(ends), 4, 'one completion per movement phase including departure')
+    check(times(events, 'rx', 139)[1] - ends[0] > 60000, True, 'turn 33 wait')
+    check(ends[1] - times(events, 'tx', 109)[1] >= 60000, True, 'turn 34 expiry')
+    check(position(state('lx32c/before', 33, 0), 7), (8, 61, 37), 'before east')
+    check(position(state('lx32c/after', 33, 1), 7), (8, 63, 37), 'after east')
+    check(state('lx32c/expired', 34, 2)['turnTimer'], 'Time remaining  0:00', 'expired')
+    state('lx32c/turn36', 36, 3)
+    released = state('lx32c/reclaim', 36, 1)
+    check((released['play']['CanAct'], position(released, 7)), (False, (8, 63, 37)), 'released seat')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
     parser.add_argument('--checker', required=True, type=Path)
     corpus = parser.add_mutually_exclusive_group()
+    corpus.add_argument('--linux-clocks', action='store_true', help='Check mixed turns 19 and 33 and both transfers')
     corpus.add_argument('--windows', action='store_true', help='Check the native December 21 Windows archive')
     corpus.add_argument('--hyperv', action='store_true', help='Check the six offline Hyper-V probes in 309')
     corpus.add_argument('--windows-campaign', action='store_true', help='Check the original campaign continuation')
@@ -3814,6 +3867,10 @@ def main():
     corpus.add_argument('--sandbox-roster', dest='profile_trial', action='store_const', const='roster',
                         help='Check simultaneous running profiles with and without a second live joiner')
     args = parser.parse_args()
+    if args.linux_clocks:
+        verify_linux_clocks(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified Linux simultaneous clock controls, both promotions and the released return')
+        return
     if args.roman_skip:
         verify_roman_skip(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified the Roman Warrior skip, first automatic arrival and historical second stop')
