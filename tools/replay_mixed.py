@@ -4337,6 +4337,7 @@ def verify_linux_tasks(root, validation, checker):
     verify_guest_rounds(root, checker, task, flood_save)
     verify_random_flood(root, task)
     verify_step_flood(root / 'lxstepflood', task, flood_save)
+    verify_step_return(root / 'lxstepreturn', task, flood_save)
     verify_mixed_offer(root / 'lxreply', task)
     verify_deadline_return(root / 'lxcutclock', task, flood_save)
     for run in ('lxserial', 'lxhandover'):
@@ -4630,6 +4631,35 @@ def verify_step_flood(folder, task, flood_save):
         flood_save(folder / name, turn, mask)
     check((folder / 'daemon.log').read_bytes().count(b'connect failure, error 10051'), 2,
           'failed original Internet returns')
+
+
+def verify_step_return(folder, task, flood_save):
+    second = folder / 'second'
+    one = 'network-steps.lua (1 submitted)'
+    two = 'network-steps.lua (2 submitted)'
+    check(task(folder, 'paused', 2, 1, 'Paused', one)['play']['Gold'], 50, 'before award')
+    for name in ('beforequit', 'departure', 'active2', 'admitted'):
+        check(task(folder, name, 2, 1, 'Paused', one)['play']['Gold'], 67, 'award while paused')
+    task(folder, 'resumed', 3, 2, 'Running', two)
+    task(folder, 'complete', 3, 2, 'Completed', two)
+    check(task(folder, 'sent', 3, 2, 'Completed', two)['message'], 'Host transfer sent.', 'second transfer')
+    task(second, 'joined', 2, 0, 'Ready', 'network-steps.lua')
+    task(second, 'active3', 3, 0, 'Ready', 'network-steps.lua')
+    task(second, 'paused', 3, 1, 'Paused', one)
+    check(task(second, 'promoted', 4, 1, 'Paused', one)['message'], 'You are now hosting.', 'second promotion')
+    task(second, 'active4', 4, 1, 'Paused', one)
+    task(second, 'resumed', 5, 2, 'Running', two)
+    task(second, 'complete', 5, 2, 'Completed', two)
+    original, host = json.loads((folder / 'final.json').read_bytes())['turnSignals']
+    guest, = json.loads((second / 'final.json').read_bytes())['turnSignals']
+    for trace in (original, guest):
+        check([s['kind'] for s in trace['signals'] if s['direction'] == 'tx'], [162, 16], 'one remote end')
+        check([s['kind'] for s in trace['signals']][-4:], [14, 16, 15, 22], 'orderly transfer')
+    for trace in (host, guest):
+        check([s['kind'] for s in trace['signals']][:4], [101, 22, 156, 102], 'running join')
+    for name, turn, mask in [('input.NET', 1, 6), ('host2.NET', 2, 6), ('post.NET', 2, 4),
+                             ('a3.NET', 3, 6), ('b3.NET', 3, 6), ('b4.NET', 4, 2), ('b5.NET', 5, 2)]:
+        flood_save(folder / name, turn, mask)
 
 
 def verify_timed_settlement(folder, task, flood_save):
