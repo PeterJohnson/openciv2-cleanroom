@@ -1642,6 +1642,24 @@ internal sealed partial class SinglePlayerView : UserControl
         { owner.NotifyExecutionBoundary(); }
     }
 
+    internal string? DisconnectReason { get; private set; }
+
+    private bool EndDisconnectedSession()
+    {
+        if (!owner.Stopped || owner is not INetworkSetup { GameClosed: false, ConnectionFailure: { } reason })
+        { return false; }
+
+        // Do not acknowledge a timer window or resume a private decision
+        // after losing its authority. The shell will dispose the session.
+        DisconnectReason = reason;
+        RefreshChat();
+        RefreshVote();
+        RefreshParley();
+        panel.Refresh();
+        automation?.Tick();
+        return true;
+    }
+
     public void Tick(bool resume = true)
     {
         if (saveLayer.IsVisible)
@@ -1656,6 +1674,8 @@ internal sealed partial class SinglePlayerView : UserControl
         }
 
         NotifyExecutionBoundary();
+        if (EndDisconnectedSession())
+        { return; }
         CheckNetworkWindows();
         RefreshChat();
         RefreshVote();
@@ -1674,6 +1694,8 @@ internal sealed partial class SinglePlayerView : UserControl
             }
         }
         NotifyExecutionBoundary();
+        if (EndDisconnectedSession())
+        { return; }
         CheckNetworkWindows();
         if (owner is HotseatDesktopGame { Decision: { } decision })
         { panel.Follow(decision.Correlation.Command); }
@@ -2160,7 +2182,17 @@ internal sealed partial class SinglePlayerView : UserControl
     public string Failure => owner is HotseatDesktopGame hotseat ? hotseat.Failure : panel.View.Command?.Code ?? "load_failed";
     // Password changes keep the same authenticated player. Do not expose
     // their concealed map or observation while either secret field is active.
-    public string Snapshot() => hotseatGate is { IsVisible: true } gate && owner is HotseatDesktopGame { PasswordChange: not null }
+    public string Snapshot() => DisconnectReason is { } reason
+        ? JsonSerializer.Serialize(new
+        {
+            kind = "network-disconnected",
+            message = reason,
+            play = panel.View.SinglePlayer,
+            cities = panel.View.Cities,
+            automation = automation?.State,
+            scenarioAutomation = (automation as IDesktopCombinedAutomation)?.ScenarioState
+        })
+        : hotseatGate is { IsVisible: true } gate && owner is HotseatDesktopGame { PasswordChange: not null }
         ? JsonSerializer.Serialize(new
         {
             kind = "hotseat",

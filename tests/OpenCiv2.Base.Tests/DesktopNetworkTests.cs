@@ -4294,6 +4294,7 @@ public sealed partial class DesktopNetworkTests
                     }
                     Assert.False(waiting.Transferring);
                     Assert.Contains("disconnected", waiting.TransferMessage);
+                    Assert.Equal(waiting.TransferMessage, waiting.ConnectionFailure);
                     Assert.False(second.World.Multiplayer.NetworkHost);
                     Assert.Equal(0, guest.Inbox.Received(15));
                     return;
@@ -4313,6 +4314,7 @@ public sealed partial class DesktopNetworkTests
                     Assert.False(local.Transferring);
                     Assert.Equal(resume, first.World.Multiplayer.Saved.ResumeCiv);
                     Assert.Contains("No human players", local.TransferMessage);
+                    Assert.Equal(local.TransferMessage, local.ConnectionFailure);
                     Assert.Equal(0, guest.Inbox.Received(15));
                     Assert.Equal(0, guest.Inbox.Received(22));
                     return;
@@ -4324,6 +4326,8 @@ public sealed partial class DesktopNetworkTests
                     now++;
                     return local.Stopped && !remote.Transferring;
                 });
+                Assert.Null(local.ConnectionFailure);
+                Assert.Null(remote.ConnectionFailure);
                 Assert.False(remote.Stopped, remote.TransferMessage);
                 Assert.True(second.World.Multiplayer.NetworkHost);
                 if (assets)

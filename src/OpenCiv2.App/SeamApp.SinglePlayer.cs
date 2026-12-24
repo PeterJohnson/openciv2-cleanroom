@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.Threading;
 using OpenCiv2.Contracts;
 using OpenCiv2.Formats.Graphics;
@@ -229,6 +230,30 @@ public sealed partial class SeamApp
             };
             Dispatcher.UIThread.Post(() => _ = prompt.ShowDialog(window));
         }
+        void ShowDisconnect(string reason, bool canRestart)
+        {
+            var back = new Button
+            {
+                Content = canRestart ? "Back to setup" : "Exit",
+                IsDefault = true,
+                HorizontalAlignment = HorizontalAlignment.Center
+            };
+            back.Click += (_, _) =>
+            {
+                if (canRestart)
+                { ShowSetup(); }
+                else
+                { window.Close(); }
+            };
+            window.Content = new StackPanel
+            {
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Spacing = 16,
+                Children = { new TextBlock { Text = reason }, back }
+            };
+            window.Title = "OpenCiv2 · Disconnected";
+        }
         desktop.Exit += (_, _) => Stop();
         timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(25) };
         timer.Tick += (_, _) =>
@@ -253,14 +278,18 @@ public sealed partial class SeamApp
             {
                 game.Tick();
                 Observe?.Invoke(game.Snapshot());
-                if (game.GameClosed && newGameFactory is not null && allowReplacement)
+                bool canRestart = newGameFactory is not null && allowReplacement;
+                if (game.DisconnectReason != null || game.GameClosed && canRestart)
                 {
                     automation?.Dispose();
                     automation = null;
                     singlePlayer?.Dispose();
                     singlePlayer = null;
                     gameView = null;
-                    ShowSetup();
+                    if (game.DisconnectReason is { } reason)
+                    { ShowDisconnect(reason, canRestart); }
+                    else
+                    { ShowSetup(); }
                 }
             }
         };

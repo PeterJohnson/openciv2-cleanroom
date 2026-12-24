@@ -40,6 +40,7 @@ def main():
     parser.add_argument('--reject-record', action='store_true', help='Check unsupported local replay recording before opening TCP/IP')
     parser.add_argument('--console', action='store_true', help='End turn two via the visible command console on both peers')
     parser.add_argument('--script', action='store_true', help='Use the automation desktop and end turn two from the local player script')
+    parser.add_argument('--step-loss', action='store_true', help='Stop the host while the guest task is paused after one submission')
     parser.add_argument('--step-transfer', action='store_true', help='Check step state and receipts across a planned host change')
     parser.add_argument('--script-transfer', action='store_true', help='Pause guest automation across a planned host change')
     parser.add_argument('--save', action='store_true')
@@ -61,6 +62,7 @@ def main():
     parser.add_argument('--chat', action='store_true')
     parser.add_argument('--chat-files', action='store_true', help='Reload private chat logs, use file macros and verify history on exit')
     parser.add_argument('--bad-address', action='store_true', help='Correct an invalid local address before hosting')
+    parser.add_argument('--naming-loss', choices=['host', 'join'], help='Disconnect this process while the other player is naming a city')
     parser.add_argument('--tutorial-loss', choices=['host', 'join'], help='Disconnect this process during the simultaneous introduction')
     parser.add_argument('--restart', action='store_true', help='Recover from a busy host port, then cancel and reopen LAN discovery')
     parser.add_argument('--bad-guest-rules', action='store_true', help='Reject malformed local scenario rules on the guest and retry in both existing windows')
@@ -116,9 +118,11 @@ def main():
         args.world = True
     if args.world:
         args.profile = True
-    if args.tutorial_loss:
+    if args.step_loss:
+        args.step_transfer = True
+    if args.tutorial_loss or args.naming_loss:
         if args.world or args.resume_from or args.scenario_from:
-            parser.error('--tutorial-loss requires a fresh Chieftain game')
+            parser.error('Disconnect during introduction or naming requires a fresh Chieftain game')
         args.simultaneous = True
     if args.expire or args.restart:
         args.lan = True
@@ -829,6 +833,16 @@ def main():
             paused = wait_for('join', lambda s: s['automation']['Paused'])
             (root / 'paused.json').write_text(json.dumps(paused))
             ready('host', 1 if args.simultaneous else 2)
+            if args.step_loss:
+                active['host'].terminate()
+                active['host'].wait(timeout=10)
+                ended = wait_for('join', lambda s: s['kind'] == 'network-disconnected')
+                (root / 'stopped.json').write_text(json.dumps(ended))
+                assert ended['play']['Stopped'] and not ended['play']['CanAct']
+                assert ended['automation'] == dict(Status='Stopped', Detail='Network session ended',
+                                                   CanStart=False, CanPause=False, CanCancel=False, Paused=False)
+                assert ended['play']['Turn'] == paused['play']['Turn']
+                return
             action('host', 'network.transfer')
             if args.simultaneous:
                 # Resume the exhausted movement segment before asking the
@@ -925,6 +939,75 @@ def main():
                         if predicate(snapshot):
                             return snapshot
                     raise TimeoutError(f'{peer} move menu')
+                if args.naming_loss:
+                    lost = args.naming_loss
+                    survivor = 'join' if lost == 'host' else 'host'
+                    window = windows[survivor]
+                    driver.activate(window)
+                    driver.key('b')
+                    naming = wait(lambda s: s.get('textInput') and s.get('founding'), survivor)
+                    driver.click(window, naming['textInput'])
+                    driver.chord('Control_L', 'a')
+                    for key in 'haven':
+                        driver.key(key)
+                    (root / 'naming.json').write_text(json.dumps(read(survivor)))
+                    departed = read(lost)
+                    active[lost].terminate()
+                    active[lost].wait(timeout=10)
+                    disconnected = wait(lambda s: s.get('message') == 'Lost connection to the host.'
+                                        if lost == 'host' else 'disconnected' in s.get('message', ''), survivor)
+                    (root / 'disconnected.json').write_text(json.dumps(disconnected))
+                    time.sleep(.5)
+                    subprocess.run(['import', '-window', str(window), str(root / 'disconnected.png')], check=True)
+                    if lost == 'host':
+                        assert disconnected['kind'] == 'network-disconnected'
+                        assert disconnected['play']['Stopped'] and not disconnected['play']['CanAct']
+                        assert not any(disconnected.get(k) for k in ('command', 'prompt', 'textInput', 'choices'))
+                        assert disconnected['cities']['Records'] == naming['cities']['Records']
+                        driver.key('Return')
+                        click('join', 'network')
+                        controls['join']('network-join')
+                        return
+                    assert disconnected['textInput']['enabled']
+                    assert disconnected['command']['Interaction']['Id'] == naming['command']['Interaction']['Id']
+                    (root / 'join.json').rename(root / 'lost-join.json')
+                    launch('join')
+                    click('join', 'network-profile')
+                    click('join', 'network-confirm')
+                    wait(lambda s: 'Waiting for the host to send the world' in s.get('message', ''), 'join')
+                    queued = read('host')
+                    (root / 'queued.json').write_text(json.dumps(queued))
+                    assert queued['command']['Interaction']['Id'] == naming['command']['Interaction']['Id']
+                    driver.activate(window)
+                    driver.key('Return')
+                    report = wait(lambda s: 'haven' in (s.get('prompt') or '') and not s.get('textInput') and s.get('choices'))
+                    (root / 'submitted.json').write_text(json.dumps(report))
+                    city, = report['cities']['Records']
+                    assert city['Name'] == 'haven'
+                    driver.click(window, report['choices']['0'])
+                    # If the last settler ended movement, the host can reach
+                    # its next research choice before yielding for admission.
+                    boundary = wait(lambda s: s.get('prompt') == 'Choose the next advance.' and
+                                    s.get('choices', {}).get('1') or read('join')['kind'] == 'network')
+                    if boundary.get('prompt') == 'Choose the next advance.':
+                        (root / 'research.json').write_text(json.dumps(boundary))
+                        driver.click(window, boundary['choices']['1'])
+                    receive_world('join')
+                    returned = read('join')
+                    (root / 'reconnected.json').write_text(json.dumps(returned))
+                    assert returned['play']['Civilization'] == departed['play']['Civilization']
+                    assert positions_at(returned) == positions_at(departed)
+                    # Each observer's city projection contains only its own records.
+                    assert not returned['cities']['Records']
+                    resumed = ready('join', 2)
+                    (root / 'resumed.json').write_text(json.dumps(resumed))
+                    assert resumed['play']['ActiveUnit'] == departed['play']['ActiveUnit']
+                    after = read('host')
+                    (root / 'host-after-reconnect.json').write_text(json.dumps(after))
+                    restored, = after['cities']['Records']
+                    for field in ('Slot', 'Token', 'Name', 'Position'):
+                        assert restored[field] == city[field], field
+                    return
                 if args.drag and turn == 1:
                     driver.activate(window)
                     area = state['worldMap']

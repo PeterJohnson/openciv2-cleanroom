@@ -236,7 +236,8 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     public NetworkTurns.DragWatchdog? Drag => turns?.Drag;
     public NetworkChat? Chat => turns?.Chat;
     public string TimerText => turns?.TimerText ?? "";
-    public string? NetworkStatus => turns?.ConnectionFailure ?? connection.Error ?? turns?.TransferMessage ??
+    public string? ConnectionFailure => turns?.ConnectionFailure ?? connection.Error;
+    public string? NetworkStatus => ConnectionFailure ?? turns?.TransferMessage ??
         turns?.ResynchronizationFailure ?? WaitingStatus();
 
     public bool SeatReleased => turns is { WaitingFor: not null, Stopped: false, Joining: false, Transferring: false } &&

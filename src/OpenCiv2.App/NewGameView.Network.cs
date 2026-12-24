@@ -50,6 +50,7 @@ public interface INetworkSetup : IDisposable
     bool TimerClosedWindows(InteractionSpec? current, out bool acknowledge);
     bool TakeCasualtyReview();
     string TimerText { get; }
+    string? ConnectionFailure { get; }
     string? NetworkStatus { get; }
     ILocalOptions? Options { get; }
     IDesktopGame Play(SinglePlayerDesktopPresentation presentation);

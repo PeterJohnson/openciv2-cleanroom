@@ -35,7 +35,7 @@ public sealed partial class NetworkTurns
         ActivatePlayers(false);
         if (lobby.Count <= 1)
         {
-            RequestStop();
+            FailTransfer("All guests disconnected before host transfer.");
             return;
         }
         // CityTaken, UnitKilled and other reactive events can change after
@@ -74,7 +74,7 @@ public sealed partial class NetworkTurns
 
     private void FailTransfer(string message = "Host transfer failed.")
     {
-        TransferMessage = message;
+        ConnectionFailure = TransferMessage = message;
         transfer = Transfer.None;
         World.PlayerPhaseActive = false;
         RequestStop();
