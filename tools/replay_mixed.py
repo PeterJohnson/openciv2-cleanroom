@@ -3967,7 +3967,7 @@ def verify_linux_wait(root, validation, checker):
 def verify_linux_research(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-research-2026-12-24.json', checker)
     for name, target in [('lxrome', (64, 42)), ('lxeast', (65, 43)), ('lxfull', (65, 43)), ('lxexpiry', (65, 43)),
-                         ('lxlimit', (65, 43)), ('lxinherit', (67, 43))]:
+                         ('lxlimit', (65, 43)), ('lxinherit', (67, 43)), ('lxstudy', None)]:
         verify_viking_research(root / name, target)
     partial, = json.loads((root / 'lxbronze/final.json').read_bytes())['turnSignals']
     check([s['kind'] for s in partial['signals']], [101], 'stopped during admission')
@@ -3988,6 +3988,30 @@ def verify_viking_research(folder, target):
         check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, 10 if turn == 33 else 2), name)
         check(vikings(data), (gold, progress, 46), name)
     check(observation('arrived')['play']['Turn'], 32, 'running join')
+    if folder.name == 'lxstudy':
+        original = observation('research')['command']['Interaction']['Id']
+        for stage in ('research', 'confirmed', 'before'):
+            state = observation(stage)
+            check((state['command']['Interaction']['Id'], state['prompt'], state['play']['Research']['Advance']),
+                  (original, 'Choose the next advance.', None), stage)
+        for stage, turn, gold, rounds in [('chosen', 33, 112, 0), ('active', 33, 114, 0), ('playable', 34, 116, 1)]:
+            play = observation(stage)['play']
+            check((play['Turn'], play['Gold'], play['CompletedRounds'], play['Research']['Advance'], play['CanAct']),
+                  (turn, gold, rounds, 8, stage != 'chosen'), stage)
+            check([item['Id'] for item in play['Research']['Discovered']], [1, 9, 46], 'one discovery')
+        check(observation('notice')['message'], 'You are now hosting.', 'promotion after research')
+        link, = observation('final')['turnSignals']
+        signals = link['signals']
+        check([(s['direction'], s['kind']) for s in signals],
+              [('rx', n) for n in (101, 22, 156, 102, 109, 139)] +
+              [('tx', 140), ('rx', 141), ('rx', 142), ('rx', 14), ('tx', 16), ('rx', 15), ('rx', 22)],
+              'production completed before transfer, no movement completion')
+        check(signals[6]['elapsedMs'] - signals[5]['elapsedMs'] > 40000, True, 'research held')
+        for path, turn, gold, progress in [('promoted.NET', 33, 114, 2), ('ui/join/Network-3.NET', 34, 116, 4)]:
+            data = (folder / path).read_bytes()
+            check((struct.unpack_from('<h', data, 28)[0], data[47], vikings(data)),
+                  (turn, 8, (gold, progress, 8)), path)
+        return
     if folder.name == 'lxfull':
         prompts = [json.loads(line.split(' ', 1)[1])[2] for line in (folder / 'clock.log').read_text().splitlines()]
         check('Choose the next advance.' in prompts, True, 'research decision')
