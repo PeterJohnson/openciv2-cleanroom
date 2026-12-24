@@ -2561,6 +2561,13 @@ public sealed partial class DesktopNetworkTests
             Assert.DoesNotContain(7u, received);
             Assert.DoesNotContain(37u, received);
             Assert.True(setup.Choosing);
+            int previousImages = guest.Inbox.Received(7);
+            received.Clear();
+            Assert.True(local.Resynchronize());
+            Assert.True(host.Lobby.PublishList());
+            Until(() => { PumpChooser(); return received.Contains(4u) && guest.Inbox.Received(7) > previousImages; });
+            Assert.DoesNotContain(7u, received);
+            Assert.DoesNotContain(37u, received);
             // Older hosts broadcast both packets even to a chooser.
             ushort destination = checked((ushort)host.Lobby.Players.Single(p => p.Name == "Pat").Connection);
             Assert.True(a.Image.SendFull(host.Inbox, destination));
@@ -2572,6 +2579,13 @@ public sealed partial class DesktopNetworkTests
             Until(() => second.World.Events.Loaded);
             Assert.True(second.World.Events.Collection.At(0).Values.Actions.Consumed);
             Assert.Equal(initialGold + 37, second.World.Civilizations[a.LocalCivilization].Gold);
+            chooser.Dispose();
+            Until(() => { local.PumpClock(); return host.PlayerCount == 2; });
+            Assert.True(local.ScheduleTransfer());
+            using var late = new DesktopLobby("127.0.0.4", "Late", "", "127.0.0.1", tick, host.Port, 0);
+            Until(() => { late.Pump(tick); return late.Inbox.Received(11) != 0; });
+            Assert.Equal(2, host.PlayerCount);
+            Assert.False(first.World.Multiplayer.Handoff);
             return;
         }
         if (attack == 72)
@@ -5225,6 +5239,8 @@ public sealed partial class DesktopNetworkTests
             int count = successor.Inbox.Received(156);
             peers.Add((pending, attempt));
             Until(() => attempt.Choosing, "aborted join profile");
+            Assert.False(local.CanTransfer);
+            Assert.Equal(!reconnect, local.CanResynchronize);
             int seat = Assert.Single(attempt.Choices()).Leader;
             attempt.Choose(seat, "Pending");
             Until(() => local.Joining, "aborted join hold");

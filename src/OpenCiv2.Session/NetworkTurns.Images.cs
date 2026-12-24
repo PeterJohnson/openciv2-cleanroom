@@ -8,7 +8,8 @@ public sealed partial class NetworkTurns
     // the next N03 human completion barrier after every movement diff arrives.
     public bool ResynchronizationPending { get; private set; }
     public string? ResynchronizationFailure { get; private set; }
-    public bool CanResynchronize => Host && !ResynchronizationPending && CanSave && lobby.Count > 1;
+    public bool CanResynchronize => Host && !ResynchronizationPending && CanSave &&
+        lobby.Players.Any(p => p.Active == 1 && p.Connection != 0 && p.Civilization > 0);
 
     public bool Resynchronize()
     {
@@ -27,7 +28,29 @@ public sealed partial class NetworkTurns
     {
         NetworkEvents.Capture(World.Events, events);
         image.Capture(runtime, events);
-        return image.SendFull(inbox, 255) && (!World.Events.Loaded || SendEvents(255));
+        return PublishImage();
+    }
+
+    // A running join receives its first full image in AdvanceJoin, after
+    // the roster and options. Keep other publications off the connection
+    // until its map exists. Guests retain normal routing through the host.
+    private bool PublishImage(bool poolOnly = false)
+    {
+        bool Send(ushort destination)
+        {
+            bool sent = poolOnly ? image.SendEventPool(inbox, events, destination) : image.SendFull(inbox, destination);
+            return sent && (!World.Events.Loaded || SendEvents(destination));
+        }
+        if (!Host || !HasChooser)
+        { return Send(255); }
+        foreach (var player in lobby.Players)
+        {
+            if (player.Active != 1 || player.Civilization <= 0 || player.Connection == 0)
+            { continue; }
+            if (!Send(checked((ushort)player.Connection)))
+            { return false; }
+        }
+        return true;
     }
 
     // Local commands can synchronize between the host image and relink.

@@ -208,7 +208,7 @@ public sealed partial class NetworkWorldImage
 
     // Section 23 has no ordinary difference records. A full receipt selects
     // the word decoder even if earlier receipt counts were cleared this turn.
-    internal bool SendEventPool(MessageInbox inbox, byte[] pool)
+    internal bool SendEventPool(MessageInbox inbox, byte[] pool, ushort destination)
     {
         var section = Data[23];
         var descriptor = section.Descriptor;
@@ -216,7 +216,7 @@ public sealed partial class NetworkWorldImage
         { throw new ArgumentException("Expected the complete event pool.", nameof(pool)); }
         byte[] raw = [.. Sections.EncodeDescriptor(descriptor), .. pool];
         var packet = EncodePacket(ImageKind.Full, raw);
-        if (packet.Length > Capacity || !inbox.Send(255, packet))
+        if (packet.Length > Capacity || !inbox.Send(destination, packet))
         { return false; }
         Store(23, pool);
         section.Descriptor = descriptor with { Checksum = Sections.Checksum(pool, pool.Length) };

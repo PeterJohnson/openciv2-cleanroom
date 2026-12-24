@@ -12,7 +12,7 @@ public sealed partial class NetworkTurns
     private int awaited, transferStart;
     private bool scheduled;
     public bool CanTransfer => Host && !ChoosingTimer && !Voting && !PendingDecision && !ExecutingCallback && !Parley.Active &&
-        !Joining && lobby.Count > 1 && !scheduled && transfer == Transfer.None && stage == Stage.Human;
+        !Joining && lobby.Count > 1 && !HasChooser && !scheduled && transfer == Transfer.None && stage == Stage.Human;
     public bool Transferring => transfer != Transfer.None;
     public string? TransferMessage { get; private set; }
 
@@ -22,6 +22,9 @@ public sealed partial class NetworkTurns
         {
             return false;
         }
+        // Registration would increase the acknowledgement count with a
+        // peer that cannot answer ServerQuitRequest from the lobby.
+        lobby.Handoff = true;
         scheduled = true;
         TransferMessage = "Transferring after this turn…";
         return true;
@@ -44,7 +47,7 @@ public sealed partial class NetworkTurns
         if (World.Events.Loaded)
         {
             NetworkEvents.Capture(World.Events, events);
-            if (!image.SendEventPool(inbox, events) || !SendEvents(255))
+            if (!PublishImage(poolOnly: true))
             {
                 FailTransfer("Could not transfer scenario event state.");
                 return;

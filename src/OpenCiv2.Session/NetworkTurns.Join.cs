@@ -14,6 +14,7 @@ public sealed partial class NetworkTurns
     private CivilizationSet pendingHumans;
     private int joinStart;
     private PeerTransport.Flush? joinFlush;
+    private bool HasChooser => lobby.Players.Any(p => p.Active == 1 && p.Civilization < 0);
     public bool Joining { get; private set; }
 
     private GameAdvertisement DescribeGame(GameAdvertisement basic)

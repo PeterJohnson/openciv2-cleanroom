@@ -4109,7 +4109,7 @@ def verify_linux_tasks(root, validation, checker):
               50 if turn == 1 else 67, 'seat two treasury')
 
     flood_save(root / 'lxevent/before.NET', 1, 6)
-    for name in ('lxevent', 'lxcontrol', 'lxgate'):
+    for name in ('lxevent', 'lxcontrol', 'lxgate', 'lxagain'):
         folder = root / name
         opened = task(folder, 'open', 2, 1, 'Paused', first)
         stages = ('lost',) if name == 'lxcontrol' else ('lost', 'queued')
@@ -4138,7 +4138,12 @@ def verify_linux_tasks(root, validation, checker):
         else:
             check(received[:4], [47, 48, 46, 43], 'guest replied after admission')
             flood_save(folder / 'guest.NET', 2, 6)
-        if name == 'lxgate':
+        if name in ('lxgate', 'lxagain'):
+            updates = [n for n in sent[sent.index(156):sent.index(14)] if n in (7, 37)]
+            check(updates, [7, 37] * (2 if name == 'lxagain' else 1), 'resync and departure images')
+            if name == 'lxagain':
+                sync = task(folder, 'sync', 3, 2, 'Completed', first + '\nSubmitted turn 2')
+                check(sync['message'], 'Sent current world to players.', 'manual resynchronization')
             check([s['kind'] for s in new['signals']][-4:], [14, 16, 15, 22], 'returning successor')
             task(folder, 'transfer', 3, 2, 'Completed', first + '\nSubmitted turn 2')
             flood_save(folder / 'successor.NET', 3, 4)
