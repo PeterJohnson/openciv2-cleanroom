@@ -4072,24 +4072,39 @@ def verify_linux_tasks(root, validation, checker):
 
 def verify_linux_returns(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-returns-2026-12-24.json', checker)
-    trial = root / 'lxtransfer'
-    check(json.loads((trial / 'sync.json').read_bytes())['resynchronizationPending'], True, 'queued resync')
-    check(json.loads((trial / 'sent.json').read_bytes())['message'], 'Host transfer sent.', 'successor')
-    timers = [json.loads(line.split(' ', 1)[1])[3] for line in (trial / 'clock.log').read_text().splitlines()]
-    indices = [timers.index(f'Time remaining  0:{t}') for t in (31, 30, 29)]
-    check(indices, sorted(indices), 'countdown across 30')
-    for save, turn, mask, y in [('ui/host/Network-1.NET', 19, 10, 67), ('fr_b3640.net', 19, 8, 67),
-                                 ('fr_b3620.net', 20, 8, 65)]:
-        data = (trial / save).read_bytes()
-        check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, mask), save)
-        start = unit_offset(data)
-        count = struct.unpack_from('<H', data, 58)[0]
-        stack = [(slot, unit, token, previous, following)
-                 for slot, (x, row, unit, owner, previous, following, token) in enumerate(
-                     struct.iter_unpack('<hhxxBB14xhhIxx', data[start:start+32*count]))
-                 if (x, row, owner) == (85, y, 1)]
-        links = [(1, -1), (-1, 0)] if turn == 19 else [(-1, 1), (0, -1)]
-        check(stack, [(0, 3, 1, *links[0]), (1, 4, 10, *links[1])], save)
+    for name in ('lxtransfer', 'lxlate'):
+        trial = root / name
+        check(json.loads((trial / 'sync.json').read_bytes())['resynchronizationPending'], True, 'queued resync')
+        check(json.loads((trial / 'sent.json').read_bytes())['message'], 'Host transfer sent.', 'successor')
+        if name == 'lxlate':
+            check((trial / 'ui/resume.net').read_bytes(), (root / 'lxtransfer/ui/resume.net').read_bytes(),
+                  'same village input')
+            check(json.loads((trial / 'active.json').read_bytes())['resynchronizationPending'], False, 'resync')
+            link, = json.loads((trial / 'final.json').read_bytes())['turnSignals']
+            check([s['kind'] for s in link['signals']],
+                  [109, 101, 22, 156, 102, 139, 140, 141, 142, 109, 109, 143, 14, 16, 15, 22],
+                  'running join and transfer')
+            timers = (trial / 'samples.log').read_text().splitlines()
+        else:
+            timers = [json.loads(line.split(' ', 1)[1])[3] for line in (trial / 'clock.log').read_text().splitlines()]
+        indices = [timers.index(f'Time remaining  0:{t}') for t in (31, 30, 29)]
+        check(indices, sorted(indices), 'countdown across 30')
+
+    for name, slot_id, kind, guest, promoted, following_turn in [
+            ('lxtransfer', 1, 4, 8, 'fr_b3640.net', 'fr_b3620.net'),
+            ('lxlate', 3, 15, 4, 'successor.NET', 'next.NET')]:
+        for save, turn, mask, y in [('ui/host/Network-1.NET', 19, guest | 2, 67),
+                                     (promoted, 19, guest, 67), (following_turn, 20, guest, 65)]:
+            data = (root / name / save).read_bytes()
+            check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, mask), save)
+            start = unit_offset(data)
+            count = struct.unpack_from('<H', data, 58)[0]
+            stack = [(slot, unit, token, previous, following)
+                     for slot, (x, row, unit, owner, previous, following, token) in enumerate(
+                         struct.iter_unpack('<hhxxBB14xhhIxx', data[start:start+32*count]))
+                     if (x, row, owner) == (85, y, 1)]
+            links = [(slot_id, -1), (-1, 0)] if turn == 19 else [(-1, slot_id), (0, -1)]
+            check(stack, [(0, 3, 1, *links[0]), (slot_id, kind, 10, *links[1])], save)
 
     for name in ('lxv33', 'lxtech'):
         def read(stage):
