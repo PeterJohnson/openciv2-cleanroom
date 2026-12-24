@@ -18,7 +18,7 @@ ECHO = probe.frame(0xFD000000, PAYLOAD)
 
 
 class PingTests(unittest.TestCase):
-    def exchange(self, one_buffer, response, error=None):
+    def exchange(self, one_buffer, response, error=None, *, greeting=GREETING):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         with socket.socket() as listener, ThreadPoolExecutor(max_workers=1) as executor:
@@ -34,8 +34,8 @@ class PingTests(unittest.TestCase):
                 connection, _ = listener.accept()
                 with connection:
                     connection.settimeout(5)
-                    connection.sendall(GREETING[:9])
-                    connection.sendall(GREETING[9:])
+                    connection.sendall(greeting[:9])
+                    connection.sendall(greeting[9:])
                     request = bytearray()
                     while len(request) < len(REQUEST):
                         chunk = connection.recv(len(REQUEST) - len(request))
@@ -53,8 +53,8 @@ class PingTests(unittest.TestCase):
             else:
                 probe.observe(args, report)
             self.assertEqual(server.result(), REQUEST)
-        self.assertEqual(report["receivedBeforePing"], len(GREETING))
-        self.assertEqual(bytes.fromhex(report["receivedStreamHex"]), GREETING + response)
+        self.assertEqual(report["receivedBeforePing"], len(greeting))
+        self.assertEqual(bytes.fromhex(report["receivedStreamHex"]), greeting + response)
         self.assertEqual(bytes.fromhex(report["pingRequestHex"]), REQUEST)
         self.assertEqual([c["bytes"] for c in report["sendChunks"]],
                          [128] if one_buffer else [3] * 42 + [2])
@@ -63,7 +63,7 @@ class PingTests(unittest.TestCase):
             args.checker = Path(checker)
             probe.save_streams(args, report)
             self.assertEqual((args.output / "sent-stream.bin").read_bytes(), REQUEST)
-            self.assertEqual((args.output / "received-stream.bin").read_bytes(), GREETING + response)
+            self.assertEqual((args.output / "received-stream.bin").read_bytes(), greeting + response)
             self.assertEqual(report["sentCodecCheck"]["frames"], 1)
             self.assertEqual(report["cleanroomCodecCheck"]["frames"], 2 if response else 1)
         return report
@@ -73,6 +73,14 @@ class PingTests(unittest.TestCase):
             result = self.exchange(single, ECHO)
             self.assertTrue(result["pingPayloadEqual"])
             self.assertGreaterEqual(result["echoMs"], result["pingSentMs"])
+
+    def test_nonzero_grant_padding_is_preserved_but_does_not_change_the_id(self):
+        # M6 309, second connection to the same original lobby.
+        greeting = GREETING[:14] + REQUEST[14:64]
+        for single in (True, False):
+            result = self.exchange(single, ECHO, greeting=greeting)
+            self.assertEqual(result["connectionId"], 1)
+            self.assertTrue(result["pingPayloadEqual"])
 
     def test_greeting_alone(self):
         result = self.exchange(False, b"", "Original closed")

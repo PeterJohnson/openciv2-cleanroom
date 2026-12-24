@@ -10,6 +10,7 @@ import os
 import re
 import struct
 import subprocess
+import tempfile
 from pathlib import Path
 
 from record_peer import replay
@@ -62,6 +63,53 @@ def sandbox_probe(directory, run, manifest, checker):
         result = json.loads(subprocess.check_output([checker, path]))
         check(result, data[key], direction)
         check(result['byteEqual'] and result['oneByteAndCoalesced'], True, 'framing')
+
+
+def hyperv_probes(root, manifest, checker):
+    # Two connections per lobby. Reports contain both complete streams in hex.
+    runs = iter(manifest['runs'])
+    for size, folder in [(65536, 'M6-308'), (120000, 'M6-120'), (32768, 'M6-32')]:
+        directory = root / f'{folder}-reports'
+        log = (directory / 'after.log').read_bytes()
+        sockets = re.findall(rb'Socket (\d+) internal receive buffer size = (\d+)', log)
+        check([int(n) for _, n in sockets], [size] * 3, 'listener and two accepted sockets')
+        check(log.count(b'Client Addr = 127.0.0.1'), 2, 'loopback clients')
+        for index, mode in enumerate(('three', 'single'), 1):
+            entry = next(runs)
+            check((entry['receiveBytes'], entry['acceptedSocket']),
+                  (size, int(sockets[index][0])), 'accepted socket')
+            raw = (directory / f'{mode}-report.json').read_bytes()
+            check(hashlib.sha256(raw).hexdigest(), entry['reportSha256'], 'probe report')
+            report = json.loads(raw)
+            for key in ('originalExeSha256', 'originalTransportSha256', 'driverSha256', 'checkerSha256'):
+                check(report[key], manifest[key], key)
+            for key in ('passed', 'error', 'utc', 'connectionId', 'sendMode', 'greetingMs', 'pingSentMs', 'echoMs'):
+                check(report.get(key), entry[key], key)
+            schedule = [3] * 42 + [2] if mode == 'three' else [128]
+            check([chunk['bytes'] for chunk in report['sendChunks']], schedule, 'writes')
+            check(len(schedule), entry['writes'], 'write count')
+            tx = bytes.fromhex(report['pingRequestHex'])
+            rx = bytes.fromhex(report['receivedStreamHex'])
+            check(len(rx), entry['receivedBytes'], 'response size')
+            check(rx[:14], struct.pack('<IIIH', 64, 0xfa000000, 2, 1), 'grant')
+            # Historical comparison only. Padding is not part of the ID.
+            padding = tx[14:64] if index == 2 and entry['passed'] else bytes(50)
+            check(rx[14:64], padding, 'recorded grant padding')
+            if entry['passed']:
+                check(rx[64:140], struct.pack('<III', 128, 0xfd000000, 64) + tx[12:76], 'echo')
+            else:
+                check((len(rx), report['error']), (64, 'timed out'), 'grant only')
+            with tempfile.TemporaryDirectory() as work:
+                for data, digest, codec in [(tx, 'sentSha256', 'sentCodecCheck'),
+                                            (rx, 'wireSha256', 'cleanroomCodecCheck')]:
+                    check(hashlib.sha256(data).hexdigest(), entry[digest], digest)
+                    path = Path(work) / 'stream.bin'
+                    path.write_bytes(data)
+                    result = json.loads(subprocess.check_output([checker, path]))
+                    check(result, report[codec], codec)
+                    check(result['byteEqual'] and result['oneByteAndCoalesced'], True, 'framing')
+            print(f'Checked {size} {mode}')
+    check(next(runs, None), None, 'unexpected extra probe')
 
 
 def desktop(directory, entry, checker):
@@ -3693,6 +3741,7 @@ def main():
     parser.add_argument('--checker', required=True, type=Path)
     corpus = parser.add_mutually_exclusive_group()
     corpus.add_argument('--windows', action='store_true', help='Check the native December 21 Windows archive')
+    corpus.add_argument('--hyperv', action='store_true', help='Check the six offline Hyper-V probes in 309')
     corpus.add_argument('--windows-campaign', action='store_true', help='Check the original campaign continuation')
     corpus.add_argument('--rivers-returns', action='store_true', help='Check interrupted and complete Rivers transfers')
     corpus.add_argument('--rivers-selection', action='store_true', help='Check the original seat request after promotion')
@@ -4000,6 +4049,10 @@ def main():
         entry = json.loads(path.read_bytes())
         desktop(args.archive, entry, args.checker)
         verify_sequential(args.archive, entry)
+        return
+    if args.hyperv:
+        path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-hyperv-2026-12-23.json'
+        hyperv_probes(args.archive, json.loads(path.read_bytes()), args.checker)
         return
     if args.sandbox:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-2026-12-22.json'
