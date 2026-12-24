@@ -272,6 +272,85 @@ def owned_cities(data, civilization):
     return owned
 
 
+def verify_roman_wait(root, validation, checker):
+    verify_roman_transfer(root, validation, checker)
+    trial = root / 'pair302'
+    hashes = json.loads((validation / 'm6-windows-roman-wait-2026-12-23.json').read_bytes())
+    for name, digest in hashes.items():
+        check(hashlib.sha256((trial / name).read_bytes()).hexdigest(), digest, name)
+
+    def sample(role, number):
+        return json.loads((trial / role / f'seen-{number}.json').read_bytes())
+
+    for role, number, turn, rounds, wait, time in [
+            ('host', 61, 17, 0, True, '1:00'), ('join', 59, 17, 0, True, '1:00'),
+            ('join', 78, 17, 0, True, '0:51'), ('join', 90, 17, 0, True, '0:45'),
+            ('host', 112, 18, 1, False, '1:00'), ('join', 111, 18, 1, False, '1:00'),
+            ('join', 289, 19, 3, True, '1:00'), ('join', 342, 20, 4, False, '1:00')]:
+        state = sample(role, number)
+        play = state['play']
+        check((play['Turn'], play['CompletedRounds'], play['CanAct'], state['cityOpen']),
+              (turn, rounds, True, False), 'local input')
+        check((state['turnOptions']['EndOfTurn'], play['ActiveUnit'] is None, state['turnTimer'].split()[-1]),
+              (wait, wait, time), 'local wait follows the local army')
+    check(sample('host', 77)['message'].startswith('Waiting for other players'), True, 'Rome finished first')
+    for role, n, turn, time in [('host', 95, 18, '0:52'), ('join', 94, 18, '0:44'), ('join', 325, 20, '0:43')]:
+        state = sample(role, n)
+        check((state['play']['Turn'], state['turnTimer'].split()[-1]), (turn, time), 'manual advance')
+    for n in (144, 170):
+        check(sample('host', n)['resynchronizationPending'], n == 144, 'end of turn resync')
+    for n in (201, 202, 250):
+        known = sample('host', n)['play']['Research']['Discovered']
+        check([tech['Id'] for tech in known], [1, 8, 9] if n == 201 else [1, 8, 9, 46], 'one discovery')
+    for role, message in [('host', 'Host transfer sent.'), ('join', 'You are now hosting.')]:
+        check(sample(role, 272)['message'], message, 'completed handoff')
+
+    for sender, receiver, expected in [('host', 'join', {7: 2, 139: 3, 142: 3, 14: 1, 15: 1}),
+                                       ('join', 'host', {143: 3, 16: 1})]:
+        tx, = (trial / sender / 'wire').glob('tcp-*-tx.bin')
+        rx, = (trial / receiver / 'wire').glob('tcp-*-rx.bin')
+        check(tx.read_bytes(), rx.read_bytes(), 'paired stream')
+        trace = json.loads(subprocess.check_output([checker, '--turn-trace', tx]))
+        check((trace['stop'], trace['unframed']), ('Exhausted', 0), 'complete frames')
+        counts = Counter(f.get('kind') for f in trace['frames'])
+        check({k: counts[k] for k in expected}, expected, 'three rounds and one transfer')
+
+    source = (root / 'Sandbox-AB/Results/mixed259/rejoin262.net').read_bytes()
+    for role in ('host', 'join'):
+        check((trial / role / 'store/roman.net').read_bytes(), source, 'same turn 17 input')
+    paired = [(trial / role / 'store/ca_b3640.net').read_bytes() for role in ('host', 'join')]
+    start = unit_offset(paired[0])
+    check(paired[0][start:start + 336], paired[1][start:start + 336], 'turn 19 armies and cities')
+    for save in paired + [(trial / 'join/store' / name).read_bytes() for name in ('promoted.net', 'ca_b3620.net')]:
+        verify_saved_claims(save, 10, 1, 60000, open_word=-5088)
+        check((save[58], save[3799] & 64), (5, 64), 'Map Making without an extra unit')
+        check(struct.unpack_from('<hh', save, start + 32), (8, 22), 'village position')
+
+    # Independent takeover reload from 301. Preserve both historical cursor paths.
+    before = root / 'pair301/original'
+    for path in ('return/store/roman.net', 'original/promoted.net'):
+        check((trial / path).read_bytes(), (before / 'promoted.net').read_bytes(), 'same takeover save')
+    for year in (3620, 3600):
+        original = (before / f'ca_b{year}.net').read_bytes()
+        desktop = (trial / f'return/store/ca_b{year}.net').read_bytes()
+        check([i for i in range(1172) if original[i-1172] != desktop[i-1172]], [308, 309], 'open word')
+        check(original[3708:3718], desktop[3708:3718], 'same Roman upkeep')
+        units = unit_offset(original)
+        if year == 3620:
+            cursor = units + 6 * 32 + 2 * 88 + 63
+            check([struct.unpack_from('<hh', b, cursor) for b in (original, desktop)],
+                  [(59, 31), (8, 22)], 'saved and recentered cursors')
+            check([i for i in range(368) if original[units+i] != desktop[units+i]],
+                  [26, 58, 90, 122, 154, 186, 276, 364], 'unit and city IDs')
+        else:
+            check([(b[units+32], b[units+40], b[units+111]) for b in (original, desktop)],
+                  [(8, 0, 11), (6, 9, 255)], 'Go To timing')
+    for name, x, order in [('Ca_Auto.NET', 6, 11), ('ca_b3580.net', 4, 255)]:
+        save = (trial / 'original' / name).read_bytes()
+        start = unit_offset(save)
+        check((save[28], save[start+32], save[start+47], save[start+96]), (22, x, order, 4), 'after Warrior skip')
+
+
 def verify_roman_transfer(root, validation, checker):
     trial = root / 'pair301'
     hashes = json.loads((validation / 'm6-windows-roman-transfer-2026-12-23.json').read_bytes())
@@ -3594,6 +3673,7 @@ def main():
     corpus.add_argument('--sandbox-installed', action='store_true', help='Replay both installed path rejections')
     corpus.add_argument('--sandbox-rounds', action='store_true', help='Replay the stalled simultaneous timer vote')
     corpus.add_argument('--sandbox-mixed-turns', action='store_true', help='Check three original-host simultaneous turns')
+    corpus.add_argument('--roman-wait', action='store_true', help='Check local input after a peer finishes and the original Go To timing')
     corpus.add_argument('--roman-transfer', action='store_true', help='Check turn 18 resync, Viking takeover and original Roman reload')
     corpus.add_argument('--roman-script', action='store_true', help='Check the scripted Roman turns and original growth after reload')
     corpus.add_argument('--roman-village', action='store_true', help='Compare Roman turn 19 through 22 after resynchronization')
@@ -3625,6 +3705,10 @@ def main():
     corpus.add_argument('--sandbox-roster', dest='profile_trial', action='store_const', const='roster',
                         help='Check simultaneous running profiles with and without a second live joiner')
     args = parser.parse_args()
+    if args.roman_wait:
+        verify_roman_wait(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified the local wait, turn 19 transfer, Map Making and historical Go To timing')
+        return
     if args.roman_transfer:
         verify_roman_transfer(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified resync, Viking transfer, declined return and original Roman reload')

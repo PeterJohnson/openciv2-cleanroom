@@ -244,12 +244,17 @@ public abstract partial class LocalGameplaySession
         var m = runtime.World.Globals.MessageOptions;
         var p = runtime.Process.MultiplayerPreferences;
         var live = runtime.World.Multiplayer.Saved;
+        // Another simultaneous player can update the shared turn flags while
+        // our local movement phase is still suspended at the same input.
+        bool endOfTurn = this is NetworkTurns { NeedsInput: true } network && live.Simultaneous
+            ? !network.WaitingForUnit && runtime.World.Globals.ActiveUnit is null
+            : runtime.World.Globals.TransientFlags.EndOfTurn;
         return new(new(o.Sound, o.Music, o.Wait, o.Autosave, o.EnemyMoves, o.SkipEnemyPauses, o.FastSlide, o.Advice, o.Tutorial, o.MouseGoTo, o.EnterClosesCity),
             new(o.Throne, o.Diplomacy, o.Heralds, o.AdvanceCivilopedia, o.Council, o.WonderMovies),
             new(!m.GrowthHalted, !m.ImprovementBuilt, !m.UnitBuilt, !m.InvalidBuild, !m.Disorder, !m.OrderRestored, !m.Celebration,
                 !m.FoodLow, !m.Pollution, !m.ProductionPenalty, !m.ZoomToCity), o.Grid,
             runtime.World.Globals.Multiplayer == GameMode.Hotseat ? new(p.ClearChatNewGame, p.ClearChatBoot, live.DoubleProduction, live.DoubleMovement) : null)
-        { ShipsAllowed = !runtime.World.Globals.Rules.Bloodlust, EndOfTurn = runtime.World.Globals.TransientFlags.EndOfTurn, ResumeMovement = ResumeMovement(), MovementMode = runtime.World.MovementMode, ParadropRange = runtime.Process.Rules.Definitions.Cosmic.ParadropRange };
+        { ShipsAllowed = !runtime.World.Globals.Rules.Bloodlust, EndOfTurn = endOfTurn, ResumeMovement = ResumeMovement(), MovementMode = runtime.World.MovementMode, ParadropRange = runtime.Process.Rules.Definitions.Cosmic.ParadropRange };
     }
 
     internal bool ApplyOptions(OptionGroup group, LocalOptions expected, LocalOptions changed, IMusicControl music)

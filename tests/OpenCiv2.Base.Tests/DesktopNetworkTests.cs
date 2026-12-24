@@ -4349,12 +4349,25 @@ public sealed partial class DesktopNetworkTests
                 {
                     Assert.Equal(b.LocalCivilization, second.World.Multiplayer.ResumeCiv);
                     Assert.Null(two.ObserveSinglePlayer()!.ActiveUnit);
+                    // A peer finishing movement can publish a cleared shared wait flag
+                    // while this local human phase is still waiting at idle input.
+                    ref var globals = ref second.World.Globals;
+                    bool savedWait = globals.TransientFlags.EndOfTurn;
+                    globals.TransientFlags.EndOfTurn = false;
+                    Assert.True(((ILocalOptions)remote).ReadOptions(two)!.EndOfTurn);
+                    Assert.False(globals.TransientFlags.EndOfTurn);
+                    globals.TransientFlags.EndOfTurn = savedWait;
                     Run(second, remote, NetworkTurns.EndTurn);
                     for (int step = 0; step < 8 && !two.ObserveSinglePlayer()!.CanAct; step++)
                     { Run(second, remote, NetworkTurns.Advance); }
                     Assert.True(two.ObserveSinglePlayer()!.CanAct);
                     Assert.Equal(3, second.World.Globals.Turn);
                     Assert.NotNull(two.ObserveSinglePlayer()!.ActiveUnit);
+                    savedWait = globals.TransientFlags.EndOfTurn;
+                    globals.TransientFlags.EndOfTurn = true;
+                    Assert.False(((ILocalOptions)remote).ReadOptions(two)!.EndOfTurn);
+                    Assert.True(globals.TransientFlags.EndOfTurn);
+                    globals.TransientFlags.EndOfTurn = savedWait;
                 }
                 if (assets)
                 {
