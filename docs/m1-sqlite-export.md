@@ -1,9 +1,9 @@
 # Optional SQLite analysis export
 
-`oc2-sqlite export` writes an analysis database from the same immutable stored snapshot
-used by inspection. It supports the current save/raw-map domain and limitations
-in [m1-inspection.md](m1-inspection.md). The database is a disposable analysis
-artifact; the game never loads it as a save, checkpoint or replay. The implemented domain is bounded by M1.
+`oc2-sqlite export` defaults to the immutable stored snapshot used by
+[inspection](m1-inspection.md). Alder Valley saves also support a
+[loaded player view](#loaded-player-view). The game never loads an analysis
+database as a save, checkpoint or replay.
 
 ## Build and run
 
@@ -23,7 +23,7 @@ See [packaging](packaging.md) for self-contained archives, notices and extracted
 package tests. The exporter rejects an existing destination and preserves source
 files; cancellation/publication rules below remain part of its contract.
 
-## Schema 1
+## Stored schema 1
 
 The analysis schema is independently versioned as `openciv2-analysis/1`.
 `PRAGMA user_version` is 1 and `PRAGMA application_id` is `0x4f433253`.
@@ -70,6 +70,56 @@ Use a decimal/integer library for unsigned 64-bit analysis outside SQLite. Cast
 only fields whose domain is known to fit its signed 64-bit INTEGER. Opening an
 export for analysis neither requires nor changes the original installation.
 
+## Compare two stored snapshots
+
+Export two saves of the same game to new paths with `oc2-sqlite`, then open
+the first database with an independent SQLite client.
+
+```sh
+oc2-sqlite export before.sav --sqlite before.sqlite --json
+oc2-sqlite export after.sav --sqlite after.sqlite --json
+sqlite3 -readonly before.sqlite
+```
+
+Attach the second export as `later`. Check both source hashes against the
+receipts and verify the format, access and validation status before comparing
+slots. Each export has its own snapshot ID.
+
+```sql
+ATTACH DATABASE 'after.sqlite' AS later;
+SELECT 'before' AS sample, * FROM main.snapshots
+UNION ALL SELECT 'after', * FROM later.snapshots;
+
+SELECT a.slot, a.integer_decimal AS earlier_count, b.integer_decimal AS later_count
+FROM main.fields AS a JOIN later.fields AS b USING (section, slot, name)
+WHERE a.section = 'civilizations' AND a.name = 'military_count'
+  AND a.integer_decimal IS NOT b.integer_decimal
+ORDER BY a.slot;
+```
+
+The counts are stored values. The query only compares fields present in both
+exports. To include added and removed slots, run the packaged
+[compare-records.sql](../examples/sqlite/compare-records.sql) in the same
+connection with `.read compare-records.sql` or paste its contents. It compares
+raw bytes by section and slot. Moving identical bytes to a new file offset
+does not count as a change. A reused unit or city slot can refer to a different
+entity, so inspect the token before interpreting a change.
+
+## Loaded player view
+
+```sh
+oc2-sqlite export alder.sav --view loaded --rules alder-valley --sqlite player.sqlite --json
+```
+
+The receipt identifies `openciv2-player-analysis/1`. Check `metadata` for
+`schema`, `source_sha256`, `view=loaded`, `access=player`, `rules`, `observer`
+and session identity. Both schemas use the same SQLite application ID and
+user version. The loaded schema exposes `player`, `units`, `cities`,
+`worked_tiles`, `tiles` and `advances` under the local player's visibility
+rules. Loading can renew entity identities and rebuild counts. Use the stored
+view for file comparisons. The library can also export a live local player
+snapshot without a source file hash.
+
 ## Failure and cancellation boundary
 
 The export library accepts only an owned immutable snapshot, a stop token and
@@ -107,8 +157,9 @@ The [original-file report](validation/README.md) records
 matching source hashes, unchanged inputs and independent SQLite integrity checks.
 Three legacy files publish no output. Proprietary contents and derived databases
 remain outside the repository. These are file observations, not original-program
-execution or gameplay compatibility evidence. Live observer-filtered export and
-loaded-state analysis await their owning session/query implementations.
+execution or gameplay compatibility evidence. The
+[local play driver](../tools/dotnet/run_local_play_native.py) checks the
+separate Alder Valley loaded view against the player's observation.
 
 
 Current C# sources and tests are mapped in [implementation coverage](testing/coverage.md).

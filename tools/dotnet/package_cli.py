@@ -22,6 +22,8 @@ import zipfile
 from write_identity import COMMON, ROOT, sha
 from publish_notices import verify as verify_notices
 
+COMPARE_SQL = ROOT / 'examples/sqlite/compare-records.sql'
+
 
 def host_rid():
     system = {'Linux': 'linux', 'Darwin': 'osx', 'Windows': 'win'}.get(platform.system())
@@ -39,7 +41,8 @@ def sources():
     paths = {ROOT / p for p in COMMON}
     paths.update(p for folder in ('src', 'tests', 'native', 'packaging', 'solutions') for p in (ROOT / folder).rglob('*') if p.is_file()
                  and not {'bin', 'obj', '__pycache__', 'TestResults'} & set(p.relative_to(ROOT).parts))
-    paths.update([Path(__file__).resolve(), ROOT / 'tools/dotnet/build_sqlite.py', ROOT / 'tools/dotnet/publish_notices.py', ROOT / 'LICENSE'])
+    paths.update([Path(__file__).resolve(), ROOT / 'tools/dotnet/build_sqlite.py', ROOT / 'tools/dotnet/publish_notices.py',
+                  ROOT / 'LICENSE', ROOT / 'docs/m1-sqlite-export.md', COMPARE_SQL])
     return {p.relative_to(ROOT).as_posix(): sha(p) for p in sorted(paths)}
 
 
@@ -147,14 +150,17 @@ def main():
         shutil.copyfile(ROOT / 'packaging/locks' / rid / (project + '.json'), notices / 'packages.lock.json')
         if args.sqlite:
             dependencies['sqlite'] = json.loads((directory / 'oc2-sqlite-build.json').read_text())
+            shutil.copyfile(COMPARE_SQL, directory / COMPARE_SQL.name)
         (directory / 'README.txt').write_text(
             'OpenCiv2 finite M1 command-line tools\n\n'
             f'Run {command}{".exe" if rid.startswith("win-") else ""} --help\n'
             'Includes the .NET runtime; no .NET installation is required.\n'
             'Requires the operating system libraries supported by .NET 11 (including ICU).\n'
-            'This is an unsigned development package, not a full playable game.\n'
+            'This unsigned development package contains command-line tools only.\n'
             'Input game/content files are supplied separately.\n'
-            'LICENSE.txt and notices/ contain license terms; SQLite packages also include SQLITE-NOTICE.txt.\n', encoding='utf-8')
+            'LICENSE.txt and notices/ contain license terms.\n'
+            + ('SQLITE-NOTICE.txt covers SQLite. Use compare-records.sql with two stored exports.\n'
+               'Analysis databases cannot be used as saves or replay checkpoints.\n' if args.sqlite else ''), encoding='utf-8')
         if sources() != before:
             raise ValueError('Build inputs changed during packaging; discard and retry')
         manifest = {'format': 'openciv2-cli-package/1', 'rid': rid, 'command': command,

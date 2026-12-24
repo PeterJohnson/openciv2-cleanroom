@@ -50,7 +50,11 @@ archives/checksums as acceptance artifacts. The test extracts the actual archive
 under a Unicode/spaced path, checks every manifest hash, points runtime discovery
 at empty directories, and requires the .NET host trace to identify the extracted
 CoreCLR. It runs the existing inspection/content/pack/rules suites, plus SQLite
-export checks when enabled. The test-only stored round-trip executable is not
+export checks when enabled. The base package must reject export with exit 3,
+leave the input unchanged and create no database. The SQLite suite uses
+Python's independent reader to run the packaged
+[cross-snapshot example](m1-sqlite-export.md#compare-two-stored-snapshots) in
+both directions. The test-only stored round-trip executable is not
 shipped; its standalone test remains in normal native acceptance. Missing and
 modified package files must fail manifest validation. This proves bundled-runtime
 execution on the test host, not operation on a machine lacking required OS libraries.
@@ -77,7 +81,7 @@ Each archive contains:
   The two shipped packages are `RandN.Core` and `RandN.Pcg32` 0.5.0; their package
   content hashes are in the shipped `notices/packages.lock.json`.
 - SQLite packages additionally contain the pinned native library,
-  `oc2-sqlite-build.json` and `SQLITE-NOTICE.txt`. SQLite is public domain; its
+  `oc2-sqlite-build.json`, `SQLITE-NOTICE.txt` and `compare-records.sql`. SQLite is public domain; its
   source archive hash, compiler/configuration and produced library hash are in
   the receipt. Lua, Avalonia and Skia are not part of these CLI packages.
 
