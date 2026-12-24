@@ -4425,11 +4425,12 @@ def verify_linux_rivers(root, validation, checker):
 
 def verify_linux_trio(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-trio-2026-12-24.json', checker)
-    for trial in ('lxtrio', 'lxyield'):
+    for trial in ('lxtrio', 'lxyield', 'lxsteps'):
         verify_trio_transfer(root, trial)
 
 
 def verify_trio_transfer(root, trial):
+    steps = trial == 'lxsteps'
     first = root / trial
     second = first / 'second'
 
@@ -4444,15 +4445,20 @@ def verify_trio_transfer(root, trial):
         check([s['kind'] for s in original['signals']],
               [22, 156, 139, 140, 141, 142, 109, 109, 109, 143] + transfer, 'original movement and exit')
         check(original['signals'][-5]['civilization'], civ, 'seat before transfer')
-        check([s['kind'] for s in successor['signals']], [139, 140, 141, 142, 109, 109, 143] * 4 + transfer,
-              'four movement barriers and transfer to Babylon')
+        check([s['kind'] for s in successor['signals']], [139, 140, 141, 142, 109, 109, 143] * (3 if steps else 4) + transfer,
+              'movement barriers and transfer to Babylon')
         links.append(successor['link'])
+        if steps:
+            continue
         state = snapshot(folder, 'final34')['play']
         check((state['Turn'], state['Civilization'], state['Gold'], state['Research']['Advance'], state['CanAct']),
               (34, name, gold, advance, True), 'playable after timed wait')
     for tx, rx in [('tx', 'rx'), ('rx', 'tx')]:
         check((first / f'{links[0]}-{tx}.bin').read_bytes(), (second / f'{links[1]}-{rx}.bin').read_bytes(),
               'identical replacement stream')
+    if steps:
+        verify_step_transfer(root, first, second, snapshot)
+        return
     signals = snapshot(first, 'final')['turnSignals'][1]['signals']
     check(signals[21]['elapsedMs'] - signals[20]['elapsedMs'] > 60000, True, 'idle after third completion')
     if trial == 'lxtrio':
@@ -4488,6 +4494,45 @@ def verify_trio_transfer(root, trial):
         check((struct.unpack_from('<h', data, 28)[0], data[47]), (35, 4), 'solo save')
     check(len(v), len(b), 'same image size')
     check([(i, a, c) for i, (a, c) in enumerate(zip(v, b)) if a != c], differences, 'local fields and tile')
+
+
+def verify_step_transfer(root, first, second, snapshot):
+    def task(folder, label, turn, status, count):
+        state = snapshot(folder, label)
+        script = state['automation']
+        check((state['play']['Turn'], script['Status'], script['Detail'], script['Paused']),
+              (turn, status, f'network-steps.lua ({count} submitted)', status == 'Paused'), label)
+        return state
+
+    def completions(folder, index):
+        link = snapshot(folder, 'final')['turnSignals'][index]['link']
+        packets = river_packets((folder / (link + '-tx.bin')).read_bytes())
+        return [body for kind, body in packets if kind == 143]
+
+    for folder, civ, name, label in [(first, 3, 'Vikings', 'promoted'), (second, 2, 'Babylonians', 'rejoined')]:
+        manual = root / 'lxyield' / folder.relative_to(first)
+        expected = [struct.pack('<6i4x', civ, 0, 0, 0, 0, 0)]
+        check(completions(manual, 0), expected, 'manual movement completion')
+        check(completions(folder, 0), expected, 'scripted movement completion')
+        for phase in ('paused', 'left', label):
+            task(folder, phase, 31, 'Paused', 1)
+        task(folder, 'play32', 32, 'Paused', 1)
+        state = task(folder, 'play33', 33, 'Completed', 2)
+        check((state['play']['Civilization'], state['play']['CanAct']), (name, True), 'same player after transfer')
+    check(completions(second, 1), completions(root / 'lxyield/second', 1)[:3], 'three reconnected completions')
+    check(snapshot(first, 'sent')['message'], 'Host transfer sent.', 'second transfer')
+    task(second, 'restart', 33, 'Paused', 1)
+    check(task(second, 'solo', 33, 'Paused', 1)['message'], 'You are now hosting.', 'second promotion')
+    task(second, 'play34', 34, 'Paused', 1)
+    check(task(second, 'running34', 35, 'Running', 2)['prompt'], 'Choose the next advance.', 'waiting for player')
+    state = task(second, 'play35', 35, 'Completed', 2)['play']
+    check((state['CanAct'], state['Research']['Advance']), (True, 46), 'Map Making after scrolling')
+    v, b, solo = [(first / name).read_bytes() for name in ('v33.NET', 'b33.NET', 'b35.NET')]
+    for data, turn, mask in [(v, 33, 12), (b, 33, 12), (solo, 35, 4)]:
+        check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, mask), 'step save')
+    check(len(v), len(b), 'step save lengths')
+    check([i for i, pair in enumerate(zip(v, b)) if pair[0] != pair[1]],
+          [39, 40, 41, 41875, 41877, 44823], 'local seat and cursor fields')
 
 
 def verify_linux_clocks(root, validation, checker):

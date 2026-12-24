@@ -27,6 +27,10 @@ if [[ -n ${M6_PLAYER_SCRIPT:-} ]]; then
     options+=(--player-script "$M6_PLAYER_SCRIPT"
         --desktop src/OpenCiv2.Desktop.Automation/bin/Release/net11.0/OpenCiv2.Desktop.Automation)
 fi
+if [[ -n ${M6_PLAYER_STEPS:-} ]]; then
+    : "${M6_PLAYER_SCRIPT:?Set a player script for step mode}"
+    options+=(--player-steps "$M6_PLAYER_STEPS")
+fi
 desktop+=("${options[@]}")
 if [[ $1 == host ]]; then
     ip link add cleanroom type veth peer name original

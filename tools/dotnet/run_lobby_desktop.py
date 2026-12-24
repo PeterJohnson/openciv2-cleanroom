@@ -85,7 +85,10 @@ def main():
     parser.add_argument('--load-net', type=Path, help='Start --external host from a private classic NET')
     parser.add_argument('--rivers', type=Path, help='Install a private Rivers campaign directory for this external peer')
     parser.add_argument('--player-script', type=Path, help='Load a local player script in the external automation desktop')
+    parser.add_argument('--player-steps', type=int, help='Run --player-script with this step state version')
     args = parser.parse_args()
+    if args.player_steps is not None and (not args.player_script or not 1 <= args.player_steps <= 0xffffffff):
+        parser.error('--player-steps requires --player-script and a positive uint32 version')
     if (args.bind_address or args.rivers or args.player_script) and not args.external:
         parser.error('--bind-address, --rivers and --player-script require --external')
     if args.second_guest and args.external != 'join':
@@ -95,7 +98,7 @@ def main():
     if args.external:
         unsupported = [key for key, value in vars(args).items()
                        if value and key not in ('output', 'desktop', 'content', 'external', 'bind_address', 'load_net', 'lan',
-                                                'rivers', 'player_script', 'second_guest')]
+                                                'rivers', 'player_script', 'player_steps', 'second_guest')]
         if unsupported:
             parser.error(f'Use the desktop UI for external peer options: {unsupported}')
     if args.intelligence_expiry:
@@ -221,6 +224,8 @@ def main():
         script = ['--script', 'examples/automation/network-turn.lua'] if args.script or args.script_transfer or args.step_transfer else []
         if args.player_script:
             script = ['--script', str(args.player_script.resolve(strict=True))]
+            if args.player_steps is not None:
+                script += ['--steps', str(args.player_steps)]
         if args.reject_record:
             script = ['--script', 'examples/automation/network-turn.lua', '--record', str(root / 'local.trace')]
         if args.script_transfer and role == 'join':
