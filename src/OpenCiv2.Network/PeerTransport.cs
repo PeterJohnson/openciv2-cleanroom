@@ -41,6 +41,7 @@ public sealed class PeerTransport
     private int accepting;
     private uint started, timeout;
     public int LocalId { get; private set; }
+    internal bool HasLink(int id) => (uint)id < links.Length && links[id] != null;
     public bool HasRemote => links.Any(link => link != null);
     public bool AcceptPending => accepting != 0;
     public int Count => (host ? 1 : 0) + links.Count(link => link != null);

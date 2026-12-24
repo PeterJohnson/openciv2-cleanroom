@@ -51,6 +51,25 @@ public sealed partial class NetworkLobby
         return true;
     }
 
+    // A registration can be dispatched after its socket closed. Before
+    // address matching, these rows have no civilization to drop through
+    // the normal turn loss path. Retain the original reconnect deadline.
+    public bool RefreshArrivals(Roster saved)
+    {
+        int previous = Awaited;
+        for (int i = 1; i < players.Length; i++)
+        {
+            var player = players[i];
+            if (player.Active != 0 && player.Connection > 0 && !inbox.HasLink(player.Connection))
+            {
+                if (Remove(player.Connection) && player.Civilization is >= 1 and <= 7)
+                { ClearClaim(player.Civilization, false); }
+            }
+        }
+        Awaited = saved.Count - Count;
+        return previous != Awaited;
+    }
+
     public bool MatchAddresses(Roster saved)
     {
         for (int i = 0; i < players.Length; i++)

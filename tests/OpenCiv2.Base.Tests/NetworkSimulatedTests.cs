@@ -609,7 +609,7 @@ public sealed partial class DesktopNetworkTests
         Assert.Equal(0, 0x0a & ~(lobby.Humans | lobby.Claimed));
     }
 
-    private sealed record RejectedJoin(uint Kind, bool Profile = false, bool Existing = false, bool Successor = false);
+    private sealed record RejectedJoin(uint Kind, bool Profile = false, bool Existing = false, bool Successor = false, bool DisconnectDuringFlush = false);
 
     [Theory]
     [InlineData(40)]
@@ -625,6 +625,25 @@ public sealed partial class DesktopNetworkTests
     [InlineData(0)]
     public void RejectSuccessorPublication(int kind) =>
         RunProvider(false, rejectJoin: new((uint)kind, Successor: true));
+
+    [Fact]
+    public void ClaimPublicationReportsRefusalAndRetainsLocalNotification()
+    {
+        var host = new SimulatedPeer(true);
+        var output = new SimulatedStream { Immediate = true };
+        Assert.Equal(1, host.Transport.BeginAccept(output, 0));
+        host.Transport.FinishAccept(500);
+        output.RejectKind = 42;
+        Assert.False(host.Lobby.PublishClaims());
+        Assert.Equal(1, host.Inbox.Received(42));
+        Assert.Null(output.RejectKind);
+        Assert.True(host.Lobby.PublishClaims());
+        Assert.Equal(2, host.Inbox.Received(42));
+    }
+
+    [Fact]
+    public void SuccessorLosesLastGuestWhileSendingRoster() =>
+        RunProvider(false, rejectJoin: new(0, Successor: true, DisconnectDuringFlush: true));
 
     [Fact]
     public void RepeatedJoinReleaseRefusalDropsOnlyTheUnreachableLink()
@@ -1206,10 +1225,20 @@ public sealed partial class DesktopNetworkTests
                     guest.Lobby.PollMessages!(1);
                     remote.PumpClock();
                     if (guest.Transport.InFlush)
-                    { tick += 60000; }
+                    {
+                        if (rejectJoin.DisconnectDuringFlush)
+                        {
+                            Assert.True(guest.Transport.Pending(1));
+                            guest.Transport.Disconnect(1);
+                            remote.PumpClock();
+                            break;
+                        }
+                        else
+                        { tick += 60000; }
+                    }
                 }
-                Assert.Equal(0, guest.Lobby.Awaited);
-                Assert.Equal(2, guest.Lobby.Count);
+                Assert.Equal(rejectJoin.DisconnectDuringFlush ? 1 : 0, guest.Lobby.Awaited);
+                Assert.Equal(rejectJoin.DisconnectDuringFlush ? 1 : 2, guest.Lobby.Count);
                 Assert.Null(renewed.RejectKind);
                 Assert.True(remote.Stopped);
                 Assert.False(remote.Transferring || guest.Transport.InFlush);

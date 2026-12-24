@@ -244,11 +244,11 @@ public sealed partial class NetworkLobby
         }
     }
 
-    public void PublishClaims()
+    public bool PublishClaims()
     {
         var bytes = Messages.EncodeArguments(42, [unchecked((short)Claimed), 0, 0, 0, 0, 0], [], 0);
         inbox.Increment(42);
-        inbox.Send(255, bytes);
+        return inbox.Send(255, bytes);
     }
 
     public bool RequestNation(int civilization, int leader, bool unlock = false)

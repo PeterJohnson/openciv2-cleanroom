@@ -10,12 +10,22 @@ namespace OpenCiv2.Base.Tests;
 
 public sealed partial class DesktopNetworkTests
 {
+    public enum ReturnSchedule { None, FirstOnly, LostGreeting, LostArrival, ReplaceArrival, LostDuringPublication }
+
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public void PromotionTimeoutDistinguishesPartialArrival(bool partial, bool loseGreeting)
+    [InlineData(ReturnSchedule.None)]
+    [InlineData(ReturnSchedule.FirstOnly)]
+    [InlineData(ReturnSchedule.LostGreeting)]
+    [InlineData(ReturnSchedule.LostArrival)]
+    [InlineData(ReturnSchedule.ReplaceArrival)]
+    [InlineData(ReturnSchedule.LostDuringPublication)]
+    public void PromotionTimeoutDistinguishesPartialArrival(ReturnSchedule schedule)
     {
+        bool partial = schedule != ReturnSchedule.None;
+        bool loseGreeting = schedule == ReturnSchedule.LostGreeting;
+        bool replace = schedule == ReturnSchedule.ReplaceArrival;
+        bool publishLoss = schedule == ReturnSchedule.LostDuringPublication;
+        bool holdPublication = false;
         uint now = 0;
         var rules = NativeRules.Load(ClassicContent.Builtin.Load()).Input;
         var runtime = new List<SessionRuntime>();
@@ -23,7 +33,7 @@ public sealed partial class DesktopNetworkTests
         var random = new List<GameplayRandom>();
         var setup = new List<NetworkStart>();
         var turns = new List<NetworkTurns>();
-        bool closed = false;
+        bool closed = false, dropped = false, releaseLast = false;
         void Until(Func<bool> done, string phase)
         {
             var watch = Stopwatch.StartNew();
@@ -34,9 +44,9 @@ public sealed partial class DesktopNetworkTests
                 {
                     // All three guests acknowledge the old host. One or both
                     // of the non-promoted guests then stop before reconnecting.
-                    if (i >= (partial ? 3 : 2) && turns.Count > i && turns[i].Transferring)
+                    if (!releaseLast && i >= (partial ? 3 : 2) && turns.Count > i && turns[i].Transferring)
                     { continue; }
-                    if (closed && i == 1)
+                    if (closed && i == 1 || dropped && i == 2)
                     { continue; }
                     var status = sockets[i].Pump(now);
                     if (loseGreeting && i == 1 && runtime[1].World.Multiplayer.NetworkHost && status == null)
@@ -51,7 +61,7 @@ public sealed partial class DesktopNetworkTests
                     if (status != null && !setup[i].Ready)
                     { setup[i].Poll(now); }
                     Assert.Null(sockets[i].Error);
-                    if (turns.Count > i)
+                    if (turns.Count > i && !(i == 1 && holdPublication))
                     { turns[i].PumpClock(); }
                 }
                 now++;
@@ -113,9 +123,45 @@ public sealed partial class DesktopNetworkTests
             Until(() => turns[0].Stopped && runtime[1].World.Multiplayer.NetworkHost &&
                 sockets[1].Lobby.Awaited == (partial ? 1 : 2), "rebind");
             Assert.True(turns[1].Transferring);
-            now += 61000;
+            if (schedule == ReturnSchedule.LostArrival || replace)
+            {
+                // The new host received registration, but has not matched
+                // addresses yet. The other guest is still on the old link.
+                Assert.Equal(2, sockets[1].PlayerCount);
+                dropped = true;
+                sockets[2].Dispose();
+                Until(() => sockets[1].PlayerCount == 1, "registered arrival disconnected");
+                Assert.Equal(2, sockets[1].Lobby.Awaited);
+                Assert.True(turns[1].Transferring);
+            }
+            if (replace)
+            {
+                releaseLast = true;
+                Until(() => sockets[1].Lobby.Awaited == 1, "last guest registered");
+                Assert.True(turns[1].Transferring);
+            }
+            if (publishLoss)
+            {
+                releaseLast = true;
+                Until(() => sockets[1].Lobby.Awaited == 0, "both guests registered");
+                Assert.True(turns[1].Transferring);
+                Assert.Equal(3, sockets[1].PlayerCount);
+                Assert.True(sockets[1].Lobby.Handoff);
+                // Pump the socket close between PublishList and the flush poll.
+                holdPublication = true;
+                sockets[1].Lobby.PlayingLoss += id =>
+                {
+                    Assert.Equal(1, id);
+                    holdPublication = false;
+                };
+                dropped = true;
+                sockets[2].Dispose();
+                Until(() => !holdPublication, "loss during roster publication");
+            }
+            else
+            { now += 61000; }
             Until(() => !turns[1].Transferring, "timeout");
-            if (!partial)
+            if (!partial || schedule == ReturnSchedule.LostArrival)
             {
                 Assert.True(turns[1].Stopped);
                 Assert.False(runtime[1].World.PlayerPhaseActive);
@@ -125,16 +171,20 @@ public sealed partial class DesktopNetworkTests
             }
             Assert.Contains("1 player did not reconnect", turns[1].TransferMessage);
             Assert.False(turns[1].Stopped);
-            Until(() => !turns[2].Transferring && sockets[2].Lobby.LocalSlot == 1 &&
+            int survivor = dropped ? 3 : 2;
+            int absent = dropped ? 2 : 3;
+            int slot = publishLoss ? 2 : 1;
+            Assert.Equal(setup[survivor].LocalCivilization, sockets[1].Lobby.Players[slot].Civilization);
+            Until(() => !turns[survivor].Transferring && sockets[survivor].Lobby.LocalSlot == slot && sockets[survivor].PlayerCount == 2 &&
                 runtime[1].World.Globals.HumanPlayers.Count == 2, "remaining roster");
             Assert.Equal(2, sockets[1].PlayerCount);
-            Assert.False(runtime[1].World.Globals.HumanPlayers.Contains(setup[3].LocalCivilization));
+            Assert.False(runtime[1].World.Globals.HumanPlayers.Contains(setup[absent].LocalCivilization));
             Run(1, NetworkTurns.Advance);
             Assert.True(turns[1].CanSave);
             Run(1, NetworkTurns.EndTurn);
-            Until(() => turns[2].Player!.ObserveSinglePlayer()!.CanAdvance, "new grant");
-            Run(2, NetworkTurns.Advance);
-            Assert.True(turns[2].CanSave);
+            Until(() => turns[survivor].Player!.ObserveSinglePlayer()!.CanAdvance, "new grant");
+            Run(survivor, NetworkTurns.Advance);
+            Assert.True(turns[survivor].CanSave);
         }
         finally
         {

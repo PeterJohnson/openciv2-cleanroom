@@ -255,6 +255,7 @@ public sealed partial class NetworkTurns
                 }
                 return;
             case Transfer.Rebind:
+                lobby.RefreshArrivals(savedRoster!);
                 if (lobby.Awaited > 0 && !expired)
                 {
                     return;
@@ -274,6 +275,9 @@ public sealed partial class NetworkTurns
                     FinishTransfer();
                     return;
                 }
+                // The addresses are now bound. Close registration until
+                // the last roster has drained to the surviving guests.
+                lobby.Handoff = true;
                 if (!NetworkWorldImage.SendOptions(runtime, inbox, 255) || !lobby.PublishList())
                 {
                     FailTransfer("Host transfer failed while publishing the new roster.");
@@ -287,8 +291,19 @@ public sealed partial class NetworkTurns
                 {
                     if (remaining != 0)
                     { FailTransfer("Host transfer failed while waiting for the new roster to send."); }
-                    else
+                    // N05 counts only live queues. Closing a socket can empty
+                    // its queue without delivering the roster.
+                    else if (!lobby.RefreshArrivals(savedRoster!))
                     { FinishTransfer(); }
+                    else if (lobby.Count <= 1)
+                    { FailTransfer("Host transfer failed. All reconnecting players disconnected."); }
+                    else
+                    {
+                        if (!lobby.PublishClaims() || !lobby.PublishList())
+                        { FailTransfer("Host transfer failed while updating the new roster."); }
+                        else
+                        { transferFlush = inbox.BeginFlush(now, 60000); }
+                    }
                 }
                 return;
         }
