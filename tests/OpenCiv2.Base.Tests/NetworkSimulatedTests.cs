@@ -14,6 +14,25 @@ namespace OpenCiv2.Base.Tests;
 
 public sealed partial class DesktopNetworkTests
 {
+    [Fact]
+    public void FreshCityBackingRetainsInactivePartnerBytesAcrossReuse()
+    {
+        using var runtime = new SessionRuntime(new(), new(332));
+        var entities = runtime.World.Entities;
+        var cities = entities.Cities;
+        cities.SetEnd(2);
+        ref var city = ref cities.Scanned[1];
+        city.Token = new(2);
+        byte[] Partners() => ClassicRecords.Encode(StateConversion.ToStored(cities.Scanned[1]))[68..74];
+        Assert.Equal(new byte[6], Partners());
+        city.RoutePartners[1] = new(0x1234);
+        city.RoutePartners[2] = null;
+        Assert.True(cities.FinishDeletion(1));
+        entities.InvalidateForNewSession();
+        cities.SetEnd(2);
+        Assert.Equal(new byte[] { 0, 0, 0x34, 0x12, 0xff, 0xff }, Partners());
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

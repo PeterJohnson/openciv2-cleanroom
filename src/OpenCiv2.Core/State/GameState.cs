@@ -46,6 +46,14 @@ public sealed class GameState
     {
         ArgumentNullException.ThrowIfNull(process);
         Map = new(process.Fallback);
+        // C01 clears only the first three partner bytes. Fresh world
+        // storage starts with zero words (M6 §332), whereas a nullable
+        // reference would serialize as -1. Never reset reused slots here.
+        foreach (ref var city in Entities.Cities.Storage)
+        {
+            for (int i = 0; i < CityLimits.TradeRoutes; i++)
+            { city.RoutePartners[i] = new(0); }
+        }
     }
 
     public WorldLifetime Lifetime { get; } = new();

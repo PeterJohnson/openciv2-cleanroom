@@ -3824,7 +3824,14 @@ def verify_linux_naming(root, validation, checker):
     check([(i, a, b) for i, (a, b) in enumerate(zip(original_pair[1], before[1])) if a != b],
           [(62, 7, 0), (63, 0, 11), (64, 11, 3)] + [(i, 0, 255) for i in range(70, 74)],
           'original versus lxbytes demand and inactive partners')
-    for folder in (first, root / 'lxquick', root / 'lxplain', fixed, saved):
+    fresh = root / 'lxzero'
+    current = cities(fresh / 'guest.NET', 4, 6, 2)
+    for name in ('auto.NET', 'ui/host/Network-1.NET'):
+        check(cities(fresh / name, 4, 6, 2), current, name)
+    check(current[0], original_pair[0], 'unchanged Roman record')
+    check([(i, a, b) for i, (a, b) in enumerate(zip(original_pair[1], current[1])) if a != b],
+          [(62, 7, 0), (63, 0, 11), (64, 11, 3)], 'only demand differs from original')
+    for folder in (first, root / 'lxquick', root / 'lxplain', fixed, saved, fresh):
         transfer = folder.name in ('lxname', 'lxquick')
         if folder != first:
             check((folder / 'ui/resume.net').read_bytes(), source.read_bytes(), 'same turn two input')
@@ -3853,8 +3860,10 @@ def verify_linux_naming(root, validation, checker):
             else:
                 check(struct.unpack_from('<2i', payload), (1, 2), 'new city slot and bound')
                 check(payload[60:76], b'Babylon'.ljust(16, bytes(1)), 'default name returned to guest')
+                if folder == fresh:
+                    check(payload[96:102], bytes(6), 'inactive partners on creation')
             check(sum(f.get('kind') == kind - 4 for f in frames), 1, 'one settler deletion and reply')
-            if direction == 'tx' and folder in (fixed, saved):
+            if direction == 'tx' and folder in (fixed, saved, fresh):
                 result = next(i for i, f in enumerate(frames) if f.get('kind') == 60)
                 check([c for f in frames[result + 1:] for c in f.get('changes', [])
                        if c['id'] == 6 and c['offset'] < 136 and c['offset'] + c['size'] > 120],
