@@ -4435,18 +4435,17 @@ def verify_guest_rounds(root, checker, task, flood_save):
         check(view['play']['CanAct'], True, 'original host continues')
         for role in ('host', 'guest'):
             flood_save(folder / f'{role}{turn}.NET', turn, 6, trigger=8)
-    for suffix in ('', '2', '3', '4'):
-        choice = json.loads((returning / ('choice' + suffix + '.json')).read_bytes())
-        check(choice['message'], 'No civilizations are available.', 'claimed living seat')
-    check(sorted(profile_masks(checker, path) for path in returning.glob('tcp-*-rx.bin')),
-          [(4, 7, 2, 6, 0), (4, 7, 6, 6, 0), (5, 7, 2, 6, 0), (6, 7, 2, 6, 0)], 'running claims')
-    for path in returning.glob('tcp-*-tx.bin'):
-        check([k for k, _ in river_packets(path.read_bytes())], [47, 18, 50], 'no attempt to override claim')
+    verify_retained_claim(checker, returning, [(4, 7, 2, 6, 0), (4, 7, 6, 6, 0), (5, 7, 2, 6, 0), (6, 7, 2, 6, 0)])
     for name, turn in [('wait', 4), ('solo', 5), ('six', 6)]:
-        data = (folder / (name + '.NET')).read_bytes()
-        claimed = struct.unpack_from('<H', data, data.index(b'EVNT') - 1172 + 0x470)[0]
-        check((struct.unpack_from('<h', data, 28)[0], data[46], data[47], claimed), (turn, 7, 2, 6), name)
-        check(owned_cities(data, 2), [(40, 4, b'delta')], 'guest still alive')
+        verify_original_claim(folder / (name + '.NET'), turn)
+    lost = root / 'lxlose6'
+    check((lost / 'input.NET').read_bytes() == (folder / 'six.NET').read_bytes(), True, 'same abrupt input')
+    verify_returned_seat(lost, task, 6, [('saved', 'ui/join/scenarios/rivers/Network-2.NET', 6, 6)])
+    outbound, = lost.glob('tcp-*-tx.bin')
+    check([k for k, _ in river_packets(outbound.read_bytes()) if k not in (21, 43, 44)], [47, 18, 48, 46],
+          'no completion or Quit before abrupt loss')
+    verify_retained_claim(checker, lost / 'reconnected', [(6, 7, 2, 6, 0), (6, 7, 6, 6, 0), (7, 7, 2, 6, 0)])
+    verify_original_claim(lost / 'seven.NET', 7)
     restart = root / 'lxreloadseat'
     check((restart / 'input.NET').read_bytes() == (folder / 'six.NET').read_bytes(), True, 'unchanged autosave')
     profile, = restart.glob('tcp-*-rx.bin')
@@ -4478,6 +4477,23 @@ def verify_guest_rounds(root, checker, task, flood_save):
         check(task(live, name, 7, 0, 'Ready', 'found355.lua')[key], expected, name)
     verify_returned_seat(live, task, 7, [('saved', 'guest7.NET', 7, 6), ('post', 'post7.NET', 7, 4),
                                          ('saved8', 'ui/join/scenarios/rivers/Network-2.NET', 8, 4)])
+
+
+def verify_retained_claim(checker, returning, expected):
+    for attempt in range(1, len(expected) + 1):
+        suffix = '' if attempt == 1 else str(attempt)
+        choice = json.loads((returning / ('choice' + suffix + '.json')).read_bytes())
+        check(choice['message'], 'No civilizations are available.', 'claimed living seat')
+    check(sorted(profile_masks(checker, path) for path in returning.glob('tcp-*-rx.bin')), expected, 'running claims')
+    for path in returning.glob('tcp-*-tx.bin'):
+        check([k for k, _ in river_packets(path.read_bytes())], [47, 18, 50], 'no attempt to override claim')
+
+
+def verify_original_claim(path, turn):
+    data = path.read_bytes()
+    claimed = struct.unpack_from('<H', data, data.index(b'EVNT') - 1172 + 0x470)[0]
+    check((struct.unpack_from('<h', data, 28)[0], data[46], data[47], claimed), (turn, 7, 2, 6), path.name)
+    check(owned_cities(data, 2), [(40, 4, b'delta')], 'guest still alive')
 
 
 def verify_returned_seat(restart, task, initial, saves):
