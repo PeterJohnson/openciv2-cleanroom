@@ -825,6 +825,10 @@ public sealed partial class DesktopNetworkTests
     public void ConcurrentScenarioBindings(bool publishHostFirst) =>
         RunGeneratedWorld(true, 0, assets: true, publishHostFirst: publishHostFirst);
 
+    [Fact]
+    public void EventImageWaitsForAdmission() =>
+        RunGeneratedWorld(false, 1, assets: true, eventChooser: true);
+
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]
@@ -907,7 +911,7 @@ public sealed partial class DesktopNetworkTests
         int attack = 0, bool assets = false, bool diplomacy = false, bool retirement = false,
         bool? ballotHostLoss = null, bool apollo = false, bool setters = false,
         DiplomacyCase? placement = null, bool hostResponds = false, bool incite = false, bool? publishHostFirst = null, bool? foreignCaptures = null, int? takeoverSeat = null, bool? throne = null,
-        (bool Guest, bool Reply, string? Draft)? foundingExpiry = null)
+        (bool Guest, bool Reply, string? Draft)? foundingExpiry = null, bool eventChooser = false)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
@@ -2534,6 +2538,41 @@ public sealed partial class DesktopNetworkTests
                     Actions=new(){ChangeMoney=true,JustOnce=true},MoneyReceiverCiv=a.LocalCivilization,MoneyAmount=13},new(names))
             ]));
             first.World.Events.Loaded = true;
+        }
+        if (eventChooser)
+        {
+            using var chooser = new DesktopLobby("127.0.0.3", "Pat", "", "127.0.0.1", tick, host.Port, 0);
+            using var third = new SessionRuntime(new(), new(11));
+            using var setup = new NetworkStart(third, chooser.Inbox, chooser.Lobby, false,
+                new GameplayRandom(191, "chooser"), new(rules));
+            void PumpChooser()
+            {
+                if (chooser.Pump(tick) != null)
+                { setup.Poll(tick); }
+            }
+            Until(() => { PumpChooser(); return setup.Choosing; });
+            List<uint> received = [];
+            chooser.Inbox.Dispatch += (_, packet) => received.Add(packet.Header.Kind);
+            choices.Enqueue(0);
+            Run(first, local, NetworkTurns.Advance);
+            // Wait for a later roster refresh on the same ordered connection.
+            Assert.True(host.Lobby.PublishList());
+            Until(() => { PumpChooser(); return received.Contains(4u); });
+            Assert.DoesNotContain(7u, received);
+            Assert.DoesNotContain(37u, received);
+            Assert.True(setup.Choosing);
+            // Older hosts broadcast both packets even to a chooser.
+            ushort destination = checked((ushort)host.Lobby.Players.Single(p => p.Name == "Pat").Connection);
+            Assert.True(a.Image.SendFull(host.Inbox, destination));
+            Assert.True(host.Inbox.Send(destination, Messages.EncodeArguments(37, [1, 4, 0, 0, 0, 0], [], 0)));
+            Until(() => { PumpChooser(); return received.Contains(37u); });
+            Assert.Contains(7u, received);
+            Assert.False(setup.WorldReceived);
+            Assert.False(third.World.Events.Loaded);
+            Until(() => second.World.Events.Loaded);
+            Assert.True(second.World.Events.Collection.At(0).Values.Actions.Consumed);
+            Assert.Equal(initialGold + 37, second.World.Civilizations[a.LocalCivilization].Gold);
+            return;
         }
         if (attack == 72)
         {

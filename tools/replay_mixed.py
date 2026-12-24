@@ -4093,6 +4093,57 @@ def verify_linux_tasks(root, validation, checker):
         check(campaign_event_content(data), events, 'consumed events across abrupt loss and transfer')
         check(struct.unpack_from('<i', data, 12 + 0x14a + 8 * 0xf2 + 2 * 0x594 + 2)[0], 67, save)
 
+    # Same turn-two event, varying the admission time and host build.
+    def flood_save(path, turn, mask):
+        data = path.read_bytes()
+        check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, mask), path.name)
+        strings = b'Flood warning\0Second flood\0Scenario People 2\0'
+        start = len(data) - len(strings) - 2 * 444 - 8
+        check(data[start:start + 8], b'EVNT\x02\0\0\0', 'two flood events')
+        award = start + 452
+        check(struct.unpack_from('<II', data, award), (4, 0x49 if turn == 1 else 0x2049), 'one-shot award')
+        check(struct.unpack_from('<i', data, award + 44)[0], 2, 'scheduled turn')
+        check(struct.unpack_from('<ii', data, award + 376), (2, 17), 'recipient and amount')
+        check(data[award + 444:], strings, 'event text')
+        check(struct.unpack_from('<i', data, 12 + 0x14a + 8 * 0xf2 + 2 * 0x594 + 2)[0],
+              50 if turn == 1 else 67, 'seat two treasury')
+
+    flood_save(root / 'lxevent/before.NET', 1, 6)
+    for name in ('lxevent', 'lxcontrol', 'lxgate'):
+        folder = root / name
+        opened = task(folder, 'open', 2, 1, 'Paused', first)
+        stages = ('lost',) if name == 'lxcontrol' else ('lost', 'queued')
+        for stage in stages:
+            state = task(folder, stage, 2, 1, 'Paused', first)
+            check(state['prompt'], 'Second flood', stage)
+            check(state['command']['Interaction']['Id'], opened['command']['Interaction']['Id'], stage)
+        if name == 'lxcontrol':
+            check(task(folder, 'queued', 2, 1, 'Paused', first)['prompt'], None, 'join after event')
+        task(folder, 'saved', 2, 1, 'Paused', first)
+        task(folder, 'resumed', 2, 1, 'Completed', first + '\nSubmitted turn 2')
+        old, new = json.loads((folder / 'final.json').read_bytes())['turnSignals']
+        notice, = [b for n, b in river_packets((folder / (old['link'] + '-tx.bin')).read_bytes()) if n == 106]
+        check(notice, struct.pack('<7i', 79, 1, 0, 0, 0, 0, 13) + b'Second flood\0', 'event popup')
+        sent = [n for n, _ in river_packets((folder / (new['link'] + '-tx.bin')).read_bytes())]
+        received = [n for n, _ in river_packets((folder / (new['link'] + '-rx.bin')).read_bytes())]
+        prefix = [7, 37] if name == 'lxevent' else []
+        if name != 'lxcontrol':
+            prefix += [21, 105, 21, 21, 105, 21]
+        check(sent[sent.index(42) + 1:sent.index(101)], prefix, 'before HoldForJoin')
+        check([n for n in sent[sent.index(101):sent.index(156)] if n in (10, 7, 37)],
+              [10, 7, 37], 'map before image and relink')
+        flood_save(folder / 'ui/host/scenarios/rivers/Network-1.NET', 2, 2)
+        if name == 'lxevent':
+            check(received, [47, 48, 46], 'stalled before first guest response in play')
+        else:
+            check(received[:4], [47, 48, 46, 43], 'guest replied after admission')
+            flood_save(folder / 'guest.NET', 2, 6)
+        if name == 'lxgate':
+            check([s['kind'] for s in new['signals']][-4:], [14, 16, 15, 22], 'returning successor')
+            task(folder, 'transfer', 3, 2, 'Completed', first + '\nSubmitted turn 2')
+            flood_save(folder / 'successor.NET', 3, 4)
+            flood_save(folder / 'next.NET', 4, 4)
+
 
 def verify_linux_returns(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-returns-2026-12-24.json', checker)

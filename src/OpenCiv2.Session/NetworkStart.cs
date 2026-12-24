@@ -585,14 +585,18 @@ public sealed partial class NetworkStart : IDisposable
             case >= 23 and <= 30 or >= 33 and <= 36 or 51:
                 image.ReceiveRules(runtime, message);
                 break;
-            case 37:
+            case 37 when mapReceived:
                 NetworkEvents.Receive(runtime.World.Events, image.Data[23].Backing, message);
                 break;
             case 40:
                 Phase = BinaryPrimitives.ReadInt32LittleEndian(message.Body.ToArray());
                 break;
+            // N01 §§6,10. A running host can broadcast another player's
+            // event update during selection. Only MapStruct establishes the
+            // map storage for our own full image. Profile chunks (8/9)
+            // still precede MapStruct.
             case 9:
-            case 7:
+            case 7 when mapReceived:
             case 8:
                 var arguments = Messages.DecodeArguments(Messages.Encode(message));
                 var applied = image.ReceiveShared(arguments, (uint)inbox.Received(7), runtime);

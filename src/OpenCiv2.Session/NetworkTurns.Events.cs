@@ -130,12 +130,31 @@ public sealed partial class NetworkTurns
         if (!events.AsSpan().SequenceEqual(image.Data[23].Backing))
         {
             image.Capture(runtime, events);
-            if (!image.SendFull(inbox, 255) || !SendEvents(255))
+            if (!PublishEventImage())
             {
                 RequestStop();
             }
         }
         return null;
+    }
+
+    private bool PublishEventImage()
+    {
+        // A running join receives its first full image in AdvanceJoin, after
+        // the roster and options. An earlier image can strand an original
+        // client in the lobby even after it receives ReadyToStart.
+        var players = lobby.Players;
+        if (!players.Any(p => p.Active == 1 && p.Civilization < 0))
+        { return image.SendFull(inbox, 255) && SendEvents(255); }
+        foreach (var player in players)
+        {
+            if (player.Active != 1 || player.Civilization <= 0 || player.Connection == 0)
+            { continue; }
+            ushort destination = checked((ushort)player.Connection);
+            if (!image.SendFull(inbox, destination) || !SendEvents(destination))
+            { return false; }
+        }
+        return true;
     }
 
     private bool SendEvents(ushort destination) => inbox.Send(destination, Messages.EncodeArguments(37,
