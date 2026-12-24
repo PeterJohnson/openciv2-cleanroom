@@ -4206,7 +4206,10 @@ public sealed partial class DesktopNetworkTests
                     Assert.Equal((1 << a.LocalCivilization) | (1 << b.LocalCivilization), saved.Multiplayer.ClaimedHumans);
                     Reload(folder.FullName, saved, simultaneous);
                     if (prompts)
-                    { Reload(folder.FullName, saved, simultaneous, scenario: true); }
+                    {
+                        Reload(folder.FullName, saved, simultaneous, scenario: true);
+                        Reload(folder.FullName, saved, simultaneous, scenario: true, sharedTribe: true);
+                    }
                 }
                 finally
                 {
@@ -6138,7 +6141,8 @@ public sealed partial class DesktopNetworkTests
         finally { storage.Delete(true); }
     }
 
-    private static void Reload(string directory, StoredSave saved, bool simultaneous, bool guestFile = false, bool scenario = false)
+    private static void Reload(string directory, StoredSave saved, bool simultaneous, bool guestFile = false, bool scenario = false,
+        bool sharedTribe = false)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Restored game", null, 0, 0, 0);
         using var first = new SessionRuntime(new(), new(19));
@@ -6173,11 +6177,21 @@ public sealed partial class DesktopNetworkTests
                 Multiplayer = null,
                 Events = null
             };
+            if (sharedTribe)
+            {
+                // M6 296. F06 visits tribe 1 twice and leaves its installed labels active.
+                campaign = campaign with
+                {
+                    Civilizations = new(campaign.Civilizations.Select((c, i) =>
+                        c with { Tribe = (short)(i is 1 or 2 ? 1 : 0) }))
+                };
+            }
             string path = Path.Combine(directory, "rivers.SCN");
             File.WriteAllBytes(path, ClassicFiles.EncodeStoredSave(campaign));
             File.WriteAllText(Path.Combine(directory, "rivers.txt"), "@SCENARIO\n^Hold both banks.\n\n");
+            string award = sharedTribe ? "" : "ChangeMoney\nReceiver=Riverfolk\nAmount=19\n";
             File.WriteAllText(Path.Combine(directory, "EVENTS.TXT"),
-                "@BEGINEVENTS\n@IF\nTurn\nTurn=9\n@THEN\nJustOnce\nText\nHigh water\nENDTEXT\n@ENDIF\n@IF\nScenarioLoaded\n@THEN\nJustOnce\nText\nFlood warning\nENDTEXT\nChangeMoney\nReceiver=Riverfolk\nAmount=19\n@ENDIF\n@ENDEVENTS\n");
+                $"@BEGINEVENTS\n@IF\nTurn\nTurn=9\n@THEN\nJustOnce\nText\nHigh water\nENDTEXT\n@ENDIF\n@IF\nScenarioLoaded\n@THEN\nJustOnce\nText\nFlood warning\nENDTEXT\n{award}@ENDIF\n@ENDEVENTS\n");
             var workspace = new TextWorkspace();
             var source = new TextFiles(new ClassicTextFiles(storage).Open);
             first.Process.OrdinaryPreferences.GameOptions.Music = true;
@@ -6257,6 +6271,26 @@ public sealed partial class DesktopNetworkTests
         Assert.Equal(scenario ? 2 : 1, guest.Lobby.GamePath.Kind);
         Assert.Equal(scenario ? "rivers.SCN" : "network.NET", guest.Lobby.GamePath.Filename);
         Assert.Equal(scenario ? @"\SCENARIO\Rivers" : "", guest.Lobby.GamePath.Subdirectory);
+        if (sharedTribe)
+        {
+            int owner = saved.Multiplayer!.ResumeCiv;
+            var leader = first.Process.Rules.Leaders[1];
+            Assert.False(leader.LeaderName.Custom);
+            string installedName = leader.LeaderName.Text;
+            a.Choose(owner, "River Two");
+            Until(() => guest.Lobby.Claimed != 0);
+            Assert.Equal("River Two", first.World.Names[owner].Leader);
+            Assert.Equal(installedName, CivilizationText.Leader(first.World, first.Process.Rules, owner));
+            int otherSeat = Assert.Single(b.Choices()).Leader;
+            b.Choose(otherSeat, "River One");
+            Until(() => a.Ready && b.Ready);
+            foreach (var side in new[] { first, second })
+            {
+                Assert.Equal("River Two", CivilizationText.Leader(side.World, side.Process.Rules, owner));
+                Assert.Equal("River One", CivilizationText.Leader(side.World, side.Process.Rules, otherSeat));
+            }
+            return;
+        }
         a.Choose(saved.Multiplayer!.ResumeCiv, guestFile ? "Lee" : "Ada");
         if (!guestFile && !scenario)
         {

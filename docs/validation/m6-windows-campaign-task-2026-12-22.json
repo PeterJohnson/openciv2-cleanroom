@@ -342,5 +342,35 @@
     "57aa0325ecda57a11fe0e3d243e1e46aa8f9c82417f82e5c2686921b686a8605",
     "f43078e14e8be1c259610d96359e98aa770c4765c1f5f6181a41d3302b242857",
     "3f5802feab577c852a7cca40970ee40a4cd5dc585017d0e8647bed57234335ea"
-  ]
+  ],
+  "shared296": {
+    "attempt.json": "50fee068fcfca038d06de631529afd3adb0933d7dcb4db3e9d69500a14de236f",
+    "reverse.json": "3d514f065dfd7eadacc83c221f6b0d77bc360fe37a416b806823898d0964df8b",
+    "host.log": "a5cfc8fa8c1827c09135fb810c9a039df99f20116d41b7bbe8f1b6cc496f47a7",
+    "client.log": "ef1fcead94be5ad47898454ac75e92a5d9c9586aad8dd5f75166619dd8b990c6",
+    "original.net": "1483714e1a3bf8e56b8a706bfa9146795ad3f9a547ad5a6ec4c10eaf69cbb0d2",
+    "desktop.net": "a64fc3760d785c2caf99ddc72d60948de378ed79ee3850df9ec6c0768025d4d4",
+    "play.json": "de545ebdeebf1b29edb769456353f8fd0eae948e00d4e4b1321121e84a8a6a6d",
+    "peer/play.json": "0c7f3d4bb5454bdaab58f8e1859118d84e2f34f4390269d63fc69ed2108fa7f3",
+    "peer/promotion.json": "d6b9d8142f098c567e7973aacadcb50d0f1f274ec05db46ea8ae2f6842c93e2d",
+    "peer/step-10-Running.json": "948372ee3fe9b3d8afc1a9336a0f60c9cd14477a441970d6fa1f3148d8b5a012",
+    "peer/step-11-Running.json": "90d7d32f0717f897a1b353dc47df232b9909b4e5732d98399c7ee28b2f02dea8",
+    "peer/step-11-Completed.json": "588d715f6f38b71768b75719fef89afc7502d476d62de259f08bb96bbf37b16c",
+    "peer/store/scenarios/Rivers/le_a154.net": "22c432297f57da452a17d3c8f6f5502635822324fda76c8cf3285e6b3787c3bb",
+    "updated/prompt.json": "8aa7cb226cec6326e16fc2f995fc915295868dd50d209a8c70a071e6102d8ab0",
+    "updated/store/scenarios/Rivers/le_a139.net": "3c6d4ea087c4914adc50757bf8bfc31f226660269385bb4b4dbb5c9758b7bf9a",
+    "updated/attempt.json": "50fee068fcfca038d06de631529afd3adb0933d7dcb4db3e9d69500a14de236f",
+    "updated/retry.log": "043de896d747b6d8bcc6fbd2e3454f1aa8437d6902f67a9f563895d590d94be1",
+    "updated/back296.net": "3c22323e273aee98fd04f5842c707dddd303577ed2e89237c5932a90c2f284c8",
+    "peer/wire/tcp-a408c745ebf54e219588debf1cf534f5-rx.bin": "fcea060eac966ae4355895347070d2de1c852e75a994544e91a38aa43e22e654",
+    "peer/wire/tcp-a408c745ebf54e219588debf1cf534f5-tx.bin": "43263045f9661f76e61eadac51651628ca5fc69816da3891b61673f7e88a46ea",
+    "updated/reverse.log": "5b2c62179a08be1c52745e58ca957d36e0b94a889415dd12aebe583802fb5e50",
+    "updated/reverse.json": "3d514f065dfd7eadacc83c221f6b0d77bc360fe37a416b806823898d0964df8b"
+  },
+  "sharedStreams296": {
+    "grant": "7b1bbb0fc3e4d322fc556cb07fd020145abb60b64c479856c26fe037ccc5867a",
+    "attempt": "ac3703de39395fe7e297bb487c2007ae8ada56af4651818d17a40b6bd454b107",
+    "guest": "083ea12cedb977c3dbeb75d75fdbc5be4fccfbd218589287cf9eb4b8ddda193e",
+    "host": "ee618f1986d6b48e6cdf347e6324ab0d2ec8ae7dd4a87f140c3e742dc16c76a1"
+  }
 }

@@ -2273,6 +2273,112 @@ def verify_introduction_reload(desktop, source, hashes):
     check(last[852:1068], previous[852:1068], 'retained human civilization and titles')
 
 
+def verify_rivers_shared_tribe(root, validation, checker):
+    manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
+    trial = root / 'seat296'
+    for name, digest in manifest['shared296'].items():
+        check(hashlib.sha256((trial / name).read_bytes()).hexdigest(), digest, name)
+    source = (trial / 'store/scenarios/Rivers/shared.net').read_bytes()
+    check(hashlib.sha256(source).hexdigest(), manifest['reload295'][-1], 'AD 139 input')
+    check(json.loads((trial / 'attempt.json').read_bytes())['message'],
+          'Connection ID received. Still waiting for a server answer after 60 seconds.', 'live join')
+    check('1/7 players' in json.loads((trial / 'reverse.json').read_bytes())['message'], True, 'reverse roster')
+    for role, socket, outcome in [('host', 3456, b'Lost connection to ID 1'), ('client', 2892, b'FD_CONNECT'),
+                                  ('updated/retry', 1492, b'Lost connection to ID 1'),
+                                  ('updated/reverse', 3556, b'FD_CONNECT on socket 3556, errors = 0')]:
+        log = (trial / (role + '.log')).read_bytes()
+        marker = f'Socket {socket} internal receive buffer size = 65536'.encode()
+        check(outcome in log.rpartition(marker)[2] and marker in log, True, role + ' socket')
+
+    directory = trial / 'initial'
+    streams = list(directory.glob('tcp-*.bin'))
+    check(len(streams), 5, 'two failed trials and control')
+    digests = manifest['sharedStreams296']
+
+    def find(role, direction):
+        path, = (p for p in streams if p.name.endswith(direction + '.bin')
+                 and hashlib.sha256(p.read_bytes()).hexdigest() == digests[role])
+        return path
+
+    def kinds(path):
+        trace = json.loads(subprocess.check_output([checker, '--state-trace', path]))
+        check(trace['unframed'], 0, 'complete stream')
+        return [f.get('kind') for f in trace['frames']]
+
+    first, reverse = find('grant', 'rx'), find('grant', 'tx')
+    check(len(first.read_bytes()), 64, 'grant only')
+    attempt = find('attempt', 'tx')
+    check(attempt.name, first.name.replace('-rx.', '-tx.'), 'live client connection')
+    check(reverse.with_name(reverse.name.replace('-tx.', '-rx.')).exists(), False, 'no original client response')
+    check(kinds(attempt), [47, 18, 50], 'registration, query and leave')
+    timeline, = (p for p in directory.glob('timeline-*.tsv') if first.name in p.read_text())
+    rows = [line.split('\t') for line in timeline.read_text().splitlines()]
+    check([(int(t) - int(rows[0][0]), path, int(size)) for t, path, size in rows],
+          [(0, first.name, 64), (9, attempt.name, 128), (12, attempt.name, 64), (75889, attempt.name, 64)],
+          'live client timing')
+    host, guest = find('host', 'tx'), find('guest', 'rx')
+    check(host.name, guest.name.replace('-rx.', '-tx.'), 'control connection')
+    check(guest.read_bytes()[:192], attempt.read_bytes()[:192], 'same client startup')
+    for path, suffix in [(host, 'rx'), (guest, 'tx')]:
+        peer, = (trial / 'peer/initial').glob(f'tcp-*-{suffix}.bin')
+        check(path.read_bytes(), peer.read_bytes(), 'opposite control streams')
+    check(kinds(host)[:3], [None, 19, 4], 'control server answer and list')
+    check(kinds(guest)[:4], [47, 18, 48, 46], 'control claim and player info')
+    for name, ruler, gold in [('play.json', 'River Two', 67), ('peer/play.json', 'Leader', 0)]:
+        play = json.loads((trial / name).read_bytes())['play']
+        check((play['Turn'], play['Civilization'], play['Ruler'], play['Gold']), (8, 'tribes 1', ruler, gold), name)
+    for name, mask, ruler in [('original.net', 4, b'Leader'), ('desktop.net', 6, b'River Two'),
+                              ('updated/store/scenarios/Rivers/le_a139.net', 4, b'Leader'),
+                              ('updated/back296.net', 4, b'Leader')]:
+        data = (trial / name).read_bytes()
+        check(struct.unpack_from('<hh', data, 28), (8, 139), 'date')
+        check(data[46:48], bytes([7, mask]), 'alive and human masks')
+        check(campaign_event_content(data), campaign_event_content(source), 'consumed events')
+        for seat in (1, 2):
+            check(struct.unpack_from('<ih', data, 2280 + 1428 * seat), (67 if seat == 2 else 0, 1), 'gold and tribe')
+            names = 342 + 242 * seat
+            check([data[names + i:names + i + 24].split(b'\0')[0] for i in (2, 26, 50)],
+                  [ruler if seat == 2 else b'Leader', b'tribes 1', b'Example'], 'resolved names')
+    check((trial / 'original.net').read_bytes()[828:838], b'Leader\0wo\0', 'original ruler field tail')
+    updated = trial / 'updated'
+    prompt = json.loads((updated / 'prompt.json').read_bytes())
+    check(prompt['visiblePrompt'], 'Leader Leader, it is your turn.', 'local choice alone')
+    leave, = (f for f in (updated / 'wire').glob('tcp-*-rx.bin') if f.stat().st_size == 256)
+    check(leave.read_bytes(), attempt.read_bytes(), 'guest left without PlayerInfo')
+    retry, = (f for f in (updated / 'wire').glob('tcp-*-tx.bin') if f.stat().st_size == 256)
+    grant, = (f for f in (updated / 'wire').glob('tcp-*-tx.bin') if f.stat().st_size == 64)
+    check(grant.read_bytes(), first.read_bytes(), 'reverse retry grant')
+    check(grant.with_name(grant.name.replace('-tx.', '-rx.')).exists(), False, 'reverse retry silent')
+    check('1/7 players' in json.loads((updated / 'reverse.json').read_bytes())['message'], True, 'retry roster')
+    corrected = (updated / 'store/scenarios/Rivers/le_a139.net').read_bytes()
+    returned = (updated / 'back296.net').read_bytes()
+    check(corrected[828:838], b'Leader\0\0\0\0', 'desktop ruler field tail')
+    check(returned[828:838], b'Leader\0wo\0', 'returned ruler field tail')
+    check(sum(a != b for a, b in zip(corrected, returned, strict=True)), 53, 'return differences')
+    check(retry.read_bytes(), attempt.read_bytes(), 'live retry')
+    check(retry.with_name(retry.name.replace('-tx.', '-rx.')).read_bytes(), first.read_bytes(), 'retry grant')
+    check(json.loads((updated / 'attempt.json').read_bytes())['message'],
+          'Connection ID received. Still waiting for a server answer after 60 seconds.', 'retry timeout')
+
+    peer = trial / 'peer'
+    for path, suffix, expected in [(host, 'rx', [14, 15]), (guest, 'tx', [16])]:
+        complete, = (peer / 'wire').glob(f'tcp-*-{suffix}.bin')
+        check(complete.read_bytes().startswith(path.read_bytes()), True, 'control prefix')
+        check(complete.read_bytes(), (trial / 'wire' / path.name).read_bytes(), 'control stream')
+        check([k for k in kinds(complete) if k in (14, 15, 16)], expected, 'promotion')
+    for name, turn, status, count in [('promotion', 8, 'Ready', 0), ('step-10-Running', 10, 'Running', 1),
+                                      ('step-11-Running', 11, 'Running', 2), ('step-11-Completed', 11, 'Completed', 2)]:
+        state = json.loads((peer / (name + '.json')).read_bytes())
+        check(state['message'], 'You are now hosting.', 'promoted guest')
+        check((state['play']['Turn'], state['play']['CanAct']), (turn, status == 'Completed'), name)
+        detail = 'network-steps.lua' + (f' ({count} submitted)' if count else '')
+        check((state['automation']['Status'], state['automation']['Detail']), (status, detail), name)
+    final = (peer / 'store/scenarios/Rivers/le_a154.net').read_bytes()
+    check(struct.unpack_from('<hh', final, 28), (11, 154), 'promoted save')
+    check(final[46:48], bytes([3, 2]), 'surviving human')
+    check(campaign_event_content(final), campaign_event_content(source), 'events after promotion')
+
+
 def verify_campaign_profile(directory, validation, checker):
     manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
     request = json.loads((validation / 'm6-sandbox-profiles-2026-12-22.json').read_bytes())['tx']
@@ -3028,6 +3134,7 @@ def main():
     corpus.add_argument('--rivers-admission', action='store_true', help='Check the recorded Rivers hot join world')
     corpus.add_argument('--rivers-open-word', action='store_true', help='Compare corrected desktop with original host')
     corpus.add_argument('--rivers-introduction', action='store_true', help='Compare introduction and multiplayer save block')
+    corpus.add_argument('--rivers-shared-tribe', action='store_true', help='Check AD 139 mixed attempts and shared names')
     corpus.add_argument('--original-rivers-burst', action='store_true', help='Compare original and desktop burst saves')
     corpus.add_argument('--rivers-returned-turn', action='store_true', help='Compare recorded Rivers turn timings')
     corpus.add_argument('--rivers-move', action='store_true', help='Check Rivers relocation and original save')
@@ -3198,6 +3305,10 @@ def main():
     if args.campaign_return:
         verify_campaign_return(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified original campaign return and two task completions')
+        return
+    if args.rivers_shared_tribe:
+        verify_rivers_shared_tribe(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified native admission failures and retries, AD 139 save return and desktop promotion to AD 154')
         return
     if args.rivers_introduction:
         verify_rivers_introduction(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)

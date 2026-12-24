@@ -466,7 +466,7 @@ public sealed partial class NetworkStart : IDisposable
         world.Globals.PlayerCiv = (sbyte)localCivilization;
         world.Globals.HumanPlayers = world.Globals.HumanPlayers.With(localCivilization);
         world.Multiplayer.LocalHuman = localCivilization;
-        Apply(runtime, info, Restored);
+        Apply(runtime, info, Restored, localChoice: true);
         if (host)
         {
             lobby.Assign(0, localCivilization);
@@ -506,7 +506,7 @@ public sealed partial class NetworkStart : IDisposable
         CheckingPassword = WrongPassword = false;
     }
 
-    internal static void Apply(SessionRuntime runtime, NetworkPlayerInfo info, bool existing)
+    internal static void Apply(SessionRuntime runtime, NetworkPlayerInfo info, bool existing, bool localChoice = false)
     {
         int civ = info.Civilization;
         var world = runtime.World;
@@ -517,9 +517,12 @@ public sealed partial class NetworkStart : IDisposable
         leader.Female = info.Gender != 0;
         if (existing)
         {
-            // N01 §8. Takeover changes the current ruler only.
+            // N01 §8. The existing-civilization chooser copies the name above.
+            // Only receiving PlayerInfo changes a positive leader reference.
+            // F06 may leave an installed label active for a shared tribe.
             civilization.Flags.FemaleLeader = leader.Female;
-            leader.LeaderName = leader.LeaderName with { Custom = true };
+            if (!localChoice)
+            { leader.LeaderName = leader.LeaderName with { Custom = true }; }
             return;
         }
         civilization.Tribe = (short)info.Leader;
