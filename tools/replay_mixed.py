@@ -272,6 +272,66 @@ def owned_cities(data, civilization):
     return owned
 
 
+def verify_roman_script(root, validation):
+    verify_roman_village(root, validation)
+    trial = root / 'seat300'
+    hashes = json.loads((validation / 'm6-windows-roman-script-2026-12-23.json').read_bytes())
+    for name, digest in hashes.items():
+        check(hashlib.sha256((root / name).read_bytes()).hexdigest(), digest, name)
+    source = (root / 'seat299/return/fromdesk.net').read_bytes()
+    check((trial / 'store/roman.net').read_bytes(), source, 'same village save')
+    check((trial / 'original/script.net').read_bytes(), (trial / 'store/ca_b3560.net').read_bytes(),
+          'script export')
+    manual = root / 'seat301/store'
+    check((manual / 'roman.net').read_bytes(), (trial / 'original/script.net').read_bytes(), 'same script result')
+    for sample, status, count, acting in [
+            (9, 'Ready', 0, True), (111, 'Running', 0, True), (114, 'Running', 1, False),
+            (161, 'Running', 1, True), (162, 'Running', 2, False), (185, 'Completed', 2, True)]:
+        state = json.loads((trial / f'seen-{sample}.json').read_bytes())
+        play, task = state['play'], state['automation']
+        suffix = '' if status == 'Ready' else f' ({count} submitted)'
+        check((task['Status'], task['Detail']), (status, 'network-steps.lua' + suffix), 'script submissions')
+        check((play['Turn'], play['CompletedRounds'], play['CanAct']), (21 + count, count, acting), 'control')
+        check((play['Gold'], play['Research']['Progress']), (65 + count, 12 + count), 'script upkeep')
+        check([entry['Unit']['MovesUsed'] for entry in play['Units']],
+              [0, 0, 0] if count else [3, 3, 6], 'script army')
+        check(state['turnTimer'].split()[-1], '0:18' if sample in (111, 114) else '1:00', 'no expiry')
+
+    for folder, turn, gold, research, food, shields, spent in [
+            ('store', 21, 65, 12, 24, 13, True), ('store', 23, 67, 14, 28, 17, False),
+            ('original', 23, 68, 15, 30, 19, True), ('original', 24, 69, 17, 2, 0, False)]:
+        year = -3600 + 20 * (turn - 21)
+        save = (trial / folder / f'ca_b{-year}.net').read_bytes()
+        check(struct.unpack_from('<hh', save, 28), (turn, year), 'Roman date')
+        check(save[-1172:], source[-1172:], 'script multiplayer block')
+        check(struct.unpack_from('<ihhh', save, 3708), (gold, 0, research, 12), 'Roman research')
+        count = 8 if turn == 24 else 6
+        check(struct.unpack_from('<HH', save, 58), (count, 2), 'units and cities')
+        start = unit_offset(save)
+        city = start + count * 32
+        check((save[city + 9], *struct.unpack_from('<hh', save, city + 26)),
+              (3 if turn == 24 else 2, food, shields), 'Rome growth and production')
+        units = [struct.unpack_from('<hh2xBBB', save, start + i * 32) for i in range(count)]
+        check([u for u in units if u[2] == 15], [(8, 22, 15, 1, 6 if spent else 0)], 'one Horsemen unit')
+        if turn == 21:
+            original = (root / 'seat299/return/ca_b3600.net').read_bytes()
+            check([i for i in range(192) if save[start + i] != original[start + i]],
+                  list(range(26, 192, 32)), 'matched reload except renewed IDs')
+        if folder == 'original':
+            desktop = (manual / f'ca_b{-year}.net').read_bytes()
+            check(desktop[-1172:], save[-1172:], 'manual multiplayer block')
+            check(desktop[28:32], save[28:32], 'manual date')
+            check(desktop[58:62], save[58:62], 'manual army and cities')
+            check(desktop[3708:3718], save[3708:3718], 'manual gold and research')
+            check(unit_offset(desktop), start, 'manual unit offset')
+            check([i for i in range(count * 32) if desktop[start + i] != save[start + i]],
+                  list(range(26, count * 32, 32)), 'all units except renewed IDs')
+            check([i for i in range(176) if desktop[city + i] != save[city + i]],
+                  [84, 172], 'both cities except renewed IDs')
+        if turn == 24:
+            check(units[6:], [(57, 31, 2, 3, 3), (4, 22, 3, 1, 0)], 'new Warrior and Phalanx')
+
+
 def verify_roman_village(root, validation):
     trial = root / 'seat299'
     hashes = json.loads((validation / 'm6-windows-roman-village-2026-12-23.json').read_bytes())
@@ -3441,6 +3501,7 @@ def main():
     corpus.add_argument('--sandbox-installed', action='store_true', help='Replay both installed path rejections')
     corpus.add_argument('--sandbox-rounds', action='store_true', help='Replay the stalled simultaneous timer vote')
     corpus.add_argument('--sandbox-mixed-turns', action='store_true', help='Check three original-host simultaneous turns')
+    corpus.add_argument('--roman-script', action='store_true', help='Check the scripted Roman turns and original growth after reload')
     corpus.add_argument('--roman-village', action='store_true', help='Compare Roman turn 19 through 22 after resynchronization')
     corpus.add_argument('--roman-reload', action='store_true', help='Compare the simultaneous Roman turn eleven controls')
     corpus.add_argument('--sandbox-profiles', dest='profile_trial', action='store_const', const='profiles',
@@ -3470,6 +3531,10 @@ def main():
     corpus.add_argument('--sandbox-roster', dest='profile_trial', action='store_const', const='roster',
                         help='Check simultaneous running profiles with and without a second live joiner')
     args = parser.parse_args()
+    if args.roman_script:
+        verify_roman_script(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation')
+        print('Verified two Roman script submissions, original return and paired growth and production')
+        return
     if args.roman_village:
         verify_roman_village(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation')
         print('Verified Roman network wait, movement, village outcomes and timer rollover')
