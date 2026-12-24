@@ -3743,6 +3743,84 @@ def linux_captures(root, manifest_path, checker):
             check(hashlib.sha256((root / trial / name).read_bytes()).hexdigest(), digest, name)
 
 
+def verify_linux_naming(root, validation, checker):
+    linux_captures(root, validation / 'm6-linux-naming-2026-12-24.json', checker)
+    first = root / 'lxname'
+
+    def snapshot(folder, name):
+        return json.loads((folder / (name + '.json')).read_bytes())
+
+    original = snapshot(first, 'draft')
+    for name in ('draft', 'lost', 'queued', 'requested'):
+        state = snapshot(first, name)
+        check(state['command']['Interaction']['Id'], original['command']['Interaction']['Id'], name)
+        check((state['prompt'], state['textInput']['enabled']), ('Name the new city', True), name)
+    check(snapshot(first, 'lost')['message'], 'i disconnected.', 'loss during naming')
+    city, = snapshot(first, 'founded')['cities']['Records']
+    check((city['Name'], city['Position']), ('haven', dict(X=62, Y=34)), 'Roman draft committed')
+    check(snapshot(first, 'reclaimed')['play']['CanAct'], True, 'interactive host after return')
+
+    def cities(path, turn, humans, count):
+        data = path.read_bytes()
+        check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, humans), path.name)
+        units, end = struct.unpack_from('<hh', data, 58)
+        check(end, count, 'city bound')
+        start = 41260 + units * 32  # F06, this map only
+        records = [data[start + j * 88:start + (j + 1) * 88] for j in range(end)]
+        check([(struct.unpack_from('<hh', r), r[8], r[32:48].split(b'\0')[0]) for r in records],
+              [((62, 34), 1, b'haven'), ((16, 14), 2, b'')][:count], path.name)
+        return records
+
+    source = first / 'ui/host/Network-1.NET'
+    host = cities(source, 2, 6, 1)
+    early, = cities(first / 'received.NET', 2, 6, 1)
+    roman, = cities(first / 'guest.NET', 2, 6, 1)
+    check([roman], host, 'Roman record after joining')
+    check([(i, a, b) for i, (a, b) in enumerate(zip(early, roman)) if a != b],
+          [(26, 0, 2)], 'only food changed from original autosave to manual save')
+    cities(first / 'successor.NET', 3, 4, 2)
+    cities(first / 'turn4.NET', 4, 4, 2)
+    cities(root / 'lxquick/successor.NET', 4, 4, 2)
+    cities(root / 'lxplain/guest.NET', 4, 6, 2)
+    cities(root / 'lxplain/ui/host/Network-1.NET', 4, 6, 2)
+
+    for folder in (first, root / 'lxquick', root / 'lxplain'):
+        transfer = folder.name != 'lxplain'
+        if folder != first:
+            check((folder / 'ui/resume.net').read_bytes(), source.read_bytes(), 'same turn two input')
+        check(snapshot(folder, 'sync')['resynchronizationPending'], True, 'queued resync')
+        check(snapshot(folder, 'active3')['resynchronizationPending'], False, 'cleared resync')
+        report = snapshot(folder, 'final')
+        links = report['turnSignals']
+        check(len(links), 2 if folder == first else 1, 'number of connections')
+        phases = [139, 140, 141, 142, 143]
+        if folder == first:
+            check([s['kind'] for s in links[0]['signals']], [22, 156] + phases[:-1], 'first guest dropped')
+        expected = ([101, 22, 156, 102] if folder == first else [22, 156]) + phases * 2
+        expected += [14, 16, 15, 22] if transfer else phases[:-1]
+        check([s['kind'] for s in links[-1]['signals']], expected, folder.name)
+
+        # Record the historical blank submitted by the original and the
+        # subsequent cleanroom tail clear independently of the visible draft.
+        link = links[-1]['link']
+        for direction, kind, offset in [('rx', 59, 116), ('tx', 60, 120)]:
+            path = folder / (link + '-' + direction + '.bin')
+            wire = path.read_bytes()
+            frames = next(row['trace']['frames'] for row in report['streams'] if row['file'] == path.name)
+            payload, = [body for number, body in river_packets(wire) if number == kind]
+            if direction == 'rx':
+                check(struct.unpack_from('<3i', payload), (16, 14, 2), 'Babylonian founding request')
+            else:
+                check(struct.unpack_from('<2i', payload), (1, 2), 'new city slot and bound')
+                check(payload[60:76], b'Babylon'.ljust(16, bytes(1)), 'default name returned to guest')
+            check(sum(f.get('kind') == kind - 4 for f in frames), 1, 'one settler deletion and reply')
+            frame, = [f for f in frames if any(c['id'] == 6 and c['offset'] == offset and c['size'] == 8
+                                               for c in f.get('changes', []))]
+            check(frame['kind'], 21, 'city difference')
+            if direction == 'rx':
+                check(wire[frame['offset'] + 124:frame['offset'] + 128], b'\0aby', 'guest name prefix')
+
+
 def verify_linux_loss(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-loss-2026-12-24.json', checker)
     late = root / 'lxstop'
@@ -4132,6 +4210,7 @@ def main():
     parser.add_argument('--checker', required=True, type=Path)
     corpus = parser.add_mutually_exclusive_group()
     corpus.add_argument('--linux-clocks', action='store_true', help='Check mixed turns 19 and 33 and both transfers')
+    corpus.add_argument('--linux-naming', action='store_true', help='Check original guest return, founding and handoff')
     corpus.add_argument('--linux-loss', action='store_true', help='Check Rivers late joins and abrupt original host loss')
     corpus.add_argument('--linux-solo', action='store_true', help='Compare the original-only clock to the mixed turn 33 wait (Pillow)')
     corpus.add_argument('--linux-wait', action='store_true', help='Check initial and post-movement waits with a live clock restart')
@@ -4213,6 +4292,10 @@ def main():
     corpus.add_argument('--sandbox-roster', dest='profile_trial', action='store_const', const='roster',
                         help='Check simultaneous running profiles with and without a second live joiner')
     args = parser.parse_args()
+    if args.linux_naming:
+        verify_linux_naming(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified the queued original guest return, founding, resync and two transfers')
+        return
     if args.linux_loss:
         verify_linux_loss(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified two unavailable seat responses and stopped automation after original host loss')
