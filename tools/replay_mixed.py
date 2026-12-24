@@ -4646,6 +4646,27 @@ def verify_linux_rivers(root, validation, checker):
             check(packet[262:].split(b'\0')[0].lower(), rb'\scenario\rivers', 'installed campaign')
 
 
+def verify_roman_name(root):
+    def packets(folder, direction, kind):
+        return [body for path in folder.glob(f'tcp-*-{direction}.bin')
+                for number, body in river_packets(path.read_bytes()) if number == kind]
+
+    trial = root / 'lxguestpan'
+    for relative, seat in [('.', 3), ('second', 2)]:
+        guest = trial / relative
+        control = root / 'lxsteps' / relative
+        profile, = packets(guest, 'tx', 46)
+        check(struct.unpack_from('<i', profile)[0], seat, 'guest profile seat')
+        check(packets(control, 'tx', 46), [profile], 'same outgoing PlayerInfo')
+        for folder, name in [(guest, b'\0aesar'), (control, b'Caesar')]:
+            check(any(b'Caesar' in body for body in packets(folder, 'rx', 9)), True, 'initial name')
+            check([name in body for body in packets(folder, 'rx', 21) if b'aesar' in body],
+                  [True], 'original name publication')
+    for path, expected in [('input.NET', b'Caesar'), ('host33.NET', b'\0aesar'),
+                           ('host34.NET', b'\0aesar'), ('v34.NET', bytes(6)), ('b34.NET', bytes(6))]:
+        check((trial / path).read_bytes()[586:592], expected, path)
+
+
 def verify_guest_pan(root):
     trial = root / 'lxguestpan'
 
@@ -4701,6 +4722,7 @@ def verify_guest_pan(root):
 def verify_linux_trio(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-trio-2026-12-24.json', checker)
     verify_guest_pan(root)
+    verify_roman_name(root)
     for trial in ('lxtrio', 'lxyield', 'lxsteps'):
         verify_trio_transfer(root, trial)
 
