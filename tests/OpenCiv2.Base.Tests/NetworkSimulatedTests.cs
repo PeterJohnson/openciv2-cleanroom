@@ -4,6 +4,7 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
+using OpenCiv2.Formats;
 using OpenCiv2.Formats.Content;
 using OpenCiv2.Network;
 using OpenCiv2.Session;
@@ -45,11 +46,25 @@ public sealed partial class DesktopNetworkTests
         guest.Data[6].Backing[name] = 0;
         Assert.Equal(4, guest.SendTurnChanges(2, priority, bytes =>
             host.ReceiveDifferences(server, Messages.Decode(bytes), () => { })));
+        byte[] SavedCities()
+        {
+            byte[] result = [];
+            ClassicLive.WriteEntityItems(bytes => { result = bytes.ToArray(); return true; },
+                server.World.Entities, RecordCompatibility.Find(server.World.Lifetime));
+            return result;
+        }
+
         ref var city = ref server.World.Entities.Cities.Scanned[1];
         Assert.Equal("", city.Name);
         host.Capture(server, events);
         Assert.Equal(guest.Data[6].Backing, host.Data[6].Backing);
         Assert.Equal(0, host.SendTurnChanges(2, priority, _ => Assert.Fail()));
+        Assert.Equal(guest.Data[6].Backing[name..(name + 16)], SavedCities()[name..(name + 16)]);
+
+        // A rebuilt network image starts without a preceding section.
+        var reloaded = new NetworkWorldImage(server.World.Map.Geometry, true);
+        reloaded.Capture(server, events);
+        Assert.Equal(host.Data[6].Backing, reloaded.Data[6].Backing);
 
         city.ShieldBox++;
         host.Capture(server, events);
@@ -60,6 +75,7 @@ public sealed partial class DesktopNetworkTests
         { city.Name = "Ur"; }
         host.Capture(server, events);
         Assert.Equal(new byte[14], host.Data[6].Backing[(name + 2)..(name + 16)]);
+        Assert.Equal(host.Data[6].Backing[name..(name + 16)], SavedCities()[name..(name + 16)]);
     }
 
     [Theory]

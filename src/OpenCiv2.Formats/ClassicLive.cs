@@ -99,7 +99,8 @@ public static class ClassicLive
         return write(tiles.ToArray());
     }
 
-    public static bool WriteEntityItems(WriteItem write, EntityPools pools, RecordCompatibility? compatibility = null)
+    public static bool WriteEntityItems(WriteItem write, EntityPools pools, RecordCompatibility? compatibility = null,
+        IReadOnlyDictionary<CityToken, StoredCity>? receivedCities = null)
     {
         if (pools.Units.End != 0)
         {
@@ -122,10 +123,11 @@ public static class ClassicLive
         if (pools.Cities.End != 0)
         {
             var bytes = new ByteWriter();
+            var cities = compatibility?.Cities ?? receivedCities;
             foreach (var value in pools.Cities.Scanned)
             {
                 var record = StateConversion.ToStored(value);
-                if (compatibility is not null && compatibility.Cities.TryGetValue(value.Token, out var imported))
+                if (cities is not null && cities.TryGetValue(value.Token, out var imported))
                 {
                     record = StateConversion.PreserveOpaque(record, imported);
                 }

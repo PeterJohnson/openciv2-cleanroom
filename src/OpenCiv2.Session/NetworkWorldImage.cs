@@ -13,9 +13,9 @@ public sealed partial class NetworkWorldImage
     public StateSections Data { get; } = new();
     public StateMirror Mirror { get; } = new();
 
-    // Use the F06 owner for N02 section 22 as well. A received map can
-    // replace the allocation while the world lifetime stays the same.
-    internal static MapCompatibility TileBytes(SessionRuntime runtime, MapCompatibility? initial = null)
+    // F06 and N02 share one owner for record bytes that are not
+    // represented by gameplay fields. Never carry these across worlds.
+    private static RecordCompatibility Records(SessionRuntime runtime)
     {
         var world = runtime.World;
         var records = RecordCompatibility.Find(world.Lifetime);
@@ -24,6 +24,14 @@ public sealed partial class NetworkWorldImage
             records = new(world.Lifetime);
             records.Attach(world.Lifetime);
         }
+        return records;
+    }
+
+    // A received map can replace the allocation while the world lifetime stays the same.
+    internal static MapCompatibility TileBytes(SessionRuntime runtime, MapCompatibility? initial = null)
+    {
+        var world = runtime.World;
+        var records = Records(runtime);
         if (records.Map?.BelongsTo(world.Map) != true)
         { records.Map = initial?.BelongsTo(world.Map) == true ? initial : new(world.Map); }
         return records.Map;
@@ -110,33 +118,8 @@ public sealed partial class NetworkWorldImage
         {
             throw new InvalidOperationException("Network section exceeds registered extent");
         }
-        if (id == 6)
-        {
-            for (int offset = 0; offset < bytes.Length; offset += 88)
-            {
-                StoreCity(bytes.Slice(offset, 88), Data[id].Backing.AsSpan(offset, 88));
-            }
-        }
-        else
-        { bytes.CopyTo(Data[id].Backing); }
+        bytes.CopyTo(Data[id].Backing);
         return true;
-    }
-
-    // F06 city text is a fixed 16-byte field. A peer may change just
-    // the terminator. Recapturing the decoded string must not publish
-    // an N02 difference for the bytes beyond it (M6 323).
-    private static void StoreCity(ReadOnlySpan<byte> record, Span<byte> previous)
-    {
-        uint token = BinaryPrimitives.ReadUInt32LittleEndian(record[84..]);
-        int end = record[32..48].IndexOf((byte)0);
-        if (token != 0 && token == BinaryPrimitives.ReadUInt32LittleEndian(previous[84..]) &&
-            end >= 0 && record.Slice(32, end + 1).SequenceEqual(previous.Slice(32, end + 1)))
-        {
-            record[..32].CopyTo(previous);
-            record[48..].CopyTo(previous[48..]);
-        }
-        else
-        { record.CopyTo(previous); }
     }
 
     public void CaptureJoin(SessionRuntime runtime, ReadOnlySpan<byte> eventPool, RecordCompatibility? imported = null)
@@ -176,14 +159,15 @@ public sealed partial class NetworkWorldImage
             throw new InvalidOperationException("Map or entity scan bounds disagree with the registered world");
         }
         CaptureJoin(runtime, eventPool, imported);
-        map ??= RecordCompatibility.Find(world.Lifetime)?.Map;
+        var records = RecordCompatibility.Find(world.Lifetime);
+        map ??= records?.Map;
         int[] mapIds = [12, 15, 16, 17, 18, 19, 20, 21, 22, 13, 14, 4];
         int part = 0;
         bool MapItem(ReadOnlySpan<byte> bytes) => Store(mapIds[part++], bytes);
         ClassicLive.WriteMapItems(MapItem, MapStream.Embedded, world.Map, default, map);
         ClassicLive.WriteMapSummaryItems(MapItem, world.Map, map);
         int entity = world.Entities.Units.End == 0 ? 6 : 5;
-        ClassicLive.WriteEntityItems(bytes => Store(entity++, bytes), world.Entities, imported);
+        ClassicLive.WriteEntityItems(bytes => Store(entity++, bytes), world.Entities, imported, records?.Cities);
         for (int sample = 0; sample < OpenCiv2.Core.State.GameState.PowerHistorySamples; sample++)
         {
             for (int civilization = 0; civilization < 8; civilization++)

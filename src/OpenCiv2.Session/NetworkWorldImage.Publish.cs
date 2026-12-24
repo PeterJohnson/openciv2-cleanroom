@@ -114,10 +114,15 @@ public sealed partial class NetworkWorldImage
                 break;
             case 6:
                 var cities = world.Entities.Cities;
+                var retained = Records(runtime).Cities;
+                retained.Clear();
                 cities.SetEnd(world.Globals.CityEnd);
                 for (int i = 0; i < cities.End; i++)
                 {
-                    cities.Scanned[i] = StateConversion.ToLive(ClassicRecords.DecodeStoredCity(bytes.AsSpan(i * 88, 88)));
+                    var city = ClassicRecords.DecodeStoredCity(bytes.AsSpan(i * 88, 88));
+                    cities.Scanned[i] = StateConversion.ToLive(city);
+                    if (city.Token.Occupied)
+                    { retained[city.Token] = city; }
                 }
                 break;
             case 7:

@@ -183,8 +183,25 @@ public static partial class StateConversion
         Token = value.Token,
     };
 
+    // F06 text[16] includes the unused suffix. A peer can replace
+    // just the terminator. Do not send or save a fabricated zero tail.
+    private static OwnedList<byte> PreserveCityName(StoredCity output, StoredCity imported)
+    {
+        if (!output.Token.Occupied || output.Token != imported.Token)
+        { return output.Name; }
+        for (int i = 0; i < 16; ++i)
+        {
+            if (output.Name[i] != imported.Name[i])
+            { break; }
+            if (output.Name[i] == 0)
+            { return imported.Name; }
+        }
+        return output.Name;
+    }
+
     public static StoredCity PreserveOpaque(StoredCity output, StoredCity imported) => output with
     {
+        Name = PreserveCityName(output, imported),
         RoutePartners = new(output.RoutePartners.Select((slot, i) =>
             PreserveAbsentReference(slot, imported.RoutePartners[i]))),
         WorkedTiles = (output.WorkedTiles & 0xfc1fffff) | (imported.WorkedTiles & 0x03e00000),

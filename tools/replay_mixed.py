@@ -3789,7 +3789,25 @@ def verify_linux_naming(root, validation, checker):
         _, second = cities(fixed / name, 4, 6, 2)
         tail = b'\0abylon' if name != 'ui/host/Network-1.NET' else b''
         check(second[32:48], tail.ljust(16, bytes(1)), name)
-    for folder in (first, root / 'lxquick', root / 'lxplain', fixed):
+    saved, resumed = root / 'lxbytes', root / 'lxreload'
+    before = cities(saved / 'guest.NET', 4, 6, 2)
+    check(before[1][32:48], b'\0abylon'.ljust(16, bytes(1)), 'received city field')
+    for name in ('auto.NET', 'ui/host/Network-1.NET'):
+        check(cities(saved / name, 4, 6, 2), before, name)
+    check((resumed / 'ui/resume.net').read_bytes(), (saved / 'guest.NET').read_bytes(), 'original save input')
+    after = cities(resumed / 'guest.NET', 4, 6, 2)
+    check(cities(resumed / 'ui/host/Network-1.NET', 4, 6, 2), after, 'reloaded city records')
+    check(after[1], before[1], 'Babylonian city after reload')
+    check([(i, a, b) for i, (a, b) in enumerate(zip(before[0], after[0])) if a != b],
+          [(26, 8, 10), (28, 9, 0)], 'observed Roman startup changes')
+    for folder, expected in ((saved, (-200, -200, 0, 1)), (resumed, (62, 34, 2, 1))):
+        for name in ('guest.NET', 'ui/host/Network-1.NET'):
+            data = (folder / name).read_bytes()
+            check(struct.unpack_from('<h', data, 58)[0], 1, 'one unit slot')
+            check(struct.unpack_from('<hh2xBB', data, 41260), expected, 'Roman production on entry')
+    joined, = snapshot(resumed, 'final')['turnSignals']
+    check([s['kind'] for s in joined['signals']], [22, 156, 139, 140, 141, 142], 'reloaded startup')
+    for folder in (first, root / 'lxquick', root / 'lxplain', fixed, saved):
         transfer = folder.name in ('lxname', 'lxquick')
         if folder != first:
             check((folder / 'ui/resume.net').read_bytes(), source.read_bytes(), 'same turn two input')
@@ -3819,7 +3837,7 @@ def verify_linux_naming(root, validation, checker):
                 check(struct.unpack_from('<2i', payload), (1, 2), 'new city slot and bound')
                 check(payload[60:76], b'Babylon'.ljust(16, bytes(1)), 'default name returned to guest')
             check(sum(f.get('kind') == kind - 4 for f in frames), 1, 'one settler deletion and reply')
-            if direction == 'tx' and folder == fixed:
+            if direction == 'tx' and folder in (fixed, saved):
                 result = next(i for i, f in enumerate(frames) if f.get('kind') == 60)
                 check([c for f in frames[result + 1:] for c in f.get('changes', [])
                        if c['id'] == 6 and c['offset'] < 136 and c['offset'] + c['size'] > 120],
@@ -4305,7 +4323,7 @@ def main():
     args = parser.parse_args()
     if args.linux_naming:
         verify_linux_naming(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
-        print('Verified the queued original guest return, founding, resync and two transfers')
+        print('Verified the queued original guest return, founding, resync, two transfers and city records across reload')
         return
     if args.linux_loss:
         verify_linux_loss(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
