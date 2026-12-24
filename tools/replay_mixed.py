@@ -4317,7 +4317,7 @@ def verify_linux_tasks(root, validation, checker):
         check(campaign_event_content(data), events, 'consumed events across abrupt loss and transfer')
         check(struct.unpack_from('<i', data, 12 + 0x14a + 8 * 0xf2 + 2 * 0x594 + 2)[0], 67, save)
 
-    def flood_save(path, turn, mask, due=2, trigger=4):
+    def flood_save(path, turn, mask, due=2, trigger=4, income=0):
         data = path.read_bytes()
         check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, mask), path.name)
         title = {2: b'Second', 3: b'Third'}[due]
@@ -4330,7 +4330,7 @@ def verify_linux_tasks(root, validation, checker):
         check(struct.unpack_from('<ii', data, award + 376), (2, 17), 'recipient and amount')
         check(data[award + 444:], strings, 'event text')
         check(struct.unpack_from('<i', data, 12 + 0x14a + 8 * 0xf2 + 2 * 0x594 + 2)[0],
-              50 if turn < due else 67, 'seat two treasury')
+              50 if turn < due else 67 + income, 'seat two treasury')
 
     verify_rivers_founding(root / 'lxsettle', task, flood_save)
     verify_guest_settlement(root, task, flood_save)
@@ -4339,6 +4339,8 @@ def verify_linux_tasks(root, validation, checker):
     verify_step_flood(root / 'lxstepflood', task, flood_save)
     verify_step_return(root / 'lxstepreturn', task, flood_save)
     verify_lan_return(root / 'lxlantask', task, flood_save)
+    verify_lan_naming(root / 'lxlanname', task, flood_save)
+    verify_lan_naming(root / 'lxlancancel', task, flood_save, cancel=True)
     verify_mixed_offer(root / 'lxreply', task)
     verify_deadline_return(root / 'lxcutclock', task, flood_save)
     for run in ('lxserial', 'lxhandover'):
@@ -4688,6 +4690,64 @@ def verify_lan_return(folder, task, flood_save):
         flood_save(folder / name, turn, mask)
         if turn >= 2:
             check((folder / name).read_bytes()[586], 0, 'empty seat-one ruler through both transfers')
+
+
+def verify_lan_naming(folder, task, flood_save, cancel=False):
+    detail = 'found355.lua (1 submitted)'
+    edited = task(folder, 'edited', 1, 0, 'Running', detail)
+    initial = edited['command']
+    stages = ('waiting',) if cancel else ('claim', 'joining', 'admitted', 'held')
+    for name in ('quit', 'returning', 'selected', *stages):
+        state = task(folder, name, 1, 0, 'Running', detail)
+        check(state['message'], 'You are now hosting.', name)
+        check(state['command']['Correlation'], initial['Correlation'], 'same founding command')
+        check(state['command']['Interaction']['Id'], initial['Interaction']['Id'], 'same private editor')
+        check((state['prompt'], state['textInput']['enabled']), ('Name the new city', True), name)
+    city = 'pine' if cancel else 'reed'
+    if cancel:
+        # The one-shot fixture asserts that a city was founded. It must not retry.
+        detail = 'Lua-CSharp: [string "automation"]:182: assertion failed!'
+        ready = task(folder, 'ready1', 1, 0, 'Failed', detail)
+        check(ready['play']['CanAct'], True, 'cancel returned control')
+        check(ready['play']['ActiveUnit'], edited['play']['ActiveUnit'], 'same settler')
+        flood_save(folder / 'cancel.NET', 1, 4)
+        check(owned_cities((folder / 'cancel.NET').read_bytes(), 2), [], 'released allocation')
+        retry = task(folder, 'retry', 1, 0, 'Failed', detail)['command']
+        check(retry['Correlation'] != initial['Correlation'], True, 'new manual command')
+        initial = retry
+    status = 'Failed' if cancel else 'Running'
+    report = task(folder, 'confirmed', 1, 0, status, detail)
+    check(report['command']['Correlation'], initial['Correlation'], 'same command on confirmation')
+    check(report['prompt'], 'City: ' + city, 'city report')
+    flood = task(folder, 'afterretry' if cancel else 'flood', 2, 1, status, detail)
+    check(flood['prompt'], 'Second flood', 'award')
+    check(task(folder, 'notice', 2, 1, status, detail)['prompt'], 'Titan has joined the game.', 'arrival')
+    if not cancel:
+        status = 'Completed'
+        task(folder, 'complete', 2, 1, status, detail)
+        check(task(folder, 'sync', 2, 1, status, detail)['message'], 'Sent current world to players.', 'sync')
+    check(task(folder, 'sent', 2, 1, status, detail)['message'], 'Host transfer sent.', 'transfer back')
+
+    guest, host = json.loads((folder / 'final.json').read_bytes())['turnSignals']
+    sync = [] if cancel else [7, 37]
+    for link, direction, expected in (
+            (guest, 'tx', [59, 16]), (guest, 'rx', [37, 60, 14, 15]),
+            (host, 'rx', [162, 16]), (host, 'tx', [101, 7, 37, 102, 7, 37, *sync, 7, 37, 14, 15])):
+        data = (folder / (link['link'] + '-' + direction + '.bin')).read_bytes()
+        check([k for k, _ in river_packets(data) if k in (7, 14, 15, 16, 37, 55, 56, 57, 58, 59, 60, 101, 102, 162)],
+              expected, 'allocation, join and transfers')
+    flood_save(folder / 'input.NET', 1, 6)
+    host_save = (folder / 'host2.NET').read_bytes()
+    saves = [('orig2.NET', 2), ('host2.NET', 2), ('sole3.NET', 3), ('sole4.NET', 4)]
+    if not cancel:
+        saves.append(('sole5.NET', 5))
+    for name, turn in saves:
+        data = (folder / name).read_bytes()
+        flood_save(folder / name, turn, 6 if turn == 2 else 2, income=max(0, turn - 3))
+        check(owned_cities(data, 2), [(40, 4, city.encode())], 'one guest settlement')
+        check(data[27716:39716] == host_save[27716:39716], True, 'all map tiles')
+        if turn == 3:
+            check(data[41380:41468], host_save[41380:41468], 'city on return to original')
 
 
 def verify_timed_settlement(folder, task, flood_save):

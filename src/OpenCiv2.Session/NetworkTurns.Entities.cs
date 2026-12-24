@@ -83,7 +83,7 @@ public sealed partial class NetworkTurns : INetworkEntities
                 if (unchecked(GameTicks - sentAt) < 3600)
                 { return null; }
                 if (kind == 71)
-                { requested = 0; return 0; }
+                { return FinishRequest(0); }
                 entityTimeout = BeginServerTimeout(drain: true);
             }
             drainingEntity = true;
@@ -91,8 +91,15 @@ public sealed partial class NetworkTurns : INetworkEntities
         if (entityTimeout != null ? !entityTimeout() : inbox.Priority != 0 || inbox.Ordinary != 0)
         { return null; }
         entityTimeout = null;
+        return FinishRequest(results[ack]);
+    }
+
+    private int? FinishRequest(int? result)
+    {
         requested = 0;
-        return results[ack];
+        if (Host)
+        { World.RemoteEntities = null; }
+        return result;
     }
 
     private void ReceiveResult(ArgumentMessage message)

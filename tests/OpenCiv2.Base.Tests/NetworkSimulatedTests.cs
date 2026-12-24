@@ -842,13 +842,17 @@ public sealed partial class DesktopNetworkTests
     public void SequentialPromotionDuringGuestMovement() =>
         RunProvider(false, activeTransfer: true);
 
+    [Fact]
+    public void SequentialPromotionAfterCityAllocation() =>
+        RunProvider(false, activeTransfer: true, foundingTransfer: true);
+
     private static void RunProvider(bool simultaneous, bool timeout = false, bool missingScenario = false,
         WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false,
         bool wonder = false, bool political = false, uint? rejectLaunch = null, RejectedJoin? rejectJoin = null,
         bool? rejectRelink = null, uint? rejectTransfer = null, bool rejectReply = false, uint? rejectPublication = null,
         uint? rejectSignal = null, int? endAt = null, uint? rejectEnding = null,
         (byte Saved, int Expected, bool Barbarians, bool Extinct)? resumeScan = null, bool? dropWorldPacket = null,
-        (bool OnHost, bool Occupied)? workedTile = null, bool? deleteRadius = null, bool activeTransfer = false)
+        (bool OnHost, bool Occupied)? workedTile = null, bool? deleteRadius = null, bool activeTransfer = false, bool foundingTransfer = false)
     {
         // Keep 37 on the immediate send path even after a large world
         // image. A queued IsConnected has separate N05 retirement semantics.
@@ -1656,6 +1660,23 @@ public sealed partial class DesktopNetworkTests
             var turn = second.World.Globals.Turn;
             var active = remote.Player!.ObserveSinglePlayer()!.ActiveUnit;
             Assert.True(remote.CanSave);
+            var player = remote.Player!;
+            var cityCount = second.World.Entities.Cities.End;
+            var founding = foundingTransfer ? player.Submit(new(NetworkTurns.Found,
+                new([new("unit", new CommandValue.Unit(active!.Value))]))) : null;
+            if (founding != null)
+            {
+                // Deliver the old host's allocation, but hold the command continuation.
+                Until(() =>
+                {
+                    if (guest.Inbox.Received(60) != 0) { return true; }
+                    local.PumpClock();
+                    second.AdvanceOne();
+                    Assert.False(player.Result(founding.Correlation.Command)!.Status.Terminal());
+                    return false;
+                });
+                Assert.Equal(cityCount + 1, second.World.Entities.Cities.End);
+            }
             // The original can quit during a sequential client's movement.
             Assert.True(host.Inbox.Header(1, 14));
             Until(() => remote.Transferring);
@@ -1665,6 +1686,26 @@ public sealed partial class DesktopNetworkTests
             Assert.True(host.Lobby.PublishList());
             Until(() => { remote.PumpClock(); return !remote.Transferring; });
             Assert.True(second.World.Multiplayer.NetworkHost);
+            if (founding != null)
+            {
+                var id = founding.Correlation.Command;
+                Until(() =>
+                {
+                    second.AdvanceOne();
+                    var result = player.Result(id)!;
+                    if (result.Interaction is { } prompt)
+                    {
+                        Assert.Equal(cityCount + 1, second.World.Entities.Cities.End);
+                        var reply = prompt.Spec.TextInput == null ? player.Reply(prompt.Id, 0) : player.Reply(prompt.Id, 0, "Reed");
+                        Assert.True(reply.Accepted, reply.Code);
+                    }
+                    return result.Status.Terminal();
+                });
+                Assert.Equal(CommandStatus.Completed, player.Result(id)!.Status);
+                Assert.Equal(cityCount + 1, second.World.Entities.Cities.End);
+                Assert.Null(second.World.RemoteEntities);
+                return;
+            }
             Assert.True(remote.CanSave);
             Assert.Equal(active, remote.Player.ObserveSinglePlayer()!.ActiveUnit);
             Advance(second, remote, NetworkTurns.EndTurn);

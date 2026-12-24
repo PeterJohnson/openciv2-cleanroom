@@ -105,7 +105,11 @@ public sealed partial class NetworkTurns
                 TransferMessage += lobby.Awaited == 1 ? " 1 player did not reconnect." :
                     $" {lobby.Awaited} players did not reconnect.";
             }
-            World.RemoteEntities = null;
+            // An old-host reply can be in results while the player command
+            // is suspended. Let that command consume it before switching to
+            // local execution, or it can allocate the same city twice.
+            if (requested == 0)
+            { World.RemoteEntities = null; }
             UnitTurnReset.RebuildPresence(World);
             image.Capture(runtime, events);
             Sections.AllocateMirror(image.Mirror, image.Data, true);
