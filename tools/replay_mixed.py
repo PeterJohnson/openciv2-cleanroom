@@ -5437,7 +5437,11 @@ def verify_original_loss(trial):
               ['rx' if folder == trial else 'tx'] * 2, 'new guest ends')
 
 
-def verify_loss_reload(trial):
+def verify_loss_reload(trial, *, roman_return=False):
+    stages = [('checkpoint', 31, 0), ('play', 31, 0), ('done', 33, 2)]
+    if not roman_return:
+        stages.append(('post', 34, 3))
+    links = []
     # The original hosted both seats. A new session on the former Viking
     # guest loaded its checkpoint after the original process disappeared.
     for folder, seat, ruler, status in [(trial, 3, 'Gunnhild', 'Paused'),
@@ -5454,7 +5458,7 @@ def verify_loss_reload(trial):
         restored = read('play')['play']
         for key in ('Year', 'Units', 'Civilization', 'Government', 'Rates'):
             check(restored[key], before[key], 'reclaimed ' + key)
-        for name, turn, rounds in [('checkpoint', 31, 0), ('play', 31, 0), ('done', 33, 2), ('post', 34, 3)]:
+        for name, turn, rounds in stages:
             view = read(name)
             play, task = view['play'], view['automation']
             check((play['Ruler'], play['Turn'], play['CompletedRounds'], play['CanAct']),
@@ -5463,24 +5467,38 @@ def verify_loss_reload(trial):
             check((task['Status'], task['Detail']), expected, 'new script ' + name)
 
         # Distinguish the two timelines by their barriers, independent of file order.
-        traces = sorted(read('final')['turnSignals'], key=lambda t: sum(s['kind'] == 143 for s in t['signals']))
-        original, recovered = traces
+        report = read('final')
+        traces = sorted(report['turnSignals'], key=lambda t: sum(s['kind'] == 143 for s in t['signals']))
+        original, *returning, recovered = traces
+        links.append(recovered['link'])
         movement = [139, 140, 141, 142, 143]
-        for trace, sequence, direction, civ in [
-                (original, movement, 'tx', seat),
-                (recovered, movement * 3 + movement[:-1], 'rx' if seat == 3 else 'tx', 2)]:
+        extra = [] if roman_return else movement[:-1]
+        schedules = [(original, movement, 'tx', seat),
+                     (recovered, movement * 3 + extra, 'rx' if seat == 3 else 'tx', 2)]
+        if roman_return and seat == 3:
+            roman, = returning
+            schedules.append((roman, movement * 2 + movement[:-1], 'rx', 1))
+            verify_reloaded_rome(folder, report, roman)
+        else:
+            check(returning, [], 'no additional connection')
+        for trace, sequence, direction, civ in schedules:
             signals = trace['signals']
             check([s['kind'] for s in signals if s['kind'] != 109], [22, 156] + sequence, 'movement barriers')
             check([(s['direction'], s['civilization']) for s in signals if s['kind'] == 143],
                   [(direction, civ)] * sequence.count(143), 'movement submissions')
 
+    for tx, rx in [('tx', 'rx'), ('rx', 'tx')]:
+        check((trial / f'{links[0]}-{tx}.bin').read_bytes() ==
+              (trial / 'second' / f'{links[1]}-{rx}.bin').read_bytes(), True, 'reloaded desktop streams')
+
     # N03 simultaneous host resume runs local upkeep again without advancing
     # the calendar. Babylon is a resumed client and skips that first upkeep.
     base = 12 + 0x14a + 8 * 0xf2
+    humans = 14 if roman_return else 12
     for names, turn, mask, expected in [
             (('load.net', 'babylon.NET'), 31, 14, [(50, 0, -1), (106, 30, 46)]),
-            (('host31.NET', 'guest31.NET'), 31, 12, [(50, 0, -1), (108, 0, 8)]),
-            (('ui/join/Network-3.NET', 'second/ui/join/Network-2.NET'), 33, 12, [(52, 4, 8), (112, 4, 8)])]:
+            (('host31.NET', 'guest31.NET'), 31, humans, [(50, 0, -1), (108, 0, 8)]),
+            (('ui/join/Network-3.NET', 'second/ui/join/Network-2.NET'), 33, humans, [(52, 4, 8), (112, 4, 8)])]:
         records = []
         for name in names:
             data = (trial / name).read_bytes()
@@ -5492,12 +5510,46 @@ def verify_loss_reload(trial):
         check(records[0], records[1], 'paired unit and city tables ' + str(turn))
 
 
+def verify_reloaded_rome(folder, report, roman):
+    # The original autosaves before all production and AI movement
+    # publications. Apply the updates actually sent before each 142.
+    base = 12 + 0x14a + 8 * 0xf2
+    initial = (folder / 'orig31.NET').read_bytes()
+    units = unit_offset(initial)
+    sections = {3: bytearray(initial[base:base + 8 * 0x594]),
+                5: bytearray(initial[units:units + 9 * 32])}
+    name = roman['link'] + '-tx.bin'
+    frames = next(row for row in report['streams'] if row['file'] == name)['trace']['frames']
+    wire = (folder / name).read_bytes()
+    turn = 31
+    for frame in frames:
+        campaign_differences(wire, [frame], sections)
+        if frame.get('kind') != 142:
+            continue
+        save = (folder / f'orig{turn}.NET').read_bytes()
+        check((struct.unpack_from('<h', save, 28)[0], save[47]), (turn, 14), 'rejoined Rome')
+        delta = turn - 31
+        check([struct.unpack_from('<i2xhh', save, base + seat * 0x594 + 2) for seat in (2, 3)],
+              [[(50, 0, -1), (106, 30, 46)], [(50, 0, -1), (108, 0, 8)],
+               [(51, 2, 8), (112, 4, 8)]][delta], 'earlier Roman autosave balances and research')
+        check(struct.unpack_from('<hh', save, unit_offset(save) + 3 * 32),
+              [(13, 7), (13, 7), (15, 7)][delta], 'AI unit at Roman autosave')
+        check([struct.unpack_from('<i2xhh', sections[3], i * 0x594 + 2) for i in (2, 3)],
+              [(50 + delta, 2 * delta, 8 if delta else -1), (108 + 2 * delta, 2 * delta, 8)],
+              'research and balances sent to Rome')
+        check(struct.unpack_from('<hh', sections[5], 3 * 32), [(13, 7), (15, 7), (14, 8)][delta],
+              'AI unit sent to Rome')
+        turn += 1
+    check(turn, 34, 'three movement starts through 33')
+
+
 def verify_linux_trio(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-trio-2026-12-24.json', checker)
     verify_guest_pan(root)
     verify_guest_end(root)
     verify_original_loss(root / 'lxtriodrop')
     verify_loss_reload(root / 'lxrecover381')
+    verify_loss_reload(root / 'lxrecover382', roman_return=True)
     verify_lan_trio(root / 'lxlantrio', fixed=False)
     verify_lan_trio(root / 'lxlanfixed', fixed=True)
     verify_last_step_transfer(root / 'lxlanlast')

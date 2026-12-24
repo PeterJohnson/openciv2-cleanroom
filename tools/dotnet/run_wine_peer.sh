@@ -56,7 +56,19 @@ if [[ $1 == host || $lan_join == 1 ]]; then
         ip link set original up
         ip route add default dev original
         echo "4096 120000 33554432" > /proc/sys/net/ipv4/tcp_rmem
-        exec "$1"
+        # Keep the veth pair intact across one abrupt loss and return.
+        # Opt in before dropping the original. The launcher owns game
+        # shutdown and must use separate stop markers for its two runs.
+        "$1"
+        if [[ -e $2/restart ]]; then
+            touch "$2/peer-stopped"
+            until [[ -e $2/restart-ready ]]; do
+                [[ ! -e $2/ui/stop ]] || exit 0
+                sleep .2
+            done
+            export M6_PEER_RESTART=1
+            exec "$1"
+        fi
     ' bash "$peer" "$out" &
     game=$!
     until [[ -e $out/namespace-ready ]]; do kill -0 "$game"; sleep .1; done
