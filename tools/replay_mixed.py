@@ -3791,9 +3791,48 @@ def verify_founding_task(folder):
           [(5, 0, 64), (26, 2, 6), (28, 0, 15)], 'successor city changes')
 
 
+def verify_founding_loss(root, trial):
+    folder = root / trial
+    allocated = trial == 'lxpending'
+
+    def snapshot(label):
+        return json.loads((folder / (label + '.json')).read_bytes())
+
+    check((folder / 'input.NET').read_bytes(), (root / 'lxreceipt/guest.NET').read_bytes(), 'original reload')
+    if allocated:
+        check(snapshot('ready')['play']['Units'][0]['MovesLeft'], 0, 'spent settler')
+        check(snapshot('started')['automation']['Detail'], 'player_step_command_rejected:unit_not_selectable',
+              'spent settler refused')
+    pending = snapshot('pending')
+    task = pending['automation']
+    check((task['Status'], task['Detail'], pending['play']['Turn']), ('Running', 'found355.lua (1 submitted)', 3),
+          'pending founding')
+    if allocated:
+        edited = snapshot('edited')
+        check(edited['command']['Correlation'], pending['command']['Correlation'], 'same founding')
+        check((edited['prompt'], edited['textInput']['enabled']), ('Name the new city', True), 'editable name')
+    else:
+        held = snapshot('held')
+        check(held['command']['Correlation'], pending['command']['Correlation'], 'same allocation')
+        check((held['command']['Status'], held['prompt']), (1, None), 'waiting for allocation')
+    lost = snapshot('lost')
+    check((lost['kind'], lost['play']['Stopped'], lost['play']['CanAct'], lost.get('prompt'), lost.get('textInput')),
+          ('network-disconnected', True, False, None, None), 'lost host during founding')
+    check(lost['automation'], dict(Status='Stopped', Detail='Network session ended', CanStart=False,
+                                   CanPause=False, CanCancel=False, Paused=False), 'retired automation')
+    check(snapshot('after')['kind'], 'new-game-setup', 'return to setup')
+    link, = snapshot('final')['turnSignals']
+    for direction, expected in [('tx', [(59, (71, 5, 2))]), ('rx', [(60, (1, 2, 0))] if allocated else [])]:
+        packets = river_packets((folder / f"{link['link']}-{direction}.bin").read_bytes())
+        check([(n, struct.unpack_from('<3i', body)) for n, body in packets if n in (55, 56, 59, 60)],
+              expected, 'allocation without a final answer')
+
+
 def verify_linux_naming(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-naming-2026-12-24.json', checker)
     verify_founding_task(root / 'lxreceipt')
+    for trial in ('lxpending', 'lxallocation'):
+        verify_founding_loss(root, trial)
     first = root / 'lxname'
 
     def snapshot(folder, name):

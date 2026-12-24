@@ -820,5 +820,163 @@
       "wine1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "wine2.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
+  },
+  "lxpending": {
+    "connections": [
+      {
+        "rx": {
+          "bytes": 55680,
+          "sha256": "04bf8e3a1945cd3d153d0dba647fe84fadcaecc9af4097759bad8d628522aedf",
+          "frames": 88,
+          "kinds": {
+            "transport": 1,
+            "19": 1,
+            "4": 2,
+            "40": 3,
+            "6": 1,
+            "9": 1,
+            "42": 2,
+            "38": 1,
+            "10": 1,
+            "21": 43,
+            "37": 1,
+            "22": 1,
+            "51": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "156": 1,
+            "139": 2,
+            "44": 6,
+            "141": 2,
+            "142": 2,
+            "92": 2,
+            "144": 1,
+            "60": 1
+          }
+        },
+        "tx": {
+          "bytes": 1728,
+          "sha256": "2c535c1175b4c97716248b9c7ff65485b985d97ca03893e6061f2c80797119a7",
+          "frames": 18,
+          "kinds": {
+            "47": 1,
+            "18": 1,
+            "48": 1,
+            "46": 1,
+            "43": 6,
+            "140": 2,
+            "21": 4,
+            "143": 1,
+            "59": 1
+          }
+        }
+      }
+    ],
+    "udpBySize": {},
+    "files": {
+      "active3.json": "e5710871b7f0ee03e37686ab4dfde7e147e0051378f919ce6c5b5834a62e72bb",
+      "after.json": "b91cbd1d809f05bbd05d86d8b91b925688066c0eee74c8a0efe8e2fdb7ae8bd8",
+      "choice.json": "1a714048f3a3371986697cc94e69bd73d2288a3b985b16cbf37ca08b21a29673",
+      "claimed.json": "143a5dc0b11fd8bdf33ac68ecc53947fff3e7c47434cd41823baed9d7f2969ca",
+      "daemon.log": "1e45c5a2e591377639dabb7fff4f00d5c97f40d9242fbee191386038511a97af",
+      "edited.json": "ecdc06310be7088ea163fd3fcdfb1079e9f4d5deb630bd79312c9bf2f709348b",
+      "ended.json": "196ee470f79a507f88b60a7597b42d90d86eca45595b6c268b71d272d8b113d1",
+      "input.NET": "affdb433e41e23127797f7150ae1c66badfff3f6a169747d05f53a4a5762581a",
+      "lost.json": "c37c93a8a58dea05992d5f14abbb15e18f89d2f1c5d1d6beaed805766243d023",
+      "original.log": "7ca9d44dfc89742e1f25a9837e491d3bfa73a2774ef41a9866e1c98e4b9a8179",
+      "pending.json": "b586f7d07a004f469ac47b35c3581faf193ff5917dce396859eaf1b1270ceec1",
+      "ready.json": "f33d3ad9dc93930fbbdd48621477c6a3f28cc373c6e9b185098c597d1f74c67f",
+      "started.json": "532f8e930368ed178e070bc38c000e7d691aeff3a6f89934df5421c1d4cbf8d9",
+      "ui/join.json": "b91cbd1d809f05bbd05d86d8b91b925688066c0eee74c8a0efe8e2fdb7ae8bd8",
+      "ui/join.json.identity.json": "665d864ed768e1475b28e910769e6b3a306d79337cc11042caa5894b66601ee5",
+      "wine.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "lxallocation": {
+    "connections": [
+      {
+        "rx": {
+          "bytes": 54720,
+          "sha256": "73795f601f04f9a1cb08b7c864b07f7bea22ea10e7019a46bcf97a15b63b409f",
+          "frames": 84,
+          "kinds": {
+            "transport": 1,
+            "19": 1,
+            "4": 2,
+            "40": 3,
+            "6": 1,
+            "9": 1,
+            "42": 2,
+            "38": 1,
+            "10": 1,
+            "21": 41,
+            "37": 1,
+            "22": 1,
+            "51": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "156": 1,
+            "139": 2,
+            "44": 6,
+            "141": 2,
+            "142": 2,
+            "92": 2
+          }
+        },
+        "tx": {
+          "bytes": 1728,
+          "sha256": "2926baf2da21e1fcb0556479e39c7479485a4b3b54e151b03527e976f4ddbb23",
+          "frames": 18,
+          "kinds": {
+            "47": 1,
+            "18": 1,
+            "48": 1,
+            "46": 1,
+            "43": 6,
+            "140": 2,
+            "21": 4,
+            "143": 1,
+            "59": 1
+          }
+        }
+      }
+    ],
+    "udpBySize": {},
+    "files": {
+      "active3.json": "633eaf384b1ac6448dd4bc69546d277d6303409ee1f1ba53c315998e9087f6b4",
+      "after.json": "b91cbd1d809f05bbd05d86d8b91b925688066c0eee74c8a0efe8e2fdb7ae8bd8",
+      "choice.json": "1a714048f3a3371986697cc94e69bd73d2288a3b985b16cbf37ca08b21a29673",
+      "claimed.json": "143a5dc0b11fd8bdf33ac68ecc53947fff3e7c47434cd41823baed9d7f2969ca",
+      "daemon.log": "09dc7ceb40230d94a9a0dd3b26f2c1505a29a8ceae479af76a6f8b608399827a",
+      "held.json": "414bf77c889bc9ee3fc04c3b8a3db823c95afe7472474b8d8e132b68344b0a8f",
+      "input.NET": "affdb433e41e23127797f7150ae1c66badfff3f6a169747d05f53a4a5762581a",
+      "lost.json": "d594fa4b02af658e3ca1b1134f70611e1b3eaf83ba64263f6b9e5a995c773042",
+      "original.log": "584de49aa22bd16c5394224bf420a68ba6fa6c4736171ca048f3fb2222eff529",
+      "pending.json": "14fb684611f398cf1b902b4e532090027c32b14cc3a6cd3b4614c98b69354c53",
+      "ready.json": "f33d3ad9dc93930fbbdd48621477c6a3f28cc373c6e9b185098c597d1f74c67f",
+      "ui/join.json": "b91cbd1d809f05bbd05d86d8b91b925688066c0eee74c8a0efe8e2fdb7ae8bd8",
+      "ui/join.json.identity.json": "665d864ed768e1475b28e910769e6b3a306d79337cc11042caa5894b66601ee5",
+      "wine.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
   }
 }
