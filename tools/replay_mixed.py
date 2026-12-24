@@ -3743,6 +3743,59 @@ def linux_captures(root, manifest_path, checker):
             check(hashlib.sha256((root / trial / name).read_bytes()).hexdigest(), digest, name)
 
 
+def verify_linux_returns(root, validation, checker):
+    linux_captures(root, validation / 'm6-linux-returns-2026-12-24.json', checker)
+    trial = root / 'lxtransfer'
+    check(json.loads((trial / 'sync.json').read_bytes())['resynchronizationPending'], True, 'queued resync')
+    check(json.loads((trial / 'sent.json').read_bytes())['message'], 'Host transfer sent.', 'successor')
+    timers = [json.loads(line.split(' ', 1)[1])[3] for line in (trial / 'clock.log').read_text().splitlines()]
+    indices = [timers.index(f'Time remaining  0:{t}') for t in (31, 30, 29)]
+    check(indices, sorted(indices), 'countdown across 30')
+    for save, turn, mask, y in [('ui/host/Network-1.NET', 19, 10, 67), ('fr_b3640.net', 19, 8, 67),
+                                 ('fr_b3620.net', 20, 8, 65)]:
+        data = (trial / save).read_bytes()
+        check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, mask), save)
+        start = unit_offset(data)
+        count = struct.unpack_from('<H', data, 58)[0]
+        stack = [(slot, unit, token, previous, following)
+                 for slot, (x, row, unit, owner, previous, following, token) in enumerate(
+                     struct.iter_unpack('<hhxxBB14xhhIxx', data[start:start+32*count]))
+                 if (x, row, owner) == (85, y, 1)]
+        links = [(1, -1), (-1, 0)] if turn == 19 else [(-1, 1), (0, -1)]
+        check(stack, [(0, 3, 1, *links[0]), (1, 4, 10, *links[1])], save)
+
+    for name in ('lxv33', 'lxtech'):
+        def read(stage):
+            return json.loads((root / name / (stage + '.json')).read_bytes())['play']
+
+        def positions(play):
+            return {u['Slot']['Value']: (u['Position']['X'], u['Position']['Y'])
+                    for u in (entry['Unit'] for entry in play['Units'])}
+
+        before = read('active')
+        after = read('moved')
+        ended = read('ended')
+        check((before['Turn'], before['ActiveUnit']['Slot']['Value']), (33, 7), name)
+        original = positions(before)
+        check((original[7], original[8]), ((62, 40), (62, 40)), name)
+        check(positions(after), original | {7: (64, 40)}, name)
+        check(positions(ended), positions(after), name)
+        check((ended['CanAct'], ended['CompletedRounds']), (False, 1), name)
+        signals, = json.loads((root / name / 'final.json').read_bytes())['turnSignals']
+        ends = [s for s in signals['signals'] if (s['direction'], s['kind']) == ('tx', 143)]
+        check(len(ends), 1, name)
+        if name == 'lxtech':
+            production = [s['elapsedMs'] for s in signals['signals'] if (s['direction'], s['kind']) == ('rx', 139)]
+            check(production[1] - ends[0]['elapsedMs'] > 60000, True, 'host delay beyond one minute')
+            check(read('recovered')['Turn'], 34, 'host advanced without another End')
+    for file, x in [('joined.NET', 62), ('manual.net', 64)]:
+        data = (root / 'lxtech' / file).read_bytes()
+        check(struct.unpack_from('<i2xhh', data, 12 + 0x14a + 8 * 0xf2 + 3 * 0x594 + 2),
+              (106, 35, 46), 'Map Making unchanged')
+        check(struct.unpack_from('<hhxxBB', data, unit_offset(data) + 32 * 7), (x, 40, 2, 3), file)
+        check(struct.unpack_from('<hhxxBB', data, unit_offset(data) + 32 * 8), (62, 40, 4, 3), file)
+
+
 def verify_linux_rivers(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-rivers-2026-12-24.json', checker)
     fresh = root / 'lxfresh'
@@ -3859,6 +3912,7 @@ def main():
     parser.add_argument('--checker', required=True, type=Path)
     corpus = parser.add_mutually_exclusive_group()
     corpus.add_argument('--linux-clocks', action='store_true', help='Check mixed turns 19 and 33 and both transfers')
+    corpus.add_argument('--linux-returns', action='store_true', help='Replay the Roman village transfer and Viking stack move')
     corpus.add_argument('--linux-rivers', action='store_true', help='Check live campaign saves, returns and player tasks')
     corpus.add_argument('--windows', action='store_true', help='Check the native December 21 Windows archive')
     corpus.add_argument('--hyperv', action='store_true', help='Check the six offline Hyper-V probes in 309')
@@ -3934,6 +3988,10 @@ def main():
     corpus.add_argument('--sandbox-roster', dest='profile_trial', action='store_const', const='roster',
                         help='Check simultaneous running profiles with and without a second live joiner')
     args = parser.parse_args()
+    if args.linux_returns:
+        verify_linux_returns(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified the Roman village transfer and Viking movement wait')
+        return
     if args.linux_rivers:
         verify_linux_rivers(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified Linux mixed campaign awards, transfers, returns and task continuity')

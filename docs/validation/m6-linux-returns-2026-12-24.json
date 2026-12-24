@@ -1,0 +1,359 @@
+{
+  "lxphalanx": {
+    "connections": [
+      {
+        "rx": {
+          "bytes": 5184,
+          "sha256": "b507df21b25b01180fa6ad7ee2ebfcebf4d76f3eeb7eb89fc0a7fccc8e62a0a7",
+          "frames": 36,
+          "kinds": {
+            "47": 1,
+            "48": 1,
+            "46": 1,
+            "43": 11,
+            "140": 3,
+            "109": 3,
+            "21": 8,
+            "143": 3,
+            "89": 1,
+            "117": 1,
+            "106": 1,
+            "52": 1,
+            "45": 1
+          }
+        },
+        "tx": {
+          "bytes": 105408,
+          "sha256": "b0845aabb9800cf8accc9c33efc3a27992fbe21f983f95c985c75660128403c0",
+          "frames": 163,
+          "kinds": {
+            "transport": 1,
+            "4": 2,
+            "40": 3,
+            "6": 1,
+            "9": 1,
+            "42": 4,
+            "38": 1,
+            "10": 1,
+            "7": 2,
+            "37": 1,
+            "22": 1,
+            "51": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "156": 1,
+            "44": 11,
+            "161": 15,
+            "21": 58,
+            "139": 3,
+            "141": 3,
+            "142": 3,
+            "109": 3,
+            "135": 5,
+            "92": 21,
+            "117": 7,
+            "116": 1,
+            "53": 1
+          }
+        }
+      }
+    ],
+    "udpBySize": {
+      "412": 12,
+      "120": 6
+    },
+    "files": {
+      "before.json": "4635ea52b26748b30917516a80b30a67f0eb06a4992c59a04e672e5f1a8c2007",
+      "clock.log": "990a4a7747c125f8f74348c59e5c6cfdbf9a78905b5be476b74834212ef403c1",
+      "departure.json": "83aa8debdddcf62566f6a5d24b2a1cd71d6c28401fb6ee41d9e178265e55f799",
+      "moved.json": "0cba58ec9fbd9eb4432eb7e68fb23105e197734f2c5552f1660a6a2866c9d9c9",
+      "next.json": "ca26540103f3240f99c3bcd9ecece26fb427090463230523957f2a45d6e7b268",
+      "sync.json": "8bd2ca7d435f09384046114e1e1ecd14eb508a9e25035d049b29bcbdaa2efb00",
+      "ui/host/Network-1.NET": "881ab400734f7aeb68be2bdd8bcbbcb2d7d2e3fdcedaa2719842dbee1a0bed8c",
+      "ui/host.json": "bc785076fe8a87b56923ec47a8df8ee28e38cffb847e401e300ae6e94439c046",
+      "ui/host.json.identity.json": "aac0c836ca4e555973952d609593ab484fca7e91bbc1e75b6ae36bdab672edbb",
+      "ui/resume.net": "5b9e656b0844d035780394e3aff28251d7c79205e5e262f807bb73ad02cbd89a",
+      "village.json": "85e43ae79b7ddda3b2d5f487a7c9df72f9edf1298df4178de15f49997e268a66"
+    }
+  },
+  "lxtransfer": {
+    "connections": [
+      {
+        "rx": {
+          "bytes": 4544,
+          "sha256": "9c56202a22ad88738cfd2039445abda7cd91c2020aba80838de967fa005c7bf6",
+          "frames": 28,
+          "kinds": {
+            "47": 1,
+            "48": 1,
+            "46": 1,
+            "43": 9,
+            "140": 2,
+            "109": 2,
+            "21": 7,
+            "143": 2,
+            "89": 1,
+            "117": 1,
+            "16": 1
+          }
+        },
+        "tx": {
+          "bytes": 99264,
+          "sha256": "6b8ba973076fec0ba4551f9dbe68b3ea78d7a950f66320ab7065f992eca9750e",
+          "frames": 120,
+          "kinds": {
+            "transport": 1,
+            "4": 3,
+            "40": 3,
+            "6": 1,
+            "9": 1,
+            "42": 2,
+            "38": 1,
+            "10": 1,
+            "7": 2,
+            "37": 1,
+            "22": 2,
+            "51": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "156": 1,
+            "44": 9,
+            "161": 10,
+            "21": 39,
+            "139": 2,
+            "141": 2,
+            "142": 2,
+            "109": 2,
+            "135": 3,
+            "92": 12,
+            "117": 5,
+            "14": 1,
+            "15": 1
+          }
+        }
+      }
+    ],
+    "udpBySize": {
+      "412": 12,
+      "120": 6
+    },
+    "files": {
+      "XDaemon.log": "b7c75864a2e19e10adc0a2d79df8cbf9d97d1cffc063acf91dfd12ee2622ccfe",
+      "before.json": "2af3b5019d84cdeb68e26bfe329712a8b4743a722715df701b367aa0cfa740a5",
+      "clock.json": "6ddc8f8f62e44501f9e1bc45b531df76b4e6060fdc49e8b56df6153e1c9e978d",
+      "clock.log": "f54d16a1255a982be5bf49d8c704f7c2dd4b90c9c124b79031314340e16c16b5",
+      "fr_b3620.net": "87c60ff44f6bb005417482af75f621a8ad3632ec9e9012c102c8ffb2bcc41558",
+      "fr_b3640.net": "d59b4b6b6aec2611edf3a71754c80856b466f22972997451e47834aabdcf8272",
+      "pending.json": "f6505ba3db474913d4e9beebbbd91a3a6bf70a975bfa89d64888b643ccc56753",
+      "sent.json": "96e4245d926f6b03d0cd7b0c6c38f992cf134ef60fd58394d260d5f6b99d4516",
+      "sync.json": "8bd2ca7d435f09384046114e1e1ecd14eb508a9e25035d049b29bcbdaa2efb00",
+      "ui/host/Network-1.NET": "2fa38390cae974c6058502e0b928cec3b9b82726bcf180a42bb997f3d3dd5202",
+      "ui/host.json": "96e4245d926f6b03d0cd7b0c6c38f992cf134ef60fd58394d260d5f6b99d4516",
+      "ui/host.json.identity.json": "aac0c836ca4e555973952d609593ab484fca7e91bbc1e75b6ae36bdab672edbb",
+      "ui/resume.net": "5b9e656b0844d035780394e3aff28251d7c79205e5e262f807bb73ad02cbd89a",
+      "village.json": "aec8e5dfa91a0ec0a566b37078f0da39e7cf962bc3219ec2d2a157345cf0fca0",
+      "wait.json": "82ada4a30c1eabc30a16100153dca65a2e48bdfc40ffce1cf03953378fbd32a6"
+    }
+  },
+  "lxv33": {
+    "connections": [
+      {
+        "rx": {
+          "bytes": 60864,
+          "sha256": "d60bdded37327938b346d0e7a744ec12795ee6ee991bd27f3c9f8a3b9959d459",
+          "frames": 119,
+          "kinds": {
+            "transport": 1,
+            "40": 2,
+            "4": 2,
+            "6": 1,
+            "9": 1,
+            "19": 1,
+            "38": 1,
+            "42": 1,
+            "101": 1,
+            "51": 1,
+            "21": 58,
+            "10": 1,
+            "37": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "22": 1,
+            "156": 1,
+            "102": 1,
+            "44": 4,
+            "92": 12,
+            "106": 1,
+            "161": 2,
+            "139": 1,
+            "141": 1,
+            "114": 1,
+            "117": 3,
+            "142": 1,
+            "109": 1,
+            "85": 3,
+            "83": 1,
+            "91": 1
+          }
+        },
+        "tx": {
+          "bytes": 3072,
+          "sha256": "21bb25ecf90337a90f3f5f57e305ed5c2b18ccee7f235c1a90adf03f8b581e56",
+          "frames": 28,
+          "kinds": {
+            "47": 1,
+            "18": 1,
+            "48": 1,
+            "46": 1,
+            "43": 4,
+            "140": 1,
+            "109": 1,
+            "89": 5,
+            "21": 7,
+            "81": 1,
+            "92": 1,
+            "90": 1,
+            "114": 1,
+            "117": 1,
+            "143": 1
+          }
+        }
+      }
+    ],
+    "udpBySize": {},
+    "files": {
+      "active.json": "54dce9fde4763f6f8441359b12ec00d468edb2dbaffe5933968e0a165a321f75",
+      "arrived.json": "b962b31af2c08ff519672ce461dc47cd1a7b1732ee42ebbd4d0c7d2b31dce127",
+      "before.json": "d940cd1f4e728f164e8e7a37bb6128221d93d87960dcf8c5ec11204dcc0a9aa6",
+      "clock.log": "92c1dff8473688cc7b99fa390a4b58e2da7c01a1f9be5187a687785fb99e6016",
+      "ended.json": "36ba895e8795ae7df1d41848f7c4458921d49faf82c1ad4db801f3c3ec3282c0",
+      "joined.json": "c2ed4dcf4c5f9e6047425123e0dd788e531c84b03e4a15c1ff743bca4f9f42e5",
+      "moved.json": "37e04d3eee6db416439e13a49e3ace571c235044cee37f90766a2263f835a996",
+      "ui/join.json": "36ba895e8795ae7df1d41848f7c4458921d49faf82c1ad4db801f3c3ec3282c0",
+      "ui/join.json.identity.json": "aac0c836ca4e555973952d609593ab484fca7e91bbc1e75b6ae36bdab672edbb"
+    }
+  },
+  "lxtech": {
+    "connections": [
+      {
+        "rx": {
+          "bytes": 64512,
+          "sha256": "6d6323d4673f7f61cdb222cbcf8ebd43e3ab22feec77174de69122d065c12465",
+          "frames": 150,
+          "kinds": {
+            "transport": 1,
+            "40": 2,
+            "4": 2,
+            "6": 1,
+            "9": 1,
+            "19": 1,
+            "38": 1,
+            "42": 1,
+            "101": 1,
+            "51": 1,
+            "21": 70,
+            "10": 1,
+            "37": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "22": 1,
+            "156": 1,
+            "102": 1,
+            "44": 7,
+            "92": 17,
+            "106": 1,
+            "161": 4,
+            "139": 2,
+            "141": 2,
+            "114": 3,
+            "117": 4,
+            "142": 2,
+            "109": 2,
+            "85": 3,
+            "83": 1,
+            "91": 1,
+            "110": 1,
+            "111": 1
+          }
+        },
+        "tx": {
+          "bytes": 3584,
+          "sha256": "f7540dd133d290e51d6dc9acbc2aa066deab7d6181581c3bb89d7b86f8490b73",
+          "frames": 33,
+          "kinds": {
+            "47": 1,
+            "18": 1,
+            "48": 1,
+            "46": 1,
+            "43": 7,
+            "140": 2,
+            "109": 1,
+            "89": 5,
+            "21": 8,
+            "81": 1,
+            "92": 1,
+            "90": 1,
+            "114": 1,
+            "117": 1,
+            "143": 1
+          }
+        }
+      }
+    ],
+    "udpBySize": {},
+    "files": {
+      "active.json": "b00a60b343a9b6b73f273f3b620ff70c10d69e7009904fb7e93d09dd73d8e893",
+      "arrived.json": "b7b6c42c75176fd10161ba520060b0ae9936f3483dbbac3d90ca3f644588c2a7",
+      "clock.log": "55e7ba6abe8a9aa759c896bcc009953d2a3df8205ccea264fa9589a89aefe7bc",
+      "ended.json": "b70fdd2ee54a62c497fe5df6c55aa55eac94a226b15fa6d3b0504ceb0dc03bf4",
+      "joined.NET": "e41becb0c511b4275658541b00041bcd852ef9ab3687cd20838e04e91fca7911",
+      "joined.json": "c86930f068d818c82f98bf0281af4d0bd9ef4a2a6cf427d4dd9a207b150f3581",
+      "late.json": "b70fdd2ee54a62c497fe5df6c55aa55eac94a226b15fa6d3b0504ceb0dc03bf4",
+      "manual.net": "7606fa5218538b58f78eea061c63c3a7d1ffdfdf6ef7a7d905031c592f46f69d",
+      "moved.json": "670e543a85b119ba8688275a7654b617e969e08f3cca4fc48f32821e1752eb33",
+      "recovered.json": "808083dc8b91e4577265d108d13475ad70a84301a249e2923388f4c0dae2d857",
+      "ui/join.json": "808083dc8b91e4577265d108d13475ad70a84301a249e2923388f4c0dae2d857",
+      "ui/join.json.identity.json": "aac0c836ca4e555973952d609593ab484fca7e91bbc1e75b6ae36bdab672edbb"
+    }
+  }
+}
