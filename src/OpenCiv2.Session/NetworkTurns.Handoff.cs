@@ -109,9 +109,20 @@ public sealed partial class NetworkTurns
             UnitTurnReset.RebuildPresence(World);
             image.Capture(runtime, events);
             Sections.AllocateMirror(image.Mirror, image.Data, true);
-            takeover = !simultaneous;
-            SelectHostResume();
-            stage = Stage.Round;
+            if (!simultaneous && stage == Stage.Human && actor == Local && human != null)
+            {
+                // The original can transfer while we still own movement.
+                // Finish that same segment before scanning the next seat
+                // (N01 §12). Starting a new round with the old input pinned
+                // carries its End Turn into the following local phase.
+                next = actor + 1;
+            }
+            else
+            {
+                takeover = !simultaneous;
+                SelectHostResume();
+                stage = Stage.Round;
+            }
         }
         else
         {

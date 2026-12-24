@@ -838,13 +838,17 @@ public sealed partial class DesktopNetworkTests
     public void CityRadiusBatchesUseClassicTileRecords(bool deleting) =>
         RunProvider(true, deleteRadius: deleting);
 
+    [Fact]
+    public void SequentialPromotionDuringGuestMovement() =>
+        RunProvider(false, activeTransfer: true);
+
     private static void RunProvider(bool simultaneous, bool timeout = false, bool missingScenario = false,
         WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false,
         bool wonder = false, bool political = false, uint? rejectLaunch = null, RejectedJoin? rejectJoin = null,
         bool? rejectRelink = null, uint? rejectTransfer = null, bool rejectReply = false, uint? rejectPublication = null,
         uint? rejectSignal = null, int? endAt = null, uint? rejectEnding = null,
         (byte Saved, int Expected, bool Barbarians, bool Extinct)? resumeScan = null, bool? dropWorldPacket = null,
-        (bool OnHost, bool Occupied)? workedTile = null, bool? deleteRadius = null)
+        (bool OnHost, bool Occupied)? workedTile = null, bool? deleteRadius = null, bool activeTransfer = false)
     {
         // Keep 37 on the immediate send path even after a large world
         // image. A queued IsConnected has separate N05 retirement semantics.
@@ -1630,6 +1634,53 @@ public sealed partial class DesktopNetworkTests
             if (signal != 0)
             { Assert.Equal(0, guest.Inbox.Received(signal)); }
             turns.Synchronize();
+        }
+        if (activeTransfer)
+        {
+            Until(() =>
+            {
+                local.PumpClock();
+                remote.PumpClock();
+                if (remote.Player!.ObserveSinglePlayer()!.CanAct)
+                { return true; }
+                foreach (var (runtime, turns) in new[] { (first, local), (second, remote) })
+                {
+                    var view = turns.Player!.ObserveSinglePlayer()!;
+                    if (view.CanAct && turns == local)
+                    { Advance(runtime, turns, NetworkTurns.EndTurn); }
+                    else if (view.CanAdvance)
+                    { Advance(runtime, turns, NetworkTurns.Advance); }
+                }
+                return false;
+            });
+            var turn = second.World.Globals.Turn;
+            var active = remote.Player!.ObserveSinglePlayer()!.ActiveUnit;
+            Assert.True(remote.CanSave);
+            // The original can quit during a sequential client's movement.
+            Assert.True(host.Inbox.Header(1, 14));
+            Until(() => remote.Transferring);
+            Assert.True(host.Inbox.Header(1, 15));
+            Assert.True(host.Lobby.PromoteFirstRemote());
+            Assert.True(host.Inbox.Header(1, 22));
+            Assert.True(host.Lobby.PublishList());
+            Until(() => { remote.PumpClock(); return !remote.Transferring; });
+            Assert.True(second.World.Multiplayer.NetworkHost);
+            Assert.True(remote.CanSave);
+            Assert.Equal(active, remote.Player.ObserveSinglePlayer()!.ActiveUnit);
+            Advance(second, remote, NetworkTurns.EndTurn);
+            Until(() =>
+            {
+                remote.PumpClock();
+                var view = remote.Player.ObserveSinglePlayer()!;
+                if (view.CanAct)
+                { return true; }
+                if (view.CanAdvance)
+                { Advance(second, remote, NetworkTurns.Advance); }
+                return false;
+            });
+            Assert.Equal(turn + 1, second.World.Globals.Turn);
+            Assert.True(remote.CanSave);
+            return;
         }
         if (rejectEnding is uint rejected)
         {

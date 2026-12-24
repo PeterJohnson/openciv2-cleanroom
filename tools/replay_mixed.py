@@ -4422,10 +4422,10 @@ def verify_linux_tasks(root, validation, checker):
 
 def verify_guest_settlement(root, task, flood_save):
     detail = 'found355.lua (1 submitted)'
-    for name in ('lxbranch', 'lxtrace', 'lxinterval'):
+    for name in ('lxbranch', 'lxtrace', 'lxinterval', 'lxretain'):
         folder = root / name
         expected = bytearray((root / 'lxsettle/before.NET').read_bytes())
-        trigger = 8 if name == 'lxinterval' else 4
+        trigger = 8 if name in ('lxinterval', 'lxretain') else 4
         struct.pack_into('<I', expected, expected.index(b'EVNT') + 452, trigger)
         check((folder / 'input.NET').read_bytes() == expected, True, 'unconsumed Rivers input')
         link, = json.loads((folder / 'final.json').read_bytes())['turnSignals']
@@ -4441,6 +4441,16 @@ def verify_guest_settlement(root, task, flood_save):
         check(task(folder, 'award', 2, 1, 'Running', detail)['play']['Gold'], 67, 'published money')
         task(folder, 'saved', 2, 1, 'Completed', detail)
         check(task(folder, 'promoted', 2, 1, 'Completed', detail)['message'], 'You are now hosting.', name)
+        if trigger == 8:
+            retained = name == 'lxretain'
+            resume = task(folder, 'resume', 2, 1, 'Completed', detail)
+            check(resume['menu']['save'][-1]['enabled'], retained, 'save at promotion')
+            check(task(folder, 'next', 3, 1 + int(retained), 'Completed', detail)['play']['Turn'], 3, 'turn notice')
+            after = json.loads((folder / 'play3.json').read_bytes())['play']
+            check((after['Turn'], after['CanAct']), (3, True) if retained else (4, False), 'input after notice')
+            if retained:
+                flood_save(folder / 'post.NET', 2, 4, trigger=8)
+                flood_save(folder / 'third.NET', 3, 4, trigger=8)
         host = (folder / 'manual.NET').read_bytes()
         guest = (folder / 'guest2.NET').read_bytes()
         check(host[27716:39716] == guest[27716:39716], True, 'all map tiles')
