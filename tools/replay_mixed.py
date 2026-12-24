@@ -3789,6 +3789,44 @@ def verify_linux_loss(root, validation, checker):
           [struct.pack('<7i', 2, 0, 0, 0, 0, 0, 0)], 'seat two only')
 
 
+def verify_linux_solo(root, validation, checker):
+    from PIL import Image
+
+    verify_linux_wait(root, validation, checker)
+    manifest = json.loads((validation / 'm6-linux-solo-2026-12-24.json').read_bytes())
+    for name, digest in manifest.items():
+        check(hashlib.sha256((root / name).read_bytes()).hexdigest(), digest, name)
+
+    folder = root / 'lxsolo'
+    check(list(folder.glob('tcp-*.bin')), [], 'no captured guest link')
+    check('Owned native window:' in (folder / 'launcher.log').read_text(), False, 'no desktop launch')
+    check((folder / 'ready').exists(), False, 'desktop launch gate remained closed')
+    samples = [int(line) for line in (folder / 'display.log').read_text().splitlines() if line.isdigit()]
+    check(samples, list(map(int, (folder / 'samples.log').read_text().splitlines())), 'capture timestamps')
+    check([s - samples[0] for s in samples], [0, 6, 16, 36, 71, 81], 'elapsed wall seconds')
+    actions = list(map(int, (folder / 'actions.log').read_text().splitlines()))
+    check(samples + actions, sorted(set(samples + actions)), 'save and manual play after deadline')
+
+    check((folder / 'clock70.png').read_bytes(), (root / 'lxwait/expired.png').read_bytes(),
+          'same original host frame past the deadline')
+    # Compare the original caption to the visually inspected Roman Map (00:59)
+    # in 318. Ignore the blinking map selection and differences in PNG encoding.
+    for path in [root / 'lxwait/expired.png', *sorted(folder.glob('clock*.png')),
+                 folder / 'turn34.png', folder / 'late34.png']:
+        with Image.open(path) as frame:
+            check(frame.size, (2800, 1172), path.name)
+            pixels = frame.crop((1120, 0, 1440, 62)).convert('RGB').tobytes()
+            check(hashlib.sha256(pixels).hexdigest(),
+                  '6db7a3e5c64f9e4ba1246bd37ae987d68c30bab20f686c726817f136017f00c5', path.name)
+
+    for path, turn, claims in [(root / 'east.net', 31, 10), (folder / 'before.NET', 33, 2),
+                               (folder / 'manual.NET', 33, 2), (folder / 'next.NET', 34, 2)]:
+        data = path.read_bytes()
+        verify_saved_claims(data, claims, 1, 60000)
+        check((struct.unpack_from('<hh', data, 28), data[47]), ((turn, -3400 + 20 * (turn - 31)), 2), path.name)
+    check((folder / 'deadline.NET').read_bytes(), (folder / 'before.NET').read_bytes(), 'unchanged autosave')
+
+
 def verify_linux_wait(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-wait-2026-12-24.json', checker)
     folder = root / 'lxwait'
@@ -4095,6 +4133,7 @@ def main():
     corpus = parser.add_mutually_exclusive_group()
     corpus.add_argument('--linux-clocks', action='store_true', help='Check mixed turns 19 and 33 and both transfers')
     corpus.add_argument('--linux-loss', action='store_true', help='Check Rivers late joins and abrupt original host loss')
+    corpus.add_argument('--linux-solo', action='store_true', help='Compare the original-only clock to the mixed turn 33 wait (Pillow)')
     corpus.add_argument('--linux-wait', action='store_true', help='Check initial and post-movement waits with a live clock restart')
     corpus.add_argument('--linux-research', action='store_true', help='Check live Viking research and simultaneous movement')
     corpus.add_argument('--linux-tasks', action='store_true', help='Check both live consoles and the paused host return')
@@ -4177,6 +4216,10 @@ def main():
     if args.linux_loss:
         verify_linux_loss(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified two unavailable seat responses and stopped automation after original host loss')
+        return
+    if args.linux_solo:
+        verify_linux_solo(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified the same original turn-33 clock wait with and without a desktop guest')
         return
     if args.linux_wait:
         verify_linux_wait(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
