@@ -4335,6 +4335,7 @@ def verify_linux_tasks(root, validation, checker):
     verify_rivers_founding(root / 'lxsettle', task, flood_save)
     verify_guest_settlement(root, task, flood_save)
     verify_guest_rounds(root, checker, task, flood_save)
+    verify_deadline_return(root / 'lxcutclock', task, flood_save)
     for run in ('lxserial', 'lxhandover'):
         verify_sequential_deadline(root / run, task, flood_save)
     scripted = verify_timed_settlement(root / 'lxdeadline', task, flood_save)
@@ -4424,6 +4425,47 @@ def verify_linux_tasks(root, validation, checker):
             task(folder, 'transfer', 3, 2, 'Completed', first + '\nSubmitted turn 2')
             flood_save(folder / 'successor.NET', 3, 4)
             flood_save(folder / 'next.NET', 4, 4)
+
+
+def verify_deadline_return(folder, task, flood_save):
+    first, second = json.loads((folder / 'final.json').read_bytes())['turnSignals']
+    check([s['kind'] for s in first['signals']], [22, 156, 105, 109], 'guest lost during host movement')
+    check([s['kind'] for s in second['signals']],
+          [101, 22, 156, 102] + [105, 22, 109, 162, 105, 105, 109] * 2 + [14, 16, 15, 22],
+          'release, two guest turns and original takeover')
+    check(second['signals'][0]['elapsedMs'] - first['signals'][-1]['elapsedMs'] >= 60000, True,
+          'no admission before the deadline')
+    for link, expected in [(first, [144]), (second, [135] + [151] * 7 + [148, 101, 10, 7, 37, 156, 102])]:
+        sent = river_packets((folder / (link['link'] + '-tx.bin')).read_bytes())
+        kinds = [k for k, _ in sent]
+        if link is first:
+            kinds = kinds[kinds.index(109):]
+        else:
+            kinds = kinds[:kinds.index(102) + 1]
+        check([k for k in kinds if k in (144, 135, 151, 148, 101, 10, 7, 37, 156, 102)], expected,
+              'founding interrupted then completed before image')
+    detail = 'found355.lua (1 submitted)'
+    draft = task(folder, 'draft', 1, 0, 'Running', detail)['command']
+    for name, seconds in [('lost', 49), ('queued', 33), ('exp535', 1)]:
+        state = task(folder, name, 1, 0, 'Running', detail)
+        check((state['prompt'], state['turnTimer']), ('Name the new city', f'Time remaining  0:{seconds:02}'), name)
+        check(state['command']['Correlation'], draft['Correlation'], 'same command')
+        check(state['command']['Interaction']['Id'], draft['Interaction']['Id'], 'same question')
+    expired = task(folder, 'exp545', 1, 0, 'Running', detail)
+    check((expired['turnTimer'], expired['prompt'], expired['message']),
+          ('Time remaining  0:00', None, 'Waiting for world transfer…'), 'admission at zero')
+    check(task(folder, 'arrival', 1, 0, 'Running', detail)['prompt'], 'i has joined the game.', 'released')
+    check(task(folder, 'flood', 2, 1, 'Running', detail)['prompt'], 'Second flood', 'one-shot event')
+    check(task(folder, 'wait2', 2, 1, 'Completed', detail)['turnTimer'], '', 'stopped during wait')
+    check(task(folder, 'transfer', 3, 2, 'Completed', detail)['message'], 'Host transfer sent.', 'handoff')
+    for name, turn, mask in [('guest1.NET', 1, 6), ('guest2.NET', 2, 6), ('host2.NET', 2, 6),
+                             ('ui/host/scenarios/rivers/Network-1.NET', 3, 6),
+                             ('successor.NET', 3, 4), ('next.NET', 4, 4)]:
+        path = folder / name
+        flood_save(path, turn, mask)
+        data = path.read_bytes()
+        check(owned_cities(data, 1), [(16, 12, b'reed')], name)
+        check(struct.unpack_from('<i264xh', data, data.index(b'EVNT') - 1172 + 48), (60000, 0), 'sequential minute')
 
 
 def verify_sequential_deadline(folder, task, flood_save):
