@@ -4334,6 +4334,7 @@ def verify_linux_tasks(root, validation, checker):
 
     verify_rivers_founding(root / 'lxsettle', task, flood_save)
     verify_guest_settlement(root, task, flood_save)
+    verify_guest_rounds(root, checker, task, flood_save)
 
     # The successor received an unconsumed turn-three award on turn two.
     folder = root / 'lxunspent'
@@ -4418,6 +4419,49 @@ def verify_linux_tasks(root, validation, checker):
             task(folder, 'transfer', 3, 2, 'Completed', first + '\nSubmitted turn 2')
             flood_save(folder / 'successor.NET', 3, 4)
             flood_save(folder / 'next.NET', 4, 4)
+
+
+def verify_guest_rounds(root, checker, task, flood_save):
+    folder = root / 'lxrounds'
+    returning = folder / 'reconnected'
+    check((folder / 'input.NET').read_bytes() == (root / 'lxinterval/input.NET').read_bytes(),
+          True, 'same interval input')
+    link, = json.loads((folder / 'final.json').read_bytes())['turnSignals']
+    check([s['kind'] for s in link['signals']], [22, 156, 105, 22] + [162, 105, 105, 105, 22] * 3,
+          'three sequential transitions before loss')
+    for turn in (2, 3, 4):
+        view = task(folder, 'saved' if turn == 2 else f'saved{turn}', turn, turn - 1, 'Completed',
+                    'found355.lua (1 submitted)')
+        check(view['play']['CanAct'], True, 'original host continues')
+        for role in ('host', 'guest'):
+            flood_save(folder / f'{role}{turn}.NET', turn, 6, trigger=8)
+    for suffix in ('', '2', '3', '4'):
+        choice = json.loads((returning / ('choice' + suffix + '.json')).read_bytes())
+        check(choice['message'], 'No civilizations are available.', 'claimed living seat')
+    check(sorted(profile_masks(checker, path) for path in returning.glob('tcp-*-rx.bin')),
+          [(4, 7, 2, 6, 0), (4, 7, 6, 6, 0), (5, 7, 2, 6, 0), (6, 7, 2, 6, 0)], 'running claims')
+    for path in returning.glob('tcp-*-tx.bin'):
+        check([k for k, _ in river_packets(path.read_bytes())], [47, 18, 50], 'no attempt to override claim')
+    for name, turn in [('wait', 4), ('solo', 5), ('six', 6)]:
+        data = (folder / (name + '.NET')).read_bytes()
+        claimed = struct.unpack_from('<H', data, data.index(b'EVNT') - 1172 + 0x470)[0]
+        check((struct.unpack_from('<h', data, 28)[0], data[46], data[47], claimed), (turn, 7, 2, 6), name)
+        check(owned_cities(data, 2), [(40, 4, b'delta')], 'guest still alive')
+    restart = root / 'lxreloadseat'
+    check((restart / 'input.NET').read_bytes() == (folder / 'six.NET').read_bytes(), True, 'unchanged autosave')
+    profile, = restart.glob('tcp-*-rx.bin')
+    check(profile_masks(checker, profile), (6, 7, 0, 0, 6), 'released claims on original reload')
+    trace, = json.loads((restart / 'final.json').read_bytes())['turnSignals']
+    check([m['kind'] for m in trace['signals']], [22, 156, 105, 105, 22, 14, 16, 15, 22], 'reloaded promotion')
+    for name, save, turn, mask in [('saved', 'guest6.NET', 6, 6), ('post', 'post6.NET', 6, 4),
+                                   ('saved7', 'post7.NET', 7, 4),
+                                   ('saved8', 'ui/join/scenarios/rivers/Network-2.NET', 8, 4)]:
+        state = task(restart, name, turn, turn - 6, 'Ready', 'found355.lua')
+        check((state['play']['CanAct'], state['play']['Gold']), (True, 68), name)
+        data = (restart / save).read_bytes()
+        check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, mask), save)
+        check(owned_cities(data, 2), [(40, 4, b'delta')], 'settlement survives restart')
+        check(struct.unpack_from('<II', data, data.index(b'EVNT') + 452), (8, 0x2049), 'consumed interval')
 
 
 def verify_guest_settlement(root, task, flood_save):
