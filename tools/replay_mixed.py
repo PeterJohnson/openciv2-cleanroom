@@ -3828,9 +3828,45 @@ def verify_founding_loss(root, trial):
               expected, 'allocation without a final answer')
 
 
+def verify_founding_handoff(root):
+    folder = root / 'lxhandoff'
+
+    def snapshot(label):
+        return json.loads((folder / (label + '.json')).read_bytes())
+
+    check((folder / 'input.NET').read_bytes(), (root / 'lxreceipt/guest.NET').read_bytes(), 'same original save')
+    pending = snapshot('pending')['command']
+    for label in ('pending', 'edited', 'quit', 'answered', 'report', 'left', 'promoted', 'play4'):
+        state = snapshot(label)
+        script = state['automation']
+        status = 'Completed' if label in ('promoted', 'play4') else 'Running'
+        check((script['Status'], script['Detail']), (status, 'found355.lua (1 submitted)'), label)
+        if label in ('pending', 'edited', 'quit', 'answered'):
+            check(state['command']['Correlation'], pending['Correlation'], 'single city request')
+            if label != 'answered':
+                check(state['command']['Interaction']['Id'], pending['Interaction']['Id'], 'name through quit')
+    check(snapshot('answered')['prompt'], 'City: reed', 'guest answer')
+    check(snapshot('left')['message'], 'You are now hosting.', 'guest promotion')
+    check(snapshot('play4')['play']['CanAct'], True, 'continued input')
+    link, = snapshot('final')['turnSignals']
+    for direction, expected in [('tx', [143, 59, 55, 143, 16]), ('rx', [60, 56, 14, 15])]:
+        packets = river_packets((folder / f"{link['link']}-{direction}.bin").read_bytes())
+        check([n for n, _ in packets if n in (14, 15, 16, 55, 56, 59, 60, 143)], expected,
+              'found once before transfer')
+    for name, turn in [('b3.NET', 3), ('ui/join/Network-2.NET', 4)]:
+        data = (folder / name).read_bytes()
+        check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, 4), name)
+        units, cities = struct.unpack_from('<hh', data, 58)
+        offset = unit_offset(data) + units * 32
+        check([(struct.unpack_from('<hh', data, k), data[k + 8], data[k + 32:k + 48].split(b'\0')[0])
+               for k in range(offset, offset + cities * 88, 88)],
+              [((51, 31), 1, b'haven'), ((71, 5), 2, b'reed')], 'two retained cities')
+
+
 def verify_linux_naming(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-naming-2026-12-24.json', checker)
     verify_founding_task(root / 'lxreceipt')
+    verify_founding_handoff(root)
     for trial in ('lxpending', 'lxallocation'):
         verify_founding_loss(root, trial)
     first = root / 'lxname'
