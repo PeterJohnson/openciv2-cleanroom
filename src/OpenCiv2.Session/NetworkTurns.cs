@@ -207,6 +207,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 ReceiveResult(Messages.DecodeArguments(Messages.Encode(packet)));
                 break;
             case 7 or 8 when !Host && sender == 0:
+                pendingCalendarTurn = null;
                 ReceiveImage(packet);
                 break;
             case 14 when sender == 0 && !Host && transfer == Transfer.None:
@@ -364,6 +365,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 ReceiveLock(sender, Messages.DecodeArguments(Messages.Encode(packet)));
                 break;
             case >= 139 and <= 143 when simultaneous:
+                if (packet.Header.Kind == 139 && !Host && sender == 0)
+                { CompleteHostCalendar(); }
                 ReceivePhase(sender, packet);
                 break;
             case 90 when Host && AuthorizedSender(sender):
@@ -385,9 +388,16 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 // N02 differences patch live state. Re-encode pending local edits
                 // before publishing any received runs over the section backing.
                 image.Capture(runtime, events);
+                int previousTurn = World.Globals.Turn;
                 image.ReceiveDifferences(runtime, packet, () => RefreshCityWindow());
+                if (World.Globals.Turn != previousTurn)
+                {
+                    pendingCalendarTurn = !Host && sender == 0 && World.Events.Loaded &&
+                        World.Globals.Turn == previousTurn + 1 ? World.Globals.Turn : null;
+                }
                 break;
             case 105 when !simultaneous && !Host && sender == 0 && packet.Body.Count == 4:
+                CompleteHostCalendar();
                 ResetDrawings();
                 World.Multiplayer.NetworkTurnCiv = unchecked((sbyte)packet.Body[0]);
                 timer.Stop(true);

@@ -196,14 +196,22 @@ public sealed class ScenarioTriggers(GameState world, GameplayRandom random, Fun
         }
         public void Dispose() { disposed = true; child?.Dispose(); }
     }
+    // S02 §7. A peer observing a completed round can evaluate these two
+    // predicates without sampling, binding a selector or running actions.
+    public static bool MatchesCalendar(EventTrigger trigger, int scheduled, int turn) => trigger switch
+    {
+        EventTrigger.Turn => scheduled == -1 || scheduled == turn,
+        EventTrigger.TurnInterval => scheduled == 0 || Arithmetic.Remainder32(turn, scheduled) == 0,
+        _ => false
+    };
+
     private bool Matches(Event entry, EventTrigger trigger, int value, int who, int whom, Func<string>? name, string call)
     {
         switch (trigger)
         {
             case EventTrigger.Turn:
-                return entry.Values.Turn == -1 || entry.Values.Turn == value;
             case EventTrigger.TurnInterval:
-                return entry.Values.Turn == 0 || Arithmetic.Remainder32(value, entry.Values.Turn) == 0;
+                return MatchesCalendar(trigger, entry.Values.Turn, value);
             case EventTrigger.RandomTurn:
                 int roll = 1;
                 if (entry.Values.Denominator > 1)

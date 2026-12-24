@@ -825,6 +825,12 @@ public sealed partial class DesktopNetworkTests
     public void ConcurrentScenarioBindings(bool publishHostFirst) =>
         RunGeneratedWorld(true, 0, assets: true, publishHostFirst: publishHostFirst);
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OriginalEventPassWithoutPool(bool simultaneous) =>
+        RunGeneratedWorld(simultaneous, 0, originalEvents: true);
+
     [Fact]
     public void EventImageWaitsForAdmission() =>
         RunGeneratedWorld(false, 1, assets: true, eventChooser: true);
@@ -911,7 +917,7 @@ public sealed partial class DesktopNetworkTests
         int attack = 0, bool assets = false, bool diplomacy = false, bool retirement = false,
         bool? ballotHostLoss = null, bool apollo = false, bool setters = false,
         DiplomacyCase? placement = null, bool hostResponds = false, bool incite = false, bool? publishHostFirst = null, bool? foreignCaptures = null, int? takeoverSeat = null, bool? throne = null,
-        (bool Guest, bool Reply, string? Draft)? foundingExpiry = null, bool eventChooser = false)
+        (bool Guest, bool Reply, string? Draft)? foundingExpiry = null, bool eventChooser = false, bool originalEvents = false)
     {
         using var host = new DesktopLobby("127.0.0.1", "Ada", "Test game", null, 0, 0, 0);
         using var guest = new DesktopLobby("127.0.0.1", "Lee", "", "127.0.0.1", 0, host.Port, 0);
@@ -1011,6 +1017,55 @@ public sealed partial class DesktopNetworkTests
             city => { Assert.Equal(openCity, city); windowRefreshes++; }, () => advisor, () => reportUpdates++);
         if (simultaneous)
         { Assert.Equal("production", remote.WaitingFor); }
+        if (originalEvents)
+        {
+            // Original host publishes money and the new turn, but no event
+            // pool between the award and its next actor/production signal.
+            var world = second.World;
+            var names = new string?[35];
+            world.Events.Collection.Install(new([
+                new(new(){Trigger=EventTrigger.Turn,Turn=2,Actions=new(){ChangeMoney=true,JustOnce=true},MoneyReceiverCiv=b.LocalCivilization,MoneyAmount=17},new(names)),
+                new(new(){Trigger=EventTrigger.TurnInterval,Turn=2,Actions=new(){JustOnce=true}},new(names)),
+                new(new(){Trigger=EventTrigger.Turn,Turn=3,Actions=new(){JustOnce=true}},new(names)),
+                new(new(){Trigger=EventTrigger.RandomTurn,Denominator=2,Actions=new(){JustOnce=true}},new(names)),
+                new(new(){Trigger=EventTrigger.Turn,Turn=-1},new(names))
+            ]));
+            world.Events.Loaded = true;
+            bool Consumed(int index) => world.Events.Collection.At(index).Values.Actions.Consumed;
+            void BeginActors()
+            {
+                uint kind = simultaneous ? 139u : 105u;
+                int before = guest.Inbox.Received(kind);
+                if (simultaneous)
+                { host.Inbox.ControlHeader(255, kind); }
+                else
+                {
+                    byte[] packet = new byte[20];
+                    Messages.InitializeHeader(packet, kind, 20);
+                    host.Inbox.BroadcastControl(packet);
+                }
+                Until(() => guest.Inbox.Received(kind) > before);
+            }
+            first.World.Globals.Turn = 1;
+            local.Synchronize();
+            Until(() => world.Globals.Turn == 1);
+            BeginActors();
+            Assert.False(Consumed(0));
+            first.World.Globals.Turn = 2;
+            first.World.Civilizations[b.LocalCivilization].Gold = 67;
+            local.Synchronize();
+            Until(() => world.Globals.Turn == 2 && world.Civilizations[b.LocalCivilization].Gold == 67);
+            Assert.False(Consumed(0));
+            BeginActors();
+            Assert.True(Consumed(0));
+            Assert.True(Consumed(1));
+            BeginActors();
+            Assert.False(Consumed(2));
+            Assert.False(Consumed(3));
+            Assert.False(Consumed(4));
+            Assert.Equal(67, world.Civilizations[b.LocalCivilization].Gold);
+            return;
+        }
         if (attack == 108)
         {
             Assert.Equal([-321, 257, (int)mode, 0, 0, 0], wire);

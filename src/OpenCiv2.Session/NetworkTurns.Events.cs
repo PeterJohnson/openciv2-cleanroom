@@ -10,6 +10,28 @@ public sealed partial class NetworkTurns
 {
     private readonly NetworkEvents.Bindings eventBindings = new();
     private int eventPass;
+    private int? pendingCalendarTurn;
+
+    // N03 §§3,5. The original may publish only the effects of a round,
+    // omitting the changed section 23. An actor or production announcement
+    // after a one-turn delta proves the host finished its event passes.
+    // A load, resync or announcement alone proves no such thing.
+    private void CompleteHostCalendar()
+    {
+        if (pendingCalendarTurn is not int turn)
+        { return; }
+        pendingCalendarTurn = null;
+        if (!World.Events.Loaded || turn != World.Globals.Turn)
+        { return; }
+        for (int i = 0; i < World.Events.Collection.Count; i++)
+        {
+            ref var entry = ref World.Events.Collection.At(i).Values;
+            if (entry.Actions.JustOnce && ScenarioTriggers.MatchesCalendar(entry.Trigger, entry.Turn, turn))
+            { entry.Actions.Consumed = true; }
+        }
+        NetworkEvents.Capture(World.Events, events);
+    }
+
     private bool pendingEventChanges;
     private readonly Dictionary<ushort, (LobbyPlayer Seat, byte[] Pool)> pendingPools = [];
 

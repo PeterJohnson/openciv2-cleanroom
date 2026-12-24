@@ -4317,7 +4317,7 @@ def verify_linux_tasks(root, validation, checker):
         check(campaign_event_content(data), events, 'consumed events across abrupt loss and transfer')
         check(struct.unpack_from('<i', data, 12 + 0x14a + 8 * 0xf2 + 2 * 0x594 + 2)[0], 67, save)
 
-    def flood_save(path, turn, mask, due=2):
+    def flood_save(path, turn, mask, due=2, trigger=4):
         data = path.read_bytes()
         check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, mask), path.name)
         title = {2: b'Second', 3: b'Third'}[due]
@@ -4325,7 +4325,7 @@ def verify_linux_tasks(root, validation, checker):
         start = len(data) - len(strings) - 2 * 444 - 8
         check(data[start:start + 8], b'EVNT\x02\0\0\0', 'two flood events')
         award = start + 452
-        check(struct.unpack_from('<II', data, award), (4, 0x49 if turn < due else 0x2049), 'one-shot award')
+        check(struct.unpack_from('<II', data, award), (trigger, 0x49 if turn < due else 0x2049), 'one-shot award')
         check(struct.unpack_from('<i', data, award + 44)[0], due, 'scheduled turn')
         check(struct.unpack_from('<ii', data, award + 376), (2, 17), 'recipient and amount')
         check(data[award + 444:], strings, 'event text')
@@ -4333,6 +4333,7 @@ def verify_linux_tasks(root, validation, checker):
               50 if turn < due else 67, 'seat two treasury')
 
     verify_rivers_founding(root / 'lxsettle', task, flood_save)
+    verify_guest_settlement(root, task, flood_save)
 
     # The successor received an unconsumed turn-three award on turn two.
     folder = root / 'lxunspent'
@@ -4417,6 +4418,41 @@ def verify_linux_tasks(root, validation, checker):
             task(folder, 'transfer', 3, 2, 'Completed', first + '\nSubmitted turn 2')
             flood_save(folder / 'successor.NET', 3, 4)
             flood_save(folder / 'next.NET', 4, 4)
+
+
+def verify_guest_settlement(root, task, flood_save):
+    detail = 'found355.lua (1 submitted)'
+    for name in ('lxbranch', 'lxtrace', 'lxinterval'):
+        folder = root / name
+        expected = bytearray((root / 'lxsettle/before.NET').read_bytes())
+        trigger = 8 if name == 'lxinterval' else 4
+        struct.pack_into('<I', expected, expected.index(b'EVNT') + 452, trigger)
+        check((folder / 'input.NET').read_bytes() == expected, True, 'unconsumed Rivers input')
+        link, = json.loads((folder / 'final.json').read_bytes())['turnSignals']
+        check([s['kind'] for s in link['signals']], [22, 156, 105, 22, 162, 105, 105, 105, 22, 14, 16, 15, 22],
+              'guest founding and original departure')
+        packets = [k for k, _ in river_packets((folder / (link['link'] + '-rx.bin')).read_bytes())]
+        check([k for k in packets if k in (7, 37, 60, 106, 105, 14)], [37, 105, 60, 106, 105, 105, 105, 106, 14],
+              'allocation, event and departure without a replacement pool')
+        check(task(folder, 'submitted', 1, 0, 'Running', detail)['prompt'], 'Name the new city', name)
+        check(task(folder, 'replied', 1, 0, 'Running', detail)['prompt'], 'City: delta', name)
+        flood = task(folder, 'flood', 2, 1, 'Running', detail)
+        check((flood['prompt'], flood['play']['Gold']), ('Second flood', 50), 'before original award')
+        check(task(folder, 'award', 2, 1, 'Running', detail)['play']['Gold'], 67, 'published money')
+        task(folder, 'saved', 2, 1, 'Completed', detail)
+        check(task(folder, 'promoted', 2, 1, 'Completed', detail)['message'], 'You are now hosting.', name)
+        host = (folder / 'manual.NET').read_bytes()
+        guest = (folder / 'guest2.NET').read_bytes()
+        check(host[27716:39716] == guest[27716:39716], True, 'all map tiles')
+        check(host[41292:41468] == guest[41292:41468], True, 'both cities')
+        flood_save(folder / 'manual.NET', 2, 6, trigger=trigger)
+        for path, turn, mask in [('guest2.NET', 2, 6), ('ui/join/scenarios/rivers/Network-2.NET', 4, 4)]:
+            data = (folder / path).read_bytes()
+            check(owned_cities(data, 2), [(40, 4, b'delta')], 'one guest settlement')
+            if name == 'lxbranch':
+                check(struct.unpack_from('<I', data, data.index(b'EVNT') + 456)[0], 0x49, 'old pending flag')
+            else:
+                flood_save(folder / path, turn, mask, trigger=trigger)
 
 
 def verify_rivers_founding(folder, task, flood_save):
