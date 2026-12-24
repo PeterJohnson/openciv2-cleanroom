@@ -338,5 +338,92 @@
       "ui/resume.net": "044db5da24b7c0074f13f52f44f32f7b4114a6dbb0ebe7b88bd1da951d85142b",
       "wine1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
+  },
+  "lxtail": {
+    "connections": [
+      {
+        "rx": {
+          "bytes": 4416,
+          "sha256": "1bc2fac986ff9af61be34d6e538bee4d66d21ecde434dcb17e60fb0da04672ab",
+          "frames": 37,
+          "kinds": {
+            "47": 1,
+            "48": 1,
+            "46": 1,
+            "43": 11,
+            "140": 3,
+            "21": 8,
+            "143": 2,
+            "59": 1,
+            "55": 1,
+            "151": 7,
+            "148": 1
+          }
+        },
+        "tx": {
+          "bytes": 63808,
+          "sha256": "8c9c7d92faed16f84223e6897456a2326dee776fe8c3bf34d37f660bdbd31118",
+          "frames": 76,
+          "kinds": {
+            "transport": 1,
+            "4": 2,
+            "40": 3,
+            "6": 1,
+            "9": 1,
+            "42": 2,
+            "38": 1,
+            "10": 1,
+            "7": 2,
+            "37": 1,
+            "22": 1,
+            "51": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "156": 1,
+            "44": 11,
+            "21": 14,
+            "139": 3,
+            "141": 3,
+            "142": 3,
+            "144": 1,
+            "60": 1,
+            "135": 1,
+            "56": 1,
+            "151": 7,
+            "148": 1
+          }
+        }
+      }
+    ],
+    "udpBySize": {
+      "120": 8,
+      "412": 16
+    },
+    "files": {
+      "active3.json": "4c707219f715bcaf3ce5f783e01688b5274d4f1d7f25ee6901849cc721dac4b9",
+      "after.json": "e6133814980db8b4245c1d7b2ba089c6d6117ec4d61723b38c9c80fb604d6661",
+      "auto.NET": "bd6c8ce144393e7db3f9160964b9f01f667c51e970ec7fa099377c73321b1c99",
+      "before.json": "bb5f39adf67c550b791efa13084b42cc6392ed486da6cbb5f62d945920423e1e",
+      "daemon1.log": "82d7e3ca356adb2b0592a8ff343ed7d1547d995e4dc1dda2aabe84a628927b31",
+      "guest.NET": "ab50421f44e7802ba2a24927220c0ec9c913df938492b348afb9702dc1db963d",
+      "joined.json": "54a6239a1e8fc99d7aeb44ad13066e50dc24c57d8887781ea56c35e84412ef83",
+      "sync.json": "6b88acd406b01fdedeb4dc301dd92736a1972cfe4cf71ba900c13d386e66137a",
+      "turn4.json": "f10e7242f4ca1c968de72550892452a47c96a363c882de5c608448808adb548f",
+      "ui/host/Network-1.NET": "c01a389a8563648f85875de79ec9f5dcc2234569185a700a44400de94e99a499",
+      "ui/host.json": "ff8258e16a849b38209e0b816319cf700fcebb04be9abe6fcc5a43f41c275fc1",
+      "ui/host.json.identity.json": "915712266f9408fb40ddb8c76f2e35038bd9b0a815f21a36a4f99eee9337cf94",
+      "ui/resume.net": "044db5da24b7c0074f13f52f44f32f7b4114a6dbb0ebe7b88bd1da951d85142b",
+      "wine1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
   }
 }

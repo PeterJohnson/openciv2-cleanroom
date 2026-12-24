@@ -110,8 +110,33 @@ public sealed partial class NetworkWorldImage
         {
             throw new InvalidOperationException("Network section exceeds registered extent");
         }
-        bytes.CopyTo(Data[id].Backing);
+        if (id == 6)
+        {
+            for (int offset = 0; offset < bytes.Length; offset += 88)
+            {
+                StoreCity(bytes.Slice(offset, 88), Data[id].Backing.AsSpan(offset, 88));
+            }
+        }
+        else
+        { bytes.CopyTo(Data[id].Backing); }
         return true;
+    }
+
+    // F06 city text is a fixed 16-byte field. A peer may change just
+    // the terminator. Recapturing the decoded string must not publish
+    // an N02 difference for the bytes beyond it (M6 323).
+    private static void StoreCity(ReadOnlySpan<byte> record, Span<byte> previous)
+    {
+        uint token = BinaryPrimitives.ReadUInt32LittleEndian(record[84..]);
+        int end = record[32..48].IndexOf((byte)0);
+        if (token != 0 && token == BinaryPrimitives.ReadUInt32LittleEndian(previous[84..]) &&
+            end >= 0 && record.Slice(32, end + 1).SequenceEqual(previous.Slice(32, end + 1)))
+        {
+            record[..32].CopyTo(previous);
+            record[48..].CopyTo(previous[48..]);
+        }
+        else
+        { record.CopyTo(previous); }
     }
 
     public void CaptureJoin(SessionRuntime runtime, ReadOnlySpan<byte> eventPool, RecordCompatibility? imported = null)

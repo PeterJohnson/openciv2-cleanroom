@@ -3784,8 +3784,13 @@ def verify_linux_naming(root, validation, checker):
     cities(root / 'lxplain/guest.NET', 4, 6, 2)
     cities(root / 'lxplain/ui/host/Network-1.NET', 4, 6, 2)
 
-    for folder in (first, root / 'lxquick', root / 'lxplain'):
-        transfer = folder.name != 'lxplain'
+    fixed = root / 'lxtail'
+    for name in ('guest.NET', 'auto.NET', 'ui/host/Network-1.NET'):
+        _, second = cities(fixed / name, 4, 6, 2)
+        tail = b'\0abylon' if name != 'ui/host/Network-1.NET' else b''
+        check(second[32:48], tail.ljust(16, bytes(1)), name)
+    for folder in (first, root / 'lxquick', root / 'lxplain', fixed):
+        transfer = folder.name in ('lxname', 'lxquick')
         if folder != first:
             check((folder / 'ui/resume.net').read_bytes(), source.read_bytes(), 'same turn two input')
         check(snapshot(folder, 'sync')['resynchronizationPending'], True, 'queued resync')
@@ -3814,6 +3819,12 @@ def verify_linux_naming(root, validation, checker):
                 check(struct.unpack_from('<2i', payload), (1, 2), 'new city slot and bound')
                 check(payload[60:76], b'Babylon'.ljust(16, bytes(1)), 'default name returned to guest')
             check(sum(f.get('kind') == kind - 4 for f in frames), 1, 'one settler deletion and reply')
+            if direction == 'tx' and folder == fixed:
+                result = next(i for i, f in enumerate(frames) if f.get('kind') == 60)
+                check([c for f in frames[result + 1:] for c in f.get('changes', [])
+                       if c['id'] == 6 and c['offset'] < 136 and c['offset'] + c['size'] > 120],
+                      [], 'no name echo after initial city allocation')
+                continue
             frame, = [f for f in frames if any(c['id'] == 6 and c['offset'] == offset and c['size'] == 8
                                                for c in f.get('changes', []))]
             check(frame['kind'], 21, 'city difference')

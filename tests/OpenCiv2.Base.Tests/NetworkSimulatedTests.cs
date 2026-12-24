@@ -16,6 +16,55 @@ public sealed partial class DesktopNetworkTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public void ReceivedCityNameTerminatorDoesNotEraseTheWireTail(bool priority)
+    {
+        using var server = new SessionRuntime(new(), new(323));
+        using var client = new SessionRuntime(new(), new(324));
+        var events = new byte[50000];
+        NetworkWorldImage Create(SessionRuntime runtime, bool host)
+        {
+            var world = runtime.World;
+            world.Map.Allocate(new(8, 6));
+            world.Map.CoarseGrid(0).Fill(0);
+            world.Map.CoarseGrid(1).Fill(0);
+            world.Multiplayer.NetworkHost = host;
+            world.Globals.CityEnd = 2;
+            world.Entities.Cities.SetEnd(2);
+            world.Entities.Cities.Scanned[1] = new() { Token = new(2), Name = "Babylon", Size = 1 };
+            var image = new NetworkWorldImage(world.Map.Geometry, host);
+            image.Capture(runtime, events);
+            Sections.AllocateMirror(image.Mirror, image.Data, host);
+            return image;
+        }
+
+        var host = Create(server, true);
+        var guest = Create(client, false);
+        // Original guest in 323 sent a zero at the start of the second
+        // name. The rest of the field is still part of the N02 image.
+        const int name = 88 + 32;
+        guest.Data[6].Backing[name] = 0;
+        Assert.Equal(4, guest.SendTurnChanges(2, priority, bytes =>
+            host.ReceiveDifferences(server, Messages.Decode(bytes), () => { })));
+        ref var city = ref server.World.Entities.Cities.Scanned[1];
+        Assert.Equal("", city.Name);
+        host.Capture(server, events);
+        Assert.Equal(guest.Data[6].Backing, host.Data[6].Backing);
+        Assert.Equal(0, host.SendTurnChanges(2, priority, _ => Assert.Fail()));
+
+        city.ShieldBox++;
+        host.Capture(server, events);
+        Assert.Equal(guest.Data[6].Backing[name..(name + 16)], host.Data[6].Backing[name..(name + 16)]);
+        if (priority)
+        { city.Token = new(3); }
+        else
+        { city.Name = "Ur"; }
+        host.Capture(server, events);
+        Assert.Equal(new byte[14], host.Data[6].Backing[(name + 2)..(name + 16)]);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public void ReceivedOpenGameWordDoesNotEchoOnRecapture(bool priority)
     {
         using var runtime = new SessionRuntime(new(), new(293));
