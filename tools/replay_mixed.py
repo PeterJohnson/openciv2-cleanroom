@@ -4223,6 +4223,33 @@ def verify_linux_tasks(root, validation, checker):
     flood_save(folder / 'award.NET', 3, 4, 3)
     flood_save(folder / 'next.NET', 4, 4, 3)
 
+    # Reverse roles on exactly the same AD 109 save. The Lua task starts
+    # on the new host after the original has completed its departure.
+    reverse = root / 'lxinheritance'
+    check((reverse / 'input.NET').read_bytes(), (folder / 'ui/host/scenarios/rivers/Network-1.NET').read_bytes(),
+          'unchanged input to the original host')
+    link, = json.loads((reverse / 'final.json').read_bytes())['turnSignals']
+    check([s['kind'] for s in link['signals']], [22, 156, 105, 14, 16, 15, 22], 'cleanroom promotion')
+    promoted = task(reverse, 'promoted', 2, 0, 'Ready', 'network-handoff.lua')
+    check((promoted['message'], promoted['play']['Gold']), ('You are now hosting.', 50), 'before award')
+    event = task(reverse, 'event', 3, 1, 'Running', 'Submitted turn 2')
+    check((event['prompt'], event['play']['Gold']), ('Third flood', 67), 'award on promoted desktop')
+    finished = task(reverse, 'finished', 4, 2, 'Completed', 'Submitted turn 2\nSubmitted turn 3')
+    check((finished['play']['CanAct'], finished['play']['Gold']), (True, 67), 'input after task')
+    result = reverse / 'ui/join/scenarios/rivers/Network-2.NET'
+    flood_save(result, 4, 4, 3)
+
+    def third_flood(path):
+        # Three F06 string presence tokens for the two texts and receiver.
+        data = path.read_bytes()
+        block = bytearray(data[data.rindex(b'EVNT'):])
+        for offset in (8 + 56, 452 + 56, 452 + 372):
+            check(any(block[offset:offset + 4]), True, 'live string')
+            block[offset:offset + 4] = bytes(4)
+        return block
+
+    check(third_flood(result), third_flood(folder / 'next.NET'), 'same event pool on both successors')
+
     # Same turn-two event, varying the admission time and host build.
     flood_save(root / 'lxevent/before.NET', 1, 6)
     for name in ('lxevent', 'lxcontrol', 'lxgate', 'lxagain'):
