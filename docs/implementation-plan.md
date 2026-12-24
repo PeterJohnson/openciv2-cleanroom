@@ -1482,9 +1482,13 @@ translation and new platforms remain outside M5c.
 
 Owners: N01–N05, with F04/F06, simulation, scenario, and P05 interaction joins.
 
-Track [M6 acceptance](m6.md) alongside M5a-07. Start with
-deterministic cleanroom peer tests for admission, identity and operation
-authority. Exercise the [network-only menu and shortcut cases](m5a-commands.md#implementation-and-evidence)
+Track [M6 acceptance](m6.md) alongside M5a-07. Continue live mixed-peer
+development in the [Linux/Wine lab](m6.md#private-wine-lab) following the
+[Windows handoff](m6.md#311-windows-closeout-and-return-to-wine).
+Prioritize the simultaneous turn stalls, reconnect and pending host transfer.
+Keep deterministic cleanroom regressions for admission, identity and operation
+authority. Reserve native Windows for targeted qualification and Windows-specific
+discrepancies. Exercise the [network-only menu and shortcut cases](m5a-commands.md#implementation-and-evidence)
 in their eligible peer contexts. Keep live original-peer runs in both host
 roles as distinct evidence for G16–G18.
 
