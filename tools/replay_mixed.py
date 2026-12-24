@@ -3967,8 +3967,10 @@ def verify_linux_wait(root, validation, checker):
 def verify_linux_research(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-research-2026-12-24.json', checker)
     for name, target in [('lxrome', (64, 42)), ('lxeast', (65, 43)), ('lxfull', (65, 43)), ('lxexpiry', (65, 43)),
-                         ('lxlimit', (65, 43))]:
+                         ('lxlimit', (65, 43)), ('lxinherit', (67, 43))]:
         verify_viking_research(root / name, target)
+    partial, = json.loads((root / 'lxbronze/final.json').read_bytes())['turnSignals']
+    check([s['kind'] for s in partial['signals']], [101], 'stopped during admission')
 
 
 def verify_viking_research(folder, target):
@@ -3994,15 +3996,18 @@ def verify_viking_research(folder, target):
     choice = observation('active')
     check([item['Id'] for item in choice['play']['Research']['Discovered']], [1, 9, 46], 'Map Making')
     check(observation('warrior')['play']['ActiveUnit']['Slot']['Value'], 7, 'selected Warrior')
-    for name, x, y in [('warrior', 63, 43), ('moved', *target), ('ended', *target)]:
+    promoted = folder.name == 'lxinherit'
+    origin = (65, 43) if promoted else (63, 43)
+    archer = (65, 43) if folder.name == 'lxexpiry' else origin
+    for name, x, y in [('warrior', *origin), ('moved', *target), ('ended', *target)]:
         play = observation(name)['play']
         check((play['Gold'], play['Research']['Advance'], play['CompletedRounds']),
               (112, 8, int(name == 'ended')), name)
         positions = {u['Slot']['Value']: (u['Position']['X'], u['Position']['Y'])
                      for u in (entry['Unit'] for entry in play['Units'])}
-        archer = (65, 43) if folder.name == 'lxexpiry' else (63, 43)
         check((positions[7], positions[8]), ((x, y), archer), name)
-    check(observation('ended')['message'], 'Waiting for production…', 'completion wait')
+    expected = 'Waiting for other players…' if promoted else 'Waiting for production…'
+    check(observation('ended')['message'], expected, 'completion wait')
     trace, = json.loads((folder / 'final.json').read_bytes())['turnSignals']
 
     def times(direction, kind):
@@ -4012,6 +4017,20 @@ def verify_viking_research(folder, target):
     if folder.name != 'lxrome':
         host_start = times('rx', 109)[-1]
         check(times('tx', 143)[0] < host_start, True, 'guest finished before Caesar acknowledged')
+    if promoted:
+        check([(s['direction'], s['kind']) for s in trace['signals']][-6:],
+              [('tx', 143), ('rx', 109), ('rx', 14), ('tx', 16), ('rx', 15), ('rx', 22)], 'transfer after End')
+        check(observation('promoted')['message'], 'You are now hosting.', 'Viking successor')
+        for stage, turn, gold, rounds, active in [('promoted', 33, 112, 1, False), ('again', 33, 114, 1, True),
+                                                  ('playable', 34, 116, 2, True)]:
+            play = observation(stage)['play']
+            check((play['Turn'], play['Gold'], play['CompletedRounds'], play['CanAct'], play['Research']['Advance']),
+                  (turn, gold, rounds, active, 8), stage)
+        data = (folder / 'ui/join/Network-3.NET').read_bytes()
+        check((struct.unpack_from('<h', data, 28)[0], data[47], vikings(data)), (34, 8, (116, 4, 8)), 'successor')
+        for slot, position, kind in [(7, target, 2), (8, archer, 4)]:
+            check(struct.unpack_from('<hhxxBB', data, unit_offset(data) + slot * 32),
+                  (*position, kind, 3), 'retained Viking position')
     if folder.name in ('lxfull', 'lxlimit'):
         check(observation('expired')['play']['Turn'], 33, 'before original save')
         check(times('rx', 110)[0] - host_start > 60000, folder.name == 'lxlimit', 'save relative to host deadline')
@@ -4434,7 +4453,7 @@ def main():
         return
     if args.linux_research:
         verify_linux_research(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
-        print('Verified Viking research, stack separation and movement completion')
+        print('Verified Viking research, stack separation, movement completion and promotion')
         return
     if args.linux_tasks:
         verify_linux_tasks(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
