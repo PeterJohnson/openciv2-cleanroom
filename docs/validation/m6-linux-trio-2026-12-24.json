@@ -1459,5 +1459,287 @@
       "wait32.json": "a6090074e54f55debf8d271cbcf45a759f32b0de3943be458a9c20f93bea1c4f",
       "wait33.json": "b478b3aa7c865904a01ed181d1a24dad329fb111b7a5c9c8669cb5d46cf788cf"
     }
+  },
+  "lxtriodrop": {
+    "connections": [
+      {
+        "rx": {
+          "bytes": 2880,
+          "sha256": "77fd9ce71be89daa4408e49b595335ddd5ba3977f322855f15bd8cc928206eb8",
+          "frames": 19,
+          "kinds": {
+            "47": 1,
+            "18": 1,
+            "48": 1,
+            "46": 1,
+            "89": 1,
+            "43": 3,
+            "44": 3,
+            "21": 6,
+            "162": 2
+          }
+        },
+        "tx": {
+          "bytes": 64576,
+          "sha256": "c8d1fea811d16cf28ded11795a321576750d780c0e2bd290ccbf4cc236ec2225",
+          "frames": 90,
+          "kinds": {
+            "transport": 1,
+            "19": 1,
+            "4": 2,
+            "40": 3,
+            "6": 1,
+            "9": 1,
+            "42": 2,
+            "38": 1,
+            "21": 42,
+            "10": 1,
+            "7": 1,
+            "37": 1,
+            "22": 4,
+            "51": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "156": 1,
+            "105": 9,
+            "44": 3,
+            "43": 3
+          }
+        }
+      },
+      {
+        "rx": {
+          "bytes": 55232,
+          "sha256": "3eeb09c0b514fbead8373abb6a986a63851645a907f83a63c0d93dfc9444c0c5",
+          "frames": 82,
+          "kinds": {
+            "transport": 1,
+            "19": 1,
+            "4": 2,
+            "40": 3,
+            "6": 1,
+            "9": 1,
+            "42": 3,
+            "38": 1,
+            "10": 1,
+            "21": 41,
+            "37": 1,
+            "22": 1,
+            "51": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "156": 1,
+            "92": 1,
+            "161": 1,
+            "139": 1,
+            "44": 4,
+            "141": 1,
+            "142": 1,
+            "109": 2
+          }
+        },
+        "tx": {
+          "bytes": 1280,
+          "sha256": "404a03cc362b020af01b3f4de9fa4650e782eb5cd027b2b8f676d47b365a5021",
+          "frames": 13,
+          "kinds": {
+            "47": 1,
+            "18": 1,
+            "48": 1,
+            "46": 1,
+            "43": 4,
+            "140": 1,
+            "109": 1,
+            "21": 2,
+            "143": 1
+          }
+        }
+      }
+    ],
+    "udpBySize": {},
+    "files": {
+      "accepted.json": "734b10f57b75c184cf345bfbd26248acb41897c50607e45688695b9db9d5d106",
+      "active.json": "a82b6ea88fc077ed5b7bb0803c454e5153d790b605301c972f3db53bab3beca4",
+      "back.json": "c9a5a232af11f57721135026ac7d3d3e39f25fc85cec9bc89daabc7a00d0ed72",
+      "choice.json": "1a714048f3a3371986697cc94e69bd73d2288a3b985b16cbf37ca08b21a29673",
+      "daemon.log": "a3762113cbda1f68e1cf48af0df94db9eb4e7b746ea77aa7a78c9990af09d375",
+      "done.json": "d8bf8763734fc160424ec4ffdd34e48600c229e3b847784dfe29c6bd2732f89e",
+      "ended.json": "d30781b33dfe115efe6e77c476b375898498166da2cfc262a5bce0c6678b998c",
+      "first.json": "7a420c8c88717f3bcba1008bb8b5fe983d6aaa81aa2793ef2f74edf6b126a156",
+      "fresh.json": "ebf0e0826abadd617b650e59f5f04a4f9c6fd7ec947efb3c2998324cacf99879",
+      "hosting.json": "5da4ff6ca3e2bf8e34ee64c87ec02bf6a6fe8cd1d1d61db99c6dd1e74e7909ea",
+      "input.NET": "44b45671412260706e457971d0c02dc6c4c71d475e5a1c6cfc3b8973db96cc26",
+      "last.json": "a2087cc64e51372e4ab59776e5d3639c4ad41b8dd3955c119baa4c2ab81b9a7e",
+      "lobby.json": "0956434d8b6891e76a55d01214a5febeccfa22bdf70b71fa4d4ee3f9477df8fc",
+      "lobby.png": "b9c2079e2eeb4eb3894f65669c3eb01243d25daba3f72524221bf6e7bb7c39f5",
+      "menu.json": "3edc264ea33b55f211904512408bd5dfcb3a0b14803cc8194be008cecdc89132",
+      "newgame.json": "3be2f8559debdb8e570ba6dc17592e2b7e6941a94794a251b3c42eff4417aab3",
+      "next.json": "aab2dbf1c342a3784362350da8612717080225878a974f374f805d9e63bd9a8c",
+      "paused.json": "a2087cc64e51372e4ab59776e5d3639c4ad41b8dd3955c119baa4c2ab81b9a7e",
+      "ready.json": "2eedc5245f00d22eb5ceda5ebdd5be782e307df1319cf2f890583ef007fa43ce",
+      "running.json": "c5237f38809409a26ebfed1ad75b68eb2cc2a1fe370fb82a6981c2772fca5a00",
+      "submitted.json": "643950f1b5e7bf913434449299960c62fb1dd591838eb9fe16c595733a94b344",
+      "two.json": "7f79806b7c5ec31f3b29014cd5cb1495dde9fbb944eb385d3d00fd59701d6b1b",
+      "ui/join.json": "25f1877aa716ce8d476946c8ac516aef8ab7e932cd7004f3407e54dd2ed3db79",
+      "ui/join.json.identity.json": "160e27bccaa917f0aca093d69eb5270a67e3cf41c751e15d87f6a781481fa0cf",
+      "wine.log": "f965a933825defee68cb2b0af733e6904e944376e2c7125f45decb23ee6f67df"
+    }
+  },
+  "lxtriodrop/second": {
+    "connections": [
+      {
+        "rx": {
+          "bytes": 64576,
+          "sha256": "c8d1fea811d16cf28ded11795a321576750d780c0e2bd290ccbf4cc236ec2225",
+          "frames": 90,
+          "kinds": {
+            "transport": 1,
+            "19": 1,
+            "4": 2,
+            "40": 3,
+            "6": 1,
+            "9": 1,
+            "42": 2,
+            "38": 1,
+            "21": 42,
+            "10": 1,
+            "7": 1,
+            "37": 1,
+            "22": 4,
+            "51": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "156": 1,
+            "105": 9,
+            "44": 3,
+            "43": 3
+          }
+        },
+        "tx": {
+          "bytes": 2880,
+          "sha256": "77fd9ce71be89daa4408e49b595335ddd5ba3977f322855f15bd8cc928206eb8",
+          "frames": 19,
+          "kinds": {
+            "47": 1,
+            "18": 1,
+            "48": 1,
+            "46": 1,
+            "89": 1,
+            "43": 3,
+            "44": 3,
+            "21": 6,
+            "162": 2
+          }
+        }
+      },
+      {
+        "rx": {
+          "bytes": 55488,
+          "sha256": "4d063a05280ab3b1b02f147daf994b789b3bf810f90080f33118a005e77798b8",
+          "frames": 84,
+          "kinds": {
+            "transport": 1,
+            "19": 1,
+            "4": 2,
+            "40": 3,
+            "6": 1,
+            "9": 1,
+            "42": 3,
+            "38": 1,
+            "10": 1,
+            "21": 43,
+            "37": 1,
+            "22": 1,
+            "51": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "156": 1,
+            "92": 1,
+            "161": 1,
+            "139": 1,
+            "44": 4,
+            "141": 1,
+            "142": 1,
+            "109": 2
+          }
+        },
+        "tx": {
+          "bytes": 1024,
+          "sha256": "93fb9d2d3315e82408aeaf5b9f0408239c82353e3ea1b4a2af118a55300fbce7",
+          "frames": 11,
+          "kinds": {
+            "47": 1,
+            "18": 1,
+            "48": 1,
+            "46": 1,
+            "43": 4,
+            "140": 1,
+            "109": 1,
+            "143": 1
+          }
+        }
+      }
+    ],
+    "udpBySize": {},
+    "files": {
+      "accepted.json": "143a5dc0b11fd8bdf33ac68ecc53947fff3e7c47434cd41823baed9d7f2969ca",
+      "active.json": "63a2a75e1b63988c0424a05b08865570c0466b73d2b92e474a4943628634feb2",
+      "back.json": "c9a5a232af11f57721135026ac7d3d3e39f25fc85cec9bc89daabc7a00d0ed72",
+      "choice.json": "1a714048f3a3371986697cc94e69bd73d2288a3b985b16cbf37ca08b21a29673",
+      "done.json": "780b097ddc348dfe13057d123dfc615278bee777072efb0634f3060d1055355a",
+      "ended.json": "853d2065f174fedf5289d61dbb54e6fc1a6f51e6de684683d3c627e7d749e664",
+      "first.json": "48010405aaa0e38eb60d146806c6d8ad6f1364e9d589355a6919482e83571499",
+      "joining.json": "59d10b997c7a05959f8c0223354cc7b175aa5fae4ea7b29803ee85d3ac00009a",
+      "last.json": "f218f953005ffe02df9b739045f83f5836ee726f525fa13216b21a8a141bede3",
+      "menu.json": "3edc264ea33b55f211904512408bd5dfcb3a0b14803cc8194be008cecdc89132",
+      "newgame.json": "4278bb13873967a6b5bc96f4fd5c178cd7959b97b6b1a0b202ee90450056c92d",
+      "ready.json": "7695a7980d387d2857a116312add6e2dd892a774f2794213092b4928f2cddb0c",
+      "received.json": "36c177d9103fbcb25b995f2e4b149115844df713c69d90d1f949a9e2affed697",
+      "running.json": "f218f953005ffe02df9b739045f83f5836ee726f525fa13216b21a8a141bede3",
+      "submitted.json": "44d7a9291af6aced0937856b4e0c542bcfc23039ee053eca349e49172f7e3ad1",
+      "two.json": "2b0a83b13842c2753a8eb7f71bbb2520c0cbe805d36c1d85630a38d3e8e999ba",
+      "ui/join.json": "45dfcbc325d7f5a72728f07e9f0bd370aa72a8d924deabb7ee9944acae85c16f",
+      "ui/join.json.identity.json": "160e27bccaa917f0aca093d69eb5270a67e3cf41c751e15d87f6a781481fa0cf"
+    }
   }
 }

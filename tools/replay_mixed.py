@@ -5286,10 +5286,44 @@ def verify_guest_end(root):
     check((trial / 'rome33.png').read_bytes() == (trial / 'rome33late.png').read_bytes(), True, 'same host display')
 
 
+def verify_original_loss(trial):
+    for folder, civ, status in [(trial, 3, 'Paused'), (trial / 'second', 2, 'Running')]:
+        def read(stage):
+            return json.loads((folder / (stage + '.json')).read_bytes())
+
+        last = read('last')
+        check((last['play']['Turn'], last['automation']['Status'], last['automation']['Detail']),
+              (31, status, 'network-steps.lua (1 submitted)'), 'before original loss')
+        ended = read('ended')
+        check((ended['kind'], ended['message'], ended['play']['Stopped'], ended['play']['CanAct']),
+              ('network-disconnected', 'Lost connection to the host.', True, False), 'abrupt original loss')
+        check(ended['automation'], dict(Status='Stopped', Detail='Network session ended', CanStart=False,
+                                        CanPause=False, CanCancel=False, Paused=False), 'controller released')
+        check(read('back')['controls']['network']['enabled'], True, 'back to Multiplayer')
+        check(read('menu')['controls']['network-join']['enabled'], True, 'join available')
+        for stage, turn, state, detail in [('ready', 1, 'Ready', 'network-steps.lua'),
+                                           ('done', 3, 'Completed', 'network-steps.lua (2 submitted)')]:
+            view = read(stage)
+            check((view['play']['Turn'], view['play']['CanAct'], view['automation']['Status'],
+                   view['automation']['Detail']), (turn, True, state, detail), 'fresh local controller')
+        # Each session creates its own timeline file. Identify by mode, not the filename.
+        traces = read('final')['turnSignals']
+        check(len(traces), 2, 'original and fresh session')
+        original, = [t for t in traces if any(s['kind'] == 139 for s in t['signals'])]
+        signals = original['signals']
+        check([s['kind'] for s in signals if s['kind'] != 109], [22, 156, 139, 140, 141, 142, 143],
+              'one movement completion and no handover')
+        check(signals[-1]['civilization'], civ, 'departing seat')
+        fresh, = [t for t in traces if t is not original]
+        check([s['direction'] for s in fresh['signals'] if s['kind'] == 162],
+              ['rx' if folder == trial else 'tx'] * 2, 'new guest ends')
+
+
 def verify_linux_trio(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-trio-2026-12-24.json', checker)
     verify_guest_pan(root)
     verify_guest_end(root)
+    verify_original_loss(root / 'lxtriodrop')
     verify_roman_name(root)
     for trial in ('lxtrio', 'lxyield', 'lxsteps'):
         verify_trio_transfer(root, trial)
