@@ -5442,9 +5442,162 @@ def verify_linux_trio(root, validation, checker):
     verify_guest_pan(root)
     verify_guest_end(root)
     verify_original_loss(root / 'lxtriodrop')
+    verify_lan_trio(root / 'lxlantrio', fixed=False)
+    verify_lan_trio(root / 'lxlanfixed', fixed=True)
+    verify_last_step_transfer(root / 'lxlanlast')
     verify_roman_name(root)
     for trial in ('lxtrio', 'lxyield', 'lxsteps'):
         verify_trio_transfer(root, trial)
+
+
+def verify_last_step_transfer(first):
+    second = first / 'second'
+    rounds = [139, 140, 141, 142, 143] * 2 + [14, 16, 15, 22]
+
+    def read(folder, name):
+        return json.loads((folder / (name + '.json')).read_bytes())
+
+    records = []
+    for folder in (first, second):
+        report = read(folder, 'final')
+        original, resumed = report['turnSignals']
+        for trace, prefix in ((original, [22, 156]), (resumed, [])):
+            check([s['kind'] for s in trace['signals'] if s['kind'] != 109], prefix + rounds,
+                  'two movement completions and one transfer')
+        for name, turn, count in [('step', 31, 1), ('quit', 32, 2), ('third', 33, 3), ('complete', 33, 3)]:
+            state = read(folder, name)
+            check(state['play']['Turn'], turn, name)
+            check(state['automation']['Status'], 'Completed' if name == 'complete' else 'Running', name)
+            check(state['automation']['Detail'], f'network-steps.lua ({count} submitted)', name)
+        if folder == first:
+            tx = resumed['link'] + '-tx.bin'
+            frames = next(s for s in report['streams'] if s['file'] == tx)['trace']['frames']
+            check([f['kind'] for f in frames if f.get('kind') in (7, 14, 15, 22)], [7, 14, 15, 22],
+                  'queued resynchronization precedes second transfer')
+        records.append((folder / 'turn33.NET').read_bytes()[41260:41812])
+    check(records[0], records[1], 'both desktop entity tables')
+    check(read(first, 'sync')['resynchronizationPending'], True, 'queued sync')
+    check(read(first, 'sent')['resynchronizationPending'], False, 'released sync')
+    survivor = read(second, 'done34')
+    check((survivor['play']['CanAct'], survivor['automation']['Status'], survivor['resynchronizationPending']),
+          (True, 'Completed', False), 'survivor after transfer')
+    for name, turn, mask in [('orig31', 31, 14), ('orig32', 32, 14), ('turn33', 33, 12),
+                             ('second/turn33', 33, 12), ('second/alone33', 33, 4), ('second/alone34', 34, 4)]:
+        data = (first / (name + '.NET')).read_bytes()
+        check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, mask), name)
+
+
+def verify_roman_updates(folder, report, link, last):
+    # Rome's autosave can precede publication of Babylon's production
+    # and the AI's move. Compare the wire at the next movement barrier.
+    name = link['link'] + '-tx.bin'
+    frames = next(row for row in report['streams'] if row['file'] == name)['trace']['frames']
+    wire = (folder / name).read_bytes()
+    sections = {3: bytearray(8 * 0x594), 5: bytearray(9 * 32)}
+    calendar = 31
+    joined = False
+    for frame in frames:
+        kind = frame.get('kind')
+        if kind == 102:
+            joined = True
+        if not joined:
+            continue
+        if kind == 139:
+            calendar += 1
+        if kind == 142:
+            gold = struct.unpack_from('<i', sections[3], 2 * 0x594 + 2)[0]
+            unit = struct.unpack_from('<hh', sections[5], 3 * 32)
+            check((gold, unit), (calendar + 19, (15, 7) if calendar == 32 else (14, 8)), 'Rome movement image')
+            original = (folder / f'orig{calendar}.NET').read_bytes()
+            offset = 12 + 0x14a + 8 * 0xf2 + 2 * 0x594 + 2
+            check(struct.unpack_from('<i', original, offset)[0], gold - 1, 'Roman autosave before increment')
+            if calendar == last:
+                desktop = (folder / f'turn{calendar}.NET').read_bytes()
+                check(struct.unpack_from('<i', desktop, offset)[0], gold, 'desktop after production')
+                check(struct.unpack_from('<hh', desktop, unit_offset(desktop) + 3 * 32), unit, 'desktop after move')
+        campaign_differences(wire, [frame], sections)
+    check(calendar, last, 'last simultaneous turn with three humans')
+    for turn, expected in ((33, (15, 7)), (34, (14, 8))):
+        data = (folder / f'orig{turn}.NET').read_bytes()
+        check(struct.unpack_from('<hh', data, unit_offset(data) + 3 * 32), expected, 'Roman unit autosave')
+
+
+def verify_lan_trio(first, fixed):
+    second = first / 'second'
+    turn = 33 if fixed else 34
+    transfer = [14, 16, 15, 22]
+    movement = [139, 140, 141, 142, 143]
+    check((first / 'input.NET').read_bytes(), (first.parent / 'east.net').read_bytes(), 'same LAN input')
+
+    def kinds(trace):
+        return [s['kind'] for s in trace['signals'] if s['kind'] != 109]
+
+    def task(folder, label, calendar, status, count):
+        state = json.loads((folder / (label + '.json')).read_bytes())
+        script = state['automation']
+        check((state['play']['Turn'], script['Status']), (calendar, status), label)
+        if status == 'Failed':
+            check(script['Detail'].endswith('Unexpected second turn'), True, 'old calendar assertion')
+        else:
+            check(script['Detail'], f'network-steps.lua ({count} submitted)', label)
+        return state
+
+    def save(folder, name, calendar, mask):
+        data = (folder / f'{name}{calendar}.NET').read_bytes()
+        check((struct.unpack_from('<h', data, 28)[0], data[47]), (calendar, mask), name)
+        return data
+
+    links = []
+    records = []
+    for folder, civ in ((first, 3), (second, 2)):
+        report = json.loads((folder / 'final.json').read_bytes())
+        original, resumed, roman = report['turnSignals']
+        check(kinds(original), [22, 156] + movement + transfer, 'original departure')
+        check(original['signals'][-5]['civilization'], civ, 'original guest')
+        check(kinds(resumed), movement[:4] + [101, 156, 102, 143] + movement * (turn - 31) + transfer,
+              'running join and one completion per movement')
+        links.append(resumed['link'])
+        if folder == first:
+            prefix = ([139] if fixed else []) + [141, 142, 101, 22, 156, 102]
+            check(kinds(roman), prefix + movement * (turn - 31) + transfer, 'Rome joins Vikings')
+            verify_roman_updates(folder, report, roman, turn)
+        else:
+            check(kinds(roman), movement * (3 if fixed else 1) + transfer, 'Rome reconnects to Babylon')
+        for phase in ('quit', 'claimed'):
+            task(folder, phase, 31, 'Paused' if folder == first else 'Running', 1)
+        if fixed:
+            task(folder, 'held', 32, 'Running', 2)
+            task(folder, 'step', 32, 'Running', 3)
+        else:
+            task(folder, 'failed', 31, 'Failed', None)
+            task(folder, 'fresh', 32, 'Running', 1)
+            task(folder, 'step33', 33, 'Running', 2)
+            save(folder, 'turn', 31, 12)
+            save(folder, 'turn', 32, 14)
+        done = task(folder, 'complete', turn, 'Completed', 3 if fixed else 2)
+        check(done['play']['CanAct'], True, 'input after completion')
+        records.append(save(folder, 'turn', turn, 14)[41260:41812])
+    check(records[0], records[1], 'desktop units and cities')
+    for tx, rx in [('tx', 'rx'), ('rx', 'tx')]:
+        check((first / f'{links[0]}-{tx}.bin').read_bytes() == (second / f'{links[1]}-{rx}.bin').read_bytes(),
+              True, 'replacement streams')
+    for calendar in range(31, turn + 1):
+        save(first, 'orig', calendar, 14)
+    if fixed:
+        task(second, 'start33', 33, 'Running', 1)
+        task(second, 'again33', 33, 'Running', 2)
+        task(second, 'step34', 34, 'Running', 3)
+        task(second, 'complete35', 35, 'Completed', 3)
+        save(second, 'turn', 35, 6)
+        save(first, 'orig', 34, 6)
+        save(first, 'orig', 35, 6)
+    else:
+        save(second, 'again', 34, 6)
+    last = 35 if fixed else 34
+    finished = task(second, 'finished', last, 'Completed', 3 if fixed else 2)
+    check(finished['message'], 'Host transfer sent.', 'back to Rome')
+    save(first, 'sole', last, 2)
+    save(first, 'sole', last + 1, 2)
 
 
 def verify_trio_transfer(root, trial):

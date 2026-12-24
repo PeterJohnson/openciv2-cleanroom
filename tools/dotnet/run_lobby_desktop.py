@@ -44,6 +44,8 @@ def main():
     parser.add_argument('--script', action='store_true', help='Use the automation desktop and end turn two from the local player script')
     parser.add_argument('--step-loss', action='store_true', help='Stop the host while the guest task is paused after one submission')
     parser.add_argument('--step-transfer', action='store_true', help='Check step state and receipts across a planned host change')
+    parser.add_argument('--step-resume-movement', action='store_true',
+                        help='Resume the step script during the reopened simultaneous movement phase')
     parser.add_argument('--script-transfer', action='store_true', help='Pause guest automation across a planned host change')
     parser.add_argument('--save', action='store_true')
     parser.add_argument('--test-password', action='store_true', help='Use a disposable test password with --save, --resume-from or --reconnect')
@@ -133,6 +135,10 @@ def main():
     if args.world:
         args.profile = True
     if args.step_loss:
+        args.step_transfer = True
+    if args.step_resume_movement:
+        if args.step_loss or args.script_transfer or not args.simultaneous:
+            parser.error('--step-resume-movement requires a planned simultaneous step transfer')
         args.step_transfer = True
     if args.tutorial_loss or args.naming_loss:
         if args.world or args.resume_from or args.scenario_from:
@@ -861,13 +867,12 @@ def main():
                 return
             action('host', 'network.transfer')
             if args.simultaneous:
-                # Resume the exhausted movement segment before asking the
-                # paused player script for its next numbered turn.
                 resumed = ready('join', 1, rebound=True)
                 assert resumed['automation']['Paused']
                 (root / 'resumed.json').write_text(json.dumps(resumed))
-                click('join', 'end')
-            promoted = ready('join', 2, rebound=True)
+                if not args.step_resume_movement:
+                    click('join', 'end')
+            promoted = resumed if args.step_resume_movement else ready('join', 2, rebound=True)
             assert promoted['automation']['Paused']
             assert promoted['play']['Civilization'] == original['play']['Civilization']
             (root / 'promoted.json').write_text(json.dumps(promoted))
@@ -876,7 +881,8 @@ def main():
                 ready('join', 3)
             finished = wait_for('join', lambda s: s['automation']['Status'] == 'Completed')
             if args.step_transfer:
-                assert finished['automation']['Detail'].endswith('(2 submitted)')
+                submissions = 3 if args.step_resume_movement else 2
+                assert finished['automation']['Detail'].endswith(f'({submissions} submitted)')
             else:
                 assert finished['automation']['Detail'].splitlines() == ['Submitted turn 1', 'Submitted turn 2']
             continued = ready('join', 3)
