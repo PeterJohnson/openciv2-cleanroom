@@ -3743,6 +3743,67 @@ def linux_captures(root, manifest_path, checker):
             check(hashlib.sha256((root / trial / name).read_bytes()).hexdigest(), digest, name)
 
 
+def verify_linux_research(root, validation, checker):
+    linux_captures(root, validation / 'm6-linux-research-2026-12-24.json', checker)
+    for name, target in [('lxrome', (64, 42)), ('lxeast', (65, 43)), ('lxfull', (65, 43)), ('lxexpiry', (65, 43)),
+                         ('lxlimit', (65, 43))]:
+        verify_viking_research(root / name, target)
+
+
+def verify_viking_research(folder, target):
+
+    def observation(stage):
+        return json.loads((folder / (stage + '.json')).read_bytes())
+
+    def vikings(data):
+        return struct.unpack_from('<i2xhh', data, 12 + 0x14a + 8 * 0xf2 + 3 * 0x594 + 2)
+
+    first, second = ('solo', 'selection') if folder.name == 'lxexpiry' else ('initial', 'choice')
+    last = 'research' if folder.name in ('lxfull', 'lxexpiry') else 'joined'
+    for name, turn, gold, progress in [(first, 31, 108, 32), (second, 32, 110, 34), (last, 33, 110, 34)]:
+        data = (folder / (name + '.NET')).read_bytes()
+        check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, 10 if turn == 33 else 2), name)
+        check(vikings(data), (gold, progress, 46), name)
+    check(observation('arrived')['play']['Turn'], 32, 'running join')
+    if folder.name == 'lxfull':
+        prompts = [json.loads(line.split(' ', 1)[1])[2] for line in (folder / 'clock.log').read_text().splitlines()]
+        check('Choose the next advance.' in prompts, True, 'research decision')
+    else:
+        check(observation('joined')['prompt'], 'Choose the next advance.', 'research decision')
+    choice = observation('active')
+    check([item['Id'] for item in choice['play']['Research']['Discovered']], [1, 9, 46], 'Map Making')
+    check(observation('warrior')['play']['ActiveUnit']['Slot']['Value'], 7, 'selected Warrior')
+    for name, x, y in [('warrior', 63, 43), ('moved', *target), ('ended', *target)]:
+        play = observation(name)['play']
+        check((play['Gold'], play['Research']['Advance'], play['CompletedRounds']),
+              (112, 8, int(name == 'ended')), name)
+        positions = {u['Slot']['Value']: (u['Position']['X'], u['Position']['Y'])
+                     for u in (entry['Unit'] for entry in play['Units'])}
+        archer = (65, 43) if folder.name == 'lxexpiry' else (63, 43)
+        check((positions[7], positions[8]), ((x, y), archer), name)
+    check(observation('ended')['message'], 'Waiting for production…', 'completion wait')
+    trace, = json.loads((folder / 'final.json').read_bytes())['turnSignals']
+
+    def times(direction, kind):
+        return [s['elapsedMs'] for s in trace['signals'] if (s['direction'], s['kind']) == (direction, kind)]
+
+    check(len(times('tx', 143)), 1, 'one Viking completion')
+    if folder.name != 'lxrome':
+        host_start = times('rx', 109)[-1]
+        check(times('tx', 143)[0] < host_start, True, 'guest finished before Caesar acknowledged')
+    if folder.name in ('lxfull', 'lxlimit'):
+        check(observation('expired')['play']['Turn'], 33, 'before original save')
+        check(times('rx', 110)[0] - host_start > 60000, folder.name == 'lxlimit', 'save relative to host deadline')
+        check(times('tx', 110), [], 'no guest timer stop')
+        if folder.name == 'lxlimit':
+            check(observation('expired')['turnTimer'], 'Time remaining  0:00', 'guest deadline')
+            check(observation('recovered')['play']['Turn'], 34, 'turn update after manual input')
+        data = (folder / 'manual.net').read_bytes()
+        check(vikings(data), (112, 0, 8), 'published Bronze Working')
+        check(struct.unpack_from('<hhxxBB', data, unit_offset(data) + 7 * 32), (65, 43, 2, 3), 'published Warrior')
+        check(struct.unpack_from('<hhxxBB', data, unit_offset(data) + 8 * 32), (63, 43, 4, 3), 'published Archer')
+
+
 def verify_linux_tasks(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-tasks-2026-12-24.json', checker)
     host, guest = root / 'lxhold', root / 'lxconsole'
@@ -3957,6 +4018,7 @@ def main():
     parser.add_argument('--checker', required=True, type=Path)
     corpus = parser.add_mutually_exclusive_group()
     corpus.add_argument('--linux-clocks', action='store_true', help='Check mixed turns 19 and 33 and both transfers')
+    corpus.add_argument('--linux-research', action='store_true', help='Check live Viking research and simultaneous movement')
     corpus.add_argument('--linux-tasks', action='store_true', help='Check both live consoles and the paused host return')
     corpus.add_argument('--linux-returns', action='store_true', help='Replay the Roman village transfer and Viking stack move')
     corpus.add_argument('--linux-rivers', action='store_true', help='Check live campaign saves, returns and player tasks')
@@ -4034,6 +4096,10 @@ def main():
     corpus.add_argument('--sandbox-roster', dest='profile_trial', action='store_const', const='roster',
                         help='Check simultaneous running profiles with and without a second live joiner')
     args = parser.parse_args()
+    if args.linux_research:
+        verify_linux_research(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified Viking research, stack separation and movement completion')
+        return
     if args.linux_tasks:
         verify_linux_tasks(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified both consoles, paused host return and guest elimination')
