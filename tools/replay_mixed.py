@@ -4069,6 +4069,30 @@ def verify_linux_tasks(root, validation, checker):
         check(campaign_event_content(data), events, 'retained events across return')
         check(struct.unpack_from('<i', data, 12 + 0x14a + 8 * 0xf2 + 2 * 0x594 + 2)[0], 67, save)
 
+    abrupt = root / 'lxbreak'
+    task(abrupt, 'submitted', 1, 0, 'Running', first)
+    task(abrupt, 'pause', 1, 0, 'Paused', first)
+    check(task(abrupt, 'lost', 2, 1, 'Paused', first)['message'], 'i disconnected.', 'original loss')
+    for name in ('solo', 'returned', 'saved'):
+        check(task(abrupt, name, 2, 1, 'Paused', first)['play']['CanAct'], True, name)
+    for name, turn in [('resumed', 2), ('waiting', 2), ('third', 3), ('transfer', 3)]:
+        state = task(abrupt, name, turn, turn - 1, 'Completed', first + '\nSubmitted turn 2')
+        check(state['play']['CanAct'], name == 'third', name)
+    check(state['message'], 'Host transfer sent.', 'returning guest promoted')
+    initial, returned = json.loads((abrupt / 'final.json').read_bytes())['turnSignals']
+    check([s['kind'] for s in initial['signals']], [22, 156, 105, 105, 22], 'lost link')
+    check([s['kind'] for s in returned['signals']],
+          [101, 22, 156, 102, 105, 22, 162, 105, 105, 14, 16, 15, 22], 'return and transfer')
+    check(messages(abrupt, 105), [[struct.pack('<i', actor) for actor in actors]
+                                 for actors in ([1, 2], [2, 0, 1])], 'actors across abrupt loss')
+    for save, turn, mask in [('ui/host/scenarios/rivers/Network-1.NET', 2, 2), ('guest.NET', 2, 6),
+                             ('successor.NET', 3, 4), ('next.NET', 4, 4)]:
+        data = (abrupt / save).read_bytes()
+        check(struct.unpack_from('<hh', data, 28), (turn, 99 + 5 * turn), save)
+        check(tuple(data[46:48]), (7, mask), save)
+        check(campaign_event_content(data), events, 'consumed events across abrupt loss and transfer')
+        check(struct.unpack_from('<i', data, 12 + 0x14a + 8 * 0xf2 + 2 * 0x594 + 2)[0], 67, save)
+
 
 def verify_linux_returns(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-returns-2026-12-24.json', checker)
@@ -4358,7 +4382,7 @@ def main():
         return
     if args.linux_tasks:
         verify_linux_tasks(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
-        print('Verified both consoles, paused host return and guest elimination')
+        print('Verified both consoles, guest elimination, paused returns and campaign transfer')
         return
     if args.linux_returns:
         verify_linux_returns(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
