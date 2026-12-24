@@ -32,6 +32,7 @@ public sealed partial class NetworkStart : IDisposable
     private NetworkPlayerInfo? ruler;
     public bool CheckingPassword { get; private set; }
     public bool Restored { get; private set; }
+    public MapPoint? RestoredCursor { get; private set; }
     public bool WrongPassword { get; private set; }
     private bool waiting, choosing, mapReceived, fullReceived;
     private uint latestPoll, claimStart;
@@ -195,6 +196,8 @@ public sealed partial class NetworkStart : IDisposable
             throw new InvalidDataException("Choose a classic network save with a surviving civilization.");
         }
         AcceptLoaded(files, 1);
+        // F06 stores the host's U04 search origin separately from the N03 camera.
+        RestoredCursor = world.Map.Geometry.InBounds(files.Cursor) ? files.Cursor : null;
     }
 
     public string? JoiningProfile()

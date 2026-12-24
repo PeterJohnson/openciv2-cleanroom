@@ -366,6 +366,11 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
         turns.CloseTimerWindows += () => closeRequested = true;
         seat = runtime.AddParticipant(new((byte)Setup.LocalCivilization));
         turns.BindFrontend(seat.Value);
+        if (Setup.RestoredCursor is { } cursor)
+        {
+            presentation.Cursor = cursor;
+            return this;
+        }
         foreach (ref var unit in runtime.World.Entities.Units.Scanned)
         {
             if (unit.Token.Occupied && unit.Owner.Value == Setup.LocalCivilization)

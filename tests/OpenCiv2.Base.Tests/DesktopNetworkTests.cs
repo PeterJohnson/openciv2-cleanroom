@@ -6176,10 +6176,11 @@ public sealed partial class DesktopNetworkTests
         files.Text.Home = files.Text.Working = files.Text.Search = ClassicStorage.ClassicPath(directory);
         CoreLoadServices services = new(storage, () => { }, storage.ChangeDirectory, storage.Exists, ClassicStorage.PathEqual, () => new(rules));
         string path = Path.Combine(directory, "survivor.NET");
-        var survivor = saved with { Globals = saved.Globals with { CivsAlive = (byte)(1 | (1 << seat)) } };
+        var survivor = saved with { CursorX = 3, CursorY = 1, Globals = saved.Globals with { CivsAlive = (byte)(1 | (1 << seat)) } };
         File.WriteAllBytes(path, ClassicFiles.EncodeStoredSave(survivor));
         Assert.False(setup.CanStart);
         setup.Load(ClassicStorage.ClassicPath(path), files, services);
+        Assert.Equal(new MapPoint(3, 1), setup.RestoredCursor);
         Assert.True(setup.CanStart);
         setup.Start();
         Assert.Equal(seat, Assert.Single(setup.Choices()).Leader);

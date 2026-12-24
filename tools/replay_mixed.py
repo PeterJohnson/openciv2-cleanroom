@@ -272,6 +272,37 @@ def owned_cities(data, civilization):
     return owned
 
 
+def verify_roman_cursor(root, validation, checker):
+    verify_roman_wait(root, validation, checker)
+    trial = root / 'pair303'
+    hashes = json.loads((validation / 'm6-windows-roman-cursor-2026-12-23.json').read_bytes())
+    for name, digest in hashes.items():
+        check(hashlib.sha256((trial / name).read_bytes()).hexdigest(), digest, name)
+    before = root / 'pair301/original'
+    store = trial / 'return/store'
+    check((store / 'roman.net').read_bytes(), (before / 'promoted.net').read_bytes(), 'same takeover input')
+    for year, point in [(3620, (59, 31)), (3600, (4, 22))]:
+        name = f'ca_b{year}.net'
+        original, desktop = [(folder / name).read_bytes() for folder in (before, store)]
+        units = unit_offset(original)
+        check(unit_offset(desktop), units, 'matching record layout')
+        for save in (original, desktop):
+            check(struct.unpack_from('<hh', save, units + 6 * 32 + 2 * 88 + 63), point, 'cursor')
+        check([i for i in range(368) if original[units+i] != desktop[units+i]],
+              [26, 58, 90, 122, 154, 186, 276, 364], 'only renewed unit and city IDs')
+        check([i for i in range(1172) if original[i-1172] != desktop[i-1172]], [308, 309], 'open word')
+        check(original[3708:3718], desktop[3708:3718], 'Roman upkeep')
+
+    # Historical desktop stop after skipping the Warrior once, before timer expiry.
+    state = json.loads((trial / 'return/turn21.json').read_bytes())
+    play = state['play']
+    check((play['Turn'], play['CanAct'], play['ActiveUnit']['Slot']['Value'],
+           state['turnOptions']['ResumeMovement']), (21, True, 3, False), '303 Phalanx input')
+    units = [row['Unit'] for row in play['Units']]
+    check([(u['Slot']['Value'], u['MovesUsed'], u['Orders']) for u in units],
+          [(1, 0, 11), (3, 0, 11), (5, 3, -1)], '303 pending orders after skip')
+
+
 def verify_roman_wait(root, validation, checker):
     verify_roman_transfer(root, validation, checker)
     trial = root / 'pair302'
@@ -3673,6 +3704,7 @@ def main():
     corpus.add_argument('--sandbox-installed', action='store_true', help='Replay both installed path rejections')
     corpus.add_argument('--sandbox-rounds', action='store_true', help='Replay the stalled simultaneous timer vote')
     corpus.add_argument('--sandbox-mixed-turns', action='store_true', help='Check three original-host simultaneous turns')
+    corpus.add_argument('--roman-cursor', action='store_true', help='Compare saved cursor, Roman activation and post-skip input')
     corpus.add_argument('--roman-wait', action='store_true', help='Check local input after a peer finishes and the original Go To timing')
     corpus.add_argument('--roman-transfer', action='store_true', help='Check turn 18 resync, Viking takeover and original Roman reload')
     corpus.add_argument('--roman-script', action='store_true', help='Check the scripted Roman turns and original growth after reload')
@@ -3705,6 +3737,10 @@ def main():
     corpus.add_argument('--sandbox-roster', dest='profile_trial', action='store_const', const='roster',
                         help='Check simultaneous running profiles with and without a second live joiner')
     args = parser.parse_args()
+    if args.roman_cursor:
+        verify_roman_cursor(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified the restored cursor, both Roman checkpoints and the historical post-skip stop')
+        return
     if args.roman_wait:
         verify_roman_wait(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified the local wait, turn 19 transfer, Map Making and historical Go To timing')

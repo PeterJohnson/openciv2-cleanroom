@@ -1949,7 +1949,11 @@ internal sealed partial class SinglePlayerView : UserControl
                 : play?.ActiveUnit is { } initial && map.Scene?.Locate(initial) is { } activePoint ? activePoint
                 : play?.Units.FirstOrDefault()?.Unit.Position ?? view.Cities?.Records.FirstOrDefault()?.Position;
             if (center is { } point)
-            { Inspect(point); map.Recenter(point); positioned = true; }
+            {
+                Inspect(owner is INetworkSetup { Setup.RestoredCursor: not null } ? presentation.Cursor : point);
+                map.Recenter(point);
+                positioned = true;
+            }
         }
         if (view.Units?.Observation.Revision != revision)
         {
