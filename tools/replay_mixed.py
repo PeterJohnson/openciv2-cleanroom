@@ -3959,6 +3959,37 @@ def verify_linux_solo(root, validation, checker):
         check((struct.unpack_from('<hh', data, 28), data[47]), ((turn, -3400 + 20 * (turn - 31)), 2), path.name)
     check((folder / 'deadline.NET').read_bytes(), (folder / 'before.NET').read_bytes(), 'unchanged autosave')
 
+    # LAN control with two originals. These are game-owned saves and
+    # observed captions, not a capture of the traffic between originals.
+    twins = root / 'lxtwins'
+    hashes = json.loads((validation / 'm6-linux-twins-2026-12-24.json').read_bytes())
+    for name, digest in hashes.items():
+        check(hashlib.sha256((twins / name).read_bytes()).hexdigest(), digest, name)
+    check((twins / 'input.NET').read_bytes(), (root / 'east.net').read_bytes(), 'common input')
+    seconds = list(map(int, (twins / 'times.log').read_text().splitlines()))
+    check(len(seconds), 4, 'number of timed observations')
+    check(seconds == sorted(set(seconds)) and seconds[-1] - seconds[0] >= 80, True,
+          'continued observation beyond the 60 second limit')
+    for name, turn, mask in [('solo', 32, 2), ('join', 33, 10), ('manual', 33, 10), ('next', 34, 10)]:
+        data = (twins / (name + '.NET')).read_bytes()
+        played = name in ('manual', 'next')
+        verify_saved_claims(data, mask, 1, 60000, open_word=-5140 if played else 1)
+        check(struct.unpack_from('<i2xhh', data, 12 + 0x14a + 8 * 0xf2 + 3 * 0x594 + 2),
+              (112, 0, 8) if played else (110, 34, 46), 'Viking gold and research')
+        if name != 'solo':
+            x = 65 if played else 63
+            check([struct.unpack_from('<hh2xBB', data, 41260 + i * 32) for i in (7, 8)],
+                  [(x, 43, 2, 3), (x, 43, 4, 3)], 'saved stack')
+        check((struct.unpack_from('<hh', data, 28), data[47]), ((turn, -3400 + 20 * (turn - 31)), mask), name)
+    for tag in ('0', '10', '45', '80'):
+        check((twins / f'host{tag}.NET').read_bytes(), (twins / 'join.NET').read_bytes(),
+              'turn-33 autosave retained')
+        for role, digest in [('host', '6db7a3e5c64f9e4ba1246bd37ae987d68c30bab20f686c726817f136017f00c5'),
+                             ('guest', '0a6745245548c462ab18b6d18f4bb14d3bccc32a5b03a69a987d79fbe9f6db22')]:
+            with Image.open(twins / f'{role}{tag}.png') as frame:
+                pixels = frame.crop((1120, 0, 1440, 62)).convert('RGB').tobytes()
+                check(hashlib.sha256(pixels).hexdigest(), digest, f'{role} clock at {tag}')
+
 
 def verify_linux_wait(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-wait-2026-12-24.json', checker)
@@ -4495,7 +4526,7 @@ def main():
         return
     if args.linux_solo:
         verify_linux_solo(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
-        print('Verified the same original turn-33 clock wait with and without a desktop guest')
+        print('Verified turn-33 waits with a desktop guest, an original guest and no guest')
         return
     if args.linux_wait:
         verify_linux_wait(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
