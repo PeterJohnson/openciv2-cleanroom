@@ -10,6 +10,7 @@ import unittest
 import sys
 
 import run_conformance as managed
+import compare_conformance as parity
 
 runner = managed.runner
 ROOT = managed.ROOT
@@ -114,6 +115,32 @@ class ManagedConformanceTests(unittest.TestCase):
         new = ROOT / "docs/algorithms/conformance-pcg32/X02-F01-sample-replay-gameplay.json"
         with self.assertRaises(ValueError): runner.load_fixture(old, random_policy=managed.POLICY)
         with self.assertRaises(ValueError): runner.load_fixture(new)
+
+    def test_parity_requires_distinct_matching_hosts(self):
+        report = {"format": "openciv2-managed-conformance-run/1", "adapterIdentity": self.identity,
+                  "adapterCommand": ARGS.adapter}
+        with self.assertRaisesRegex(ValueError, "one native and one browser"):
+            parity.compare(report, report)
+        mislabeled = dict(report, adapterCommand=["dotnet", "other.dll"] if ARGS.browser_bundle else None)
+        with self.assertRaisesRegex(ValueError, "identity does not match invocation"):
+            parity.compare(report, mislabeled)
+
+    def test_parity_rejects_incomplete_artifact_inventories(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            (root / "index.html").write_bytes(b"page")
+            (root / "adapter.dll").write_bytes(b"adapter")
+            command = [str(root / "adapter.dll")]
+            for report, omitted in [
+                ({"adapterCommand": None, "browser": {"browser": "test", "playwright": "test"},
+                  "adapterArtifacts": managed.browser_artifacts(root)}, "adapter.dll"),
+                ({"adapterCommand": command, "browser": {},
+                  "adapterArtifacts": managed.artifact_hashes(command)}, "index.html"),
+            ]:
+                parity.verify_artifacts(report)
+                del report["adapterArtifacts"][str(root / omitted)]
+                with self.assertRaisesRegex(ValueError, "Incomplete or changed adapter artifacts"):
+                    parity.verify_artifacts(report)
 
     def test_expectations_never_enter_adapter_inputs(self):
         for name in ["F01-sample-gameplay-modulo", "F02-fresh-game-used", "F02-workspace-reentry"]:

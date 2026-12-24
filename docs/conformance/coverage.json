@@ -501,11 +501,11 @@
       "id": "G01",
       "specificationAnchor": "docs/algorithms/X02-whole-game-conformance.md#9-integration-scenario-backlog",
       "scenario": "F05 new/random/custom/premade setup \u2192 W02/W01/U03 \u2192 V01 starts; repeat a second game in the same process",
-      "comparisonSurfaces": "Gameplay-significant generation checkpoints, setup decisions, start search/compensation, fresh-game isolation with identity generations distinguished; presets, both topologies and selected premade maps",
+      "comparisonSurfaces": "Gameplay-significant generation checkpoints, setup decisions, start search/compensation, fresh-game isolation with identity generations distinguished; all size presets, odd height, both topologies and retained maps",
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G01-qualification"
       ]
     },
     {
@@ -516,7 +516,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G02-qualification"
       ]
     },
     {
@@ -527,7 +527,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G03-qualification"
       ]
     },
     {
@@ -538,7 +538,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G04-qualification"
       ]
     },
     {
@@ -549,7 +549,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G05-qualification"
       ]
     },
     {
@@ -560,7 +560,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G06-qualification"
       ]
     },
     {
@@ -571,7 +571,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G07-qualification"
       ]
     },
     {
@@ -582,7 +582,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G08-qualification"
       ]
     },
     {
@@ -593,7 +593,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G09-qualification"
       ]
     },
     {
@@ -604,7 +604,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G10-qualification"
       ]
     },
     {
@@ -615,7 +615,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G11-qualification"
       ]
     },
     {
@@ -626,7 +626,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G12-qualification"
       ]
     },
     {
@@ -637,7 +637,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G13-qualification"
       ]
     },
     {
@@ -648,7 +648,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G14-qualification"
       ]
     },
     {
@@ -659,7 +659,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G15-qualification"
       ]
     },
     {
@@ -670,7 +670,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G16-qualification"
       ]
     },
     {
@@ -681,7 +681,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G17-qualification"
       ]
     },
     {
@@ -692,7 +692,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G18-qualification"
       ]
     },
     {
@@ -703,7 +703,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G19-qualification"
       ]
     },
     {
@@ -714,7 +714,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G20-qualification"
       ]
     },
     {
@@ -725,7 +725,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G21-qualification"
       ]
     },
     {
@@ -736,7 +736,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G22-qualification"
       ]
     },
     {
@@ -747,7 +747,7 @@
       "caseIds": [],
       "lastRun": null,
       "gaps": [
-        "integration-fixtures"
+        "G23-qualification"
       ]
     }
   ],
@@ -767,11 +767,165 @@
       "closureEvidence": "Register and verify broader runner/provider support with its owning M3-M7 gameplay work; the fixed M1-03 surface is closed."
     },
     {
-      "id": "integration-fixtures",
-      "milestone": "M3\u2013M7",
-      "domain": "G01\u2013G23 integration joins and required variants.",
-      "knownPrefix": "Required scenario descriptions only, not captured or executed goldens.",
-      "closureEvidence": "Author bounded fixtures, obtain independent observations and run real parent/child integrations."
+      "id": "G01-qualification",
+      "milestone": "M7",
+      "domain": "World generation and fresh starts",
+      "knownPrefix": "The G01 matrix in docs/m4-acceptance.md covers both topologies, presets, odd heights, retained maps and process reuse.",
+      "closureEvidence": "Reconcile W02 with independent target observations. Compare generation checkpoints, starts and compensation on cold and reused runtimes."
+    },
+    {
+      "id": "G02-qualification",
+      "milestone": "M7",
+      "domain": "Rules, options and assets",
+      "knownPrefix": "docs/m4a-acceptance.md covers ordinary desktop rule selection and failure isolation. docs/m5-acceptance.md adds bundled and classic content.",
+      "closureEvidence": "Compare consumer effects with equivalent classic and native packages. Include asset overrides, failed reloads and retained prefixes on each claimed host."
+    },
+    {
+      "id": "G03-qualification",
+      "milestone": "M7",
+      "domain": "Classic file interchange and resumed play",
+      "knownPrefix": "docs/m1-original-closeout.md records bounded save and map observations. docs/m5-acceptance.md records scenario and unprotected HOT exchanges.",
+      "closureEvidence": "Run both save, play and resave directions on the candidate with absent and stale replay metadata. Compare F06 transformations, legacy inputs, partial I/O and resumed phases. Retain the protected HOT deferral and use M6 for network resume."
+    },
+    {
+      "id": "G04-qualification",
+      "milestone": "M7",
+      "domain": "Complete human and AI turns",
+      "knownPrefix": "docs/m4-acceptance.md records native rounds and exact final-save replay through retirement with a passive human and barbarians disabled.",
+      "closureEvidence": "Compare turn boundaries, city passes, callback and deletion order, autosaves and retained state under controlled decisions and same-policy replay."
+    },
+    {
+      "id": "G05-qualification",
+      "milestone": "M7",
+      "domain": "Movement and order execution",
+      "knownPrefix": "The G05 review in docs/m4-acceptance.md joins movement, transport, air orders and visibility with failure and cancellation checks.",
+      "closureEvidence": "Observe actual and estimated costs, cargo and visibility changes, reentry and the next active unit after completed and failed orders."
+    },
+    {
+      "id": "G06-qualification",
+      "milestone": "M7",
+      "domain": "Combat through capture and elimination",
+      "knownPrefix": "The G06 review in docs/m4-acceptance.md covers combat, captures, Palace, partisans, civil war and event integration on desktop.",
+      "closureEvidence": "Trace draws, casualties, ownership, treaties and notice order through the parent operation. Reconcile remote branches with G17."
+    },
+    {
+      "id": "G07-qualification",
+      "milestone": "M7",
+      "domain": "Weapon and meltdown damage",
+      "knownPrefix": "The G07 review in docs/m4-acceptance.md covers native SDI, blast and meltdown cases including damage without a weapon action.",
+      "closureEvidence": "Compare ordered damage, pollution, callback completion and committed effects on failure. Check received outcomes against G17 without rerolling."
+    },
+    {
+      "id": "G08-qualification",
+      "milestone": "M7",
+      "domain": "City economy, production and trade",
+      "knownPrefix": "The G08 review in docs/m4-acceptance.md covers actual city passes, custom rules, partial completion and the scenario wonder option.",
+      "closureEvidence": "Compare mood widths, rounding, growth, support, research, trade routes and overflow across the city and report boundaries, including interrupted completion."
+    },
+    {
+      "id": "G09-qualification",
+      "milestone": "M7",
+      "domain": "Negotiation and missions",
+      "knownPrefix": "docs/m4-acceptance.md records local conversations, costs, escape, grants, capture and recipient checks. docs/m5-acceptance.md bounds hotseat prompt coverage.",
+      "closureEvidence": "Compare cancellation, attitudes, treaties, payments and mission outcomes with changed targets and private recipients. Verify remote decisions through G17."
+    },
+    {
+      "id": "G10-qualification",
+      "milestone": "M7",
+      "domain": "Terrain work, warming, huts and raids",
+      "knownPrefix": "The G10 review in docs/m4-acceptance.md covers actual work, terrain conversion, warming, movement into huts and controlled sampling.",
+      "closureEvidence": "Verify donor and remembered state, retry order and sampling laws through failed placements, raids, ransom and elimination."
+    },
+    {
+      "id": "G11-qualification",
+      "milestone": "M7",
+      "domain": "AI orchestration and retained inputs",
+      "knownPrefix": "The G11 review in docs/m4-acceptance.md distinguishes composed turns from controlled strategy, production and tactics checks.",
+      "closureEvidence": "Trace real child calls, ordered ties, repeated scans, retained scratch and changes after callbacks across roles, governments and difficulties."
+    },
+    {
+      "id": "G12-qualification",
+      "milestone": "M7",
+      "domain": "Victory, retirement and continuation",
+      "knownPrefix": "docs/m4-acceptance.md records retirement, ship and outcome tests. docs/m5a-progress.md adds graphical launch, arrival, score and retirement checks.",
+      "closureEvidence": "Compare pending reason changes, race flags, objectives, Hall writes, media cleanup and later state after Continue or failure."
+    },
+    {
+      "id": "G13-qualification",
+      "milestone": "M7",
+      "domain": "Scenario execution and persistence",
+      "knownPrefix": "docs/m5-acceptance.md records Linux package entry, original event exchange and desktop event and task continuation.",
+      "closureEvidence": "Exercise trigger classes and ordered action chains with classic and native content. Compare one-shot state after ordinary saves versus scenario exports and original reloads."
+    },
+    {
+      "id": "G14-qualification",
+      "milestone": "M7",
+      "domain": "Editor transactions and interchange",
+      "knownPrefix": "docs/m5-acceptance.md records editor recovery and original observations for maps, scenarios, assets and rules.",
+      "closureEvidence": "Bind candidate exports to original reloads and compare topology, options, resources, event syntax and consumer effects after apply, cancel and failed writes."
+    },
+    {
+      "id": "G15-qualification",
+      "milestone": "M7",
+      "domain": "Hotseat privacy and restart",
+      "knownPrefix": "docs/m5-acceptance.md records two handoffs and unprotected exchange. The original rejected its own unchanged protected HOT controls under Wine.",
+      "closureEvidence": "Verify concealment, cancellation, view restoration and mid-handoff quit on claimed hosts. Before claiming protected interchange, pass an unchanged original restart control and then the exchanged restart."
+    },
+    {
+      "id": "G16-qualification",
+      "milestone": "M6",
+      "domain": "Desktop discovery and admission",
+      "knownPrefix": "docs/m6.md records mixed LAN and Internet starts under Wine and separate cleanroom transport checks.",
+      "closureEvidence": "Use the M6 Windows record for both host roles, UDP discovery, original-host receive behavior, provider failures, exact accepted bytes and stale input."
+    },
+    {
+      "id": "G17-qualification",
+      "milestone": "M6",
+      "domain": "Desktop turn authority",
+      "knownPrefix": "docs/m6.md records mixed sequential and simultaneous rounds under Wine in both host roles.",
+      "closureEvidence": "Reconcile M6 live runs for both roles, random operation ownership, private decisions, timeouts, queued replies, automation and scenario recovery."
+    },
+    {
+      "id": "G18-qualification",
+      "milestone": "M6",
+      "domain": "Desktop synchronization and recovery",
+      "knownPrefix": "docs/m6.md records mixed resume, running joins and selected transfers under Wine, including a pending city name.",
+      "closureEvidence": "Reconcile M6 exact section bytes and checksums, failed sends, abrupt loss, reconnect and transfers in both directions during pending work."
+    },
+    {
+      "id": "G19-qualification",
+      "milestone": "M7",
+      "domain": "Map interaction and input dispatch",
+      "knownPrefix": "docs/m5-acceptance.md and docs/m5a-progress.md record Linux map, menu and shortcut routes. docs/m2-closeout.md retains platform and performance failures.",
+      "closureEvidence": "Verify semantic selection, visibility, custom resources, busy and cancel gates, timers and queued events on claimed hosts. Preserve M2 budgets and M5a-07 review."
+    },
+    {
+      "id": "G20-qualification",
+      "milestone": "M7",
+      "domain": "City decisions and reports",
+      "knownPrefix": "docs/m5-acceptance.md and docs/m5a-progress.md cover Linux city actions, advisor routes, tax and spaceship reports.",
+      "closureEvidence": "Check changed or deleted targets, privacy, rankings and recalculation across layouts. Reconcile Parley and chat routing with M6."
+    },
+    {
+      "id": "G21-qualification",
+      "milestone": "M7",
+      "domain": "Encyclopedia, council and throne",
+      "knownPrefix": "docs/m5a-progress.md records desktop topic, council and throne checks. docs/validation/m5c-corrections.md records local content combinations.",
+      "closureEvidence": "Compare topic identity, prerequisites, visibility, council query effects and persisted throne choices across bundled and custom content."
+    },
+    {
+      "id": "G22-qualification",
+      "milestone": "M7",
+      "domain": "Media callbacks and delivery",
+      "knownPrefix": "docs/m5-acceptance.md records desktop media callers. docs/validation/m5c-corrections.md covers local output submission with listening still separate.",
+      "closureEvidence": "Exercise completion, skip, cancellation and failure through real callers, including queued replies and deadlines. Retain M2-F07 physical device qualification."
+    },
+    {
+      "id": "G23-qualification",
+      "milestone": "M7",
+      "domain": "Failure and safe-policy variants",
+      "knownPrefix": "docs/m5-acceptance.md records selected storage faults and recovery. docs/m2-closeout.md lists outstanding device and storage failures.",
+      "closureEvidence": "For each claimed family record invalid input, retained reads, committed prefixes, cleanup and required replies. Run relevant fuzz, sanitizer, resource and partial-I/O checks. Record every unresolved read separately."
     },
     {
       "id": "runtime-font-platforms",

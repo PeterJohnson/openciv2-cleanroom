@@ -76,6 +76,21 @@ class RegistryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fixture inventory mismatch"):
             conformance.validate(self.root)
 
+    def test_integration_requirements_match_x02(self):
+        file = "docs/conformance/coverage.json"
+        for field in ("scenario", "comparisonSurfaces", "specificationAnchor"):
+            with self.subTest(field=field):
+                ledger = conformance.read_json(conformance.ROOT / file)
+                ledger["integrationFamilies"][0][field] = "shortened scope"
+                write_json(self.root / file, ledger)
+                with self.assertRaisesRegex(ValueError, "G01"):
+                    conformance.validate(self.root)
+
+    def test_unexecuted_integration_cannot_drop_its_gaps(self):
+        self.edit("docs/conformance/coverage.json", lambda r: r["integrationFamilies"][0].update(gaps=[]))
+        with self.assertRaisesRegex(ValueError, "unexecuted integration without a gap: G01"):
+            conformance.validate(self.root)
+
     def test_false_execution_claim_is_rejected(self):
         def remove_implementation(registry):
             operation = registry["fixtures"][0]["operation"]
