@@ -171,6 +171,8 @@ public sealed partial class DesktopNetworkTests
         public bool Broken { get; set; }
         public bool DelayedStack { get; private set; }
         public uint? RejectKind { get; set; }
+        private byte[]? rejectedFrame;
+        public void DeliverRejectedFrame() => accepted.Enqueue(rejectedFrame!);
         public int? RejectActor { get; set; }
         public int Refusals { get; set; } = 1;
         public bool Immediate { get; set; }
@@ -182,6 +184,7 @@ public sealed partial class DesktopNetworkTests
                 BinaryPrimitives.ReadUInt32LittleEndian(bytes[16..]) == kind &&
                 (RejectActor == null || bytes.Length >= 32 && BinaryPrimitives.ReadInt32LittleEndian(bytes[28..]) == RejectActor))
             {
+                rejectedFrame = bytes.ToArray();
                 if (Refusals > 1)
                 { --Refusals; }
                 else
@@ -846,13 +849,20 @@ public sealed partial class DesktopNetworkTests
     public void SequentialPromotionAfterCityAllocation() =>
         RunProvider(false, activeTransfer: true, foundingTransfer: true);
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SequentialPromotionWithoutCityReply(bool lateReply) =>
+        RunProvider(false, activeTransfer: true, foundingTransfer: true, lateReply: lateReply);
+
     private static void RunProvider(bool simultaneous, bool timeout = false, bool missingScenario = false,
         WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false,
         bool wonder = false, bool political = false, uint? rejectLaunch = null, RejectedJoin? rejectJoin = null,
         bool? rejectRelink = null, uint? rejectTransfer = null, bool rejectReply = false, uint? rejectPublication = null,
         uint? rejectSignal = null, int? endAt = null, uint? rejectEnding = null,
         (byte Saved, int Expected, bool Barbarians, bool Extinct)? resumeScan = null, bool? dropWorldPacket = null,
-        (bool OnHost, bool Occupied)? workedTile = null, bool? deleteRadius = null, bool activeTransfer = false, bool foundingTransfer = false)
+        (bool OnHost, bool Occupied)? workedTile = null, bool? deleteRadius = null, bool activeTransfer = false, bool foundingTransfer = false,
+        bool? lateReply = null)
     {
         // Keep 37 on the immediate send path even after a large world
         // image. A queued IsConnected has separate N05 retirement semantics.
@@ -1662,6 +1672,11 @@ public sealed partial class DesktopNetworkTests
             Assert.True(remote.CanSave);
             var player = remote.Player!;
             var cityCount = second.World.Entities.Cities.End;
+            if (lateReply.HasValue)
+            {
+                host.Output.Immediate = true;
+                host.Output.RejectKind = 60;
+            }
             var founding = foundingTransfer ? player.Submit(new(NetworkTurns.Found,
                 new([new("unit", new CommandValue.Unit(active!.Value))]))) : null;
             if (founding != null)
@@ -1669,13 +1684,35 @@ public sealed partial class DesktopNetworkTests
                 // Deliver the old host's allocation, but hold the command continuation.
                 Until(() =>
                 {
-                    if (guest.Inbox.Received(60) != 0) { return true; }
+                    if (lateReply.HasValue ? host.Output.RejectKind == null : guest.Inbox.Received(60) != 0) { return true; }
                     local.PumpClock();
                     second.AdvanceOne();
                     Assert.False(player.Result(founding.Correlation.Command)!.Status.Terminal());
                     return false;
                 });
-                Assert.Equal(cityCount + 1, second.World.Entities.Cities.End);
+                Assert.Equal(cityCount + 1, first.World.Entities.Cities.End);
+                if (!lateReply.HasValue)
+                { Assert.Equal(cityCount + 1, second.World.Entities.Cities.End); }
+            }
+            Action? dismiss = null;
+            void WaitForNotice()
+            {
+                remote.ShowServerTimeout = done => { Assert.Null(dismiss); dismiss = done; };
+                Assert.Equal(0, guest.Inbox.Received(60));
+                tick += 59000;
+                second.AdvanceOne();
+                Assert.Null(dismiss);
+                tick += 1100;
+                second.AdvanceOne();
+                Assert.NotNull(dismiss);
+            }
+            if (lateReply == true)
+            {
+                // The old connection closes at promotion. Only the client can
+                // receive its delayed result, while the notice is still open.
+                WaitForNotice();
+                host.Output.DeliverRejectedFrame();
+                Until(() => guest.Inbox.Received(60) == 1);
             }
             // The original can quit during a sequential client's movement.
             Assert.True(host.Inbox.Header(1, 14));
@@ -1689,6 +1726,27 @@ public sealed partial class DesktopNetworkTests
             if (founding != null)
             {
                 var id = founding.Correlation.Command;
+                if (lateReply.HasValue)
+                {
+                    if (!lateReply.Value)
+                    { WaitForNotice(); }
+                    second.AdvanceOne();
+                    Assert.Null(remote.ConnectionFailure);
+                    Assert.True(second.World.TurnLoopActive);
+                    Assert.False(player.Result(id)!.Status.Terminal());
+                    dismiss!();
+                    second.AdvanceOne();
+                    if (lateReply.Value)
+                    { Assert.NotNull(player.Result(id)!.Interaction); }
+                    else
+                    { Assert.True(player.Result(id)!.Status.Terminal()); }
+                    Assert.NotNull(remote.ConnectionFailure);
+                    Assert.False(second.World.TurnLoopActive);
+                    Assert.Null(second.World.RemoteEntities);
+                    Assert.Equal(1, host.Inbox.Received(59));
+                    Assert.True(second.World.Entities.Cities.End <= cityCount + 1);
+                    return;
+                }
                 Until(() =>
                 {
                     second.AdvanceOne();
