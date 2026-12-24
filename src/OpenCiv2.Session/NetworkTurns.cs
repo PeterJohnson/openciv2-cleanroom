@@ -607,6 +607,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 { return intro; }
                 goto case Stage.PublishLocal;
             case Stage.PublishLocal:
+                if (actor == Local)
+                { PrepareLocalTimer(); }
                 Announce();
                 stage = Stage.Notice;
                 goto case Stage.Notice;
@@ -630,6 +632,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 }
                 return new UnitTurnResetOperation(reset.Begin(actor, Call + "/reset"), recipient, presentation.Intelligence);
             case Stage.Notice:
+                if (!Host)
+                { PrepareLocalTimer(); }
                 stage = Stage.Upkeep;
                 if (actor == Local && TurnPrompt() is { } prompt)
                 { return prompt; }

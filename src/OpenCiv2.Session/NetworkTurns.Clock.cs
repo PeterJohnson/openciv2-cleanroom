@@ -126,9 +126,9 @@ public sealed partial class NetworkTurns
     public int LostHeartbeats { get; private set; }
     // Stop retains seconds for Resume. A finished player cannot use
     // those seconds. A later 109 can still start the peer's countdown.
-    private bool WaitingWithStoppedTimer => simultaneous && !timer.Registered && timer.Seconds != 0 &&
-        stage is Stage.ProductionBegin or Stage.WaitHuman or Stage.CheckHuman;
-    public string TimerText => timer.Shown && World.Multiplayer.Saved.TurnTimeLimit != 0 && !WaitingWithStoppedTimer
+    private bool WaitingWithStoppedTimer => !timer.Registered && timer.Seconds != 0 &&
+        stage is Stage.Wait or Stage.ProductionBegin or Stage.WaitHuman or Stage.CheckHuman;
+    public string TimerText => !Stopped && timer.Shown && World.Multiplayer.Saved.TurnTimeLimit != 0 && !WaitingWithStoppedTimer
         ? $"Time remaining  {timer.Seconds / 60}:{timer.Seconds % 60:00}" : "";
 
     private sealed class Callback(uint due, Action fire) : IDisposable
@@ -153,6 +153,14 @@ public sealed partial class NetworkTurns
             (delay, fire) => pending = new(unchecked(milliseconds() + (uint)delay), fire),
             () => CloseTimerWindows?.Invoke(), Ignore, Ignore, Ignore, Ignore, runtime.Publish, runtime.Publish, _ => runtime.Publish(),
             signal => inbox.Header(255, 109u + (uint)signal)));
+    }
+
+    // N03 §§3–6. Initialize the local caption before the notice, without
+    // starting a callback, changing blink or sending an early 109.
+    private void PrepareLocalTimer()
+    {
+        if (World.Multiplayer.Saved.TurnTimeLimit != 0)
+        { timer.Seconds = TimerSeconds; }
     }
 
     private void StartTimer()

@@ -160,6 +160,7 @@ public sealed partial class NetworkTurns
                 {
                     inbox.ResetCount(22);
                     inbox.ResetCount(139);
+                    PrepareLocalTimer();
                     return Barrier(Stage.LocalProduction, 0, drain: true);
                 }
                 goto case Stage.LocalProduction;
@@ -235,6 +236,7 @@ public sealed partial class NetworkTurns
                 { return intro; }
                 goto case Stage.PublishLocal;
             case Stage.PublishLocal:
+                PrepareLocalTimer();
                 StartActor(Local);
                 stage = Stage.Notice;
                 if (TurnPrompt() is { } prompt)

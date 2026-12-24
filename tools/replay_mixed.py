@@ -4335,6 +4335,11 @@ def verify_linux_tasks(root, validation, checker):
     verify_rivers_founding(root / 'lxsettle', task, flood_save)
     verify_guest_settlement(root, task, flood_save)
     verify_guest_rounds(root, checker, task, flood_save)
+    for run in ('lxserial', 'lxhandover'):
+        verify_sequential_deadline(root / run, task, flood_save)
+    scripted = verify_timed_settlement(root / 'lxdeadline', task, flood_save)
+    manual = verify_timed_settlement(root / 'lxmanual', task, flood_save)
+    check(manual, scripted, 'identical manual and step founding message bodies')
 
     # The successor received an unconsumed turn-three award on turn two.
     folder = root / 'lxunspent'
@@ -4419,6 +4424,109 @@ def verify_linux_tasks(root, validation, checker):
             task(folder, 'transfer', 3, 2, 'Completed', first + '\nSubmitted turn 2')
             flood_save(folder / 'successor.NET', 3, 4)
             flood_save(folder / 'next.NET', 4, 4)
+
+
+def verify_sequential_deadline(folder, task, flood_save):
+    link, = json.loads((folder / 'final.json').read_bytes())['turnSignals']
+    rounds = [105, 109, 105, 22, 109, 162, 105]
+    check([s['kind'] for s in link['signals']], [22, 156] + rounds * 3 + [105, 109, 14, 16, 15, 22],
+          'three sequential rounds and original promotion')
+    signals = link['signals']
+    original = folder.name == 'lxserial'
+    if original:
+        check(signals[7]['elapsedMs'] - signals[6]['elapsedMs'], 50483, 'original first movement wait')
+        incoming = (folder / (link['link'] + '-rx.bin')).read_bytes()
+        kinds = [k for k, _ in river_packets(incoming)]
+        check(44 in kinds[kinds.index(109):kinds.index(162)], True, 'heartbeat reply before completion')
+    detail = 'found355.lua (1 submitted)'
+    before, expired = ('exp166', 'exp176') if original else ('exp136', 'exp147')
+    for name, seconds, prompt in [(before, 1, 'Name the new city'), (expired, 0, None)]:
+        state = task(folder, name, 1, 0, 'Running', detail)
+        check((state['turnTimer'], state['prompt']), (f'Time remaining  0:0{seconds}', prompt), name)
+    check(task(folder, 'flood', 2, 1, 'Running', detail)['prompt'], 'Second flood', 'turn two')
+    for turn in range(2, 5):
+        task(folder, f'saved{turn}', turn, turn - 1, 'Completed', detail)
+    for turn in (2, 3):
+        wait = task(folder, f'wait{turn}', turn, turn - 1, 'Completed', detail)
+        check(wait['turnTimer'], 'Time remaining  0:27' if original else '', 'stopped local clock')
+        other = task(folder, f'other{turn}', turn, turn - 1, 'Completed', detail)
+        check(other['turnTimer'], 'Time remaining  0:28', 'guest movement')
+        notice = task(folder, f'turn{turn + 1}', turn + 1, turn, 'Completed', detail)
+        check(notice['turnTimer'], 'Time remaining  0:25' if original else 'Time remaining  0:28',
+              'local notice sample')
+    sent = task(folder, 'transfer', 4, 3, 'Completed', detail)
+    check((sent['message'], sent['turnTimer']), ('Host transfer sent.', ''), 'departed host')
+    saves = [(f'guest{i}.NET', i, 6) for i in (1, 2, 3)] + [(f'host{i}.NET', i, 6) for i in (2, 3)]
+    for name, turn, mask in saves + [('ui/host/scenarios/rivers/Network-1.NET', 4, 6),
+                                     ('successor.NET', 4, 4), ('next.NET', 5, 4)]:
+        path = folder / name
+        flood_save(path, turn, mask)
+        data = path.read_bytes()
+        check(owned_cities(data, 1), [(16, 12, b'reed')], name)
+        check(struct.unpack_from('<i264xh', data, data.index(b'EVNT') - 1172 + 48), (30000, 0), 'sequential clock')
+
+
+def verify_timed_settlement(folder, task, flood_save):
+    trace, = json.loads((folder / 'final.json').read_bytes())['turnSignals']
+    check([s['kind'] for s in trace['signals']],
+          [22, 156] + [139, 140, 141, 142, 109, 109, 143] * 4 + [14, 16, 15, 22],
+          'four simultaneous rounds and original promotion')
+    scripted = folder.name == 'lxdeadline'
+    if scripted:
+        rejected = 'player_step_command_rejected:unit_not_selectable'
+        initial = task(folder, 'submitted', 1, 0, 'Failed', rejected)
+        check(initial['play']['Units'][0]['MovesLeft'], 0, 'no movement on entry')
+        check(task(folder, 'flood', 2, 1, 'Failed', rejected)['prompt'], 'Second flood', 'event after expiry')
+        samples = ('exp177', 'exp187')
+        timer = 'Time remaining  0:26'  # Captured before the stopped clock fix.
+    else:
+        for name in ('wait1', 'wait2', 'released'):
+            wait = task(folder, name, 1, 0, 'Ready', 'found355.lua')
+            check((wait['turnTimer'], wait['message']), ('Time remaining  0:00', 'Waiting for other players…'), name)
+        check(task(folder, 'enter', 2, 1, 'Ready', 'found355.lua')['prompt'], 'Second flood', 'guest completion')
+        samples = ('exp225', 'exp236')
+        timer = ''
+    leader = b'Scenario Leader 2' if scripted else b''
+    incoming = (folder / (trace['link'] + '-rx.bin')).read_bytes()
+    info, = [body for kind, body in river_packets(incoming) if kind == 46]
+    check(info[16:40].split(b'\0')[0], leader, 'name from original')
+    signals = trace['signals']
+    for i in range(4):
+        first, last, done = signals[6 + 7 * i:9 + 7 * i]
+        check(sorted([first['direction'], last['direction']]), ['rx', 'tx'], 'both clocks started')
+        elapsed = done['elapsedMs'] - last['elapsedMs']
+        check((done['direction'], elapsed > 30000), ('rx', not scripted), 'guest completion after later start')
+    detail = 'found355.lua (1 submitted)' if scripted else 'found355.lua'
+    running, completed = ('Running', 'Completed') if scripted else ('Ready', 'Ready')
+    draft = task(folder, 'draft', 3, 2, running, detail)
+    for name, seconds, prompt in [(samples[0], 1, 'Name the new city'), (samples[1], 0, None)]:
+        state = task(folder, name, 3, 2, running, detail)
+        check((state['turnTimer'], state['prompt']), (f'Time remaining  0:0{seconds}', prompt), name)
+        if seconds or scripted:
+            check(state['command']['Correlation'], draft['command']['Correlation'], 'same founding command')
+    check(task(folder, 'outcome', 4, 3, running, detail)['prompt'], 'Choose the next advance.', 'private research')
+    task(folder, 'saved4', 4, 3, completed, detail)
+    sent = task(folder, 'stopped', 4, 4, completed, detail)
+    check((sent['play']['Stopped'], sent['message'], sent['turnTimer']),
+          (True, 'Host transfer sent.', timer), 'outgoing host clock')
+    for name, turn, mask in [('guest3.NET', 3, 6), ('guest4.NET', 4, 6),
+                             ('ui/host/scenarios/rivers/Network-1.NET', 4, 6),
+                             ('successor.NET', 4, 4), ('next.NET', 5, 4)]:
+        path = folder / name
+        flood_save(path, turn, mask)
+        data = path.read_bytes()
+        offset = data.index(b'EVNT') - 1172
+        check(struct.unpack_from('<i264xh', data, offset + 48), (30000, 1), '30 second simultaneous')
+        check(owned_cities(data, 1), [] if turn == 3 else [(16, 12, b'reed')], name)
+        check(data[828:852].split(b'\0')[0], leader, 'saved guest ruler')
+    packets = [(k, b) for k, b in river_packets((folder / (trace['link'] + '-tx.bin')).read_bytes())
+               if k not in (43, 44)]
+    kinds = [k for k, _ in packets]
+    check(kinds.count(144), 1, 'one founding sequence')
+    start = kinds.index(144)
+    expected = [144, 21, 21, 21, 135] + [151] * 7 + [148, 21]
+    check(kinds[start:start + len(expected)], expected, 'founding and publication')
+    return packets[start:start + len(expected)]
 
 
 def verify_guest_rounds(root, checker, task, flood_save):

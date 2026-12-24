@@ -1442,6 +1442,8 @@ public sealed partial class DesktopNetworkTests
                 }
                 else if (prompts && command.Interaction is { } notice && notice.Spec.Prompt.Contains("it is your turn.", StringComparison.Ordinal))
                 {
+                    if (!simultaneous && prompted.Contains(turns))
+                    { Assert.EndsWith("0:30", turns.TimerText); }
                     if (prompted.Add(turns))
                     {
                         bool alreadyShown = simultaneous || turns == local;
@@ -4434,6 +4436,7 @@ public sealed partial class DesktopNetworkTests
                     now++;
                     return local.Stopped && !remote.Transferring;
                 });
+                Assert.Empty(local.TimerText);
                 Assert.Null(local.ConnectionFailure);
                 Assert.Null(remote.ConnectionFailure);
                 Assert.False(remote.Stopped, remote.TransferMessage);
@@ -4523,6 +4526,8 @@ public sealed partial class DesktopNetworkTests
             if (!simultaneous)
             {
                 Until(() => two.ObserveSinglePlayer()!.CanAdvance);
+                if (prompts && turn < 3)
+                { Assert.Empty(local.TimerText); }
                 Run(second, remote, NetworkTurns.Advance);
             }
             Assert.False(one.ObserveSinglePlayer()!.CanAct);
@@ -5099,7 +5104,16 @@ public sealed partial class DesktopNetworkTests
                 second.World.Map.RememberedLayer(b.LocalCivilization)[0] ^= MapFeatures.Pollution;
                 second.World.Globals.GameOptions.Tutorial = true;
             }
+            if (prompts && !simultaneous && turn == 1)
+            {
+                now += 3000;
+                local.PumpClock();
+                remote.PumpClock();
+                Assert.EndsWith("0:27", remote.TimerText);
+            }
             Run(second, remote, NetworkTurns.EndTurn);
+            if (prompts && !simultaneous && turn < 3)
+            { Assert.Empty(remote.TimerText); }
             if (simultaneous)
             {
                 Assert.Equal("other players", remote.WaitingFor);
