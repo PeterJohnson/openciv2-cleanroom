@@ -4338,6 +4338,7 @@ def verify_linux_tasks(root, validation, checker):
     verify_random_flood(root, task)
     verify_step_flood(root / 'lxstepflood', task, flood_save)
     verify_step_return(root / 'lxstepreturn', task, flood_save)
+    verify_lan_return(root / 'lxlantask', task, flood_save)
     verify_mixed_offer(root / 'lxreply', task)
     verify_deadline_return(root / 'lxcutclock', task, flood_save)
     for run in ('lxserial', 'lxhandover'):
@@ -4657,9 +4658,36 @@ def verify_step_return(folder, task, flood_save):
         check([s['kind'] for s in trace['signals']][-4:], [14, 16, 15, 22], 'orderly transfer')
     for trace in (host, guest):
         check([s['kind'] for s in trace['signals']][:4], [101, 22, 156, 102], 'running join')
-    for name, turn, mask in [('input.NET', 1, 6), ('host2.NET', 2, 6), ('post.NET', 2, 4),
+    for name, turn, mask in [('input.NET', 1, 6), ('post.NET', 2, 4),
                              ('a3.NET', 3, 6), ('b3.NET', 3, 6), ('b4.NET', 4, 2), ('b5.NET', 5, 2)]:
         flood_save(folder / name, turn, mask)
+
+
+def verify_lan_return(folder, task, flood_save):
+    one = 'network-steps.lua (1 submitted)'
+    two = 'network-steps.lua (2 submitted)'
+    check(task(folder, 'flood', 2, 1, 'Running', one)['prompt'], 'Second flood', 'original event')
+    check(task(folder, 'paused', 2, 1, 'Paused', one)['play']['Gold'], 50, 'before award')
+    for name in ('beforequit', 'departure', 'active2', 'admitted'):
+        snapshot = task(folder, name, 2, 1, 'Paused', one)
+        check(snapshot['play']['Gold'], 67, 'paused award')
+        if name == 'departure':
+            check(snapshot['prompt'], 'The leader of the Scenario People 1 has left the game. '
+                  'The computer will play the Scenario People 1.', 'unnamed ruler')
+    check(task(folder, 'resumed', 3, 2, 'Running', two)['prompt'], 'Titan has joined the game.', 'original return')
+    task(folder, 'complete', 3, 2, 'Completed', two)
+    check(task(folder, 'sent', 3, 2, 'Completed', two)['message'], 'Host transfer sent.', 'return transfer')
+    guest, host = json.loads((folder / 'final.json').read_bytes())['turnSignals']
+    for trace, direction in ((guest, 'tx'), (host, 'rx')):
+        signals = trace['signals']
+        check([s['kind'] for s in signals if s['direction'] == direction], [162, 16], 'one guest end and ack')
+        check([s['kind'] for s in signals][-4:], [14, 16, 15, 22], 'orderly transfer')
+    check([s['kind'] for s in host['signals'][:4]], [101, 22, 156, 102], 'running join')
+    for name, turn, mask in [('input.NET', 1, 6), ('host2.NET', 2, 6), ('post.NET', 2, 4),
+                             ('room3.NET', 3, 6), ('orig3.NET', 3, 6), ('sole4.NET', 4, 2), ('sole5.NET', 5, 2)]:
+        flood_save(folder / name, turn, mask)
+        if turn >= 2:
+            check((folder / name).read_bytes()[586], 0, 'empty seat-one ruler through both transfers')
 
 
 def verify_timed_settlement(folder, task, flood_save):
@@ -4843,6 +4871,8 @@ def verify_guest_settlement(root, task, flood_save):
                 flood_save(folder / 'third.NET', 3, 4, trigger=8)
         host = (folder / 'manual.NET').read_bytes()
         guest = (folder / 'guest2.NET').read_bytes()
+        if name == 'lxretain':
+            check(host[586], 0, 'manual save with empty ruler')
         check(host[27716:39716] == guest[27716:39716], True, 'all map tiles')
         check(host[41292:41468] == guest[41292:41468], True, 'both cities')
         flood_save(folder / 'manual.NET', 2, 6, trigger=trigger)

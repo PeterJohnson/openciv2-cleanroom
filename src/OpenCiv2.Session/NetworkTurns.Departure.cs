@@ -19,9 +19,15 @@ public sealed partial class NetworkTurns
     {
         if (!ReadText(message, 4, false, out var names, out _))
         { return; }
-        string text = message.Arguments[0] == 0
-            ? $"{names[1]} {names[2]} has left the game. The {names[3]} have retired."
-            : $"{names[1]} {names[2]} has left the game. The computer will play the {names[3]}.";
+        // A received custom ruler can be empty even when the title is present.
+        // Keep the received names intact for saves and subsequent handoffs.
+        string people = string.IsNullOrWhiteSpace(names[3]) ? "that civilization" : $"the {names[3]}";
+        string ruler = string.IsNullOrWhiteSpace(names[2])
+            ? $"The leader of {people}" : $"{names[1]} {names[2]}".Trim();
+        string outcome = message.Arguments[0] != 0 ? $"The computer will play {people}."
+            : string.IsNullOrWhiteSpace(names[3]) ? "That civilization has retired."
+            : $"The {names[3]} have retired.";
+        string text = $"{ruler} has left the game. {outcome}";
         QueuePopup(() => new EventText(new(Local, new([text])), recipient));
     }
 

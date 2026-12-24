@@ -3021,6 +3021,14 @@ public sealed partial class DesktopNetworkTests
                 var staying = hostLeaves ? second : first;
                 var player = departing.Player!;
                 var civ = machine.World.Multiplayer.LocalHuman;
+                // Original Quit can carry a title and tribe but an empty ruler (M6 369).
+                bool unnamed = hostLeaves && !retire && !simultaneous;
+                if (unnamed)
+                {
+                    var leader = machine.Process.Rules.Leaders[machine.World.Civilizations[civ].Tribe];
+                    leader.LeaderName = leader.LeaderName with { Custom = true };
+                    machine.World.Names[civ].Leader = "";
+                }
                 var delivered = new List<uint>();
                 (hostLeaves ? guest : host).Inbox.Dispatch += (_, packet) =>
                 {
@@ -3090,6 +3098,11 @@ public sealed partial class DesktopNetworkTests
                         {
                             Assert.False(sawNotice);
                             Assert.Contains(kill ? "have retired" : "computer will play", prompt.Spec.Prompt);
+                            if (unnamed)
+                            {
+                                Assert.StartsWith("The leader of the ", prompt.Spec.Prompt);
+                                Assert.DoesNotContain("  ", prompt.Spec.Prompt);
+                            }
                             sawNotice = true;
                             Assert.True(survivor.Player.Reply(prompt.Id, 0).Accepted);
                         }

@@ -19,6 +19,7 @@ test "$(readlink /proc/self/ns/net)" != "$M6_PARENT_NETWORK"
 ip link set lo up
 out=$(realpath -m "$2")
 mkdir -m700 "$out"
+touch "$out/run-start"
 peer=$(realpath "$3")
 desktop=(python3 tools/dotnet/run_lobby_desktop.py --output "$out/ui" --external "$1")
 options=()
@@ -32,9 +33,17 @@ if [[ -n ${M6_PLAYER_STEPS:-} ]]; then
     options+=(--player-steps "$M6_PLAYER_STEPS")
 fi
 desktop+=("${options[@]}")
-if [[ $1 == host ]]; then
+# Reverse LAN trials use the same private interfaces, with Wine hosting.
+lan_join=0
+if [[ $1 == join && ${M6_JOIN_LAN:-} == 1 ]]; then
+    lan_join=1
+fi
+if [[ $1 == host || $lan_join == 1 ]]; then
     ip link add cleanroom type veth peer name original
     ip addr add 192.0.2.10/24 brd + dev cleanroom
+    if [[ $lan_join == 1 && ${M6_SECOND_GUEST:-} == 1 ]]; then
+        ip addr add 192.0.2.11/24 brd + dev cleanroom
+    fi
     ip link set cleanroom up
     ip route add default dev cleanroom
     desktop+=(--lan --bind-address 192.0.2.10)
@@ -59,6 +68,8 @@ else
     fi
     "$peer" &
     game=$!
+fi
+if [[ $1 == join ]]; then
     echo "At Available Players run: touch '$out/ready'"
     until [[ -e $out/ready ]]; do kill -0 "$game"; sleep .2; done
 fi
@@ -73,9 +84,11 @@ if [[ $1 == join && ${M6_SECOND_GUEST:-} == 1 ]]; then
             sleep .2
         done
         mkdir "$out/second"
+        address=(--bind-address 127.0.0.3)
+        if [[ $lan_join == 1 ]]; then address=(--lan --bind-address 192.0.2.11); fi
         GTK_IM_MODULE=gtk-im-context-simple OPENCIV2_NETWORK_CAPTURE="$out/second" \
             python3 tools/dotnet/run_lobby_desktop.py --output "$out/second/ui" --external join \
-            --second-guest --bind-address 127.0.0.3 "${options[@]}"
+            --second-guest "${address[@]}" "${options[@]}"
     ) &
     second=$!
     echo "After the first player connects run: touch '$out/second-ready'"
@@ -90,7 +103,7 @@ if [[ -e $out/rejoin ]]; then
     mkdir "$out/reconnected"
     retry=(python3 tools/dotnet/run_lobby_desktop.py --output "$out/reconnected/ui" --external join)
     retry+=("${options[@]}")
-    if [[ $1 == host ]]; then retry+=(--lan --bind-address 192.0.2.10); fi
+    if [[ $1 == host || $lan_join == 1 ]]; then retry+=(--lan --bind-address 192.0.2.10); fi
     GTK_IM_MODULE=gtk-im-context-simple OPENCIV2_NETWORK_CAPTURE="$out/reconnected" "${retry[@]}"
 fi
 wait "$game"
