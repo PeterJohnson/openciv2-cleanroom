@@ -55,6 +55,15 @@ public sealed class ThroneProgress(GameState world, CivilizationScore score)
         { return Unchanged(); }
         int points = score.Calculate(actor);
         ref var civ = ref world.Civilizations[actor];
+        // M6 298. After the simultaneous player's score check, the empty
+        // ship record carries V07's displayed flight estimate. Keep this
+        // publication local to the turn check, outside general V07 previews.
+        if (world.Globals.Multiplayer == GameMode.Tcp && world.Multiplayer.Saved.Simultaneous &&
+            !civ.SpaceshipFlags.Exists && !civ.SpaceshipFlags.Launched &&
+            !((ReadOnlySpan<short>)civ.SpaceshipParts).ContainsAnyExcept((short)0))
+        {
+            civ.SpaceshipArrivalYear = unchecked((short)(civ.SpaceshipLaunchYear + world.Spaceship.FlightTime / 10));
+        }
         if (points < Threshold(civ.ThroneRoomUpgrades + 1))
         { return Unchanged(); }
         civ.ThroneRoomUpgrades = unchecked((short)(civ.ThroneRoomUpgrades + 1));

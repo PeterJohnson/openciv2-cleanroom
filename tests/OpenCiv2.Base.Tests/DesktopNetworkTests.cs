@@ -4393,6 +4393,15 @@ public sealed partial class DesktopNetworkTests
             {
                 Assert.Equal(1, first.World.Civilizations[a.LocalCivilization].ThroneRoomUpgrades);
                 Assert.Equal(1, second.World.Civilizations[b.LocalCivilization].ThroneRoomUpgrades);
+                if (simultaneous)
+                {
+                    foreach (var side in new[] { first, second })
+                    {
+                        ref var owner = ref side.World.Civilizations[side.World.Multiplayer.LocalHuman];
+                        Assert.False(owner.SpaceshipFlags.Exists);
+                        Assert.Equal(427, owner.SpaceshipArrivalYear - owner.SpaceshipLaunchYear);
+                    }
+                }
                 Assert.Equal(throne.Value ? new int[] { a.LocalCivilization, b.LocalCivilization } : [], thronePrompts);
                 return;
             }

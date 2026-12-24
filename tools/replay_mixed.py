@@ -272,6 +272,100 @@ def owned_cities(data, civilization):
     return owned
 
 
+def verify_roman_reload(root, validation):
+    archive = root / 'Sandbox-AB/Results/mixed259'
+    historical = json.loads((validation / 'm6-sandbox-mixed259-2026-12-22.json').read_bytes())
+    verify_mixed_turns(archive, historical)
+    trial = root / 'seat298'
+    hashes = json.loads((validation / 'm6-windows-roman-reload-2026-12-23.json').read_bytes())
+    for name, digest in hashes.items():
+        check(hashlib.sha256((trial / name).read_bytes()).hexdigest(), digest, name)
+
+    def preview(save, seat):
+        # F06 Civ record. Compare the saved projection only for absent ships.
+        flags, arrival, launch, population, *parts = struct.unpack_from('<B1x9h', save, 2278 + 1428 * seat + 0x400)
+        check((flags, population, parts), (0, 0, [0] * 6), 'empty ship')
+        return launch, arrival - launch
+
+    for name, original, desktop in [('before261.net', 3, 1), ('after262.net', 3, 1), ('active264.net', 1, 3)]:
+        mixed = (archive / name).read_bytes()
+        check(preview(mixed, original)[1], 427, name + ' original preview')
+        check(preview(mixed, desktop)[1], 0, name + ' historical desktop preview')
+    for phase, moves in [('pending', 3), ('left', 3), ('host', 0)]:
+        play = json.loads((archive / (phase + '261.json')).read_bytes())['play']
+        check(play['Units'][0]['Unit']['MovesUsed'], moves, phase + ' historical movement')
+    source = (archive / 'before261.net').read_bytes()
+    for folder in ('original', 'store', 'fixed/store'):
+        check((trial / folder / 'roman.net').read_bytes(), source, 'same original checkpoint')
+    check(struct.unpack_from('<ihhh', source, 3708), (52, 0, 9, 9), 'pre-discovery Rome')
+    # Original checkpoint on the pre-fix desktop. Turn announcements precede
+    # the new countdown. The interim move precedes the next upkeep.
+    for sample, turn, x, used, prompt in (
+            (8, 11, 4, 3, 'Choose the next advance.'), (49, 11, 4, 3, 'In the Beginning'),
+            (70, 11, 4, 3, 'Dictator Caesar'), (95, 11, 4, 3, None),
+            (243, 12, 4, 0, 'Dictator Caesar'), (258, 12, 4, 0, None), (286, 12, 6, 9, None),
+            (287, 13, 6, 0, 'Dictator Caesar'), (307, 13, 6, 0, None)):
+        state = json.loads((trial / f'seen-{sample}.json').read_bytes())
+        play = state['play']
+        check((play['Turn'], play['Gold'], play['CompletedRounds'], play['CanAct']),
+              (turn, turn + 42, turn - 11, prompt is None), 'local turn')
+        check((state['visiblePrompt'] or '').startswith(prompt) if prompt else not state['visiblePrompt'],
+              True, 'local prompt')
+        if sample in (95, 243, 258, 307):
+            check(state['turnTimer'].split()[-1], '0:00' if sample == 243 else '1:00', 'timer boundary')
+        research = play['Research']
+        check((research['Name'], research['Progress']), (None if sample == 8 else 'Code of Laws', turn - 11),
+              'one research choice')
+        check(sum(item['Id'] == 9 for item in research['Discovered']), 1, 'one discovery')
+        unit, = play['Units']
+        check((unit['Name'], unit['Unit']['Position'], unit['Unit']['MovesUsed']),
+              ('Phalanx', {'X': x, 'Y': 22}, used), 'one Phalanx')
+    prior = (trial / 'original/pre12.net').read_bytes()
+    check(struct.unpack_from('<hh', prior, 28), (12, -3780), 'original autosave date')
+    check(prior[unit_offset(prior) + 32 + 8], 3, 'autosave before movement refresh')
+    for step, name in enumerate(('first', 'second', 'third')):
+        turn, year = step + 11, -3800 + step * 20
+        original = (trial / 'original' / (name + '.net')).read_bytes()
+        verify_saved_claims(original, 2, 1, 60000)
+        start = unit_offset(original)
+        for folder in ('original', 'store', 'fixed/store'):
+            save = original if folder == 'original' else (trial / folder / f'ca_b{-year}.net').read_bytes()
+            check(struct.unpack_from('<hh', save, 28), (turn, year), 'date')
+            check(save[46:48], bytes([11, 2]), 'Roman solo')
+            check(save[-1172:], original[-1172:], 'multiplayer block')
+            check(struct.unpack_from('<ihhh', save, 3708), (53 + step, 0, step, 12), 'Roman research')
+            check(struct.unpack_from('<HH', save, 58), (2, 2), 'two units and two cities')
+            check(owned_cities(save, 1), [(4, 22, b'Rome')], 'capital')
+            check(struct.unpack_from('<hh', save, start + 64 + 26), [(20, 0), (2, 3), (4, 6)][step], 'food and shields')
+            check(struct.unpack_from('<hh2xBBB', save, start + 32), (6 if step == 2 else 4, 22, 3, 1, 0 if step else 3),
+                  'Roman Phalanx')
+            check(preview(save, 1), (year, 0 if folder == 'store' else 427) if step else (-3820, 0),
+                  'resumed turn skips score, subsequent turns update preview')
+            check([i for i in range(64) if original[start + i] != save[start + i]],
+                  [] if folder == 'original' else [26, 58], 'renewed unit IDs')
+            if folder == 'fixed/store':
+                # V04 can toggle SenateActive and sets diplo random in each process.
+                check((save[3706] ^ original[3706]) & ~4, 0, 'Roman flags except senate')
+                check(save[3707:3728] + save[3729:5134], original[3707:3728] + original[3729:5134],
+                      'Roman record except independent draws')
+
+    check((trial / 'return/fromdesk.net').read_bytes(), (trial / 'fixed/store/ca_b3780.net').read_bytes(),
+          'desktop to original')
+    check((trial / 'fixed/store/orig12.net').read_bytes(), (trial / 'original/second.net').read_bytes(),
+          'original to desktop')
+    own = (trial / 'original/own.net').read_bytes()
+    verify_saved_claims(own, 2, 1, 60000)
+    for name in ('original/own.net', 'return/back.net', 'fixed/store/back.net'):
+        save = (trial / name).read_bytes()
+        check(struct.unpack_from('<hh', save, 28), (12, -3780), 'unchanged reload date')
+        check(struct.unpack_from('<ihhh', save, 3708), (55, 0, 2, 12), 'production on reload')
+        check(struct.unpack_from('<HH', save, 58), (2, 2), 'no duplicate unit')
+        check(struct.unpack_from('<hh2xBBB', save, unit_offset(save) + 32), (4, 22, 3, 1, 3), 'spent on reload')
+        check(struct.unpack_from('<hh', save, unit_offset(save) + 64 + 26), (4, 6), 'reloaded food and shields')
+        check(save[-1172:], own[-1172:], 'reloaded multiplayer block')
+        check(preview(save, 1), (-3780, 427), 'retained preview')
+
+
 def verify_mixed_turns(directory, hashes):
     def read(name):
         data = (directory / name).read_bytes()
@@ -3256,6 +3350,7 @@ def main():
     corpus.add_argument('--sandbox-installed', action='store_true', help='Replay both installed path rejections')
     corpus.add_argument('--sandbox-rounds', action='store_true', help='Replay the stalled simultaneous timer vote')
     corpus.add_argument('--sandbox-mixed-turns', action='store_true', help='Check three original-host simultaneous turns')
+    corpus.add_argument('--roman-reload', action='store_true', help='Compare the simultaneous Roman turn eleven controls')
     corpus.add_argument('--sandbox-profiles', dest='profile_trial', action='store_const', const='profiles',
                         help='Check running profiles after simultaneous loss')
     corpus.add_argument('--sandbox-founding', dest='profile_trial', action='store_const', const='founding',
@@ -3283,6 +3378,10 @@ def main():
     corpus.add_argument('--sandbox-roster', dest='profile_trial', action='store_const', const='roster',
                         help='Check simultaneous running profiles with and without a second live joiner')
     args = parser.parse_args()
+    if args.roman_reload:
+        verify_roman_reload(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation')
+        print('Verified Roman production, movement, empty ship previews and three turn twelve reloads')
+        return
     if args.sandbox_mixed_turns:
         path = Path(__file__).resolve().parents[1] / 'docs/validation/m6-sandbox-mixed259-2026-12-22.json'
         verify_mixed_turns(args.archive, json.loads(path.read_bytes()))
