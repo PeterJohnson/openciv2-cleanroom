@@ -3807,6 +3807,23 @@ def verify_linux_naming(root, validation, checker):
             check(struct.unpack_from('<hh2xBB', data, 41260), expected, 'Roman production on entry')
     joined, = snapshot(resumed, 'final')['turnSignals']
     check([s['kind'] for s in joined['signals']], [22, 156, 139, 140, 141, 142], 'reloaded startup')
+    # Independent original LAN peers using the same input, no desktop in play.
+    pair = root / 'lxpair'
+    hashes = json.loads((validation / 'm6-linux-original-pair-2026-12-24.json').read_bytes())
+    for name, digest in hashes.items():
+        check(hashlib.sha256((pair / name).read_bytes()).hexdigest(), digest, name)
+    check((pair / 'input.NET').read_bytes(), source.read_bytes(), 'unchanged original-only input')
+    early = (pair / 'host.NET').read_bytes()
+    check(struct.unpack_from('<hh', early, 28), (3, -3960), 'early original host')
+    check(early[41412:41428], b'Babylon'.ljust(16, bytes(1)), 'default before guest publication')
+    original_pair = cities(pair / 'guest4.NET', 4, 6, 2)
+    check(cities(pair / 'host4.NET', 4, 6, 2), original_pair, 'original peers agree after movement')
+    for name, turn in [('guest.NET', 3), ('auto.NET', 4), ('host4.NET', 4)]:
+        check(cities(pair / name, turn, 6, 2)[1][32:48], before[1][32:48], 'original blank and retained suffix')
+    check(original_pair[0], before[0], 'matching Roman record')
+    check([(i, a, b) for i, (a, b) in enumerate(zip(original_pair[1], before[1])) if a != b],
+          [(62, 7, 0), (63, 0, 11), (64, 11, 3)] + [(i, 0, 255) for i in range(70, 74)],
+          'original versus lxbytes demand and inactive partners')
     for folder in (first, root / 'lxquick', root / 'lxplain', fixed, saved):
         transfer = folder.name in ('lxname', 'lxquick')
         if folder != first:
