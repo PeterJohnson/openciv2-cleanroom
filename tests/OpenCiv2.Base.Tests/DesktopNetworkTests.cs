@@ -4209,6 +4209,7 @@ public sealed partial class DesktopNetworkTests
                     {
                         Reload(folder.FullName, saved, simultaneous, scenario: true);
                         Reload(folder.FullName, saved, simultaneous, scenario: true, sharedTribe: true);
+                        ReloadLastSurvivor(folder.FullName, saved, simultaneous);
                     }
                 }
                 finally
@@ -6139,6 +6140,42 @@ public sealed partial class DesktopNetworkTests
             }
         }
         finally { storage.Delete(true); }
+    }
+
+    private static void ReloadLastSurvivor(string directory, StoredSave saved, bool simultaneous)
+    {
+        int seat = saved.Multiplayer!.ResumeCiv;
+        using var host = new DesktopLobby("127.0.0.1", "Ada", "Survivor", null, 0, 0, 0);
+        using var runtime = new SessionRuntime(new(), new(19));
+        var rules = NativeRules.Load(ClassicContent.Builtin.Load()).Input;
+        using var setup = new NetworkStart(runtime, host.Inbox, host.Lobby, true, new(110, "reload/solo"), new(rules));
+        var storage = new ClassicStorage(directory);
+        var files = new ClassicFileState();
+        files.Text.Home = files.Text.Working = files.Text.Search = ClassicStorage.ClassicPath(directory);
+        CoreLoadServices services = new(storage, () => { }, storage.ChangeDirectory, storage.Exists, ClassicStorage.PathEqual, () => new(rules));
+        string path = Path.Combine(directory, "survivor.NET");
+        var survivor = saved with { Globals = saved.Globals with { CivsAlive = (byte)(1 | (1 << seat)) } };
+        File.WriteAllBytes(path, ClassicFiles.EncodeStoredSave(survivor));
+        Assert.False(setup.CanStart);
+        setup.Load(ClassicStorage.ClassicPath(path), files, services);
+        Assert.True(setup.CanStart);
+        setup.Start();
+        Assert.Equal(seat, Assert.Single(setup.Choices()).Leader);
+        setup.Choose(seat, "Ada");
+        for (uint now = 0; now < 100 && !setup.Ready; now++)
+        {
+            host.Pump(now);
+            setup.Poll(now);
+            if (setup.CheckingPassword)
+            { setup.ReplyPassword("Example"); }
+        }
+        Assert.Null(host.Error);
+        Assert.True(setup.Ready);
+        Assert.Equal(3, setup.Phase);
+        Assert.Equal(seat, setup.LocalCivilization);
+        Assert.Equal(1, runtime.World.Globals.HumanPlayers.Count);
+        Assert.Equal(1, runtime.World.Multiplayer.PlayerCount);
+        Assert.Equal(simultaneous, runtime.World.Multiplayer.Saved.Simultaneous);
     }
 
     private static void Reload(string directory, StoredSave saved, bool simultaneous, bool guestFile = false, bool scenario = false,

@@ -2379,6 +2379,96 @@ def verify_rivers_shared_tribe(root, validation, checker):
     check(campaign_event_content(final), campaign_event_content(source), 'events after promotion')
 
 
+def verify_rivers_survivor(root, validation):
+    manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
+    trial = root / 'seat297'
+    for name, digest in manifest['survivor297'].items():
+        check(hashlib.sha256((trial / name).read_bytes()).hexdigest(), digest, name)
+    folder = trial / 'store/scenarios/Rivers'
+    source = (folder / 'after.net').read_bytes()
+    check(hashlib.sha256(source).hexdigest(), manifest['shared296']['peer/store/scenarios/Rivers/le_a154.net'],
+          'post-promotion input')
+    check(json.loads((trial / 'rejected.json').read_bytes())['message'],
+          'Choose a classic network save with at least two surviving civilizations.', 'pre-fix rejection')
+    check(json.loads((trial / 'attempt.json').read_bytes())['message'],
+          'Connection ID received. Still waiting for a server answer after 60 seconds.', 'live running join')
+    log = (trial / 'host.log').read_bytes()
+    marker = b'Socket 2956 internal receive buffer size = 65536'
+    check(marker in log and b'Lost connection to ID 1' in log.rpartition(marker)[2], True, 'running host')
+    for suffix, role in [('rx', 'grant'), ('tx', 'attempt')]:
+        path, = (trial / 'wire').glob(f'tcp-*-{suffix}.bin')
+        check(hashlib.sha256(path.read_bytes()).hexdigest(), manifest['sharedStreams296'][role], 'running ' + role)
+
+    fixed = trial / 'fixed'
+    grant, = (fixed / 'wire').glob('tcp-*.bin')
+    check(grant.name.endswith('-tx.bin'), True, 'reverse grant direction')
+    check(hashlib.sha256(grant.read_bytes()).hexdigest(), manifest['sharedStreams296']['grant'], 'reverse grant')
+    reverse = (fixed / 'client.log').read_bytes()
+    marker = b'(154007) Socket 2668 internal receive buffer size = 65536'
+    check(marker in reverse and b'(154017) FD_CONNECT on socket 2668, errors = 0' in reverse.partition(marker)[2],
+          True, 'reverse running connection')
+    prompt = json.loads((fixed / 'prompt.json').read_bytes())
+    check(prompt['visiblePrompt'], 'Leader Leader, it is your turn.', 'survivor turn')
+    before, east = [(folder / name).read_bytes() for name in ('le_a154.net', 'east.net')]
+    desktop = fixed / 'store/scenarios/Rivers'
+    check((desktop / 'after.net').read_bytes(), source, 'same input')
+    local, moved = [(desktop / name).read_bytes() for name in ('le_a154.net', 'east.net')]
+    check(before[586:596], b'Leader\0ne\0', 'original survivor ruler tail')
+    check(before[828:838], b'Leader\0wo\0', 'original eliminated ruler tail')
+    start = unit_offset(source)
+    for save in (source, before, east, local, moved):
+        check(struct.unpack_from('<hh', save, 28), (11, 154), 'resume date')
+        check(save[46:48], bytes([3, 2]), 'barbarians and one human')
+        check(struct.unpack_from('<HH', save, 58), (4, 0), 'unit slots and cities')
+        check(unit_offset(save), start, 'unit table')
+        check(campaign_event_content(save), campaign_event_content(source), 'consumed events')
+    check(struct.unpack_from('<hh', before, start), (25, 41), 'survivor position')
+    expected = bytearray(before[start:start + 128])
+    expected[0], expected[4], expected[8], expected[11] = 27, 64, 3, 1
+    check(east[start:start + 128], expected, 'one eastward move across four unit slots')
+    for original, control in [(before, local), (east, moved)]:
+        end = verify_campaign_events(original)
+        check(verify_campaign_events(control), end, 'same suffix position')
+        check(control[end - 1172:end], original[end - 1172:end], 'entire multiplayer block')
+        check([i for i in range(128) if original[start + i] != control[start + i]], [26], 'unit ID byte only')
+
+    def changes(left, right):
+        return [(i, a, b) for i, (a, b) in enumerate(zip(left, right, strict=True)) if a != b]
+
+    # F06 §2. Second map view center X, after layout and before scenario parameters.
+    center = end - 1172 - 338 - 100 - 80 + 14
+    check(len(changes(before, east)), 10, 'original changed bytes')
+    check(changes(local, moved), changes(before, east) + [(center, 25, 27)], 'move plus desktop view change')
+
+    returned = (fixed / 'round.net').read_bytes()
+    check([i for i, _, _ in changes(east, returned)], [835, 836, start + 26, center - 10, center],
+          'original return differs only in name tail, unit ID and view centers')
+    check(returned[end - 1172:end], moved[end - 1172:end], 'returned multiplayer block')
+    for turn in range(12, 15):
+        year = 154 + 5 * (turn - 11)
+        continued = (fixed / f'le_a{year}.net').read_bytes()
+        check(struct.unpack_from('<hh', continued, 28), (turn, year), 'original continuation')
+        check(continued[46:48], bytes([3, 2]), 'survivor masks')
+        check(struct.unpack_from('<i', continued, 2280 + 1428)[0], 0, 'survivor treasury')
+        check(struct.unpack_from('<hh3xBB', continued, start), (27, 41, 1, 0), 'same unit, refreshed movement')
+        check(campaign_event_content(continued), campaign_event_content(source), 'no repeated award')
+    check((desktop / 'resume.net').read_bytes(), (fixed / 'le_a159.net').read_bytes(), 'script input')
+    for turn, status in [(13, 'Running'), (14, 'Running'), (14, 'Completed')]:
+        state = json.loads((fixed / f'run-{turn}-{status}.json').read_bytes())
+        check((state['play']['Turn'], state['play']['CanAct']), (turn, status == 'Completed'), 'script turn')
+        check((state['automation']['Status'], state['automation']['Detail']),
+              (status, f'network-steps.lua ({turn - 12} submitted)'), 'script submissions')
+    scripted = (desktop / 'le_a169.net').read_bytes()
+    check(struct.unpack_from('<hh', scripted, 28), (14, 169), 'scripted date')
+    check(scripted[46:48], continued[46:48], 'scripted masks')
+    check(campaign_event_content(scripted), campaign_event_content(continued), 'scripted events')
+    check(scripted[end - 1172:end], continued[end - 1172:end], 'AD 169 multiplayer block')
+    check([i for i, _, _ in changes(continued[start:start + 128], scripted[start:start + 128])], [26],
+          'AD 169 unit ID byte only')
+    civs = slice(2278, 2278 + 8 * 1428)
+    check(changes(continued[civs], scripted[civs]), [(1428 + 0x16, 90, 16)], 'independent diplomacy draws')
+
+
 def verify_campaign_profile(directory, validation, checker):
     manifest = json.loads((validation / 'm6-windows-campaign-task-2026-12-22.json').read_bytes())
     request = json.loads((validation / 'm6-sandbox-profiles-2026-12-22.json').read_bytes())['tx']
@@ -3135,6 +3225,7 @@ def main():
     corpus.add_argument('--rivers-open-word', action='store_true', help='Compare corrected desktop with original host')
     corpus.add_argument('--rivers-introduction', action='store_true', help='Compare introduction and multiplayer save block')
     corpus.add_argument('--rivers-shared-tribe', action='store_true', help='Check AD 139 mixed attempts and shared names')
+    corpus.add_argument('--rivers-survivor', action='store_true', help='Check the promoted AD 154 campaign reload')
     corpus.add_argument('--original-rivers-burst', action='store_true', help='Compare original and desktop burst saves')
     corpus.add_argument('--rivers-returned-turn', action='store_true', help='Compare recorded Rivers turn timings')
     corpus.add_argument('--rivers-move', action='store_true', help='Check Rivers relocation and original save')
@@ -3305,6 +3396,10 @@ def main():
     if args.campaign_return:
         verify_campaign_return(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified original campaign return and two task completions')
+        return
+    if args.rivers_survivor:
+        verify_rivers_survivor(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation')
+        print('Verified AD 154 survivor reload and movement after desktop promotion')
         return
     if args.rivers_shared_tribe:
         verify_rivers_shared_tribe(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)

@@ -67,7 +67,9 @@ public sealed partial class NetworkStart : IDisposable
     public bool Ready { get; private set; }
     public bool ReleasingChoice { get; private set; }
     public bool Choosing => choosing && !waiting && !CheckingPassword && !ReleasingChoice;
-    public bool CanStart => host && ChoiceFailure == null && Phase == 0 && lobby.Count >= 2 &&
+    // N01 §7. A saved network game can resume with just the host.
+    public bool CanStart => host && ChoiceFailure == null && Phase == 0 &&
+        lobby.Count >= (Restored && !ScenarioSetup ? 1 : 2) &&
         (!Restored || lobby.Count <= runtime.World.Globals.CivsAlive.With(0, false).Count);
     public int LocalCivilization => localCivilization;
     public NetworkWorldImage Image => image;
@@ -188,9 +190,9 @@ public sealed partial class NetworkStart : IDisposable
         }
         var world = runtime.World;
         if (files.RecordBytes?.Globals?.Multiplayer is not (>= (byte)GameMode.Tcp and <= (byte)GameMode.Serial) || world.Multiplayer.ResumeCiv is < 1 or > 7 ||
-            world.Globals.CivsAlive.With(0, false).Count < 2)
+            world.Globals.CivsAlive.With(0, false).Count == 0)
         {
-            throw new InvalidDataException("Choose a classic network save with at least two surviving civilizations.");
+            throw new InvalidDataException("Choose a classic network save with a surviving civilization.");
         }
         AcceptLoaded(files, 1);
     }
