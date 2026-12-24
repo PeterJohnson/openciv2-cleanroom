@@ -4,6 +4,8 @@ Use Player and select Louis XIV. The input comes from a frozen capture.
 For --late use Player6 and Hammurabi, then move the new Warrior north.
 After the final heartbeat the recorded stream ends. Keep the desktop connected
 until the replay closes to distinguish losing the seat from losing transport.
+For --linux-release use Player, choose Germany, acknowledge the simultaneous
+turn prompt and use Game > Quit (Ctrl+Q) once the host releases the seat.
 """
 import argparse
 import hashlib
@@ -33,6 +35,24 @@ def feed(peer, data):
              (53056, (43,)), (73344, (43,)), (73408, ())]
     with peer.makefile('rb') as incoming:
         exchange(peer, incoming, data, steps, 3)
+
+
+def linux_release(peer, root):
+    manifest = Path(__file__).resolve().parents[1] / 'docs/validation/m6-linux-clock-2026-12-24.json'
+    streams = json.loads(manifest.read_bytes())['lx32c']['connections']
+    digest, = [s['rx']['sha256'] for s in streams if '45' not in s['tx']['kinds']]
+    data, = [raw for path in (root / 'lx32c').glob('tcp-*-rx.bin')
+             if hashlib.sha256(raw := path.read_bytes()).hexdigest() == digest]
+    # Cumulative offsets of the second connection only. This includes the
+    # original's delayed roster removal after a successful world exchange.
+    steps = [(64, (47, 18)), (6656, (48,)), (6912, (46,)), (67008, (43,)),
+             (68352, (160, 161, 140)), (68992, (43,)), (69056, (43,)),
+             (69184, (109, 143, 43)), (69248, ())]
+    with peer.makefile('rb') as incoming:
+        exchange(peer, incoming, data, steps, 3)
+        print('Press Ctrl+Q on the released desktop', flush=True)
+        check(incoming.read(1), b'', 'local exit without a second departure')
+        print('Released desktop disconnected', flush=True)
 
 
 def profile_recording(root):
@@ -167,6 +187,7 @@ def main():
     parser.add_argument('--before', action='store_true', help='check the previous waiting message or window close')
     parser.add_argument('--profile-close', action='store_true', help='close the desktop window at the 248 profile')
     parser.add_argument('--late', action='store_true', help='replay the successful Babylonian replacement')
+    parser.add_argument('--linux-release', action='store_true', help='replay the released German return from 312')
     parser.add_argument('--scripted', action='store_true', help='verify the 247 Lua move instead of keyboard input')
     args = parser.parse_args()
     if args.scripted and not (args.late and args.verify):
@@ -175,8 +196,12 @@ def main():
         parser.error('--before applies only to the early join')
     if args.profile_close and (args.verify or args.late):
         parser.error('--profile-close is a separate interactive replay')
-    data = profile_recording(args.archive) if args.profile_close else recording(
-        args.archive, trial='late' if args.late else 'early')
+    if args.linux_release:
+        if args.verify or args.late or args.profile_close or args.before:
+            parser.error('--linux-release is a separate interactive replay')
+    else:
+        data = profile_recording(args.archive) if args.profile_close else recording(
+            args.archive, trial='late' if args.late else 'early')
     if args.verify:
         if args.late:
             verify_late(args.archive, args.verify, data, args.scripted)
@@ -193,6 +218,9 @@ def main():
         peer, _ = listener.accept()
         with peer:
             peer.settimeout(300)
+            if args.linux_release:
+                linux_release(peer, args.archive)
+                return
             if args.profile_close:
                 profile_close(peer, data, args.before)
                 return

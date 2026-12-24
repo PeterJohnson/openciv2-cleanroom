@@ -59,7 +59,8 @@ internal sealed partial class SinglePlayerView : UserControl
     private ClientIdentity? returnToLog;
     private readonly TextBlock help = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBox input = new() { PlaceholderText = "Enter a game command", IsUndoEnabled = false };
-    internal bool GameClosed => owner is SinglePlayerDesktopGame { Game.GameClosed: true }
+    private bool leftReleasedSeat;
+    internal bool GameClosed => leftReleasedSeat || owner is SinglePlayerDesktopGame { Game.GameClosed: true }
         or INetworkSetup { GameClosed: true }
         or HotseatDesktopGame { Stopped: true, Failure.Length: 0 };
     private readonly List<string> commandHistory = [];

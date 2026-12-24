@@ -19,6 +19,7 @@ public interface INetworkSetup : IDisposable
     void Reject(ushort id);
     bool Left { get; }
     bool GameClosed { get; }
+    bool SeatReleased { get; }
     void Leave();
     LocalPasswordChange BeginPasswordChange();
     bool CanResynchronize { get; }
@@ -78,6 +79,7 @@ public sealed partial class SeamApp
 internal sealed partial class NewGameView
 {
     private readonly NetworkGameDetails networkDetails = new();
+    private string localNetworkAddress = "127.0.0.1";
     private DispatcherTimer? lobbyTimer;
     private IDisposable? lobbyOwner;
     private Action? leaveGuestLobby;
@@ -132,7 +134,7 @@ internal sealed partial class NewGameView
         }
         var name = Input(identities, "player-name", "Player name", "Player");
         name.MaxLength = 23;
-        var address = Input(addresses, "local-address", "Your IPv4 address", "127.0.0.1");
+        var address = Input(addresses, "local-address", "Your IPv4 address", localNetworkAddress);
         var game = Input(identities, "game-name", "Game name for hosting", "OpenCiv2");
         var target = Input(addresses, "host-address", "Host IPv4 address", "127.0.0.1");
         var status = new TextBlock { Foreground = DesktopTheme.Ink, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
@@ -222,7 +224,9 @@ internal sealed partial class NewGameView
             IGameSearch search;
             try
             {
-                search = SeamApp.Search!(address.Text?.Trim() ?? "", unchecked((uint)Environment.TickCount));
+                string local = address.Text?.Trim() ?? "";
+                search = SeamApp.Search!(local, unchecked((uint)Environment.TickCount));
+                localNetworkAddress = local;
             }
             catch (Exception e) when (e is FormatException or System.ComponentModel.Win32Exception or ArgumentException or IOException or InvalidDataException or UnauthorizedAccessException)
             {
@@ -300,8 +304,10 @@ internal sealed partial class NewGameView
             }
             try
             {
-                var connection = SeamApp.OpenLobby!(address.Text?.Trim() ?? "", player, title,
+                string local = address.Text?.Trim() ?? "";
+                var connection = SeamApp.OpenLobby!(local, player, title,
                     host ? null : target.Text?.Trim() ?? "", unchecked((uint)Environment.TickCount), localNetwork, save);
+                localNetworkAddress = local;
                 lobbyOwner = connection;
                 if (host && save == null)
                 {

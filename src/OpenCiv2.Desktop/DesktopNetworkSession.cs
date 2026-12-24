@@ -239,12 +239,14 @@ internal sealed class DesktopNetworkSession : INetworkSetup, IDesktopGame, INetw
     public string? NetworkStatus => turns?.ConnectionFailure ?? connection.Error ?? turns?.TransferMessage ??
         turns?.ResynchronizationFailure ?? WaitingStatus();
 
+    public bool SeatReleased => turns is { WaitingFor: not null, Stopped: false, Joining: false, Transferring: false } &&
+        connection.Lobby.SeatReleased(runtime.World.Multiplayer.LocalHuman);
+
     private string? WaitingStatus()
     {
         if (turns?.WaitingFor is { } name)
         {
-            if (!turns.Stopped && !turns.Joining && !turns.Transferring &&
-                connection.Lobby.SeatReleased(runtime.World.Multiplayer.LocalHuman))
+            if (SeatReleased)
             {
                 return "The host released your civilization. Leave and rejoin to choose a seat.";
             }

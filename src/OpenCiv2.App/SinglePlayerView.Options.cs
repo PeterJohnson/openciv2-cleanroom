@@ -34,9 +34,11 @@ internal sealed partial class SinglePlayerView
     // A city or report disables map input, but the current player can still quit.
     // A live decision owns the command channel. The desktop can offer its normal
     // exit confirmation without answering it or quitting on another seat's behalf.
+    private bool CanLeaveLocally => owner is INetworkSetup { SeatReleased: true } &&
+        panel.View.SinglePlayer is { CanAct: false };
     private bool CanSubmitQuit => !owner.Busy && !pauseForControl && editor?.IsVisible != true &&
         !wonderMovie.IsVisible && !presentation.HasWonderMovie && !wonderHelp &&
-        panel.View.Command?.Interaction is null && panel.View.SinglePlayer is { CanAct: true };
+        panel.View.Command?.Interaction is null && (panel.View.SinglePlayer is { CanAct: true } || CanLeaveLocally);
 
     private bool CanQuit => owner.Ready && !owner.Stopped && boundPlayer is not null &&
         ReferenceEquals(boundPlayer, owner.Player) && hotseatGate?.IsVisible != true &&
@@ -54,6 +56,13 @@ internal sealed partial class SinglePlayerView
             return;
         }
         map.CancelGesture();
+        // The host already removed this seat. Never submit a second civilization
+        // removal or turn completion for a spectator returning to setup.
+        if (CanLeaveLocally)
+        {
+            leftReleasedSeat = true;
+            return;
+        }
         Submit(SinglePlayerSession.Quit);
         quitCommand = panel.View.Command?.Correlation;
     }
