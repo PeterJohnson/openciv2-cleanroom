@@ -4336,6 +4336,7 @@ def verify_linux_tasks(root, validation, checker):
     verify_guest_settlement(root, task, flood_save)
     verify_guest_rounds(root, checker, task, flood_save)
     verify_random_flood(root, task)
+    verify_mixed_offer(root / 'lxreply', task)
     verify_deadline_return(root / 'lxcutclock', task, flood_save)
     for run in ('lxserial', 'lxhandover'):
         verify_sequential_deadline(root / run, task, flood_save)
@@ -4507,6 +4508,45 @@ def verify_sequential_deadline(folder, task, flood_save):
         data = path.read_bytes()
         check(owned_cities(data, 1), [(16, 12, b'reed')], name)
         check(struct.unpack_from('<i264xh', data, data.index(b'EVNT') - 1172 + 48), (30000, 0), 'sequential clock')
+
+
+def verify_mixed_offer(folder, task):
+    detail = 'found355.lua (1 submitted)'
+    check(task(folder, 'city', 1, 0, 'Running', detail)['prompt'], 'City: reed', 'founding')
+    check(task(folder, 'event', 2, 1, 'Running', detail)['prompt'], 'Second flood', 'award')
+    for label, stage, gold in [('offer', 'Requesting', 50), ('timeout', 'Closed', 50),
+                               ('accepted', 'Accepted', 50), ('offered', 'AwaitResponse', 50),
+                               ('outcome', 'AwaitOffer', 39), ('review', 'Review', 39),
+                               ('treaty', 'Compose', 39), ('settled', 'Closed', 39)]:
+        meeting = task(folder, label, 2, 1, 'Completed', detail)['meeting']
+        check((meeting['stage'], meeting['Balance']), (stage, gold), label)
+        if label == 'timeout':
+            check(meeting['Notice'], 'No reply.', 'unanswered audience')
+
+    link, = json.loads((folder / 'final.json').read_bytes())['turnSignals']
+    check([s['kind'] for s in link['signals']][-4:], [14, 16, 15, 22], 'promotion')
+
+    def messages(direction):
+        return [(n, b) for n, b in river_packets((folder / (link['link'] + '-' + direction + '.bin')).read_bytes())
+                if n in (104, 128, 129, 130, 131, 134)]
+
+    def chat(line):
+        return 104, struct.pack('<7i', 1, 2, 0, 0, 0, 0, len(line) + 1) + line + b'\0'
+
+    ceasefire = struct.pack('<7i', 6, 2, 1, 1, 6, 12, 0)
+    check(messages('rx'), [(128, bytes(28)), (128, struct.pack('<i24x', 1)), (131, b''),
+                           (130, ceasefire), (134, ceasefire)], 'original replies')
+    check(messages('tx'), [chat(b'Leader Scenario Leader 1 reed'), chat(b'gift'),
+                           (130, struct.pack('<7i', 8, 1, 2, 9, 9, 12, 11)), (131, b''), (129, b'')],
+          'chat, gift, ceasefire acceptance and close')
+    for name, turn, mask, gold in [('h2.NET', 2, 6, 39), ('g2.NET', 2, 6, 39),
+                                   ('successor.NET', 2, 4, 39), ('next.NET', 3, 4, 40)]:
+        data = (folder / name).read_bytes()
+        check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, mask), name)
+        for seat, balance in ((1, gold), (2, 78)):
+            row = 12 + 0x14a + 8 * 0xf2 + seat * 0x594
+            check(struct.unpack_from('<i', data, row + 2)[0], balance, name)
+            check(struct.unpack_from('<I', data, row + 32 + 4 * (3 - seat))[0], 0x403, name)
 
 
 def verify_random_flood(root, task):

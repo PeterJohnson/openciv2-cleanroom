@@ -3446,5 +3446,112 @@
       "win.json": "22e6cdb5de16e4a74f8152125aebb23155cd17a5decc3aeba63c934f72333f8f",
       "wine.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
+  },
+  "lxreply": {
+    "connections": [
+      {
+        "rx": {
+          "bytes": 3200,
+          "sha256": "4e02c1451ca962c235475644a93315bbc6bc4a45e53380daf827d43975341f1a",
+          "frames": 25,
+          "kinds": {
+            "47": 1,
+            "48": 1,
+            "46": 1,
+            "43": 7,
+            "44": 3,
+            "92": 1,
+            "21": 4,
+            "162": 1,
+            "128": 2,
+            "131": 1,
+            "130": 1,
+            "134": 1,
+            "16": 1
+          }
+        },
+        "tx": {
+          "bytes": 67328,
+          "sha256": "f7080f1ba747f5ac423e15c8db1f2aac2d9fbb1fa4fe5aa4c8567675c9de3a1d",
+          "frames": 89,
+          "kinds": {
+            "transport": 1,
+            "4": 3,
+            "40": 3,
+            "6": 1,
+            "9": 1,
+            "42": 2,
+            "38": 1,
+            "10": 1,
+            "7": 3,
+            "37": 3,
+            "22": 3,
+            "51": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "156": 1,
+            "44": 7,
+            "21": 17,
+            "105": 4,
+            "104": 2,
+            "144": 1,
+            "135": 1,
+            "151": 7,
+            "148": 1,
+            "43": 3,
+            "106": 3,
+            "130": 1,
+            "121": 2,
+            "131": 1,
+            "129": 1,
+            "14": 1,
+            "15": 1
+          }
+        }
+      }
+    ],
+    "udpBySize": {
+      "412": 16,
+      "120": 8
+    },
+    "files": {
+      "accepted.json": "fe84abd7a8f3bfe7eaceb36e553aed1e146a1c02bb22f566afee950aa36b5482",
+      "active.json": "3a974f2f671e42a7851c2e3a5767c1c6a9d356fa3318dd86b246b81ef81d4d1a",
+      "city.json": "4d3dd8830bdea28a544a683b20d7da52b02bf63bd6deca5f5ba0884fcc69aa8e",
+      "complete.json": "9e9edee477f046dcea3ec113b8b241fa608f62b50ed0d30850122f78c218b20d",
+      "daemon1.log": "a4d8dfbb0470375169d899cf984d5387c88bdbcfd6efa4ec7f95ca80ce4db690",
+      "draft.json": "9bb0da5695c453c091af1b2f1c16ffa0fab1ef69d90175fd0cccb7944a20f54a",
+      "editor.json": "2b469d247fb731460aa682cc38c99ec6835185a2959bdb7fe3f72b11a5a1e6f9",
+      "event.json": "c0783621e3c5afaa7b935628bba5ca4b6b3d10f93212e574e1bb6e54eb1ca489",
+      "g2.NET": "093bcc4b6b75a16c3dd383c1c5e4b1dbe1391e0803f1d4978f0e87ddfe032091",
+      "h2.NET": "7b696efe8dfe15c355be98a8d0de1aa1baa93a139346f39f3d1a490ef8bf8ece",
+      "intro.json": "57dba8ff47f568a0b579651950e0aac8526ea30f8e1ac39bb630b5fb5378e1e2",
+      "next.NET": "94a14828598c804754d97174233c83f235cf27d8122feafdabb340bdc6b530cd",
+      "offer.json": "f4b1d4ce104c63fe2d5935b797b6ae259ec5774457d6d0dcb93e901f4e407280",
+      "offered.json": "6e4854dab0e3a4a5dfb96a31c1d5575c0cd81f50d23646710a02a2e1b19b7f65",
+      "opened.json": "9ca7ed08cbe604f5610d8229f5f68b82890610a391eb5a4a47c1d2e3ae151614",
+      "outcome.json": "157f8e46e8ed2aae9f6b98aefbfeb10d131f367859fe449a3a052a2a5fb61411",
+      "review.json": "3fb00815f53ed743825db262e339a0b743c0d4599c4a265f89e32d08e933cdf1",
+      "sent.json": "4aa182806823cd34bcb0e813e1ec10ebb3ce3b07567ffb614bc48ddfc36f05ef",
+      "settled.json": "73c13e092e0fc663b543d502a670cc91b15998762cf88ec58edf416932370354",
+      "successor.NET": "9a03e640730da0da8909e571240c5a4626015c278685b52b88b769c6b1fb27bc",
+      "timeout.json": "57daf113993a10f7837134e40a822b59b47aea1a21c203768d5e8e0d9480c278",
+      "treaty.json": "2e6416ccfdfe27ce26034cfde1e7797a48ab494d000eeeb984bf877ae40c337c",
+      "ui/host/scenarios/rivers/Network-1.NET": "7b696efe8dfe15c355be98a8d0de1aa1baa93a139346f39f3d1a490ef8bf8ece",
+      "ui/host.json": "21a487b76bb3fa4deb44295abb8882515e4bb735fc7ccb33f2befed441476d98",
+      "ui/host.json.identity.json": "213f10f710a48d259ea1b91ca5e5188a6304e1c73e2d1c576a67794609568697",
+      "waiting.json": "97900a54de1f722d255459e79a3c976c9bde9f53e8f5e63e69b1c8a397b916a3",
+      "wine1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
   }
 }
