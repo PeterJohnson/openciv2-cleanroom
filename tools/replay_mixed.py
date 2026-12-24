@@ -4336,6 +4336,7 @@ def verify_linux_tasks(root, validation, checker):
     verify_guest_settlement(root, task, flood_save)
     verify_guest_rounds(root, checker, task, flood_save)
     verify_random_flood(root, task)
+    verify_step_flood(root / 'lxstepflood', task, flood_save)
     verify_mixed_offer(root / 'lxreply', task)
     verify_deadline_return(root / 'lxcutclock', task, flood_save)
     for run in ('lxserial', 'lxhandover'):
@@ -4609,6 +4610,26 @@ def verify_random_flood(root, task):
     for turn in range(3, 8):
         task(fixed, f'next{turn}', turn, turn-1, 'Completed', detail)
         verify_save(fixed / f'post{turn}.NET', turn, 4, True, 67)
+
+
+def verify_step_flood(folder, task, flood_save):
+    first = 'network-steps.lua (1 submitted)'
+    second = 'network-steps.lua (2 submitted)'
+    check(task(folder, 'flood', 2, 1, 'Running', first)['prompt'], 'Second flood', 'original event')
+    for name in ('paused', 'beforequit', 'departure', 'promoted', 'active2'):
+        snapshot = task(folder, name, 2, 1, 'Paused', first)
+        check(snapshot['play']['Gold'], 67, 'paused award')
+    check(snapshot['play']['CanAct'], True, 'successor awaiting local input')
+    task(folder, 'resumed', 3, 2, 'Running', second)
+    task(folder, 'complete', 3, 2, 'Completed', second)
+    trace, = json.loads((folder / 'final.json').read_bytes())['turnSignals']
+    check([s['kind'] for s in trace['signals'] if s['direction'] == 'tx'], [162, 16],
+          'one remote end and transfer acknowledgement')
+    check([s['kind'] for s in trace['signals']][-4:], [14, 16, 15, 22], 'transfer')
+    for name, turn, mask in [('input.NET', 1, 6), ('host2.NET', 2, 6), ('post.NET', 2, 4), ('post3.NET', 3, 4)]:
+        flood_save(folder / name, turn, mask)
+    check((folder / 'daemon.log').read_bytes().count(b'connect failure, error 10051'), 2,
+          'failed original Internet returns')
 
 
 def verify_timed_settlement(folder, task, flood_save):
