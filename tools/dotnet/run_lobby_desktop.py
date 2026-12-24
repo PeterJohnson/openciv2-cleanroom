@@ -80,14 +80,17 @@ def main():
                         help='Launch only this cleanroom role. Use the UI with an external peer until desktop exit or OUTPUT/stop.')
     parser.add_argument('--bind-address', type=ipaddress.IPv4Address, help='Local address for --external')
     parser.add_argument('--load-net', type=Path, help='Start --external host from a private classic NET')
+    parser.add_argument('--rivers', type=Path, help='Install a private Rivers campaign directory for this external peer')
+    parser.add_argument('--player-script', type=Path, help='Load a local player script in the external automation desktop')
     args = parser.parse_args()
-    if args.bind_address and not args.external:
-        parser.error('--bind-address requires --external')
+    if (args.bind_address or args.rivers or args.player_script) and not args.external:
+        parser.error('--bind-address, --rivers and --player-script require --external')
     if args.load_net and (args.external != 'host' or args.load_net.suffix.lower() != '.net'):
         parser.error('--load-net requires --external host and a .NET file')
     if args.external:
         unsupported = [key for key, value in vars(args).items()
-                       if value and key not in ('output', 'desktop', 'content', 'external', 'bind_address', 'load_net', 'lan')]
+                       if value and key not in ('output', 'desktop', 'content', 'external', 'bind_address', 'load_net', 'lan',
+                                                'rivers', 'player_script')]
         if unsupported:
             parser.error(f'Use the desktop UI for external peer options: {unsupported}')
     if args.intelligence_expiry:
@@ -134,9 +137,15 @@ def main():
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=False)
     campaign = Path('scenarios/rivers')
+    if args.rivers:
+        installed = root / args.external / campaign
+        installed.mkdir(parents=True)
+        for filename in ('campaign.scn', 'campaign.txt', 'RULES.TXT', 'events.txt'):
+            (installed / filename).write_bytes((args.rivers / filename).read_bytes())
+        scenario = installed / 'campaign.scn'
     resuming_campaign = args.resume_from and (args.resume_from / 'host' / campaign).is_dir()
     if args.load_net:
-        restored = root / 'resume.net'
+        restored = (installed if args.rivers else root) / 'resume.net'
         restored.write_bytes(args.load_net.read_bytes())
     previous_seats = {}
     turn_offset = 0
@@ -203,6 +212,8 @@ def main():
     def launch(role):
         observation = root / (role + '.json')
         script = ['--script', 'examples/automation/network-turn.lua'] if args.script or args.script_transfer or args.step_transfer else []
+        if args.player_script:
+            script = ['--script', str(args.player_script.resolve(strict=True))]
         if args.reject_record:
             script = ['--script', 'examples/automation/network-turn.lua', '--record', str(root / 'local.trace')]
         if args.script_transfer and role == 'join':
@@ -351,7 +362,7 @@ def main():
             if name == 'network-host' and (args.resume_from or args.load_net):
                 choose_file(restored)
                 continue
-            if name == 'network-host' and args.scenario_from:
+            if name == 'network-host' and (args.scenario_from or args.rivers):
                 if args.bad_rules:
                     invalid = scenario.with_suffix('.oc2save')
                     invalid.write_bytes(b'unsupported native container')

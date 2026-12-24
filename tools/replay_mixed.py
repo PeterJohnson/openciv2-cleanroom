@@ -3735,12 +3735,78 @@ def verify_simultaneous_task(directory, saved, resumed):
     check(owned_cities(resumed, 2), [(24, 10, b'Babylon')], 'original autosave')
 
 
-def verify_linux_clocks(root, validation, checker):
-    manifest = json.loads((validation / 'm6-linux-clock-2026-12-24.json').read_bytes())
+def linux_captures(root, manifest_path, checker):
+    manifest = json.loads(manifest_path.read_bytes())
     for trial, entry in manifest.items():
         desktop(root / trial, entry, checker)
         for name, digest in entry['files'].items():
             check(hashlib.sha256((root / trial / name).read_bytes()).hexdigest(), digest, name)
+
+
+def verify_linux_rivers(root, validation, checker):
+    linux_captures(root, validation / 'm6-linux-rivers-2026-12-24.json', checker)
+    fresh = root / 'lxfresh'
+    returned = fresh / 'reconnected'
+    original = root / 'lxorig'
+    pause = root / 'lxpause'
+    resumed = root / 'lxreturn'
+    events = campaign_event_content((fresh / 'first.NET').read_bytes())
+    for path, turn, mask in [
+        (fresh / 'first.NET', 1, 6), (fresh / 'guest.NET', 1, 6), (fresh / 'returned.NET', 3, 6),
+        (fresh / 'successor.NET', 4, 4), (returned / 'reclaimed.NET', 6, 6),
+        (returned / 'ui/join/scenarios/rivers/Network-1.NET', 7, 2),
+        (original / 'promoted.NET', 3, 4), (original / 'turn4.NET', 4, 4),
+        (pause / 'ui/join/scenarios/rivers/Network-2.NET', 4, 4),
+        (resumed / 'le_a134.net', 7, 2)
+    ]:
+        data = path.read_bytes()
+        check(campaign_event_content(data), events, 'two consumed events')
+        check(struct.unpack_from('<hh', data, 28), (turn, -4000 if turn == 1 else 99 + 5 * turn), path.name)
+        eliminated = path.name == 'le_a134.net'
+        check(tuple(data[46:48]), (3 if eliminated else 7, mask), 'living and human masks')
+        check(struct.unpack_from('<i', data, 12 + 0x14a + 8 * 0xf2 + 2 * 0x594 + 2)[0],
+              0 if eliminated else 67, 'recipient treasury')
+    check((resumed / 'ui/host/scenarios/rivers/resume.net').read_bytes(),
+          (original / 'turn4.NET').read_bytes(), 'promoted save rehosted unchanged')
+
+    def snapshot(folder, name, turn, status, can_act):
+        state = json.loads((folder / (name + '.json')).read_bytes())
+        play, task = state['play'], state['automation']
+        seat = 1 if folder in (fresh, returned) else 2
+        check((play['Turn'], play['Observation']['Observer']['Value'], play['CanAct']), (turn, seat, can_act), name)
+        check((task['Status'], task['Paused']), (status, status == 'Paused'), name)
+        return task['Detail']
+
+    for folder, turn in [(original, 2), (resumed, 4), (returned, 6)]:
+        check(snapshot(folder, 'script', turn, 'Completed', False), 'Turn submitted', 'script')
+        if folder != returned:
+            snapshot(folder, 'manual', turn + 1, 'Completed', False)
+    snapshot(returned, 'reclaimed', 6, 'Ready', True)
+    snapshot(returned, 'saved', 7, 'Completed', True)
+    for name in ('paused', 'handoff', 'resumed', 'promoted'):
+        check(snapshot(pause, name, 3 if name == 'promoted' else 2, 'Paused', name in ('resumed', 'promoted')),
+              'Submitted turn 2', name)
+    check(snapshot(pause, 'saved', 4, 'Completed', True), 'Submitted turn 2\nSubmitted turn 3', 'resume once')
+
+    def bodies(folder, direction, kind):
+        return [body for path in folder.glob(f'tcp-*-{direction}.bin')
+                for number, body in river_packets(path.read_bytes()) if number == kind]
+
+    # Compare the complete classic argument block. Per-sender sequence numbers differ.
+    completion = struct.pack('<7i', 2, 0, 0, 0, 0, 0, 0)
+    check(bodies(original, 'tx', 143), [completion, completion], 'script and manual completions')
+    check(bodies(pause, 'tx', 143), [completion], 'completion before promotion')
+    for folder, direction in [(fresh, 'tx'), (returned, 'rx'), (original, 'rx'), (pause, 'rx'), (resumed, 'tx')]:
+        trace = json.loads((folder / 'final.json').read_bytes())
+        check([(s['direction'], s['kind']) for link in trace['turnSignals'] for s in link['signals']
+               if s['kind'] in (14, 16, 15)],
+              [(direction, 14), ('rx' if direction == 'tx' else 'tx', 16), (direction, 15)], folder.name)
+        for packet in bodies(folder, direction, 6):
+            check(packet[262:].split(b'\0')[0].lower(), rb'\scenario\rivers', 'installed campaign')
+
+
+def verify_linux_clocks(root, validation, checker):
+    linux_captures(root, validation / 'm6-linux-clock-2026-12-24.json', checker)
 
     def state(name, turn, rounds):
         snapshot = json.loads((root / (name + '.json')).read_bytes())
@@ -3793,6 +3859,7 @@ def main():
     parser.add_argument('--checker', required=True, type=Path)
     corpus = parser.add_mutually_exclusive_group()
     corpus.add_argument('--linux-clocks', action='store_true', help='Check mixed turns 19 and 33 and both transfers')
+    corpus.add_argument('--linux-rivers', action='store_true', help='Check live campaign saves, returns and player tasks')
     corpus.add_argument('--windows', action='store_true', help='Check the native December 21 Windows archive')
     corpus.add_argument('--hyperv', action='store_true', help='Check the six offline Hyper-V probes in 309')
     corpus.add_argument('--windows-campaign', action='store_true', help='Check the original campaign continuation')
@@ -3867,6 +3934,10 @@ def main():
     corpus.add_argument('--sandbox-roster', dest='profile_trial', action='store_const', const='roster',
                         help='Check simultaneous running profiles with and without a second live joiner')
     args = parser.parse_args()
+    if args.linux_rivers:
+        verify_linux_rivers(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified Linux mixed campaign awards, transfers, returns and task continuity')
+        return
     if args.linux_clocks:
         verify_linux_clocks(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified Linux simultaneous clock controls, both promotions and the released return')

@@ -21,6 +21,13 @@ out=$(realpath -m "$2")
 mkdir -m700 "$out"
 peer=$(realpath "$3")
 desktop=(python3 tools/dotnet/run_lobby_desktop.py --output "$out/ui" --external "$1")
+options=()
+if [[ -n ${M6_RIVERS:-} ]]; then options+=(--rivers "$M6_RIVERS"); fi
+if [[ -n ${M6_PLAYER_SCRIPT:-} ]]; then
+    options+=(--player-script "$M6_PLAYER_SCRIPT"
+        --desktop src/OpenCiv2.Desktop.Automation/bin/Release/net11.0/OpenCiv2.Desktop.Automation)
+fi
+desktop+=("${options[@]}")
 if [[ $1 == host ]]; then
     ip link add cleanroom type veth peer name original
     ip addr add 192.0.2.10/24 brd + dev cleanroom
@@ -56,6 +63,7 @@ if [[ -e $out/rejoin ]]; then
     until [[ -e $out/rejoin-ready ]]; do kill -0 "$game"; sleep .2; done
     mkdir "$out/reconnected"
     retry=(python3 tools/dotnet/run_lobby_desktop.py --output "$out/reconnected/ui" --external join)
+    retry+=("${options[@]}")
     if [[ $1 == host ]]; then retry+=(--lan --bind-address 192.0.2.10); fi
     GTK_IM_MODULE=gtk-im-context-simple OPENCIV2_NETWORK_CAPTURE="$out/reconnected" "${retry[@]}"
 fi
