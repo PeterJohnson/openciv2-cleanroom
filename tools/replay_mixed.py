@@ -4425,7 +4425,12 @@ def verify_linux_rivers(root, validation, checker):
 
 def verify_linux_trio(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-trio-2026-12-24.json', checker)
-    first = root / 'lxtrio'
+    for trial in ('lxtrio', 'lxyield'):
+        verify_trio_transfer(root, trial)
+
+
+def verify_trio_transfer(root, trial):
+    first = root / trial
     second = first / 'second'
 
     def snapshot(folder, name):
@@ -4450,7 +4455,8 @@ def verify_linux_trio(root, validation, checker):
               'identical replacement stream')
     signals = snapshot(first, 'final')['turnSignals'][1]['signals']
     check(signals[21]['elapsedMs'] - signals[20]['elapsedMs'] > 60000, True, 'idle after third completion')
-    check(snapshot(first, 'idle48')['turnTimer'], 'Time remaining  0:00', 'expiry')
+    if trial == 'lxtrio':
+        check(snapshot(first, 'idle48')['turnTimer'], 'Time remaining  0:00', 'expiry')
     check(snapshot(first, 'sync')['resynchronizationPending'], True, 'resync requested')
     check(snapshot(first, 'play32')['resynchronizationPending'], False, 'resync completed')
     check(snapshot(first, 'sent')['message'], 'Host transfer sent.', 'second transfer')
@@ -4464,10 +4470,24 @@ def verify_linux_trio(root, validation, checker):
     v, b = [(first / name).read_bytes() for name in ('v34.NET', 'b34.NET')]
     check(unit_offset(v), 41260, 'east map')
     check(v[41260:41812], b[41260:41812], 'all nine unit and three city records')
-    # Historical C02 discrepancy at (18,32), W01 tile 1289.
-    check([(i, a, c) for i, (a, c) in enumerate(zip(v, b)) if a != c],
-          [(40, 3, 2), (41, 3, 2), (35455, 247, 39), (41875, 65, 19), (41877, 41, 31), (44823, 3, 2)],
-          'local fields and worked tile')
+    differences = [(40, 3, 2), (41, 3, 2), (41875, 65, 19), (41877, 41, 31), (44823, 3, 2)]
+    if trial == 'lxtrio':
+        # Historical C02 discrepancy at (18,32), W01 tile 1289.
+        differences.insert(2, (35455, 247, 39))
+    else:
+        for direction, request in [('rx', 1), ('tx', 0)]:
+            packets = river_packets((first / f'{links[0]}-{direction}.bin').read_bytes())
+            owners = [struct.unpack_from('<6i', body) for kind, body in packets if kind == 148]
+            check([a for a in owners if a[:2] == (18, 32)], [(18, 32, 2, request, 0, 0)],
+                  'single worked tile request and relay')
+        check((v[35455], b[35455]), (39, 39), 'shared Babylonian owner')
+        state = snapshot(second, 'play35')['play']
+        check((state['Turn'], state['CanAct'], state['Research']['Advance']), (35, True, 8),
+              'research completed after second transfer')
+        data = (first / 'b35.NET').read_bytes()
+        check((struct.unpack_from('<h', data, 28)[0], data[47]), (35, 4), 'solo save')
+    check(len(v), len(b), 'same image size')
+    check([(i, a, c) for i, (a, c) in enumerate(zip(v, b)) if a != c], differences, 'local fields and tile')
 
 
 def verify_linux_clocks(root, validation, checker):

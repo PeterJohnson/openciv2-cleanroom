@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using OpenCiv2.Base.Randomness;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.City;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 using OpenCiv2.Formats;
@@ -824,12 +825,20 @@ public sealed partial class DesktopNetworkTests
         Assert.Equal(Terrain.Forest, target.World.Map.TileAt(new(2, 2)).Terrain);
     }
 
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    public void WorkedTilePublishesChangedFieldsOnce(bool onHost, bool occupied) =>
+        RunProvider(true, workedTile: (onHost, occupied));
+
     private static void RunProvider(bool simultaneous, bool timeout = false, bool missingScenario = false,
         WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false,
         bool wonder = false, bool political = false, uint? rejectLaunch = null, RejectedJoin? rejectJoin = null,
         bool? rejectRelink = null, uint? rejectTransfer = null, bool rejectReply = false, uint? rejectPublication = null,
         uint? rejectSignal = null, int? endAt = null, uint? rejectEnding = null,
-        (byte Saved, int Expected, bool Barbarians, bool Extinct)? resumeScan = null, bool? dropWorldPacket = null)
+        (byte Saved, int Expected, bool Barbarians, bool Extinct)? resumeScan = null, bool? dropWorldPacket = null,
+        (bool OnHost, bool Occupied)? workedTile = null)
     {
         // Keep 37 on the immediate send path even after a large world
         // image. A queued IsConnected has separate N05 retirement semantics.
@@ -1115,6 +1124,49 @@ public sealed partial class DesktopNetworkTests
         }
         using var local = Play(first, host.Inbox, host.Lobby, a, hostRandom, () => tick);
         using var remote = Play(second, guest.Inbox, guest.Lobby, b, guestRandom, () => tick);
+        if (workedTile is { } test)
+        {
+            var producer = test.OnHost ? first : second;
+            var observer = test.OnHost ? second : first;
+            var working = new CityWorking(producer.World, producer.Process.Rules.Definitions,
+                (test.OnHost ? local : remote).Gameplay.Stacks);
+            var owner = (byte)producer.World.Multiplayer.LocalHuman;
+            var other = (byte)observer.World.Multiplayer.LocalHuman;
+            CitySlot city = new(0);
+            producer.World.Globals.CityEnd = 1;
+            producer.World.Entities.Cities.SetEnd(1);
+            ref var record = ref producer.World.Entities.Cities.At(city);
+            record.Token = new(100);
+            record.Owner = new(owner);
+            record.Position = new(10, 10);
+            var point = working.TilePosition(city, 0);
+            foreach (var world in new[] { producer.World, observer.World })
+            {
+                ref var tile = ref world.Map.TileAt(point);
+                tile.Terrain = Terrain.Grassland;
+                tile.Features = test.Occupied ? MapFeatures.Unit : default;
+                tile.Owner = test.Occupied ? other : null;
+                tile.Claimant = 0;
+            }
+            var changes = new List<(uint Kind, ArgumentMessage Message)>();
+            (test.OnHost ? guest : host).Inbox.Dispatch += (_, packet) =>
+            {
+                if (packet.Header.Kind is 148 or 150)
+                { changes.Add((packet.Header.Kind, Messages.DecodeArguments(Messages.Encode(packet)))); }
+            };
+            working.Accumulate(city, 0, false);
+            Assert.Equal(0, producer.World.Map.TileAt(point).Claimant);
+            working.Accumulate(city, 0, true);
+            working.Accumulate(city, 0, true);
+            for (int i = 0; i < 100; ++i)
+            { Pump(); }
+            Assert.Equal(test.Occupied ? new uint[] { 150 } : [150, 148], changes.Select(c => c.Kind));
+            foreach (var change in changes)
+            { Assert.Equal([point.X, point.Y, owner, test.OnHost ? 0 : 1, 0, 0], change.Message.Arguments); }
+            Assert.Equal(owner, observer.World.Map.TileAt(point).Claimant);
+            Assert.Equal(test.Occupied ? other : owner, observer.World.Map.TileAt(point).Owner);
+            return;
+        }
         if (resumeScan is { } check)
         {
             Assert.Equal(check.Expected, first.World.Multiplayer.ResumeCiv);

@@ -89,11 +89,14 @@ public sealed partial class CityWorking(GameState world, RuleTables rules, Stack
         ref var tile = ref world.Map.TileAt(point);
         if (Work.ApplyYield)
         {
-            tile.Claimant = (byte)owner;
+            // C02 applies the radius claim before querying occupancy.
+            // A client's ordinary state diff does not cover the tile array.
+            if (world.NetworkMovement is { } network)
+            { network.ChangeClaimant(point, owner); }
+            else
+            { tile.Claimant = (byte)owner; }
             if (world.Map.CityOrUnitOwner(point) is null)
-            {
-                tile.Owner = (byte)owner;
-            }
+            { MapKnowledge.ChangeOwner(world, point, owner); }
         }
         var terrain = rules.Terrain[(int)tile.Terrain];
         var row = rules.Terrain[(int)tile.Terrain + 11 * world.Map.SpecialResource(point)];

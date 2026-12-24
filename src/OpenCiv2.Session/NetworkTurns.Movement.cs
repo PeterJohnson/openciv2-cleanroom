@@ -117,6 +117,9 @@ public sealed partial class NetworkTurns
     void INetworkMovement.ChangeOwner(MapPoint point, int owner) =>
         ApplyDirectChange(new(ClassicTileField.Owner, point, owner, Synchronize: true));
 
+    void INetworkMovement.ChangeClaimant(MapPoint point, int owner) =>
+        ApplyDirectChange(new(ClassicTileField.Claimant, point, owner, Synchronize: true));
+
     void INetworkMovement.ChangeTerrain(MapPoint point, TerrainResult result) =>
         ApplyDirectChange(new(ClassicTileField.Terrain, point, (int)result, Synchronize: true));
 
