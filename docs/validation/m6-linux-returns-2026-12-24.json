@@ -1002,5 +1002,102 @@
       "wine1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "wine2.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
+  },
+  "lxblocked": {
+    "connections": [
+      {
+        "rx": {
+          "bytes": 5056,
+          "sha256": "2e94206c898c651a6c0b0586f28bb5823b05b0df3da34a448fbc192c1d72d303",
+          "frames": 35,
+          "kinds": {
+            "47": 1,
+            "48": 1,
+            "46": 1,
+            "43": 13,
+            "140": 3,
+            "109": 3,
+            "21": 9,
+            "143": 3,
+            "16": 1
+          }
+        },
+        "tx": {
+          "bytes": 106688,
+          "sha256": "8e10fd382fc4fe6252bea2285954e049c60ecf47806869ccc6fd7f5558add317",
+          "frames": 176,
+          "kinds": {
+            "transport": 1,
+            "4": 3,
+            "40": 3,
+            "6": 1,
+            "9": 1,
+            "42": 2,
+            "38": 1,
+            "10": 1,
+            "7": 2,
+            "37": 1,
+            "22": 2,
+            "51": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "156": 1,
+            "44": 13,
+            "21": 65,
+            "161": 15,
+            "139": 3,
+            "141": 3,
+            "142": 3,
+            "109": 3,
+            "92": 24,
+            "117": 9,
+            "135": 4,
+            "14": 1,
+            "15": 1
+          }
+        }
+      }
+    ],
+    "udpBySize": {
+      "412": 16,
+      "120": 8
+    },
+    "files": {
+      "active.json": "4938784d0fba2fcb5ae10c1ef58808f92c1909c404453cc2e668461afc5ab447",
+      "active19.json": "358aac04db52e8a988b7333a4f3caeb9c10f2a0ed95704adbb4383e3e96b67cf",
+      "back.json": "a712d54314f39e192f25e1f3d92e29a4e6a7bf0f72c534fac3ca6581e986a750",
+      "blocked.json": "c679d84089d06934b61e928b2c6f392bad54adb903953173fd90e296e4955821",
+      "check.json": "b17ab8b153b063407bb706873ba7c58cd6305cfd72f78e7fb7e8bfaf28acab6f",
+      "current.json": "b991eafab327a7f7c6f93ff0d1f23c4942459c2f26aa32d189006165a530c2b2",
+      "daemon1.log": "99014721c9cd931d3202811ee865be22be4a3f8785c3da52c490a8e363039004",
+      "expired.json": "80057074a486c62a13819cfe38c7661ca9bd2755f57eaddb5d910accdb07dfad",
+      "frozen.json": "c679d84089d06934b61e928b2c6f392bad54adb903953173fd90e296e4955821",
+      "guest20.NET": "7be503422eb06e822325cf74511c414eacc598bbf0f481074aa4954f81300220",
+      "hold.log": "d7eb80a85f76fefcc78666a9cd0755191d119d6d34e22c2ab300f1c04805b8b4",
+      "next.NET": "13f4dc6d76be34f401ec9c2e83202deee74b4e754c3d673dd933803d7bd3c3d4",
+      "played.json": "6057f7e9725e22faaaca1d2a0c2b9873166de942798909f306d6fd59dd472f84",
+      "promoted.NET": "2b68ffb32d2ae1c13b43f0552f5c104b9174077803de7e47d63c9cf97044d105",
+      "recovered.json": "b17ab8b153b063407bb706873ba7c58cd6305cfd72f78e7fb7e8bfaf28acab6f",
+      "sent.json": "c87ed5271c9a5f7d066a55d5660203d2c2e44f471e08687d0c41dc32c8025c1c",
+      "sync.json": "14c616c72ca26d0eb594c85a6feecd829d24e8bb13e10f442c17f992735ab064",
+      "transfer.json": "634c2433c7cefea3452e373655bb586cae67242b42b570d617e9dea1b586cb03",
+      "turn20.json": "975af78ecd541f121e1cecfb4de61eca7cd93e46c63e45f3e0f419559a78fe1b",
+      "ui/host/Network-1.NET": "be75643884fe7b26632319d68521ca17ab37218f9122f6824961dadfb088f77b",
+      "ui/host.json": "2a3fdbf5940cd3d7906aaefa27d2b20d3735d2fef40ec964b1da4d2a35f7c5ca",
+      "ui/host.json.identity.json": "eb6b63fff9eea843f503d2ee8d8bd024cd724ab749a81619fc1dad16944f3613",
+      "ui/resume.net": "5b9e656b0844d035780394e3aff28251d7c79205e5e262f807bb73ad02cbd89a",
+      "wait.json": "77b4a17d132c09435dfd805820baad484f49b5ec451c68292fc31ecb0d59a4b7",
+      "wine1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
   }
 }

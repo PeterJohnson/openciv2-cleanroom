@@ -466,7 +466,7 @@ public static class DesktopHost
                     }
                     else if (!warned)
                     {
-                        System.Console.Error.WriteLine($"Cannot replace observation {path}. Retrying on the next update.");
+                        System.Console.Error.WriteLine($"Cannot publish observation {path}. Retrying on the next update.");
                         warned = true;
                     }
                 };
@@ -497,17 +497,18 @@ public static class DesktopHost
     internal static bool TryPublishObservation(string path, string value)
     {
         string temporary = path + ".tmp";
-        File.WriteAllText(temporary, value);
         try
         {
+            File.WriteAllText(temporary, value);
             File.Move(temporary, path, true);
             return true;
         }
-        catch (Exception error) when (OperatingSystem.IsWindows() && File.Exists(path) &&
-            (error is UnauthorizedAccessException || error is IOException { HResult: unchecked((int)0x80070020) }))
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException &&
+            File.Exists(path) && File.Exists(temporary))
         {
-            // A reader without FileShare.Delete can prevent replacement. Leave the
-            // published revision unchanged and retry the latest view next tick.
+            // A reader can block either the rename or the next write to the
+            // leftover staging file. Keep the last complete snapshot and let
+            // the game dispatcher continue. Initial setup errors still surface.
             return false;
         }
     }

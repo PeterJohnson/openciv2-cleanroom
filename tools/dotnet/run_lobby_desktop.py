@@ -21,6 +21,7 @@ def main():
     parser.add_argument('--drag', action='store_true', help='Hold each map drag past the N03 watchdog deadline and check capture release')
     parser.add_argument('--timed-drag', action='store_true', help='Exercise --drag while the turn clock publishes revisions')
     parser.add_argument('--turn-notice', action='store_true', help='Let the first local turn announcement expire on each desktop')
+    parser.add_argument('--save-expiry', action='store_true', help='Hold Save Game open through host clock expiry')
     parser.add_argument('--decision-expiry', action='store_true', help='Leave the host city name prompt open until the turn clock expires')
     parser.add_argument('--autoplay', action='store_true', help='Enable one turn of autoplay via the custom timer')
     parser.add_argument('--scenario-from', type=Path, help='Generate an authored scenario from a cleanroom save with FoundationProbe')
@@ -102,6 +103,8 @@ def main():
                                                 'rivers', 'player_script', 'player_steps', 'second_guest')]
         if unsupported:
             parser.error(f'Use the desktop UI for external peer options: {unsupported}')
+    if args.save_expiry and (args.timed_drag or args.autoplay or args.intelligence_expiry or args.decision_expiry):
+        parser.error('--save-expiry needs its own custom turn clock')
     if args.timed_drag:
         if args.autoplay or args.decision_expiry or args.intelligence_expiry:
             parser.error('--timed-drag needs its own custom turn clock')
@@ -553,7 +556,7 @@ def main():
         if args.double:
             click('host', 'network-movement')
             click('host', 'network-production')
-        if args.autoplay or args.decision_expiry or args.intelligence_expiry or args.timed_drag:
+        if args.autoplay or args.decision_expiry or args.intelligence_expiry or args.timed_drag or args.save_expiry:
             driver.activate(windows['host'])
             click('host', 'network-time')
             driver.key('End')
@@ -1123,6 +1126,25 @@ def main():
                         (root / 'encyclopedia.json').write_text(json.dumps(book['encyclopediaSelection']))
                         driver.key('Escape')
                         wait(lambda s: not s.get('encyclopediaOpen'))
+                    if args.save_expiry and role == 'host':
+                        driver.activate(window)
+                        driver.chord('Control_L', 's')
+                        opened = wait(lambda s: s.get('savePicker'))
+                        assert opened['turnTimer']
+                        (root / 'picker.json').write_text(json.dumps(opened))
+                        ticking = wait(lambda s: s.get('savePicker') and s['turnTimer']
+                                       and s['turnTimer'] != opened['turnTimer'])
+                        (root / 'ticking.json').write_text(json.dumps(ticking))
+                        # No host input until the session advances itself.
+                        if not args.simultaneous:
+                            ready('join', 1)
+                            click('join', 'end')
+                        continued = ready('host', 2)
+                        assert not continued.get('savePicker')
+                        assert not continued['play']['CommandPending']
+                        assert not list((root / 'host').glob('*.[nN][eE][tT]'))
+                        (root / 'continued.json').write_text(json.dumps(continued))
+                        return
                     if args.decision_expiry and role == 'host':
                         driver.activate(window)
                         driver.key('b')

@@ -26,6 +26,17 @@ if (args is ["--observation-replacement"])
         if (!DesktopHost.TryPublishObservation(snapshot, "144") ||
             File.ReadAllText(snapshot) != "144" || File.Exists(snapshot + ".tmp"))
         { throw new InvalidOperationException("Latest observation was not published after release."); }
+        // The previous rename may have been blocked, leaving staging open
+        // for a reader when the next dispatcher tick tries to write.
+        File.WriteAllText(snapshot + ".tmp", "145");
+        using (var held = File.Open(snapshot + ".tmp", FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            if (DesktopHost.TryPublishObservation(snapshot, "146") || File.ReadAllText(snapshot) != "144")
+            { throw new InvalidOperationException("Replaced an observation with busy staging."); }
+        }
+        if (!DesktopHost.TryPublishObservation(snapshot, "147") ||
+            File.ReadAllText(snapshot) != "147" || File.Exists(snapshot + ".tmp"))
+        { throw new InvalidOperationException("Publication did not recover after staging was released."); }
     }
     finally
     {

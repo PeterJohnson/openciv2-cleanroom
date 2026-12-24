@@ -1662,7 +1662,7 @@ internal sealed partial class SinglePlayerView : UserControl
 
     public void Tick(bool resume = true)
     {
-        if (saveLayer.IsVisible)
+        if (saveLayer.IsVisible && owner is not INetworkSetup)
         {
             return;
         }
@@ -1727,11 +1727,16 @@ internal sealed partial class SinglePlayerView : UserControl
             FinishStackDeletion(completed);
         }
         ResumeAdvisorSwitch();
-        if (!paused && !pauseForControl && editor?.IsVisible != true)
+        // The clock may have ended the player phase while the session
+        // still accepts saves. Release the picker before submitting Advance.
+        if (closeNetworkSave != null && (!owner.CanSave ||
+            panel.View.SinglePlayer is { PlayerPhase: false, CanAdvance: true }))
+        { closeNetworkSave(); }
+        if (!saveLayer.IsVisible && !paused && !pauseForControl && editor?.IsVisible != true)
         { automation?.Tick(); }
         panel.Refresh();
         var play = panel.View.SinglePlayer;
-        bool resumeView = !paused && resume && !wonderMovie.IsVisible && !presentation.HasWonderMovie && !wonderHelp && !credits.IsVisible && !pauseForControl && editor?.IsVisible != true && !advisors.IsVisible;
+        bool resumeView = !saveLayer.IsVisible && !paused && resume && !wonderMovie.IsVisible && !presentation.HasWonderMovie && !wonderHelp && !credits.IsVisible && !pauseForControl && editor?.IsVisible != true && !advisors.IsVisible;
         if (panel.View.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } failed
             && failed.Code.StartsWith("rule_hook_", StringComparison.Ordinal)
             && displayedHookFailure != failed.Correlation.Command)

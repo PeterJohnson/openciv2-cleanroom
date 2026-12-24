@@ -4960,10 +4960,29 @@ def verify_village_return(trial):
               (85, 67, 3, 1, -1, -1, 1), save)
 
 
+def verify_picker_stall(trial):
+    def read(stage):
+        return json.loads((trial / (stage + '.json')).read_bytes())
+
+    check(read('blocked'), read('frozen'), 'locked staging retains the published view')
+    check(read('blocked')['turnTimer'], 'Time remaining  0:32', 'start of hold')
+    recovered = read('recovered')
+    check((recovered['play']['Turn'], bool(recovered['savePicker'])), (19, True), 'save picker after move')
+    check(read('check'), recovered, 'historical stall with picker open')
+    check(read('turn20')['play']['Turn'], 20, 'next human turn')
+    check(read('sent')['message'], 'Host transfer sent.', 'transfer after lock')
+    for save, turn, humans in [('ui/host/Network-1.NET', 20, 6), ('guest20.NET', 20, 6),
+                               ('promoted.NET', 20, 4), ('next.NET', 21, 4)]:
+        data = (trial / save).read_bytes()
+        check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, humans), save)
+        check(struct.unpack_from('<hhxxBB', data, unit_offset(data)), (85, 67, 3, 1), save)
+
+
 def verify_linux_returns(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-returns-2026-12-24.json', checker)
     verify_timed_drag(root)
     verify_village_return(root / 'lxpanearly')
+    verify_picker_stall(root / 'lxblocked')
     for name in ('lxtransfer', 'lxlate'):
         trial = root / name
         check(json.loads((trial / 'sync.json').read_bytes())['resynchronizationPending'], True, 'queued resync')

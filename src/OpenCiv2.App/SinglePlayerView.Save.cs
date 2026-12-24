@@ -14,6 +14,7 @@ internal sealed partial class SinglePlayerView
     private Grid playLayer = null!;
     private readonly Border saveLayer = new() { IsVisible = false, Background = Brush.Parse("#93102231") };
     private readonly Dictionary<string, Control> saveControls = [];
+    private Action? closeNetworkSave;
     private string saveMessage = "";
     internal string? LastManualSave { get; private set; }
 
@@ -121,6 +122,7 @@ internal sealed partial class SinglePlayerView
                 return;
             }
 
+            closeNetworkSave = null;
             saveLayer.IsVisible = false;
             saveLayer.Child = null;
             saveControls.Clear();
@@ -250,6 +252,10 @@ internal sealed partial class SinglePlayerView
         frame.VerticalAlignment = VerticalAlignment.Center;
         frame.HorizontalAlignment = HorizontalAlignment.Center;
         (owner as HotseatDesktopGame)?.TurnClock.Pause();
+        if (owner is INetworkSetup)
+        {
+            closeNetworkSave = Close;
+        }
         playLayer.IsEnabled = false;
         saveLayer.Child = frame;
         saveLayer.IsVisible = true;
