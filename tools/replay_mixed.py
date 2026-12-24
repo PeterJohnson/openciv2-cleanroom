@@ -272,6 +272,99 @@ def owned_cities(data, civilization):
     return owned
 
 
+def verify_roman_transfer(root, validation, checker):
+    trial = root / 'pair301'
+    hashes = json.loads((validation / 'm6-windows-roman-transfer-2026-12-23.json').read_bytes())
+    for name, digest in hashes.items():
+        check(hashlib.sha256((trial / name).read_bytes()).hexdigest(), digest, name)
+
+    def stream(role, direction, size):
+        path, = [p for p in (trial / role / 'wire').glob(f'tcp-*-{direction}.bin') if p.stat().st_size == size]
+        trace = json.loads(subprocess.check_output([checker, '--turn-trace', path]))
+        check((trace['stop'], trace['unframed']), ('Exhausted', 0), 'entire TCP stream')
+        return path, trace['frames']
+
+    def kinds(frames):
+        return [frame['kind'] for frame in frames if 'kind' in frame]
+
+    for sender, receiver, size, expected in [
+            ('host', 'join', 448, [19, 5]), ('join', 'host', 192, [47, 18]),
+            ('host', 'join', 69440, [14, 21, 15, 21, 22, 4]), ('join', 'host', 4544, [143, 21, 43, 16])]:
+        sent, frames = stream(sender, 'tx', size)
+        received, _ = stream(receiver, 'rx', size)
+        check(sent.read_bytes(), received.read_bytes(), 'paired TCP bytes')
+        check(kinds(frames)[-len(expected):], expected, 'decline or handoff sequence')
+        if size == 69440:
+            check([k for k in kinds(frames) if k in (7, 139, 142, 14, 15)],
+                  [7, 139, 142, 139, 142, 7, 139, 142, 139, 142, 14, 15], 'one resync after turn 18')
+            # N02 §5 full images transmit the previous descriptor checksums.
+            images = [f['sections'] for f in frames if f.get('kind') == 7]
+            for sections, units, old in zip(images, [3, 4], [
+                    [0, 4, 5, 6, 8, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22], [1, 3, 5, 6, 8, 11, 15, 22]]):
+                check([s['id'] for s in sections], list(range(24)), 'full section order')
+                check(sections[5]['size'], units * 32, 'trimmed units')
+                check([s['id'] for s in sections if s['sent'] != s['computed']], old, 'previous checksums')
+        if size == 4544:
+            check((kinds(frames).count(143), kinds(frames).count(16)), (4, 1), 'four completions and one ack')
+
+    def state(role, sample):
+        return json.loads((trial / role / f'seen-{sample}.json').read_bytes())
+
+    check(state('host', 71)['turnOptions']['EndOfTurn'], True, 'Roman wait')
+    for sample, waiting, city in [(57, True, False), (72, False, False), (75, False, True)]:
+        current = state('join', sample)
+        check((current['play']['ActiveUnit'], current['turnOptions']['EndOfTurn'], current['cityOpen']),
+              (None, waiting, city), 'historical Viking wait')
+    for sample, pending in [(172, True), (193, False)]:
+        check(state('host', sample)['resynchronizationPending'], pending, 'deferred resync')
+    for sample, command in zip([211, 223, 262, 288, 300, 335, 376], [13, 14, 15, 16, 17, 17, 22]):
+        current = state('host', sample)
+        check(current['lastMovement']['Correlation']['Command']['Value'], command, 'movement command')
+        check([u['Unit']['Position']['X'] for u in current['play']['Units']],
+              [8, 6] if sample == 376 else [6, 6], 'stacked movement')
+    check(state('host', 335)['turnTimer'].split()[-1], '0:00', 'turn 19 expiry')
+    check(state('host', 423)['message'].startswith('Transferring'), True, 'handoff requested')
+    for role, message in [('host', 'Host transfer sent.'), ('join', 'You are now hosting.')]:
+        check(state(role, 445)['message'], message, 'handoff confirmation')
+    for sample, turn, rounds in [(478, 20, 4), (572, 21, 5), (701, 22, 6)]:
+        play = state('join', sample)['play']
+        check((play['Turn'], play['CompletedRounds']), (turn, rounds), 'successor progress')
+
+    host, guest = trial / 'host/store', trial / 'join/store'
+    source = (root / 'Sandbox-AB/Results/mixed259/rejoin262.net').read_bytes()
+    for folder in (host, guest):
+        check((folder / 'roman.net').read_bytes(), source, 'original turn 17 input')
+    for year, knowledge, target in [(3640, 3, 12), (3620, 19, -1)]:
+        a, b = [(folder / f'ca_b{year}.net').read_bytes() for folder in (host, guest)]
+        start = unit_offset(a)
+        check(a[start:start + 336], b[start:start + 336], 'five unit and two city records')
+        check([i for i in range(1172) if a[i-1172] != b[i-1172]], [1124], 'local seat offset')
+        for save, seat in [(a, 1), (b, 3)]:
+            verify_saved_claims(save, 10, 1, 60000, open_word=-5088)
+            check((save[-48], save[47], save[3795], struct.unpack_from('<h', save, 3716)[0]),
+                  (seat, 10, knowledge, target), 'seat and Code of Laws')
+    promoted = (guest / 'promoted.net').read_bytes()
+    next_turn = (guest / 'ca_b3600.net').read_bytes()
+    for step, save in enumerate((promoted, next_turn, (guest / 'ca_b3580.net').read_bytes())):
+        verify_saved_claims(save, 10, 1, 60000, open_word=-5088)
+        check((save[28], save[47], save[3795]), (20 + step, 8, 19), 'promoted seat and retained technology')
+    profile, frames = stream('join', 'tx', 6976)
+    check(kinds(frames), [40, 4, 6, 9, 19], 'profile reply')
+    check(profile_masks(checker, profile, next_turn), (21, 11, 8, 10, 0), 'no available seat')
+    check(kinds(stream('join', 'rx', 256)[1]), [47, 18, 50], 'return query and cancellation')
+    check(json.loads((trial / 'unavailable.json').read_bytes())['message'],
+          'No civilizations are available.', 'return declined')
+    check((trial / 'original/promoted.net').read_bytes(), promoted, 'original takeover input')
+    for step, year in enumerate((3620, 3600)):
+        save = (trial / f'original/ca_b{year}.net').read_bytes()
+        verify_saved_claims(save, 2, 1, 60000)
+        check((save[28], save[47], save[3795], save[58]), (20 + step, 2, 19, 6), 'Rome reclaimed on reload')
+        start = unit_offset(save)
+        for slot, x, kind in [(1, 8, 3), (3, 6, 3), (5, 4, 2)]:
+            check(struct.unpack_from('<hh2xBBB', save, start + 32 * slot),
+                  (x, 22, kind, 1, 0 if step else 3), 'fresh Roman army')
+
+
 def verify_roman_script(root, validation):
     verify_roman_village(root, validation)
     trial = root / 'seat300'
@@ -3501,6 +3594,7 @@ def main():
     corpus.add_argument('--sandbox-installed', action='store_true', help='Replay both installed path rejections')
     corpus.add_argument('--sandbox-rounds', action='store_true', help='Replay the stalled simultaneous timer vote')
     corpus.add_argument('--sandbox-mixed-turns', action='store_true', help='Check three original-host simultaneous turns')
+    corpus.add_argument('--roman-transfer', action='store_true', help='Check turn 18 resync, Viking takeover and original Roman reload')
     corpus.add_argument('--roman-script', action='store_true', help='Check the scripted Roman turns and original growth after reload')
     corpus.add_argument('--roman-village', action='store_true', help='Compare Roman turn 19 through 22 after resynchronization')
     corpus.add_argument('--roman-reload', action='store_true', help='Compare the simultaneous Roman turn eleven controls')
@@ -3531,6 +3625,10 @@ def main():
     corpus.add_argument('--sandbox-roster', dest='profile_trial', action='store_const', const='roster',
                         help='Check simultaneous running profiles with and without a second live joiner')
     args = parser.parse_args()
+    if args.roman_transfer:
+        verify_roman_transfer(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified resync, Viking transfer, declined return and original Roman reload')
+        return
     if args.roman_script:
         verify_roman_script(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation')
         print('Verified two Roman script submissions, original return and paired growth and production')
