@@ -2044,5 +2044,168 @@
       "ui/join.json.identity.json": "48a1c750c235cb02d4ffe2ced08b5e5f4ba9d59571adfaccea6f2139f1f25b44",
       "wine.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
+  },
+  "lxquitseat": {
+    "connections": [
+      {
+        "rx": {
+          "bytes": 55040,
+          "sha256": "d12a7812a4394c36d0770d264023034a203be07cc81e5d7bf91d165ef8266a3c",
+          "frames": 77,
+          "kinds": {
+            "transport": 1,
+            "19": 1,
+            "4": 2,
+            "40": 3,
+            "6": 1,
+            "9": 1,
+            "42": 4,
+            "38": 1,
+            "10": 1,
+            "21": 38,
+            "37": 1,
+            "22": 2,
+            "51": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "156": 1,
+            "105": 2,
+            "44": 1,
+            "92": 1,
+            "43": 1,
+            "116": 1,
+            "53": 1
+          }
+        },
+        "tx": {
+          "bytes": 1152,
+          "sha256": "e1ddb7bdaf654748065e9e5eff90d4f41cec251a18107559a24ac4bb7d318a38",
+          "frames": 11,
+          "kinds": {
+            "47": 1,
+            "18": 1,
+            "48": 1,
+            "46": 1,
+            "43": 1,
+            "44": 1,
+            "21": 1,
+            "106": 1,
+            "52": 1,
+            "162": 1,
+            "45": 1
+          }
+        }
+      }
+    ],
+    "udpBySize": {},
+    "files": {
+      "arrived.json": "d9b9b3643a3a91af3c8c9509b6d80139768a73c8a65fc7436490eda8afbe4cbe",
+      "choice.json": "1a714048f3a3371986697cc94e69bd73d2288a3b985b16cbf37ca08b21a29673",
+      "claimed.json": "143a5dc0b11fd8bdf33ac68ecc53947fff3e7c47434cd41823baed9d7f2969ca",
+      "input.NET": "d2913e679380f3bcc55ba8643b55f791de42155141c773c1e086806a358e616a",
+      "joined.json": "6ea4a1cd760c505fa162755f332c5687176687cbe7c992730b995a6fa8b15a03",
+      "quit.json": "dd546cbd7d16b060e8a4762d045bc80a2b06cb97b1c78c0bba5ee25cd06ad173",
+      "quitting.json": "c9a5a232af11f57721135026ac7d3d3e39f25fc85cec9bc89daabc7a00d0ed72",
+      "ready.json": "1422be246d1922b6a98d48604b0a66dd5255ee25f83e5ec52e3942a0488225d5",
+      "saved.json": "15558f431f2b5ad78f4dd7a08238c1cada56da15edb2e34b9f0c0c678a3490fa",
+      "ui/join/scenarios/rivers/Network-2.NET": "4dc479d07ed10587c71c7e2050eb9a26f645fba5d2e8b5bc01044999544d38b9",
+      "ui/join.json": "b91cbd1d809f05bbd05d86d8b91b925688066c0eee74c8a0efe8e2fdb7ae8bd8",
+      "ui/join.json.identity.json": "48a1c750c235cb02d4ffe2ced08b5e5f4ba9d59571adfaccea6f2139f1f25b44",
+      "wine.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "lxquitseat/reconnected": {
+    "connections": [
+      {
+        "rx": {
+          "bytes": 56448,
+          "sha256": "63ebf66dd6c545c5b3adccc50b383f33ce3bc84f9280c122b62f654dd1d6a595",
+          "frames": 83,
+          "kinds": {
+            "transport": 1,
+            "40": 2,
+            "4": 3,
+            "6": 1,
+            "9": 1,
+            "19": 1,
+            "38": 1,
+            "42": 2,
+            "101": 1,
+            "51": 1,
+            "21": 41,
+            "10": 1,
+            "37": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "22": 3,
+            "156": 1,
+            "102": 1,
+            "44": 1,
+            "92": 1,
+            "105": 1,
+            "106": 2,
+            "43": 1,
+            "116": 1,
+            "14": 1,
+            "15": 1
+          }
+        },
+        "tx": {
+          "bytes": 1216,
+          "sha256": "caeae816aa3e4fb99dc06af6a10b999f3203f86a9e59181ecaaeb0c0cb8465e5",
+          "frames": 10,
+          "kinds": {
+            "47": 1,
+            "18": 1,
+            "48": 1,
+            "46": 1,
+            "43": 1,
+            "44": 1,
+            "21": 3,
+            "16": 1
+          }
+        }
+      }
+    ],
+    "udpBySize": {},
+    "files": {
+      "accepted.json": "5b9c1ebb9674f8204c0b24cf3925f98deb4ee9aee48e54c24346e5edd7feaa78",
+      "choice.json": "1a714048f3a3371986697cc94e69bd73d2288a3b985b16cbf37ca08b21a29673",
+      "guest7.NET": "466f16f4edd124393b1340694b0c30c4971427e759b50c236727f3dc22ea5b8b",
+      "notice8.json": "326667ccc03a0eba55b7eb248ba6490832e24582218ad3b94117394389948868",
+      "post.json": "7aaf3075a1e0e090f1778a2691e8ec33c7c07953bfc4661196c18c91f83bdddd",
+      "post7.NET": "84cdb0be3fc89e27b848342aebe1ac96f6d8863bb68b7d64f7dfe2c912137bea",
+      "profile.json": "aedcba143607f2a8d5c47554b9b6d034b4e28c687a74291b95e19abd848e689b",
+      "promoted.json": "fb358b404a1ef744977d0d65e62c441d667bb38dde5a4ff3c9df18412b822ddb",
+      "rejoined.json": "6761de8616cb742926545b16adf72c8f13ceabc1602662e08f555a20f2962e5c",
+      "research.json": "f3e855c478c0cc9e98a337e19ec863a8ded0b291365adcba8275c491c06a0db2",
+      "saved.json": "22c69094c868c58f26990180adf6f01d520d2b470ef62d9c3465ac14ac26dfe6",
+      "saved8.json": "2b3e7417f2da83a3801f37aca6c57e22276d1ad0bb4597eedd86ccd5730e0e42",
+      "started.json": "48f9e27dce6a79b0d43125673e2d8ba457dc77c84d452ba55b7ae85ccbaa2399",
+      "ui/join/scenarios/rivers/Network-2.NET": "e77a52e6b0f41f8f191401e3b5ab6d03127cb2aec9806a13b876c3a6c38cb6f5",
+      "ui/join.json": "7ca2d203d7f6ca792b25dd4f075e85e346e770c8c953de51ed42c05aab7ab91f",
+      "ui/join.json.identity.json": "48a1c750c235cb02d4ffe2ced08b5e5f4ba9d59571adfaccea6f2139f1f25b44",
+      "waiting.json": "5b9c1ebb9674f8204c0b24cf3925f98deb4ee9aee48e54c24346e5edd7feaa78"
+    }
   }
 }

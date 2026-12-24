@@ -4453,10 +4453,36 @@ def verify_guest_rounds(root, checker, task, flood_save):
     check(profile_masks(checker, profile), (6, 7, 0, 0, 6), 'released claims on original reload')
     trace, = json.loads((restart / 'final.json').read_bytes())['turnSignals']
     check([m['kind'] for m in trace['signals']], [22, 156, 105, 105, 22, 14, 16, 15, 22], 'reloaded promotion')
-    for name, save, turn, mask in [('saved', 'guest6.NET', 6, 6), ('post', 'post6.NET', 6, 4),
-                                   ('saved7', 'post7.NET', 7, 4),
-                                   ('saved8', 'ui/join/scenarios/rivers/Network-2.NET', 8, 4)]:
-        state = task(restart, name, turn, turn - 6, 'Ready', 'found355.lua')
+    verify_returned_seat(restart, task, 6, [('saved', 'guest6.NET', 6, 6), ('post', 'post6.NET', 6, 4),
+                                            ('saved7', 'post7.NET', 7, 4),
+                                            ('saved8', 'ui/join/scenarios/rivers/Network-2.NET', 8, 4)])
+
+    quit_game = root / 'lxquitseat'
+    check((quit_game / 'input.NET').read_bytes() == (folder / 'six.NET').read_bytes(), True, 'same turn-six input')
+    for direction, expected in [('tx', [106, 52, 162, 45]), ('rx', [42, 116, 53, 42])]:
+        stream, = quit_game.glob(f'tcp-*-{direction}.bin')
+        tail = [(k, b) for k, b in river_packets(stream.read_bytes()) if k not in (21, 43, 44)][-4:]
+        check([k for k, _ in tail], expected, 'confirmed Quit')
+        check(tail[-1][1][:4], struct.pack('<I', 2), 'leaving seat or remaining claim')
+    verify_returned_seat(quit_game, task, 6, [('saved', 'ui/join/scenarios/rivers/Network-2.NET', 6, 6)])
+    live = quit_game / 'reconnected'
+    profile, = live.glob('tcp-*-rx.bin')
+    check(profile_masks(checker, profile), (7, 7, 2, 2, 4), 'released claim without restart')
+    choice = json.loads((live / 'choice.json').read_bytes())
+    check(choice['controls']['network-confirm']['enabled'], True, 'guest can reclaim')
+    trace, = json.loads((live / 'final.json').read_bytes())['turnSignals']
+    check([m['kind'] for m in trace['signals']], [101, 22, 156, 102, 105, 22, 14, 16, 15, 22],
+          'running join, release and promotion')
+    for name, key, expected in [('research', 'prompt', 'Choose the next advance.'),
+                                ('promoted', 'message', 'You are now hosting.')]:
+        check(task(live, name, 7, 0, 'Ready', 'found355.lua')[key], expected, name)
+    verify_returned_seat(live, task, 7, [('saved', 'guest7.NET', 7, 6), ('post', 'post7.NET', 7, 4),
+                                         ('saved8', 'ui/join/scenarios/rivers/Network-2.NET', 8, 4)])
+
+
+def verify_returned_seat(restart, task, initial, saves):
+    for name, save, turn, mask in saves:
+        state = task(restart, name, turn, turn - initial, 'Ready', 'found355.lua')
         check((state['play']['CanAct'], state['play']['Gold']), (True, 68), name)
         data = (restart / save).read_bytes()
         check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, mask), save)
