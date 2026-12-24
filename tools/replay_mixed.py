@@ -3743,6 +3743,36 @@ def linux_captures(root, manifest_path, checker):
             check(hashlib.sha256((root / trial / name).read_bytes()).hexdigest(), digest, name)
 
 
+def verify_linux_wait(root, validation, checker):
+    linux_captures(root, validation / 'm6-linux-wait-2026-12-24.json', checker)
+    folder = root / 'lxwait'
+
+    def snapshot(name):
+        return json.loads((folder / (name + '.json')).read_bytes())
+
+    check(snapshot('arrived')['message'], 'Waiting for production…', 'initial wait')
+    check(snapshot('active')['turnTimer'] != '', True, 'active clock')
+    for name, clock in [('ended', ''), ('expired', 'Time remaining  0:00')]:
+        state = snapshot(name)
+        play = state['play']
+        check((play['Turn'], play['CompletedRounds'], play['CanAct']), (33, 1, False), name)
+        check((state['message'], state['turnTimer']), ('Waiting for other players…', clock), name)
+    trace, = json.loads((folder / 'final.json').read_bytes())['turnSignals']
+
+    def times(direction, kind):
+        return [s['elapsedMs'] for s in trace['signals'] if (s['direction'], s['kind']) == (direction, kind)]
+
+    end, = times('tx', 143)
+    check(times('tx', 110), [], 'no guest timer stop')
+    check(end < times('rx', 109)[1] < times('rx', 110)[0] - 60000, True, 'host restarted after completion')
+    check(len(times('rx', 139)), 2, 'one new production grant')
+    check(times('rx', 139)[1] > times('rx', 111)[0], True, 'new production after original save')
+    check(snapshot('recovered')['play']['Turn'], 34, 'turn prompt')
+    play = snapshot('playable')['play']
+    check((play['Turn'], play['CanAct'], play['Gold'], play['Research']['Advance'], play['CompletedRounds']),
+          (34, True, 114, 8, 1), 'turn 34 input')
+
+
 def verify_linux_research(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-research-2026-12-24.json', checker)
     for name, target in [('lxrome', (64, 42)), ('lxeast', (65, 43)), ('lxfull', (65, 43)), ('lxexpiry', (65, 43)),
@@ -4018,6 +4048,7 @@ def main():
     parser.add_argument('--checker', required=True, type=Path)
     corpus = parser.add_mutually_exclusive_group()
     corpus.add_argument('--linux-clocks', action='store_true', help='Check mixed turns 19 and 33 and both transfers')
+    corpus.add_argument('--linux-wait', action='store_true', help='Check initial and post-movement waits with a live clock restart')
     corpus.add_argument('--linux-research', action='store_true', help='Check live Viking research and simultaneous movement')
     corpus.add_argument('--linux-tasks', action='store_true', help='Check both live consoles and the paused host return')
     corpus.add_argument('--linux-returns', action='store_true', help='Replay the Roman village transfer and Viking stack move')
@@ -4096,6 +4127,10 @@ def main():
     corpus.add_argument('--sandbox-roster', dest='profile_trial', action='store_const', const='roster',
                         help='Check simultaneous running profiles with and without a second live joiner')
     args = parser.parse_args()
+    if args.linux_wait:
+        verify_linux_wait(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified simultaneous wait text, timer restart and return to input')
+        return
     if args.linux_research:
         verify_linux_research(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified Viking research, stack separation and movement completion')

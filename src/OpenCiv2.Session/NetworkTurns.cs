@@ -49,6 +49,9 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
     private int Local => World.Multiplayer.LocalHuman;
     public string? WaitingFor => Joining ? "world transfer" : simultaneous ? stage switch
     {
+        // N03 §6. The same 139 releases the initial production wait and
+        // the human-movement wait after sending our completion.
+        Stage.ProductionBegin when !Host && rounds != 0 => "other players",
         Stage.ProductionBegin or Stage.WaitProduction or Stage.CheckProduction or Stage.WaitAI => "production",
         Stage.WaitMovement => "AI movement",
         Stage.WaitHuman or Stage.CheckHuman => "other players",

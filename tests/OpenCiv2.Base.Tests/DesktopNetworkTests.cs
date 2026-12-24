@@ -1005,6 +1005,8 @@ public sealed partial class DesktopNetworkTests
         AdvisorKind? advisor = null;
         using var remote = Play(second, guest.Inbox, guest.Lobby, b, guestRandom, () => now, () => openCity,
             city => { Assert.Equal(openCity, city); windowRefreshes++; }, () => advisor, () => reportUpdates++);
+        if (simultaneous)
+        { Assert.Equal("production", remote.WaitingFor); }
         if (attack == 108)
         {
             Assert.Equal([-321, 257, (int)mode, 0, 0, 0], wire);
@@ -4986,6 +4988,12 @@ public sealed partial class DesktopNetworkTests
                 second.World.Globals.GameOptions.Tutorial = true;
             }
             Run(second, remote, NetworkTurns.EndTurn);
+            if (simultaneous)
+            {
+                Assert.Equal("other players", remote.WaitingFor);
+                if (turn < 3)
+                { Assert.Empty(remote.TimerText); }
+            }
             Until(() => one.ObserveSinglePlayer()!.CanAdvance);
             Run(first, local, NetworkTurns.Advance);
             if (repair)

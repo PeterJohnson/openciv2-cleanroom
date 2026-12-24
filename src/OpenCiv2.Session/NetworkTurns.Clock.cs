@@ -124,7 +124,11 @@ public sealed partial class NetworkTurns
     private CommandId? expiredFounding;
     private Stage? watching;
     public int LostHeartbeats { get; private set; }
-    public string TimerText => timer.Shown && World.Multiplayer.Saved.TurnTimeLimit != 0
+    // Stop retains seconds for Resume. A finished player cannot use
+    // those seconds. A later 109 can still start the peer's countdown.
+    private bool WaitingWithStoppedTimer => simultaneous && !timer.Registered && timer.Seconds != 0 &&
+        stage is Stage.ProductionBegin or Stage.WaitHuman or Stage.CheckHuman;
+    public string TimerText => timer.Shown && World.Multiplayer.Saved.TurnTimeLimit != 0 && !WaitingWithStoppedTimer
         ? $"Time remaining  {timer.Seconds / 60}:{timer.Seconds % 60:00}" : "";
 
     private sealed class Callback(uint due, Action fire) : IDisposable
