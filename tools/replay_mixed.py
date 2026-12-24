@@ -3743,8 +3743,57 @@ def linux_captures(root, manifest_path, checker):
             check(hashlib.sha256((root / trial / name).read_bytes()).hexdigest(), digest, name)
 
 
+def verify_founding_task(folder):
+    def snapshot(name):
+        return json.loads((folder / (name + '.json')).read_bytes())
+
+    initial = snapshot('draft')['command']
+    for label in ('draft', 'edited', 'lost', 'offered', 'queued', 'requested', 'replied',
+                  'founded', 'complete', 'transfer', 'sent'):
+        state = snapshot(label)
+        script = state['automation']
+        status = 'Completed' if label in ('complete', 'transfer', 'sent') else 'Running'
+        check((script['Status'], script['Detail']), (status, 'found355.lua (1 submitted)'), label)
+        turn = 2 if label in ('founded', 'complete', 'transfer', 'sent') else 1
+        check(state['play']['Turn'], turn, label)
+        if turn == 1:
+            command = state['command']
+            check(command['Correlation'], initial['Correlation'], 'same pending command')
+            if label == 'replied':
+                check(state['prompt'], 'City: haven', 'single answer')
+                check(command['Interaction']['Id'] != initial['Interaction']['Id'], True, 'new notice')
+            else:
+                check(command['Interaction']['Id'], initial['Interaction']['Id'], 'same naming interaction')
+                check((state['prompt'], state['textInput']['enabled']), ('Name the new city', True), label)
+    check(snapshot('lost')['message'], 'i disconnected.', 'original loss')
+    check(snapshot('complete')['play']['CanAct'], True, 'input returned')
+    check(snapshot('sent')['message'], 'Host transfer sent.', 'transfer after script completion')
+    original, returned = snapshot('final')['turnSignals']
+    check([s['kind'] for s in original['signals']], [22, 156, 139, 140, 141, 142], 'departure')
+    check([s['kind'] for s in returned['signals']], [101, 22, 156, 102, 139, 140, 141, 142, 143, 14, 16, 15, 22],
+          'running return, movement and promotion')
+
+    def city(name, turn, mask):
+        data = (folder / name).read_bytes()
+        check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, mask), name)
+        units, cities = struct.unpack_from('<hh', data, 58)
+        check(cities, 1, 'one city')
+        offset = unit_offset(data) + 32 * units
+        row = data[offset:offset + 88]
+        check((struct.unpack_from('<hh', row), row[8], row[32:48].split(b'\0')[0]),
+              ((51, 31), 1, b'haven'), name)
+        return row
+
+    host = city('ui/host/Network-1.NET', 2, 6)
+    check(city('guest.NET', 2, 6), host, 'scripted host and original guest city')
+    successor = city('successor.NET', 3, 4)
+    check([(i, a, b) for i, (a, b) in enumerate(zip(host, successor)) if a != b],
+          [(5, 0, 64), (26, 2, 6), (28, 0, 15)], 'successor city changes')
+
+
 def verify_linux_naming(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-naming-2026-12-24.json', checker)
+    verify_founding_task(root / 'lxreceipt')
     first = root / 'lxname'
 
     def snapshot(folder, name):
