@@ -13,7 +13,7 @@ import tempfile
 import unittest
 import zipfile
 
-from package_cli import host_rid, verify_package
+from package_cli import COMPARE_SQL, host_rid, verify_package
 from write_identity import ROOT, sha
 
 
@@ -62,6 +62,16 @@ def main():
         text = trace.read_text(encoding='utf-8')
         if str(directory / coreclr).lower() not in text.lower():
             raise ValueError('Host trace does not identify the packaged runtime')
+        sqlite = manifest['command'] == 'oc2-sqlite'
+        files = [Path(name).name.lower() for name in manifest['files']]
+        excluded = ('lua', 'liblua', 'openciv2.automation', 'avalonia', 'skiasharp', 'libskiasharp')
+        if any(name.startswith(excluded) for name in files):
+            raise ValueError('Unexpected scripting or GUI dependency in CLI package')
+        if sqlite:
+            if sha(directory / COMPARE_SQL.name) != sha(COMPARE_SQL):
+                raise ValueError('Packaged SQLite comparison example differs from source')
+        elif any('sqlite' in name or name == COMPARE_SQL.name for name in files):
+            raise ValueError('Unexpected SQLite dependency or example in base package')
         # Exercise full existing authored CLI suites. The roundtrip helper is a
         # test-only executable, absent from this product package; omit that case.
         sys.path.insert(0, str(ROOT / 'tests'))
@@ -71,11 +81,22 @@ def main():
         suite = unittest.TestSuite(test for test in unittest.defaultTestLoader.loadTestsFromTestCase(inspection.InspectionCli)
                                    if test._testMethodName != 'test_roundtrip_output_preserves_input_and_refuses_existing_paths')
         modules = ['content_cli', 'content_pack_cli', 'rules_cli']
-        if manifest['command'] == 'oc2-sqlite':
+        if sqlite:
             modules.append('sqlite_cli')
+        else:
+            source, target = root / 'source.sav', root / 'unavailable.sqlite'
+            original_save = inspection.save_bytes()
+            source.write_bytes(original_save)
+            disabled = subprocess.run([str(executable), 'export', str(source), '--sqlite', str(target)],
+                                      capture_output=True, timeout=30)
+            if (disabled.returncode != 3 or b'SQLite export is unavailable' not in disabled.stderr
+                    or target.exists() or source.read_bytes() != original_save):
+                raise ValueError('Base package did not reject SQLite export without output')
         for name in modules:
             sys.argv = [sys.argv[0], str(executable)]
             module = importlib.import_module(name)
+            if name == 'sqlite_cli':
+                module.COMPARE_SQL = directory / COMPARE_SQL.name
             suite.addTests(unittest.defaultTestLoader.loadTestsFromModule(module))
         sys.argv = [sys.argv[0]]
         result = unittest.TextTestRunner(verbosity=2).run(suite)
@@ -100,6 +121,7 @@ def main():
         report = {'format': 'openciv2-cli-package-test/1', 'archive': archive.name,
                   'sha256': sha(archive), 'bytes': archive.stat().st_size, 'rid': manifest['rid'],
                   'command': manifest['command'], 'sdk': manifest['sdk'], 'runtime': manifest['runtime'],
+                  'sqliteExport': 'enabled' if sqlite else 'rejected',
                   'testsRun': result.testsRun, 'passed': result.wasSuccessful(),
                   'skipped': [{'test': test.id(), 'reason': reason} for test, reason in result.skipped],
                   'host': {'platform': platform.platform(), 'machine': platform.machine(), 'python': platform.python_version()},
@@ -108,6 +130,10 @@ def main():
                   'testInputs': {p.relative_to(ROOT).as_posix(): sha(p) for p in
                                 [Path(__file__).resolve(), ROOT / 'tools/dotnet/package_cli.py', ROOT / 'tools/dotnet/publish_notices.py',
                                  *[ROOT / 'tests' / (name + '.py') for name in ['inspection_cli', *modules]]]}}
+        if sqlite:
+            import sqlite3
+            report['sqliteReaderVersion'] = sqlite3.sqlite_version
+            report['testInputs'][COMPARE_SQL.relative_to(ROOT).as_posix()] = sha(directory / COMPARE_SQL.name)
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
         if not result.wasSuccessful():

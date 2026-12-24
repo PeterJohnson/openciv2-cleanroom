@@ -12,6 +12,7 @@ import unittest
 import inspection_cli as fixture
 
 DRIVER = Path(sys.argv.pop(1)).resolve()
+COMPARE_SQL = Path(__file__).resolve().parents[1] / 'examples/sqlite/compare-records.sql'
 
 
 class SQLiteCli(unittest.TestCase):
@@ -102,6 +103,26 @@ class SQLiteCli(unittest.TestCase):
         self.assertEqual(sorted(r[0] for r in db.execute('SELECT section FROM coverage')),
                          sorted(query['coverage']['supportedSections']))
         self.assertEqual(db.execute('SELECT SUM(record_count) FROM coverage').fetchone()[0], len(rows))
+
+    def test_compare_stored_exports_by_section_and_slot(self):
+        # F06 sections 2 and 3. Removing the two empty unit slots shifts the
+        # city record without changing its bytes. Replace the first token too.
+        other = self.root / 'other.sav'
+        data = fixture.save_bytes()
+        struct.pack_into('<I', data, fixture.UNITS + 0x1a, 0x80000002)
+        other.write_bytes(data)
+        full, short = self.root / 'full.sqlite', self.root / 'short.sqlite'
+        for source, target in ((self.source, full), (other, short)):
+            self.run_cli('export', source, '--sqlite', target)
+        query = COMPARE_SQL.read_text(encoding='utf-8')
+        for earlier, later, change in ((full, short, 'removed'), (short, full, 'added')):
+            db = self.database(earlier)
+            db.execute('ATTACH DATABASE ? AS later', (str(later),))
+            rows = db.execute(query).fetchall()
+            self.assertEqual([(slot, action) for section, slot, action, *_ in rows if section == 'units'],
+                             [(0, 'changed'), (1, change), (2, change)])
+            self.assertFalse(any(section == 'cities' for section, *_ in rows))
+        self.assertEqual(other.read_bytes(), data)
 
     def test_existing_source_destination_and_failed_paths_are_preserved(self):
         self.run_cli('export', self.source, '--sqlite', self.source, status=2)

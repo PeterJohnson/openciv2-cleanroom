@@ -58,10 +58,21 @@ provider is implemented. Missing supplied values stop explicitly rather than
 falling back to RNG, clocks or guessed outputs.
 
 The [coverage ledger](coverage.json) maps registered operations to X02 dispositions,
-comparison surfaces, evidence entries and bounded gaps. G01–G23 integration
-families remain unexecuted until their actual gameplay exists and has evidence.
+comparison surfaces, evidence entries and bounded gaps. Each G01–G23 row
+points to a qualification gap with earlier milestone evidence and the work
+needed for release. The inventory checker compares the scenario and decisive
+comparisons with X02 §9. Apply the required variants in that section too.
+The earlier reviews retain their own scope. No integration family has an
+executed fixture in the 57-case selection. M6 supplies the live desktop
+evidence for G16–G18.
 A document, registration, implementation, vector and passing execution are separate
 facts; do not report a percentage across those different denominators.
+
+The native/browser comparator requires one invocation of each host. It
+rechecks the compiled inputs, reporting tools, ledger, selection and complete
+adapter file inventories while both builds are available. Regenerate both
+reports after merging changes to those inputs. Keep prior reports with the
+source and artifacts they tested.
 
 Scripted city fixtures exercise absence, caching, wrapping, selection order,
 partial failure, nested entries and missing results. Provider request IDs are

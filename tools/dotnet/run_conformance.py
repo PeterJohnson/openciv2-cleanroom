@@ -73,8 +73,22 @@ def reporting_sources(root=ROOT):
     paths.update((root / "tools/dotnet").glob("*.cjs"))
     paths.add(root / "docs/conformance/selection.json")
     paths.add(root / "docs/conformance/registry.json")
+    paths.add(root / "docs/conformance/coverage.json")
     paths.add(root / "docs/algorithms/X02-whole-game-conformance.md")
     return {path.relative_to(root).as_posix(): write_identity.sha(path) for path in sorted(paths)}
+
+
+def run_inputs(manifest):
+    sources = reporting_sources()
+    for entry in manifest["cases"]:
+        sources[entry["path"]] = entry["sha256"]
+        sources[entry["historicalPath"]] = entry["historicalSha256"]
+    return sources
+
+
+def browser_artifacts(bundle):
+    runner.require((bundle / "index.html").is_file(), "Missing browser bundle")
+    return {str(p): write_identity.sha(p) for p in sorted(bundle.rglob("*")) if p.is_file()}
 
 
 def artifact_hashes(adapter):
@@ -137,13 +151,11 @@ def main():
     parser.add_argument("--node", default="node")
     args = parser.parse_args()
     manifest, paths = selection()
-    initial_sources = {**reporting_sources(), **{path.relative_to(ROOT).as_posix(): write_identity.sha(path) for path in paths},
-                       **{c["historicalPath"]: c["historicalSha256"] for c in manifest["cases"]}}
+    initial_sources = run_inputs(manifest)
     metadata = {}
     if args.browser_bundle:
         bundle = args.browser_bundle.resolve()
-        artifacts = {str(p): write_identity.sha(p) for p in sorted(bundle.rglob("*")) if p.is_file()}
-        runner.require(bool(artifacts), "Missing browser bundle")
+        artifacts = browser_artifacts(bundle)
         identity, results, metadata = browser_run(bundle, args.node, paths)
     else:
         runner.require(bool(args.adapter), "Missing managed adapter command")

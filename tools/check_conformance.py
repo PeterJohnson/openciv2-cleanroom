@@ -162,7 +162,16 @@ def validate(root=ROOT):
             require(digest(local_file(root, evidence["path"])) == evidence["sha256"], "evidence hash mismatch")
     integrations = indexed(ledger["integrationFamilies"], "integration")
     x02 = local_file(root, specs["X02"]["path"]).read_text(encoding="utf-8")
-    require(set(integrations) == set(re.findall(r"^\| (G\d\d) \|", x02, re.M)), "integration inventory mismatch")
+    scenarios = re.findall(r"^\| (G\d\d) \| (.*?) \| (.*?) \|$", x02, re.M)
+    require(len(scenarios) == len(integrations) and {s[0] for s in scenarios} == integrations.keys(),
+            "integration inventory mismatch")
+    for family, scenario, comparisons in scenarios:
+        row = integrations[family]
+        require(row["specificationAnchor"] == specs["X02"]["path"] + "#9-integration-scenario-backlog",
+                f"incorrect X02 integration anchor: {family}")
+        require((row["scenario"], row["comparisonSurfaces"]) == (scenario, comparisons),
+                f"stale X02 integration requirements: {family}")
+        require(row["lastRun"] is not None or row["gaps"], f"unexecuted integration without a gap: {family}")
     for row in [*rows.values(), *integrations.values()]:
         anchor(root, row["specificationAnchor"])
         require(set(row["gaps"]) <= gaps.keys(), "unknown gap")

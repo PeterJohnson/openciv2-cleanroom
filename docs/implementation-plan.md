@@ -24,7 +24,7 @@ transport bridge are outside the delivery plan.
 | M5b | [Classic art on desktop](content/desktop-options.md#m5b--classic-art-on-desktop) | Implemented on Linux. [Corrective review](validation/m5b-artwork-review.md) covers the editor, launch paths and illustration bindings. Ready for independent hands-on review. |
 | M5c | [Sound and Civilopedia](content/desktop-options.md#m5c--sound-and-civilopedia) | Implemented on Linux. [Corrective verification](validation/m5c-corrections.md) covers both local modes. Device listening and personal installation review remain open. |
 | M6 | Desktop original-peer multiplayer | [In progress](m6.md). G16–G18 still require original-peer qualification in both host roles. |
-| M7 | Complete conformance evidence and distributable releases | Planned |
+| M7 | Complete conformance evidence and distributable releases | [In progress](m7.md). Portable replay and Linux CLI checks started alongside M6. |
 
 Platform checks grow with each slice. CI passes core/CLI, Lua/SQLite and package
 checks on Linux x64, macOS ARM64 and Windows x64; Chromium executes portable,
@@ -1530,6 +1530,10 @@ in both directions on desktop. Browser releases have single-player and hotseat
 gates; browser mixed-peer sessions are outside this milestone.
 
 ## M7 — Close conformance and package releases
+
+Track [M7 evidence and remaining work](m7.md) separately from the
+[M6 desktop qualification](m6.md). Reconcile G16–G18 and repeat affected
+checks against the combined candidate before making release claims.
 
 - Close the applicable [M2-F01–F08 follow-ups](m2-closeout.md#explicit-follow-up-work)
   before claiming full performance/platform/device acceptance. GPU promotion
