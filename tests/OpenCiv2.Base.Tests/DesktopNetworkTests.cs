@@ -4368,6 +4368,19 @@ public sealed partial class DesktopNetworkTests
                     Assert.False(((ILocalOptions)remote).ReadOptions(two)!.EndOfTurn);
                     Assert.True(globals.TransientFlags.EndOfTurn);
                     globals.TransientFlags.EndOfTurn = savedWait;
+
+                    // Finish the current actor before U04 can offer input for its successor.
+                    var skipped = two.ObserveSinglePlayer()!.ActiveUnit!.Value;
+                    var point = second.World.Entities.Units.At(skipped.Slot).Position;
+                    var next = PlaceWarrior(second, remote, b.LocalCivilization, point);
+                    Run(second, remote, PlayerMovementCommands.Skip, new NamedValue("unit", new CommandValue.Unit(skipped)));
+                    Assert.True(((ILocalOptions)remote).ReadOptions(two)!.ResumeMovement);
+                    Assert.False(UnitActivation.Selectable(second.World, second.Process.Rules.Definitions, skipped.Slot.Value));
+                    Assert.True(UnitActivation.Selectable(second.World, second.Process.Rules.Definitions, next.Value));
+                    Run(second, remote, NetworkTurns.Advance);
+                    Assert.True(two.ObserveSinglePlayer()!.CanAct);
+                    Assert.NotEqual(skipped, two.ObserveSinglePlayer()!.ActiveUnit);
+                    Assert.False(((ILocalOptions)remote).ReadOptions(two)!.ResumeMovement);
                 }
                 if (assets)
                 {

@@ -217,7 +217,7 @@ public abstract partial class LocalGameplaySession
 
         var skip = PlayerMovementCommands.DefineSkip(_ => new(Gameplay.Movement, Gameplay.Focus, inputs,
             () => presentation.View().Cursor, hall, recipient, presentation.Visit, presentation.Intelligence, presentation.Capture, presentation.Hut)
-        { Reports = Reports });
+        { Reports = Reports, DeferSkipFocus = this is NetworkTurns { WaitingForUnit: true } });
         runtime.RegisterCommand(skip with
         {
             Admit = (actor, request, _) => new(UnitOrderAdmission(actor, request)),

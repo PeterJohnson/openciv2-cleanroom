@@ -16,6 +16,7 @@ public sealed record PlayerMovementBinding(SinglePlayerMovement Movement, UnitFo
     Func<CaptureCityVisit, InteractionSpec> Capture, Func<HutCityVisit, InteractionSpec> Hut)
 {
     public GameReportServices? Reports { get; init; }
+    internal bool DeferSkipFocus { get; init; }
 }
 
 /// <summary>Player admission for U02 followed by actual U04 focus and pending game outcomes.
@@ -125,7 +126,9 @@ public static partial class PlayerMovementCommands
                                 context.World.PlayerPhaseActive = context.World.TurnLoopActive = false;
                                 context.Effect("game.closed", OwnedList<NamedValue>.Empty);
                             }
-                            else
+                            // The suspended U04 cycle still holds the skipped actor. Let it
+                            // exit before the human phase selects and runs the next orders.
+                            else if (!skip || !binding.DeferSkipFocus)
                             {
                                 child = new UnitFocusOperation(binding.Focus.Begin(binding.Cursor(), 0, context.World.Multiplayer.LocalHuman,
                                     call + "/focus"), binding.Recipient, binding.Intelligence);
