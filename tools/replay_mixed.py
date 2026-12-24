@@ -4423,7 +4423,55 @@ def verify_linux_rivers(root, validation, checker):
             check(packet[262:].split(b'\0')[0].lower(), rb'\scenario\rivers', 'installed campaign')
 
 
+def verify_linux_trio(root, validation, checker):
+    linux_captures(root, validation / 'm6-linux-trio-2026-12-24.json', checker)
+    first = root / 'lxtrio'
+    second = first / 'second'
+
+    def snapshot(folder, name):
+        return json.loads((folder / (name + '.json')).read_bytes())
+
+    check((first / 'input.NET').read_bytes(), (root / 'east.net').read_bytes(), 'same clock input')
+    links = []
+    transfer = [14, 16, 15, 22]
+    for folder, civ, name, gold, advance in [(first, 3, 'Vikings', 114, 8), (second, 2, 'Babylonians', 53, 1)]:
+        original, successor = snapshot(folder, 'final')['turnSignals']
+        check([s['kind'] for s in original['signals']],
+              [22, 156, 139, 140, 141, 142, 109, 109, 109, 143] + transfer, 'original movement and exit')
+        check(original['signals'][-5]['civilization'], civ, 'seat before transfer')
+        check([s['kind'] for s in successor['signals']], [139, 140, 141, 142, 109, 109, 143] * 4 + transfer,
+              'four movement barriers and transfer to Babylon')
+        links.append(successor['link'])
+        state = snapshot(folder, 'final34')['play']
+        check((state['Turn'], state['Civilization'], state['Gold'], state['Research']['Advance'], state['CanAct']),
+              (34, name, gold, advance, True), 'playable after timed wait')
+    for tx, rx in [('tx', 'rx'), ('rx', 'tx')]:
+        check((first / f'{links[0]}-{tx}.bin').read_bytes(), (second / f'{links[1]}-{rx}.bin').read_bytes(),
+              'identical replacement stream')
+    signals = snapshot(first, 'final')['turnSignals'][1]['signals']
+    check(signals[21]['elapsedMs'] - signals[20]['elapsedMs'] > 60000, True, 'idle after third completion')
+    check(snapshot(first, 'idle48')['turnTimer'], 'Time remaining  0:00', 'expiry')
+    check(snapshot(first, 'sync')['resynchronizationPending'], True, 'resync requested')
+    check(snapshot(first, 'play32')['resynchronizationPending'], False, 'resync completed')
+    check(snapshot(first, 'sent')['message'], 'Host transfer sent.', 'second transfer')
+    check(snapshot(second, 'ended34')['play']['Turn'], 35, 'second successor reached research')
+    check(snapshot(second, 'ended34')['prompt'], 'Choose the next advance.', 'last observed prompt')
+
+    for name, turn, mask in [('original', 31, 14), ('vikings', 31, 12), ('babylon', 31, 12),
+                             ('v34', 34, 12), ('b34', 34, 12), ('bsolo', 34, 4)]:
+        data = (first / (name + '.NET')).read_bytes()
+        check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, mask), name)
+    v, b = [(first / name).read_bytes() for name in ('v34.NET', 'b34.NET')]
+    check(unit_offset(v), 41260, 'east map')
+    check(v[41260:41812], b[41260:41812], 'all nine unit and three city records')
+    # Historical C02 discrepancy at (18,32), W01 tile 1289.
+    check([(i, a, c) for i, (a, c) in enumerate(zip(v, b)) if a != c],
+          [(40, 3, 2), (41, 3, 2), (35455, 247, 39), (41875, 65, 19), (41877, 41, 31), (44823, 3, 2)],
+          'local fields and worked tile')
+
+
 def verify_linux_clocks(root, validation, checker):
+    verify_linux_trio(root, validation, checker)
     linux_captures(root, validation / 'm6-linux-clock-2026-12-24.json', checker)
 
     def state(name, turn, rounds):

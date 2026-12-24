@@ -50,12 +50,34 @@ if [[ $1 == host ]]; then
     ip link set original netns "$game"
 else
     echo "4096 120000 33554432" > /proc/sys/net/ipv4/tcp_rmem
+    if [[ ${M6_SECOND_GUEST:-} == 1 ]]; then
+        desktop+=(--bind-address 127.0.0.2)
+    fi
     "$peer" &
     game=$!
     echo "At Available Players run: touch '$out/ready'"
     until [[ -e $out/ready ]]; do kill -0 "$game"; sleep .2; done
 fi
+second=
+if [[ $1 == join && ${M6_SECOND_GUEST:-} == 1 ]]; then
+    # Serialize UI setup on the shared X display. Open the gate only after
+    # the first registration is visible in the original's lobby.
+    (
+        until [[ -e $out/second-ready ]]; do
+            [[ ! -e $out/ui/stop ]] || exit 0
+            kill -0 "$game"
+            sleep .2
+        done
+        mkdir "$out/second"
+        GTK_IM_MODULE=gtk-im-context-simple OPENCIV2_NETWORK_CAPTURE="$out/second" \
+            python3 tools/dotnet/run_lobby_desktop.py --output "$out/second/ui" --external join \
+            --second-guest --bind-address 127.0.0.3 "${options[@]}"
+    ) &
+    second=$!
+    echo "After the first player connects run: touch '$out/second-ready'"
+fi
 GTK_IM_MODULE=gtk-im-context-simple OPENCIV2_NETWORK_CAPTURE="$out" "${desktop[@]}"
+if [[ -n ${second:-} ]]; then wait "$second"; fi
 # An opt-in second desktop uses a fresh process, storage and capture directory.
 # With a cleanroom first host this tests rejoining after promoting the original.
 if [[ -e $out/rejoin ]]; then

@@ -81,18 +81,21 @@ def main():
     parser.add_argument('--external', choices=('host', 'join'),
                         help='Launch only this cleanroom role. Use the UI with an external peer until desktop exit or OUTPUT/stop.')
     parser.add_argument('--bind-address', type=ipaddress.IPv4Address, help='Local address for --external')
+    parser.add_argument('--second-guest', action='store_true', help='Use a distinct player name on a second external join')
     parser.add_argument('--load-net', type=Path, help='Start --external host from a private classic NET')
     parser.add_argument('--rivers', type=Path, help='Install a private Rivers campaign directory for this external peer')
     parser.add_argument('--player-script', type=Path, help='Load a local player script in the external automation desktop')
     args = parser.parse_args()
     if (args.bind_address or args.rivers or args.player_script) and not args.external:
         parser.error('--bind-address, --rivers and --player-script require --external')
+    if args.second_guest and args.external != 'join':
+        parser.error('--second-guest requires --external join')
     if args.load_net and (args.external != 'host' or args.load_net.suffix.lower() != '.net'):
         parser.error('--load-net requires --external host and a .NET file')
     if args.external:
         unsupported = [key for key, value in vars(args).items()
                        if value and key not in ('output', 'desktop', 'content', 'external', 'bind_address', 'load_net', 'lan',
-                                                'rivers', 'player_script')]
+                                                'rivers', 'player_script', 'second_guest')]
         if unsupported:
             parser.error(f'Use the desktop UI for external peer options: {unsupported}')
     if args.intelligence_expiry:
@@ -320,7 +323,7 @@ def main():
                 for char in address_text:
                     driver.key('period' if char == '.' else char)
                 time.sleep(.3)
-            if role == 'third' and name in ('network-join', 'network-find'):
+            if (role == 'third' or args.second_guest) and name in ('network-join', 'network-find'):
                 driver.activate(window)
                 driver.click(window, control('player-name'))
                 driver.chord('Control_L', 'a')
