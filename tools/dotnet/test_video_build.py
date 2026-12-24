@@ -19,6 +19,8 @@ class VideoBuildTests(unittest.TestCase):
             (self.output / name).write_text(name)
         (self.output / 'ffmpeg-test.tar.xz').write_bytes(b'source archive')
         shutil.copyfile(video.__file__, self.output / 'build_video.py')
+        if (self.output / 'video_macos.py').exists():
+            shutil.copyfile(Path(video.__file__).with_name('video_macos.py'), self.output / 'video_macos.py')
         self.receipt = video.expected(self.dependency) | dict(files={name: video.sha(self.output / name) for name in video.names(self.dependency)})
         self.write()
         self.patch = patch.object(video, 'pin', return_value=self.dependency)
@@ -59,6 +61,10 @@ class VideoBuildTests(unittest.TestCase):
         muxers = ' E f32le PCM float output\n E rawvideo Raw frames\n'
         protocols = 'Input:\n  file\n  pipe\nOutput:\n  file\n  pipe\n'
         def output(command, **kwargs):
+            if command[0] == 'lipo':
+                return 'arm64'
+            if command[0] == 'otool':
+                return 'ffmpeg:\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0)\n'
             if command[0] == 'readelf':
                 return ' (NEEDED) Shared library: [libc.so.6]\n'
             if command[-1] == '-version':

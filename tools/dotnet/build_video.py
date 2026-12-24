@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build/verify the pinned Linux desktop AVI provider; no system FFmpeg dependency.
+"""Build/verify the pinned desktop AVI provider; no system FFmpeg dependency.
 
 The executables statically include FFmpeg libraries, use only OS C/math libraries,
 and ship with unmodified source, license and the exact build recipe. Other hosts
@@ -39,7 +39,8 @@ def pin():
 
 
 def names(dependency):
-    return ['ffmpeg', 'ffprobe', 'FFMPEG-LICENSE.txt', 'FFMPEG-REBUILD.txt',
+    extra = ['video_macos.py'] if platform.system() == 'Darwin' else []
+    return extra + ['ffmpeg', 'ffprobe', 'FFMPEG-LICENSE.txt', 'FFMPEG-REBUILD.txt',
             'build_video.py', f"ffmpeg-{dependency['version']}.tar.xz"]
 
 
@@ -58,10 +59,14 @@ def inspect(output, dependency):
         license_text = ' '.join(subprocess.check_output([str(output / name), '-L'], text=True, stderr=subprocess.DEVNULL).split())
         if 'GNU Lesser General Public License' not in license_text or 'version 2.1' not in license_text:
             raise ValueError('Unexpected video tool license: ' + name)
-        dynamic = subprocess.check_output(['readelf', '-d', str(output / name)], text=True)
-        libraries = [line.split('[')[1].split(']')[0] for line in dynamic.splitlines() if '(NEEDED)' in line]
-        if not libraries or set(libraries) - {'libc.so.6', 'libm.so.6', 'libpthread.so.0', 'libdl.so.2', 'librt.so.1', 'libgcc_s.so.1'}:
-            raise ValueError('Unexpected external video library: ' + repr(libraries))
+        if platform.system() == 'Darwin':
+            import video_macos
+            libraries = video_macos.libraries(output / name)
+        else:
+            dynamic = subprocess.check_output(['readelf', '-d', str(output / name)], text=True)
+            libraries = [line.split('[')[1].split(']')[0] for line in dynamic.splitlines() if '(NEEDED)' in line]
+            if not libraries or set(libraries) - {'libc.so.6', 'libm.so.6', 'libpthread.so.0', 'libdl.so.2', 'librt.so.1', 'libgcc_s.so.1'}:
+                raise ValueError('Unexpected external video library: ' + repr(libraries))
         versions[name] = dict(version=version, libraries=libraries)
     def formats(option):
         text = subprocess.check_output([str(output / 'ffmpeg'), '-hide_banner', option], text=True)
@@ -85,6 +90,8 @@ def verify(output, execute=True):
         raise ValueError('Video build files are missing or changed')
     if files[f"ffmpeg-{dependency['version']}.tar.xz"] != dependency['sha256'] or files['build_video.py'] != sha(Path(__file__)):
         raise ValueError('Video source/rebuild input mismatch')
+    if 'video_macos.py' in files and files['video_macos.py'] != sha(Path(__file__).with_name('video_macos.py')):
+        raise ValueError('Mac video builder mismatch')
     if execute and receipt.get('tools') != inspect(output, dependency):
         raise ValueError('Video executable identity changed')
     return receipt
@@ -119,11 +126,14 @@ def build(output, archive, jobs):
         shutil.copyfile(archive, staging / f"ffmpeg-{dependency['version']}.tar.xz")
         shutil.copyfile(Path(__file__), staging / 'build_video.py')
         (staging / 'FFMPEG-LICENSE.txt').write_bytes((source / 'COPYING.LGPLv2.1').read_bytes())
+        if platform.system() == 'Darwin':
+            shutil.copyfile(Path(__file__).with_name('video_macos.py'), staging / 'video_macos.py')
+        host = 'Apple silicon macOS with Command Line Tools' if platform.system() == 'Darwin' else 'Linux with a C compiler, binutils and GNU make'
         compiler_version = subprocess.check_output([compiler, '--version'], text=True)
         recipe = ('OpenCiv2 uses the separate FFmpeg command-line tools, licensed under LGPL 2.1 or later.\n'
                   'Upstream: https://ffmpeg.org/\nSource: ' + dependency['url'] + '\n'
                   'Source SHA-256: ' + dependency['sha256'] + '\nNo source modifications.\n'
-                  'Build on Linux with a C compiler, binutils and GNU make. Extract the included archive, then run:\n'
+                  f'Build on {host}. Extract the included archive, then run:\n'
                   ' '.join(command) + '\nmake -j' + str(jobs) + ' ffmpeg ffprobe\n\n'
                   'The tools statically include FFmpeg libraries and dynamically use OS runtime libraries.\n'
                   'The application communicates over pipes; it does not link against FFmpeg.\n\n' + compiler_version)
@@ -145,8 +155,8 @@ def main():
     parser.add_argument('--jobs', type=int, default=min(8, os.cpu_count() or 1))
     parser.add_argument('--verify', action='store_true')
     args = parser.parse_args()
-    if platform.system() != 'Linux':
-        raise ValueError('The pinned video build is currently qualified for Linux only')
+    if platform.system() != 'Linux' and (platform.system(), platform.machine()) != ('Darwin', 'arm64'):
+        raise ValueError('The pinned video build is available on Linux and Apple silicon macOS')
     if not 1 <= args.jobs <= 64:
         raise ValueError('Build jobs must be 1..64')
     if args.archive and not args.archive.is_file():
