@@ -3743,6 +3743,52 @@ def linux_captures(root, manifest_path, checker):
             check(hashlib.sha256((root / trial / name).read_bytes()).hexdigest(), digest, name)
 
 
+def verify_linux_loss(root, validation, checker):
+    linux_captures(root, validation / 'm6-linux-loss-2026-12-24.json', checker)
+    late = root / 'lxstop'
+    for name in ('unavailable', 'retry'):
+        state = json.loads((late / (name + '.json')).read_bytes())
+        check((state['kind'], state['message']), ('new-game-setup', 'No civilizations are available.'), name)
+    check(sorted(profile_masks(checker, path) for path in late.glob('tcp-*-rx.bin')),
+          [(2, 3, 2, 2, 0), (3, 3, 2, 2, 0)], 'only the original host remains alive')
+    check(len(list(late.glob('tcp-*-tx.bin'))), 2, 'same desktop retried once')
+    for path in late.glob('tcp-*-tx.bin'):
+        check([kind for kind, _ in river_packets(path.read_bytes())], [47, 18, 50], 'no seat claimed')
+
+    folder = root / 'lxabort'
+    rx, = folder.glob('tcp-*-rx.bin')
+    check(profile_masks(checker, rx), (2, 7, 0, 0, 6), 'both seats offered in the lobby')
+    profile, = [body for kind, body in river_packets(rx.read_bytes()) if kind == 6]
+    check(profile[262:].split(b'\0')[0].lower(), rb'\scenario\rivers', 'installed campaign')
+
+    def snapshot(name):
+        return json.loads((folder / (name + '.json')).read_bytes())
+
+    for name, status, rounds in [('joined', 'Ready', 0), ('active', 'Ready', 0), ('running', 'Running', 1),
+                                 ('paused', 'Paused', 1), ('ended', 'Stopped', 1)]:
+        state = snapshot(name)
+        play, task = state['play'], state['automation']
+        check((play['Turn'], play['Observation']['Observer']['Value'], play['Gold'], play['CompletedRounds']),
+              (2, 2, 67, rounds), name)
+        check((play['CanAct'], play['Stopped'], task['Status'], task['Paused']),
+              (name == 'active', name == 'ended', status, status == 'Paused'), name)
+        if name in ('running', 'paused'):
+            check(task['Detail'], 'Submitted turn 2', name)
+    ended = snapshot('ended')
+    check((ended['kind'], ended['message']), ('network-disconnected', 'Lost connection to the host.'), 'loss')
+    check(ended['automation'], dict(Status='Stopped', Detail='Network session ended', CanStart=False,
+                                    CanPause=False, CanCancel=False, Paused=False), 'released controller')
+    back = snapshot('back')
+    check((back['kind'], back['controls']['network']['enabled']), ('new-game-setup', True), 'return to setup')
+    trace, = snapshot('final')['turnSignals']
+    check([(s['direction'], s['kind']) for s in trace['signals']],
+          [('rx', 22), ('rx', 156), ('rx', 139), ('tx', 140), ('rx', 141), ('rx', 142), ('tx', 143)],
+          'one movement completion without handoff')
+    tx, = folder.glob('tcp-*-tx.bin')
+    check([body for kind, body in river_packets(tx.read_bytes()) if kind == 143],
+          [struct.pack('<7i', 2, 0, 0, 0, 0, 0, 0)], 'seat two only')
+
+
 def verify_linux_wait(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-wait-2026-12-24.json', checker)
     folder = root / 'lxwait'
@@ -4048,6 +4094,7 @@ def main():
     parser.add_argument('--checker', required=True, type=Path)
     corpus = parser.add_mutually_exclusive_group()
     corpus.add_argument('--linux-clocks', action='store_true', help='Check mixed turns 19 and 33 and both transfers')
+    corpus.add_argument('--linux-loss', action='store_true', help='Check Rivers late joins and abrupt original host loss')
     corpus.add_argument('--linux-wait', action='store_true', help='Check initial and post-movement waits with a live clock restart')
     corpus.add_argument('--linux-research', action='store_true', help='Check live Viking research and simultaneous movement')
     corpus.add_argument('--linux-tasks', action='store_true', help='Check both live consoles and the paused host return')
@@ -4127,6 +4174,10 @@ def main():
     corpus.add_argument('--sandbox-roster', dest='profile_trial', action='store_const', const='roster',
                         help='Check simultaneous running profiles with and without a second live joiner')
     args = parser.parse_args()
+    if args.linux_loss:
+        verify_linux_loss(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified two unavailable seat responses and stopped automation after original host loss')
+        return
     if args.linux_wait:
         verify_linux_wait(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified simultaneous wait text, timer restart and return to input')

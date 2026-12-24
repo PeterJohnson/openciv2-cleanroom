@@ -1,0 +1,136 @@
+{
+  "lxstop": {
+    "connections": [
+      {
+        "rx": {
+          "bytes": 7232,
+          "sha256": "cb5bbc27a64d1ac04bc2be78d496dbfe28201657db86f634539cb0e8827063f3",
+          "frames": 6,
+          "kinds": {
+            "transport": 1,
+            "40": 1,
+            "4": 1,
+            "6": 1,
+            "9": 1,
+            "19": 1
+          }
+        },
+        "tx": {
+          "bytes": 256,
+          "sha256": "ac3703de39395fe7e297bb487c2007ae8ada56af4651818d17a40b6bd454b107",
+          "frames": 3,
+          "kinds": {
+            "47": 1,
+            "18": 1,
+            "50": 1
+          }
+        }
+      },
+      {
+        "rx": {
+          "bytes": 8064,
+          "sha256": "3c8bf24a46f7d2b44adbac3ede66cbe874822a3be644f2d5857b901b406f2946",
+          "frames": 7,
+          "kinds": {
+            "transport": 1,
+            "40": 1,
+            "4": 1,
+            "6": 1,
+            "9": 1,
+            "21": 1,
+            "19": 1
+          }
+        },
+        "tx": {
+          "bytes": 256,
+          "sha256": "ac3703de39395fe7e297bb487c2007ae8ada56af4651818d17a40b6bd454b107",
+          "frames": 3,
+          "kinds": {
+            "47": 1,
+            "18": 1,
+            "50": 1
+          }
+        }
+      }
+    ],
+    "udpBySize": {},
+    "files": {
+      "clock.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retry.json": "a99c756a1f40152eebe26399c8575b23ad39ac1e6ac87fde13ffa2e5ede49cc7",
+      "ui/join.json": "a99c756a1f40152eebe26399c8575b23ad39ac1e6ac87fde13ffa2e5ede49cc7",
+      "ui/join.json.identity.json": "38be296226aeb10443909062488158ada8583e268bf01a242dea41b483e78ba6",
+      "unavailable.json": "a99c756a1f40152eebe26399c8575b23ad39ac1e6ac87fde13ffa2e5ede49cc7",
+      "wine.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "lxabort": {
+    "connections": [
+      {
+        "rx": {
+          "bytes": 54656,
+          "sha256": "03902de18e59a2118beb9d9711098b67564a9908bd082af2a8715989ebdd27e0",
+          "frames": 75,
+          "kinds": {
+            "transport": 1,
+            "19": 1,
+            "4": 2,
+            "40": 3,
+            "6": 1,
+            "9": 1,
+            "42": 2,
+            "38": 1,
+            "10": 1,
+            "21": 39,
+            "37": 1,
+            "22": 1,
+            "51": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "156": 1,
+            "139": 1,
+            "44": 4,
+            "141": 1,
+            "142": 1
+          }
+        },
+        "tx": {
+          "bytes": 1216,
+          "sha256": "a12f3f80b3631ce17b04b4cfc7948dd16cd2fba77755c1d08a838674207ef818",
+          "frames": 12,
+          "kinds": {
+            "47": 1,
+            "18": 1,
+            "48": 1,
+            "46": 1,
+            "43": 4,
+            "140": 1,
+            "21": 2,
+            "143": 1
+          }
+        }
+      }
+    ],
+    "udpBySize": {},
+    "files": {
+      "active.json": "7ad2cb24f99f8182ebdc103bd263fe6aefb0c4e40c5e66eea0ea1998a82f1832",
+      "back.json": "b91cbd1d809f05bbd05d86d8b91b925688066c0eee74c8a0efe8e2fdb7ae8bd8",
+      "ended.json": "905b364d6f4689fac26b297118b1c5303c12c99164fa38dae8dad897754004a7",
+      "joined.json": "5d2ce623822bec90e6429f7fb25ed983b2a8c07891b7e6b9cbde0b0bdfb909b8",
+      "paused.json": "9b2446cf2162469039af8d0a5f93f36784f006ce865c5dd8fba05eaee835ab17",
+      "running.json": "c1e42aa38e6fc3a07adc00e4131cbcc82cafcb387f373cde408e2f2f99d34462",
+      "ui/join.json": "b91cbd1d809f05bbd05d86d8b91b925688066c0eee74c8a0efe8e2fdb7ae8bd8",
+      "ui/join.json.identity.json": "38be296226aeb10443909062488158ada8583e268bf01a242dea41b483e78ba6",
+      "wine.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}
