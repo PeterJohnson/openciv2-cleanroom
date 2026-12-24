@@ -19,6 +19,7 @@ def main():
     parser.add_argument('--content', type=Path, default=Path('build/desktop/content'))
     parser.add_argument('--simultaneous', action='store_true')
     parser.add_argument('--drag', action='store_true', help='Hold each map drag past the N03 watchdog deadline and check capture release')
+    parser.add_argument('--timed-drag', action='store_true', help='Exercise --drag while the turn clock publishes revisions')
     parser.add_argument('--turn-notice', action='store_true', help='Let the first local turn announcement expire on each desktop')
     parser.add_argument('--decision-expiry', action='store_true', help='Leave the host city name prompt open until the turn clock expires')
     parser.add_argument('--autoplay', action='store_true', help='Enable one turn of autoplay via the custom timer')
@@ -101,6 +102,10 @@ def main():
                                                 'rivers', 'player_script', 'player_steps', 'second_guest')]
         if unsupported:
             parser.error(f'Use the desktop UI for external peer options: {unsupported}')
+    if args.timed_drag:
+        if args.autoplay or args.decision_expiry or args.intelligence_expiry:
+            parser.error('--timed-drag needs its own custom turn clock')
+        args.drag = True
     if args.intelligence_expiry:
         args.intelligence = True
         if args.autoplay or args.decision_expiry:
@@ -548,7 +553,7 @@ def main():
         if args.double:
             click('host', 'network-movement')
             click('host', 'network-production')
-        if args.autoplay or args.decision_expiry or args.intelligence_expiry:
+        if args.autoplay or args.decision_expiry or args.intelligence_expiry or args.timed_drag:
             driver.activate(windows['host'])
             click('host', 'network-time')
             driver.key('End')
@@ -559,7 +564,7 @@ def main():
                 driver.key('1')
                 click('host', 'network-start')
                 click('host', 'network-custom-time')
-            for key in ('180' if args.autoplay else '35' if args.intelligence_expiry else '15'):
+            for key in ('180' if args.autoplay or args.timed_drag else '35' if args.intelligence_expiry else '15'):
                 driver.key(key)
         click('host', 'network-start')
         if not args.claim_conflict:
@@ -1030,7 +1035,11 @@ def main():
                         started = time.monotonic()
                         time.sleep(8)
                         driver.move(window, x + 96, y)
-                        held = wait(lambda s: s['camera'] != first)['camera']
+                        sample = wait(lambda s: s['camera'] != first)
+                        held = sample['camera']
+                        if args.timed_drag:
+                            assert state['turnTimer'] and sample['turnTimer'] != state['turnTimer']
+                            assert sample['play']['Observation']['Revision'] > state['play']['Observation']['Revision']
                         time.sleep(4)
                         driver.move(window, x + 144, y)
                         time.sleep(.6)

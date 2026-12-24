@@ -78,7 +78,19 @@ internal sealed partial class MapControl
             return;
         }
 
-        CancelGesture();
+        // N03 clock ticks publish new observations while the pointer is down.
+        // Preserve capture for panning even if the tick lands between the
+        // press and the first motion. Never convert a stale press to an order.
+        bool samePan = NetworkDrag != null && pointer != null && !Targeting &&
+            actor is { } previous && value is { } current &&
+            previous.Unit == current.Unit && previous.Source == current.Source && previous.Domain == current.Domain;
+        if (samePan)
+        {
+            hold.Stop();
+            panOnly = true;
+        }
+        else
+        { CancelGesture(); }
         actor = value;
     }
 

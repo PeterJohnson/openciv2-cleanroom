@@ -4464,8 +4464,60 @@ def verify_rivers_founding(folder, task, flood_save):
     check(guest[41324:41412], host[41324:41412], 'same city after return')
 
 
+def verify_timed_drag(root):
+    for name, award, offsets, durations in [
+            ('lxdrag', 16, [0, 48, 48, 48, 48], [308, 18]),
+            ('lxpan', 4, [0, 48, 96, 96, 0], [10759, 653])]:
+        trial = root / name
+
+        def read(stage):
+            return json.loads((trial / (stage + '.json')).read_bytes())
+
+        check((trial / 'ui/resume.net').read_bytes() == (root / 'lxlate/ui/resume.net').read_bytes(),
+              True, name + ' village input')
+        for stage, turn, pending in [('sync', 18, True), ('active19', 19, False), ('turn20', 20, False)]:
+            view = read(stage)
+            check((view['play']['Turn'], view['resynchronizationPending']), (turn, pending), stage)
+        views = [read(stage) for stage in ('beforeDrag', 'drag', 'held', 'released', 'again')]
+        check([v['camera']['X'] - views[0]['camera']['X'] for v in views], offsets, name)
+        check(all(v['play']['Turn'] == 19 and v['play']['CanAct'] for v in views), True, 'active drag')
+        check(views[2]['play']['Observation']['Revision'] > views[1]['play']['Observation']['Revision'],
+              True, 'tick during drag')
+        link, = read('final')['turnSignals']
+        signals = link['signals']
+        drag = [s for s in signals if s['kind'] in (93, 94)]
+        check([(s['direction'], s['kind']) for s in drag], [('tx', 93), ('tx', 94)] * 2, name)
+        check([end['elapsedMs'] - start['elapsedMs'] for start, end in zip(drag[::2], drag[1::2])],
+              durations, 'drag durations')
+        expired = read('expired')
+        check((expired['play']['CanAct'], expired['turnTimer'], expired['message']),
+              (False, 'Time remaining  0:00', 'Waiting for other players…'), name)
+        host = (trial / 'h19.NET').read_bytes()
+        check((struct.unpack_from('<h', host, 28)[0], host[47]), (19, 6), name)
+        for slot, unit in [(0, (85, 67, 3, 1, 3, -1, 1)), (3, (85, 67, award, 1, -1, 0, 10))]:
+            start = unit_offset(host) + slot * 32
+            check(struct.unpack_from('<hhxxBB14xhhIxx', host, start), unit, name)
+            if name == 'lxpan':
+                guest = (trial / 'guest.NET').read_bytes()
+                other = unit_offset(guest) + slot * 32
+                check(guest[other:other+32], host[start:start+32], 'mixed unit records')
+
+        if name != 'lxpan':
+            continue
+        check([s['kind'] for s in signals if drag[0]['elapsedMs'] < s['elapsedMs'] < drag[1]['elapsedMs']],
+              [109], 'clock during capture')
+        for seconds in (31, 30, 29):
+            view = read(f'at{seconds}')
+            check((view['play']['Turn'], view['play']['CanAct'], view['turnTimer']),
+                  (19, True, f'Time remaining  0:{seconds}'), 'turn 19 countdown')
+        check(read('sent')['message'], 'Host transfer sent.', 'transfer after expiry')
+        successor = (trial / 'successor.NET').read_bytes()
+        check((struct.unpack_from('<h', successor, 28)[0], successor[47]), (20, 4), 'original successor')
+
+
 def verify_linux_returns(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-returns-2026-12-24.json', checker)
+    verify_timed_drag(root)
     for name in ('lxtransfer', 'lxlate'):
         trial = root / name
         check(json.loads((trial / 'sync.json').read_bytes())['resynchronizationPending'], True, 'queued resync')

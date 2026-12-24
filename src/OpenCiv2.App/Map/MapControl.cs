@@ -99,7 +99,7 @@ internal sealed partial class MapControl : Control
         StandardCursorType.TopLeftCorner, StandardCursorType.TopSide], type => new Cursor(type));
     private Point origin, last;
     internal NetworkTurns.DragWatchdog? NetworkDrag { get; set; }
-    private bool dragged, orderKeyDown, zoomGesture;
+    private bool dragged, panOnly, orderKeyDown, zoomGesture;
     private DrawReceipt? receipt, changedReceipt, firstReceipt;
     private long drawSequence;
     private static bool TraceLatency => MapRendererSession.TraceLatency;
@@ -514,7 +514,7 @@ internal sealed partial class MapControl : Control
         }
         acceptedTile = null;
         origin = last = e.GetPosition(this);
-        dragged = false;
+        dragged = panOnly = false;
         zoomGesture = !PlayInput && (e.KeyModifiers & KeyModifiers.Shift) != 0;
         pressedDirection = e.KeyModifiers == KeyModifiers.None ? Direction(origin) : null;
         pointer = e.Pointer;
@@ -594,7 +594,7 @@ internal sealed partial class MapControl : Control
         }
 
         var point = e.GetPosition(this);
-        bool pick = !dragged && new Rect(Bounds.Size).Contains(point)
+        bool pick = !dragged && !panOnly && new Rect(Bounds.Size).Contains(point)
             && Math.Max(Math.Abs(point.X - origin.X), Math.Abs(point.Y - origin.Y)) < 5;
         var direction = pressedDirection;
         ReleasePointer();

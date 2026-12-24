@@ -450,5 +450,203 @@
       "village.json": "5cfca185fb4572188d1a8e92cfffd3956ac2e9e3d85aa54dd1fe1201798111e4",
       "wine1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
+  },
+  "lxdrag": {
+    "connections": [
+      {
+        "rx": {
+          "bytes": 4864,
+          "sha256": "33d8d88e6e2090bc9027791d179b701da9ff85764580d8c4bbce5bbdb19cfd75",
+          "frames": 32,
+          "kinds": {
+            "47": 1,
+            "48": 1,
+            "46": 1,
+            "43": 11,
+            "140": 3,
+            "109": 3,
+            "21": 9,
+            "143": 2,
+            "117": 1
+          }
+        },
+        "tx": {
+          "bytes": 105536,
+          "sha256": "f65a39aaaac84495658b582f35f5e85f1bd9358a814b22cd754f6907a56275d4",
+          "frames": 171,
+          "kinds": {
+            "transport": 1,
+            "4": 2,
+            "40": 3,
+            "6": 1,
+            "9": 1,
+            "42": 2,
+            "38": 1,
+            "10": 1,
+            "7": 2,
+            "37": 1,
+            "22": 1,
+            "51": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "156": 1,
+            "44": 11,
+            "21": 62,
+            "161": 15,
+            "139": 3,
+            "141": 3,
+            "142": 3,
+            "109": 3,
+            "92": 24,
+            "117": 9,
+            "135": 4,
+            "93": 2,
+            "94": 2
+          }
+        }
+      }
+    ],
+    "udpBySize": {
+      "120": 8,
+      "412": 16
+    },
+    "files": {
+      "active.json": "4938784d0fba2fcb5ae10c1ef58808f92c1909c404453cc2e668461afc5ab447",
+      "active19.json": "e953076fd1b490eeb652144259e53bc71ac54a62cc9ba4c10529735fceddba3b",
+      "again.json": "c0a2087e1de68adb575ac8393c4ded8c5a1ca7bcd1c1af28dcff500d3fc38a3f",
+      "beforeDrag.json": "bdf09143381347c8688a89cb47b15d38b6fcc53e8ae094b5c8405d0056ed9869",
+      "daemon1.log": "bca895b19c4f4508226562056c6b49c37e2452bf17ab9113824b1f1cf1e5ab8e",
+      "drag.json": "0ad2a01a622a8aa42447385465789ee76720cae1de8e55e49ba384c6f488a1ae",
+      "expired.json": "20bbd01c088c8bbfe88ced1ff496b1bb34abaa87ff2ecebb6249993fe294096b",
+      "h19.NET": "2ff1e2d163170aa4ae8c0718d62dae6cf610543c7531b4c986553ab2f667a0ff",
+      "held.json": "dabb74ba275b7a7b458cb6c3b8013b1a94a8a82cd913af2e211a268fa6668b88",
+      "initialbeforeDrag.json": "cd7e14b73a8ce4b66f00a2b1138ebae3985e91d98797f9295df9a824a380024a",
+      "initialdrag.json": "8c9ffe3ec82cb40347a40c04da6a9ddcc011d2190df270fb69d20094a223fe92",
+      "move.json": "d011273edf55cf5a4e40065389409c03ffa73eddef4a21ac956598b0d5c5824f",
+      "played.json": "02f4da274c1c961003319e31a400c60fd4e4ea0aba3ca35c6b9053c4d243faf2",
+      "released.json": "40cd573c1745b06ecb185e63c4353bf557026a88b5a104b9ba67dd2aec363aa5",
+      "sync.json": "14c616c72ca26d0eb594c85a6feecd829d24e8bb13e10f442c17f992735ab064",
+      "turn20.json": "c5fe9be20325e445a04eae22ad17e537bcdaed5fad5dbedc057ebc214f36aef0",
+      "ui/host/Network-1.NET": "2ff1e2d163170aa4ae8c0718d62dae6cf610543c7531b4c986553ab2f667a0ff",
+      "ui/host.json": "ed1aa1cafa9de990e608e407ff7319a233825035d52e9d2a666b6502d36c4206",
+      "ui/host.json.identity.json": "95eb1596f0abc6e1aea4b966926fb8c14e96e8c504dcae92100bfc16c249d2a4",
+      "ui/resume.net": "5b9e656b0844d035780394e3aff28251d7c79205e5e262f807bb73ad02cbd89a",
+      "wait.json": "51807d15239efeefe2de12dedab010c80e0011be23876151e53478bff971c658",
+      "wine1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "lxpan": {
+    "connections": [
+      {
+        "rx": {
+          "bytes": 5312,
+          "sha256": "3d7956411f578cce08e90543f982af2e4c93212baf3f533ae998c2d1b9156b64",
+          "frames": 38,
+          "kinds": {
+            "47": 1,
+            "48": 1,
+            "46": 1,
+            "43": 13,
+            "140": 3,
+            "109": 3,
+            "21": 10,
+            "143": 3,
+            "110": 1,
+            "111": 1,
+            "16": 1
+          }
+        },
+        "tx": {
+          "bytes": 106944,
+          "sha256": "03c8dae93c7024ddfca6499ad6e5951d9c8d9da4bf3a9dbe03595c73add62809",
+          "frames": 180,
+          "kinds": {
+            "transport": 1,
+            "4": 3,
+            "40": 3,
+            "6": 1,
+            "9": 1,
+            "42": 2,
+            "38": 1,
+            "10": 1,
+            "7": 2,
+            "37": 1,
+            "22": 2,
+            "51": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "156": 1,
+            "44": 13,
+            "21": 65,
+            "161": 15,
+            "139": 3,
+            "141": 3,
+            "142": 3,
+            "109": 3,
+            "92": 24,
+            "117": 9,
+            "135": 4,
+            "93": 2,
+            "94": 2,
+            "14": 1,
+            "15": 1
+          }
+        }
+      }
+    ],
+    "udpBySize": {
+      "412": 16,
+      "120": 8
+    },
+    "files": {
+      "active.json": "4938784d0fba2fcb5ae10c1ef58808f92c1909c404453cc2e668461afc5ab447",
+      "active19.json": "f623abe43e363d23bef22f07d96a8be157e45360c43c5e6091e453b6ad31d934",
+      "active20.json": "d9520e7d29d3523d1ae1322ee3f9e03a0e8631a6d7bedceec9e9af5b882e1fc5",
+      "again.json": "ae3168c41abd4d90a869a9d6ec29f9156a53c82d32fc89c0d8298c975132fd3c",
+      "at29.json": "7a09acd9d8988887cb2171f376813e5e0f2457f70b1c54048068ea7a5a69a33e",
+      "at30.json": "fcda4b3ad85eb93bf29f6e1cec03cfff2f15fa01ea9b589b55e9da138e2989af",
+      "at31.json": "ce5c710590abb9e6f1a70fc454e4ede692879b17443bdd22248645b789ad6b7f",
+      "beforeDrag.json": "af722e82f003f5ef6bfc14eb73307ace9463ba669563627aae792fde99f3c9ef",
+      "daemon1.log": "cc9ad23998fa67a4ce130855e45e5ed89052193f28a83c6b8bb2f421b0457941",
+      "drag.json": "99e77604f9d3e4ccd6ccf80ecec047d19fa920da7c820a21e42e5895e779c3a3",
+      "expired.json": "01c7bbc5067a3f29eb1bcd4fa57df7f5ac5432f2258a2326ca87baaed6ceadec",
+      "guest.NET": "9553238dea88340bc00894643d746ebaf679a4f2b0a55d9b12a1093f3f623c57",
+      "h19.NET": "3c889548992039abf67e508ec4bb29fae6b54c9d0a1977fe01a136e231e55743",
+      "held.json": "461a14619a74e450209b28a57194a5ed78035540ce10da0741a436bf4004208c",
+      "move.json": "04ed9916db3ad89cbe698bec7c6ec75310c2772de65096b8ce5ee95aae196ceb",
+      "played.json": "a651a6d552c023b0f60668fa130c033cb8f704e7987ae11bf108eedeb3f76a39",
+      "released.json": "dcec14e15a2547309e61aa1dc88eab7834ae9f0cbbc731fbf55f3f8884e94e5e",
+      "sent.json": "1e30ba9629fc55bf49f24a5cc911038cca2f265b04e2c17755fe52407869a086",
+      "successor.NET": "59335eb326cc43aa7b94200288b6a8954d670b373dc859bf6e01c2e1d5c1e37a",
+      "sync.json": "14c616c72ca26d0eb594c85a6feecd829d24e8bb13e10f442c17f992735ab064",
+      "transfer.json": "e912941463d58b627baf58a92bb1427e9c216355c192d5ba581209c1cc41ca64",
+      "turn20.json": "4f284cc32de1828677057b9dc01f540b95632b128377b33c1424c2e4ab4ad17e",
+      "ui/host/Network-1.NET": "3c889548992039abf67e508ec4bb29fae6b54c9d0a1977fe01a136e231e55743",
+      "ui/host.json": "1e30ba9629fc55bf49f24a5cc911038cca2f265b04e2c17755fe52407869a086",
+      "ui/host.json.identity.json": "3002ad0c238c050719d3200e0154dbc09cfd0048778eaca1ce7adc3072edd3c6",
+      "ui/resume.net": "5b9e656b0844d035780394e3aff28251d7c79205e5e262f807bb73ad02cbd89a",
+      "wait.json": "51807d15239efeefe2de12dedab010c80e0011be23876151e53478bff971c658",
+      "wine1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
   }
 }
