@@ -4332,6 +4332,8 @@ def verify_linux_tasks(root, validation, checker):
         check(struct.unpack_from('<i', data, 12 + 0x14a + 8 * 0xf2 + 2 * 0x594 + 2)[0],
               50 if turn < due else 67, 'seat two treasury')
 
+    verify_rivers_founding(root / 'lxsettle', task, flood_save)
+
     # The successor received an unconsumed turn-three award on turn two.
     folder = root / 'lxunspent'
     task(folder, 'saved', 2, 1, 'Paused', first)
@@ -4415,6 +4417,51 @@ def verify_linux_tasks(root, validation, checker):
             task(folder, 'transfer', 3, 2, 'Completed', first + '\nSubmitted turn 2')
             flood_save(folder / 'successor.NET', 3, 4)
             flood_save(folder / 'next.NET', 4, 4)
+
+
+def verify_rivers_founding(folder, task, flood_save):
+    detail = 'found355.lua (1 submitted)'
+    started = task(folder, 'submitted', 1, 0, 'Running', detail)
+    check(started['prompt'], 'Name the new city', 'scripted scenario founding')
+    opened = task(folder, 'open', 2, 1, 'Running', detail)
+    for name in ('lost', 'queued'):
+        state = task(folder, name, 2, 1, 'Running', detail)
+        check(state['prompt'], 'Second flood', name)
+        check(state['command']['Interaction']['Id'], opened['command']['Interaction']['Id'], 'retained event')
+    task(folder, 'saved', 2, 1, 'Completed', detail)
+    check(task(folder, 'sync', 3, 2, 'Completed', detail)['message'], 'Sent current world to players.', 'sync')
+    check(task(folder, 'transfer', 3, 2, 'Completed', detail)['message'], 'Host transfer sent.', 'handoff')
+    old, new = json.loads((folder / 'final.json').read_bytes())['turnSignals']
+    sent = [n for n, _ in river_packets((folder / (new['link'] + '-tx.bin')).read_bytes())]
+    check([n for n in sent if n in (10, 7, 37, 14, 15)], [10, 7, 37, 7, 37, 7, 37, 14, 15],
+          'admission, resynchronization, transfer')
+    check([s['kind'] for s in new['signals']][-4:], [14, 16, 15, 22], 'original promotion')
+    check(sum(n == 106 for n, _ in river_packets((folder / (old['link'] + '-tx.bin')).read_bytes())),
+          1, 'one initial event popup')
+
+    # F06 Rivers geometry, 80 by 50 with 40 stored tiles per row.
+    tiles = 27716
+
+    def radius(limit):
+        return {(16 + x, 12 + y) for x in range(-limit, limit + 1) for y in range(-limit, limit + 1)
+                if (x + y) % 2 == 0 and abs(x) + abs(y) <= limit + 1}
+
+    claims, suppressed = radius(3), radius(5)
+    check((len(claims), len(suppressed)), (21, 45), 'city radius')
+    for name, turn, humans in [('before.NET', 1, 6), ('ui/host/scenarios/rivers/Network-1.NET', 2, 2),
+                               ('guest.NET', 2, 6), ('successor.NET', 3, 4), ('next.NET', 4, 4)]:
+        path = folder / name
+        flood_save(path, turn, humans)
+        data = path.read_bytes()
+        check(owned_cities(data, 1), [(16, 12, b'haven')], 'single scenario city')
+        check({(i % 40 * 2 + i // 40 % 2, i // 40) for i in range(2000) if data[tiles + 6 * i + 2] >> 5 == 1},
+              claims, 'all inner claims')
+        check(all(data[tiles + 6 * (40 * y + x // 2) + 5] & 8 == 0 for x, y in suppressed),
+              True, 'all 45 fertility values suppressed')
+    host = (folder / 'ui/host/scenarios/rivers/Network-1.NET').read_bytes()
+    guest = (folder / 'guest.NET').read_bytes()
+    check(guest[tiles:tiles + 12000], host[tiles:tiles + 12000], 'all map tiles after return')
+    check(guest[41324:41412], host[41324:41412], 'same city after return')
 
 
 def verify_linux_returns(root, validation, checker):

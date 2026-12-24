@@ -56,7 +56,14 @@ public sealed partial class CityRemoval(GameState world, RuleTables rules, Stack
             }
         }
         CivilizationSet nearbyOwners = default;
-        world.Map.TileAt(position).Features &= ~MapFeatures.CitySite;
+        var batch = world.NetworkDecisions;
+        batch?.BeginTileBatch();
+        ref var center = ref world.Map.TileAt(position);
+        if ((center.Features & MapFeatures.CitySite) != 0)
+        {
+            center.Features &= ~MapFeatures.CitySite;
+            batch?.BlastFeature(position, MapFeatures.CitySite, false);
+        }
         for (int i = 0; i < MapNeighborhoods.Radius.Length; ++i)
         {
             var point = MapNeighborhoods.Offset(world.Map.Geometry, position, MapNeighborhoods.Radius[i], world.Globals.Rules.FlatWorld);
@@ -65,12 +72,18 @@ public sealed partial class CityRemoval(GameState world, RuleTables rules, Stack
                 continue;
             }
             ref var tile = ref world.Map.TileAt(point);
-            tile.Fertility = (byte)(8 + tile.Fertility % 8);
+            byte restored = (byte)(8 + tile.Fertility % 8);
+            if (tile.Fertility != restored)
+            {
+                tile.Fertility = restored;
+                batch?.BatchFertility(point, restored);
+            }
             if (i <= 20)
             {
-                if (tile.Claimant == owner)
+                if (owner != 0 && tile.Claimant == owner)
                 {
                     tile.Claimant = 0;
+                    batch?.BatchClaim(point, 0);
                 }
                 if (world.Map.CityOrUnitOwner(point) is > 0 and < EntityLimits.Civilizations and var other && other != owner)
                 {
@@ -78,6 +91,7 @@ public sealed partial class CityRemoval(GameState world, RuleTables rules, Stack
                 }
             }
         }
+        batch?.EndTileBatch();
         if (nearbyOwners.Count != 0)
         {
             for (int current = stacks.FirstAt(position); current >= 0; current = stacks.Next(current))

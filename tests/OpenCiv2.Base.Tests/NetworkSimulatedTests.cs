@@ -832,13 +832,19 @@ public sealed partial class DesktopNetworkTests
     public void WorkedTilePublishesChangedFieldsOnce(bool onHost, bool occupied) =>
         RunProvider(true, workedTile: (onHost, occupied));
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CityRadiusBatchesUseClassicTileRecords(bool deleting) =>
+        RunProvider(true, deleteRadius: deleting);
+
     private static void RunProvider(bool simultaneous, bool timeout = false, bool missingScenario = false,
         WorldSize? preset = null, bool autoplay = false, int cancelAt = 0, bool heartbeatLoss = false,
         bool wonder = false, bool political = false, uint? rejectLaunch = null, RejectedJoin? rejectJoin = null,
         bool? rejectRelink = null, uint? rejectTransfer = null, bool rejectReply = false, uint? rejectPublication = null,
         uint? rejectSignal = null, int? endAt = null, uint? rejectEnding = null,
         (byte Saved, int Expected, bool Barbarians, bool Extinct)? resumeScan = null, bool? dropWorldPacket = null,
-        (bool OnHost, bool Occupied)? workedTile = null)
+        (bool OnHost, bool Occupied)? workedTile = null, bool? deleteRadius = null)
     {
         // Keep 37 on the immediate send path even after a large world
         // image. A queued IsConnected has separate N05 retirement semantics.
@@ -1124,6 +1130,72 @@ public sealed partial class DesktopNetworkTests
         }
         using var local = Play(first, host.Inbox, host.Lobby, a, hostRandom, () => tick);
         using var remote = Play(second, guest.Inbox, guest.Lobby, b, guestRandom, () => tick);
+        if (deleteRadius is { } deleting)
+        {
+            // Drain the launch visibility records before observing the radius pass.
+            for (int i = 0; i < 200; ++i)
+            { Pump(); }
+            var owner = (byte)second.World.Multiplayer.LocalHuman;
+            MapPoint center = new(10, 10);
+            CitySlot city = new(0);
+            foreach (var world in new[] { first.World, second.World })
+            {
+                world.Globals.CityEnd = 1;
+                world.Entities.Cities.SetEnd(1);
+                world.Civilizations[owner].CityCount = 1;
+                ref var record = ref world.Entities.Cities.At(city);
+                record.Token = new(100);
+                record.Owner = new(owner);
+                record.Position = center;
+                for (int y = 5; y <= 15; y++)
+                {
+                    for (int x = 6 - (y & 1); x <= 15; x += 2)
+                    {
+                        ref var tile = ref world.Map.TileAt(new(x, y));
+                        tile.Features = default;
+                        tile.Terrain = Terrain.Grassland;
+                        tile.Fertility = deleting ? (byte)3 : (byte)11;
+                        tile.Claimant = deleting ? owner : (byte)0;
+                    }
+                }
+                world.Map.TileAt(center).Features = MapFeatures.CitySite;
+            }
+            var batches = new List<int[]>();
+            host.Inbox.Dispatch += (_, packet) =>
+            {
+                if (packet.Header.Kind != 89) { return; }
+                var payload = Messages.DecodeArguments(Messages.Encode(packet)).Payload.ToArray();
+                batches.Add(Enumerable.Range(0, payload.Length / 4).Select(index =>
+                    BinaryPrimitives.ReadInt32LittleEndian(payload.AsSpan(index * 4))).ToArray());
+            };
+            if (deleting)
+            {
+                new CityRemoval(second.World, second.Process.Rules.Definitions, remote.Gameplay.Stacks,
+                    remote.Gameplay.Lifecycle.Loss, _ => { }).Delete(0);
+            }
+            else
+            {
+                CityArea.Refresh(second.World, city);
+                CityArea.Refresh(second.World, city);
+            }
+            for (int i = 0; i < 200; ++i)
+            { Pump(); }
+            Assert.Equal(deleting ? new[] { 63, 4 } : [63, 3], batches.Select(words => words[0]));
+            var records = batches.SelectMany(words => words.Skip(1)).ToArray();
+            int start = deleting ? 5 : 0;
+            if (deleting)
+            { Assert.Equal([0, 10, 10, StateConversion.EncodeMapFeatures(MapFeatures.CitySite), 0], records[..5]); }
+            int value = deleting ? 11 : 3;
+            int claim = deleting ? 0 : owner;
+            Assert.Equal([3, 11, 9, value, 6, 11, 9, claim], records[start..(start + 8)]);
+            Assert.Equal([3, 9, 5, value], records[^4..]);
+            ref var observed = ref first.World.Map.TileAt(center);
+            Assert.Equal(value, observed.Fertility);
+            Assert.Equal(claim, observed.Claimant);
+            Assert.Equal(!deleting, observed.Features.HasFlag(MapFeatures.CitySite));
+            Assert.Equal(value, first.World.Map.TileAt(new(9, 5)).Fertility);
+            return;
+        }
         if (workedTile is { } test)
         {
             var producer = test.OnHost ? first : second;

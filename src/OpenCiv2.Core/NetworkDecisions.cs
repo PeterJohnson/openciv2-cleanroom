@@ -40,6 +40,7 @@ public interface INetworkDecisions
     void TakenTechnology(TakenTechnologyNotice notice);
     void PlantedDevice(PlantedNuclearNotice notice);
     void BeginTileBatch();
+    void BatchFertility(MapPoint point, int value);
     void BatchClaim(MapPoint point, int owner);
     void BlastFeature(MapPoint point, MapFeatures feature, bool set);
     Func<bool>? EndTileBatch();

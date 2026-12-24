@@ -160,6 +160,9 @@ public sealed partial class NetworkTurns
         records = 0;
     }
 
+    void INetworkDecisions.BatchFertility(MapPoint point, int value) =>
+        Append([3, point.X, point.Y, value]);
+
     void INetworkDecisions.BatchClaim(MapPoint point, int owner) =>
         Append([6, point.X, point.Y, owner]);
 
