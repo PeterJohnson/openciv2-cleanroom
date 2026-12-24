@@ -1,0 +1,260 @@
+{
+  "lxconsole": {
+    "connections": [
+      {
+        "rx": {
+          "bytes": 56768,
+          "sha256": "944575af552a04a3b2864aa3e3cda32cb603302a01d5f22c010b295593d82629",
+          "frames": 98,
+          "kinds": {
+            "transport": 1,
+            "19": 1,
+            "4": 2,
+            "40": 3,
+            "6": 1,
+            "9": 1,
+            "42": 2,
+            "38": 1,
+            "10": 1,
+            "21": 47,
+            "37": 1,
+            "22": 1,
+            "51": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "156": 1,
+            "139": 3,
+            "44": 9,
+            "141": 3,
+            "142": 3,
+            "92": 3,
+            "117": 1
+          }
+        },
+        "tx": {
+          "bytes": 2240,
+          "sha256": "8db4b983bd4e5bd868d9a38fc3d10c4ac16988a9245b3e9956a983822731854b",
+          "frames": 24,
+          "kinds": {
+            "47": 1,
+            "18": 1,
+            "48": 1,
+            "46": 1,
+            "43": 9,
+            "140": 3,
+            "21": 6,
+            "143": 2
+          }
+        }
+      }
+    ],
+    "udpBySize": {},
+    "files": {
+      "active.json": "0c2162a782fefb7c75eb597cd02150e09e1e371d51aae412ae70f6c033971781",
+      "after.NET": "c2e8281a4eddd1a8486bfc1d907f9c8f80a759e19b959b9bdb6094754e7d60de",
+      "clock.log": "b76f196e260c4da1b82a156d7d061e0a696cb9f3f0a5b4325075b18d5a4fdba8",
+      "console.json": "da88ddedb401ae53499ccf54eeb8c0376b96657b8670c4ec4e8f3b99645f2dcb",
+      "pause.json": "ed39e31a2d203b5bfe426091cd748b107e73b2365c1d3f551b0f2df77f584d3d",
+      "script.json": "a95b008e2e5afa47141ee66363057335bff46b833b675080b2c91a1fe417a780",
+      "ui/join.json": "67cd111f27ecfa88c49f20d0ac1623cdfd4995bc8968bd77fa02c0c200e25db3",
+      "ui/join.json.identity.json": "65491ec1dd477b0b426df2581f8454a1315a1a4ccc49d5467436889ed4d6c94d"
+    }
+  },
+  "lxconsole/reconnected": {
+    "connections": [
+      {
+        "rx": {
+          "bytes": 8000,
+          "sha256": "a8669d11dc4fda4e001a61f6cfd2505138a9f6cbb2ca70872fa150547c4d1071",
+          "frames": 12,
+          "kinds": {
+            "transport": 1,
+            "40": 1,
+            "4": 1,
+            "6": 1,
+            "9": 1,
+            "19": 1,
+            "92": 2,
+            "21": 3,
+            "106": 1
+          }
+        },
+        "tx": {
+          "bytes": 256,
+          "sha256": "ac3703de39395fe7e297bb487c2007ae8ada56af4651818d17a40b6bd454b107",
+          "frames": 3,
+          "kinds": {
+            "47": 1,
+            "18": 1,
+            "50": 1
+          }
+        }
+      }
+    ],
+    "udpBySize": {},
+    "files": {
+      "clock.log": "7ed3f2ee79750a929489ac8d2c4bbce90f257defc5ec16e872ac6faee4212d21",
+      "eliminated.json": "a99c756a1f40152eebe26399c8575b23ad39ac1e6ac87fde13ffa2e5ede49cc7",
+      "ui/join.json": "009f34b7deb02799613e1acfb2f0feb3a7b34296a54a478d34b6dd95a8140d64",
+      "ui/join.json.identity.json": "65491ec1dd477b0b426df2581f8454a1315a1a4ccc49d5467436889ed4d6c94d"
+    }
+  },
+  "lxhold": {
+    "connections": [
+      {
+        "rx": {
+          "bytes": 2240,
+          "sha256": "d402145e8d28659b6b8df8dc44b173c65262048b4c89043eaaff68ee9c3a1052",
+          "frames": 12,
+          "kinds": {
+            "47": 1,
+            "48": 1,
+            "46": 1,
+            "43": 1,
+            "44": 1,
+            "92": 1,
+            "21": 2,
+            "106": 1,
+            "52": 1,
+            "162": 1,
+            "45": 1
+          }
+        },
+        "tx": {
+          "bytes": 61760,
+          "sha256": "62ab67df01e0fd7b4b1526806b4dd90c0c35e035ab2559ff5e855eae797766b9",
+          "frames": 46,
+          "kinds": {
+            "transport": 1,
+            "4": 2,
+            "40": 3,
+            "6": 1,
+            "9": 1,
+            "42": 4,
+            "38": 1,
+            "10": 1,
+            "7": 2,
+            "37": 2,
+            "22": 2,
+            "51": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "156": 1,
+            "44": 1,
+            "21": 6,
+            "105": 2,
+            "43": 1,
+            "116": 1,
+            "53": 1
+          }
+        }
+      },
+      {
+        "rx": {
+          "bytes": 3200,
+          "sha256": "46657f421cc6cf889730d43a8acdda66ac2c2cb3c104f5ae0e745cdbad2714dd",
+          "frames": 26,
+          "kinds": {
+            "47": 1,
+            "48": 1,
+            "46": 1,
+            "43": 4,
+            "44": 3,
+            "92": 1,
+            "21": 7,
+            "117": 2,
+            "162": 3,
+            "106": 1,
+            "52": 1,
+            "45": 1
+          }
+        },
+        "tx": {
+          "bytes": 41216,
+          "sha256": "ecf81b3d36253bf857a3740cb2bf73d6c66f3e6070550cd872e6f66ad55ee27f",
+          "frames": 69,
+          "kinds": {
+            "transport": 1,
+            "40": 2,
+            "4": 2,
+            "6": 1,
+            "9": 1,
+            "38": 1,
+            "42": 3,
+            "101": 1,
+            "51": 1,
+            "21": 18,
+            "10": 1,
+            "7": 1,
+            "37": 1,
+            "23": 1,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "36": 1,
+            "22": 4,
+            "156": 1,
+            "102": 1,
+            "44": 4,
+            "105": 7,
+            "106": 1,
+            "43": 3,
+            "116": 1,
+            "53": 1
+          }
+        }
+      }
+    ],
+    "udpBySize": {
+      "412": 24,
+      "120": 12
+    },
+    "files": {
+      "active.json": "94e47c8507439d9bfdcd6f2c267c2d3fdbf7f8935c52466c2bfceca180c36e5a",
+      "clock.log": "43d44a1072c3bed567dd65e9ecb8fb97b41368fcab93c2a6a56d659addff607d",
+      "connecting.json": "6beaef9723cbaa02a1d853cf9d92f0d38f170348db9b99128604936f0d1b3d66",
+      "console.json": "c8a71b15a9886a787541a2b70e9b54e6606d58e9f7d9fc3a023dabdb534b5b9d",
+      "departure.json": "4dc41fdbac961c4fe4a7d5e7c289e147b6ebbfc1d110ffb6d953099db01d2919",
+      "guest.NET": "3f90aee36b557763aaff0ce654f9dd2698b6874f3b0cd1d67e2eea4b6ba69148",
+      "manual.json": "e76d421df1482286bdc23e896534eee1e580f5274aa74213ae5f9486a4d87a81",
+      "next.json": "6f2c5347d9bcc72a072a35d9bfe9c646dbefb6c464eedc1d35eacb522085519a",
+      "pause.json": "e0db63467b7cd8f266ae13f81df635e7b3376b216f95e7c943f1d00b8fb9b26d",
+      "ready.json": "9d0e77ee95f438d34379037694a632ac739001bd0b58d76ff4b444f8534524da",
+      "resumed.json": "5ce6c9dc14a0f2cfe8c22f3a27f9dfe7c43887286d912ea983d672addf3ba321",
+      "returned.json": "6558801f572ae67f60f5373a220fe0966cc2e3f866f7d3203d9c6c042dcaf66c",
+      "saved.json": "6f401586cb7b47ef6b4122c8a68ec1d82a7ddf5b818a297d9e121cbc4dcb012a",
+      "solo.json": "da78c78a6a58b26e13a2f725143e6a5c985ce87b547f2a4263e40b01c7f6da42",
+      "submitted.json": "cd8f6e9bc8897ca64a38d056e4f938eba5a7b8e04fb4fe2dfe8ecf2e697676d8",
+      "ui/host/scenarios/rivers/Network-1.NET": "975f512201bb6c37bf881c674fd88a733789dec59695aab1f0f3a200683fce3f",
+      "ui/host.json": "6f2c5347d9bcc72a072a35d9bfe9c646dbefb6c464eedc1d35eacb522085519a",
+      "ui/host.json.identity.json": "65491ec1dd477b0b426df2581f8454a1315a1a4ccc49d5467436889ed4d6c94d"
+    }
+  }
+}

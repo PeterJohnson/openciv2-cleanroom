@@ -3743,6 +3743,51 @@ def linux_captures(root, manifest_path, checker):
             check(hashlib.sha256((root / trial / name).read_bytes()).hexdigest(), digest, name)
 
 
+def verify_linux_tasks(root, validation, checker):
+    linux_captures(root, validation / 'm6-linux-tasks-2026-12-24.json', checker)
+    host, guest = root / 'lxhold', root / 'lxconsole'
+
+    def task(folder, name, turn, rounds, status, detail):
+        snapshot = json.loads((folder / (name + '.json')).read_bytes())
+        player, script = snapshot['play'], snapshot['automation']
+        check((player['Turn'], player['CompletedRounds']), (turn, rounds), name)
+        check((script['Status'], script['Detail'], script['Paused']), (status, detail, status == 'Paused'), name)
+        return snapshot
+
+    task(guest, 'console', 3, 1, 'Ready', 'network-handoff.lua')
+    task(guest, 'script', 4, 2, 'Running', 'Submitted turn 3')
+    task(guest, 'pause', 4, 2, 'Paused', 'Submitted turn 3')
+    check(json.loads((guest / 'reconnected/eliminated.json').read_bytes())['message'],
+          'No civilizations are available.', 'lost civilization')
+    after = (guest / 'after.NET').read_bytes()
+    check((struct.unpack_from('<h', after, 28)[0], after[46:48]), (5, bytes([3, 2])), 'original elimination')
+
+    def messages(folder, kind):
+        return sorted([[body for number, body in river_packets(path.read_bytes()) if number == kind]
+                       for path in folder.glob('tcp-*-tx.bin')])
+
+    completion = struct.pack('<7i', 2, 0, 0, 0, 0, 0, 0)
+    check(messages(guest, 143), [[completion, completion]], 'console and script on simultaneous guest')
+    check(messages(guest / 'reconnected', 143), [[]], 'no command on fresh connection')
+    first = 'Submitted turn 1'
+    task(host, 'submitted', 1, 0, 'Running', first)
+    for name in ('pause', 'departure'):
+        task(host, name, 1, 0, 'Paused', first)
+    for name in ('solo', 'connecting', 'returned', 'saved'):
+        check(task(host, name, 2, 1, 'Paused', first)['play']['CanAct'], True, name)
+    for name, turn in [('resumed', 2), ('console', 3), ('manual', 4), ('next', 5)]:
+        check(task(host, name, turn, turn - 1, 'Completed', first + '\nSubmitted turn 2')['play']['CanAct'],
+              False, name)
+    check(messages(host, 105), [[struct.pack('<i', actor) for actor in actors]
+                               for actors in ([1, 2], [2, 0, 1, 2, 0, 1, 2])], 'sequential actor notices')
+    events = campaign_event_content((root / 'lxfresh/first.NET').read_bytes())
+    for save, turn, mask in [('ui/host/scenarios/rivers/Network-1.NET', 2, 2), ('guest.NET', 3, 6)]:
+        data = (host / save).read_bytes()
+        check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, mask), save)
+        check(campaign_event_content(data), events, 'retained events across return')
+        check(struct.unpack_from('<i', data, 12 + 0x14a + 8 * 0xf2 + 2 * 0x594 + 2)[0], 67, save)
+
+
 def verify_linux_returns(root, validation, checker):
     linux_captures(root, validation / 'm6-linux-returns-2026-12-24.json', checker)
     trial = root / 'lxtransfer'
@@ -3912,6 +3957,7 @@ def main():
     parser.add_argument('--checker', required=True, type=Path)
     corpus = parser.add_mutually_exclusive_group()
     corpus.add_argument('--linux-clocks', action='store_true', help='Check mixed turns 19 and 33 and both transfers')
+    corpus.add_argument('--linux-tasks', action='store_true', help='Check both live consoles and the paused host return')
     corpus.add_argument('--linux-returns', action='store_true', help='Replay the Roman village transfer and Viking stack move')
     corpus.add_argument('--linux-rivers', action='store_true', help='Check live campaign saves, returns and player tasks')
     corpus.add_argument('--windows', action='store_true', help='Check the native December 21 Windows archive')
@@ -3988,6 +4034,10 @@ def main():
     corpus.add_argument('--sandbox-roster', dest='profile_trial', action='store_const', const='roster',
                         help='Check simultaneous running profiles with and without a second live joiner')
     args = parser.parse_args()
+    if args.linux_tasks:
+        verify_linux_tasks(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
+        print('Verified both consoles, paused host return and guest elimination')
+        return
     if args.linux_returns:
         verify_linux_returns(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation', args.checker)
         print('Verified the Roman village transfer and Viking movement wait')
