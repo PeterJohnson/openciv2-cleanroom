@@ -1023,12 +1023,29 @@ public sealed partial class DesktopNetworkTests
             // pool between the award and its next actor/production signal.
             var world = second.World;
             var names = new string?[35];
+            string?[] Text(string value)
+            {
+                var fields = new string?[35];
+                fields[Event.TextBegin] = value;
+                return fields;
+            }
+            var randomText = new EventValues
+            {
+                Trigger = EventTrigger.RandomTurn,
+                Denominator = 2,
+                Actions = new() { Text = true, JustOnce = true }
+            };
             world.Events.Collection.Install(new([
                 new(new(){Trigger=EventTrigger.Turn,Turn=2,Actions=new(){ChangeMoney=true,JustOnce=true},MoneyReceiverCiv=b.LocalCivilization,MoneyAmount=17},new(names)),
                 new(new(){Trigger=EventTrigger.TurnInterval,Turn=2,Actions=new(){JustOnce=true}},new(names)),
                 new(new(){Trigger=EventTrigger.Turn,Turn=3,Actions=new(){JustOnce=true}},new(names)),
                 new(new(){Trigger=EventTrigger.RandomTurn,Denominator=2,Actions=new(){JustOnce=true}},new(names)),
-                new(new(){Trigger=EventTrigger.Turn,Turn=-1},new(names))
+                new(new(){Trigger=EventTrigger.Turn,Turn=-1},new(names)),
+                new(randomText,new(Text("Lucky flood"))),
+                new(randomText,new(Text("Ambiguous"))),
+                new(randomText,new(Text("Ambiguous"))),
+                new(randomText,new(Text("Old notice"))),
+                new(new(){Trigger=EventTrigger.RandomTurn,Denominator=1,Actions=new(){JustOnce=true}},new(names))
             ]));
             world.Events.Loaded = true;
             bool Consumed(int index) => world.Events.Collection.At(index).Values.Actions.Consumed;
@@ -1051,7 +1068,20 @@ public sealed partial class DesktopNetworkTests
             Until(() => world.Globals.Turn == 1);
             BeginActors();
             Assert.False(Consumed(0));
+            void Popup(string line)
+            {
+                int before = guest.Inbox.Received(106);
+                ((INetworkDecisions)local).ScenarioLines([line]);
+                Until(() => guest.Inbox.Received(106) > before);
+            }
+            Popup("Old notice");
             first.World.Globals.Turn = 2;
+            local.Synchronize();
+            Until(() => world.Globals.Turn == 2);
+            Popup("Lucky flood");
+            Popup("Lucky flood");
+            Popup("Ambiguous");
+            Assert.False(Consumed(5));
             first.World.Civilizations[b.LocalCivilization].Gold = 67;
             local.Synchronize();
             Until(() => world.Globals.Turn == 2 && world.Civilizations[b.LocalCivilization].Gold == 67);
@@ -1063,6 +1093,11 @@ public sealed partial class DesktopNetworkTests
             Assert.False(Consumed(2));
             Assert.False(Consumed(3));
             Assert.False(Consumed(4));
+            Assert.True(Consumed(5));
+            Assert.False(Consumed(6));
+            Assert.False(Consumed(7));
+            Assert.False(Consumed(8));
+            Assert.True(Consumed(9));
             Assert.Equal(67, world.Civilizations[b.LocalCivilization].Gold);
             return;
         }

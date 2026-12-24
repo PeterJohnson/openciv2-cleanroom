@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.State;
 using OpenCiv2.Formats;
 using OpenCiv2.Network;
 
@@ -10,7 +11,12 @@ public sealed partial class NetworkTurns
 {
     private readonly NetworkEvents.Bindings eventBindings = new();
     private int eventPass;
-    private int? pendingCalendarTurn;
+    private sealed class CalendarPass(int turn)
+    {
+        public int Turn => turn;
+        public HashSet<Event> Announced { get; } = [];
+    }
+    private CalendarPass? pendingCalendar;
 
     // N03 §§3,5. The original may publish only the effects of a round,
     // omitting the changed section 23. An actor or production announcement
@@ -18,15 +24,16 @@ public sealed partial class NetworkTurns
     // A load, resync or announcement alone proves no such thing.
     private void CompleteHostCalendar()
     {
-        if (pendingCalendarTurn is not int turn)
-        { return; }
-        pendingCalendarTurn = null;
-        if (!World.Events.Loaded || turn != World.Globals.Turn)
+        var pass = pendingCalendar;
+        pendingCalendar = null;
+        if (pass == null || !World.Events.Loaded || pass.Turn != World.Globals.Turn)
         { return; }
         for (int i = 0; i < World.Events.Collection.Count; i++)
         {
-            ref var entry = ref World.Events.Collection.At(i).Values;
-            if (entry.Actions.JustOnce && ScenarioTriggers.MatchesCalendar(entry.Trigger, entry.Turn, turn))
+            var item = World.Events.Collection.At(i);
+            ref var entry = ref item.Values;
+            if (entry.Actions.JustOnce && (ScenarioTriggers.MatchesCalendar(entry.Trigger, entry.Turn, pass.Turn)
+                || entry.Trigger == EventTrigger.RandomTurn && (entry.Denominator == 1 || pass.Announced.Contains(item))))
             { entry.Actions.Consumed = true; }
         }
         NetworkEvents.Capture(World.Events, events);
@@ -89,7 +96,37 @@ public sealed partial class NetworkTurns
         inbox.Send(255, Messages.EncodeArguments(106, [79, lines.Count, 0, 0, 0, 0], bytes.ToArray(), 0));
     }
 
-    private void ReceiveLines(ArgumentMessage popup)
+    // N02 popup 79 carries the raw S02 lines, without an event index.
+    // Only a unique match can identify a random result. Keep that evidence
+    // until the host announces completion, never replay the actions or roll.
+    private void ObserveScenarioText(CalendarPass pass, string[] lines)
+    {
+        Event? match = null;
+        for (int i = 0; i < World.Events.Collection.Count; i++)
+        {
+            var item = World.Events.Collection.At(i);
+            if (!item.Values.Actions.Text || !Matches(item))
+            { continue; }
+            if (match != null)
+            { return; }
+            match = item;
+        }
+        if (match != null && match.Values.Trigger == EventTrigger.RandomTurn && match.Values.Denominator > 1)
+        { pass.Announced.Add(match); }
+
+        bool Matches(Event item)
+        {
+            int index = 0;
+            foreach (var line in item.Strings[Event.TextBegin..Event.OtherBegin])
+            {
+                if (line.Present && (index == lines.Length || line.Value != lines[index++]))
+                { return false; }
+            }
+            return index == lines.Length;
+        }
+    }
+
+    private void ReceiveLines(ushort sender, ArgumentMessage popup)
     {
         int count = popup.Arguments[1];
         if (count is < 0 or > 20 || popup.Arguments[2] != 0)
@@ -104,6 +141,8 @@ public sealed partial class NetworkTurns
             lines[i] = ClassicText.DecodeField(text[..length]);
             text = text[(length + 1)..];
         }
+        if (!Host && sender == 0 && pendingCalendar is { } pass && count > 0 && text.IsEmpty)
+        { ObserveScenarioText(pass, lines); }
         QueuePopup(() => new EventText(new(Local, new(lines)), recipient));
     }
 

@@ -4335,6 +4335,7 @@ def verify_linux_tasks(root, validation, checker):
     verify_rivers_founding(root / 'lxsettle', task, flood_save)
     verify_guest_settlement(root, task, flood_save)
     verify_guest_rounds(root, checker, task, flood_save)
+    verify_random_flood(root, task)
     verify_deadline_return(root / 'lxcutclock', task, flood_save)
     for run in ('lxserial', 'lxhandover'):
         verify_sequential_deadline(root / run, task, flood_save)
@@ -4506,6 +4507,68 @@ def verify_sequential_deadline(folder, task, flood_save):
         data = path.read_bytes()
         check(owned_cities(data, 1), [(16, 12, b'reed')], name)
         check(struct.unpack_from('<i264xh', data, data.index(b'EVNT') - 1172 + 48), (30000, 0), 'sequential clock')
+
+
+def verify_random_flood(root, task):
+    detail = 'found355.lua (1 submitted)'
+
+    def verify_save(path, turn, mask, consumed, gold):
+        data = path.read_bytes()
+        check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, mask), path.name)
+        strings = b'Flood warning\0Lucky flood\0Scenario People 2\0'
+        offset = len(data) - len(strings) - 2 * 444 - 8
+        check(data[offset:offset+8], b'EVNT\x02\0\0\0', path.name)
+        award = offset + 452
+        check(struct.unpack_from('<II', data, award), (64, 0x2049 if consumed else 0x49), path.name)
+        check(struct.unpack_from('<ii', data, award+44), (0, 2), 'random denominator')
+        check(struct.unpack_from('<ii', data, award+376), (2, 17), 'award')
+        check(data[award+444:], strings, 'event text')
+        check(struct.unpack_from('<i', data, 12 + 0x14a + 8 * 0xf2 + 2 * 0x594 + 2)[0], gold, path.name)
+
+    def check_link(folder, direction):
+        link, = json.loads((folder / 'final.json').read_bytes())['turnSignals']
+        packets = river_packets((folder / (link['link'] + '-' + direction + '.bin')).read_bytes())
+        payload = struct.pack('<7i', 79, 1, 0, 0, 0, 0, 12) + b'Lucky flood\0'
+        check([b for n, b in packets if n == 106 and b[:4] == payload[:4]], [payload], 'one popup')
+        check([s['kind'] for s in link['signals']][-4:], [14, 16, 15, 22], 'transfer')
+
+    host = root / 'lxroll'
+    check_link(host, 'tx')
+    task(host, 'draft', 1, 0, 'Running', detail)
+    check(task(host, 'founded', 1, 0, 'Running', detail)['prompt'], 'City: reed', 'founding')
+    task(host, 'transfer', 2, 1, 'Completed', detail)
+    for save in ('before.NET', 'guest1.NET'):
+        verify_save(host / save, 1, 6, True, 67)
+    verify_save(host / 'ui/host/scenarios/rivers/Network-1.NET', 2, 6, True, 67)
+    for turn in range(2, 6):
+        verify_save(host / f'sole{turn}.NET', turn, 4, True, 67)
+
+    # Historical failure: one original popup, a stale guest flag and
+    # a second local award after transfer. Keep the two saves distinct.
+    guest = root / 'lxthrow'
+    check_link(guest, 'rx')
+    task(guest, 'edited', 1, 0, 'Running', detail)
+    verify_save(guest / 'input.NET', 1, 6, False, 50)
+    for turn in range(2, 6):
+        gold = 67 if turn == 5 else 50
+        verify_save(guest / f'host{turn}.NET', turn, 6, turn == 5, gold)
+        verify_save(guest / f'guest{turn}.NET', turn, 6, False, gold)
+    verify_save(guest / 'post.NET', 5, 4, False, 67)
+    check(task(guest, 'again', 6, 5, 'Completed', detail)['prompt'], 'Lucky flood', 'duplicate')
+    verify_save(guest / 'post7.NET', 7, 4, True, 84)
+
+    fixed = root / 'lxlucky'
+    check((fixed / 'input.NET').read_bytes(), (guest / 'input.NET').read_bytes(), 'same starting save')
+    check_link(fixed, 'rx')
+    check(task(fixed, 'win', 2, 1, 'Running', detail)['prompt'], 'Lucky flood', 'host result')
+    task(fixed, 'active2', 2, 1, 'Completed', detail)
+    check(task(fixed, 'resume', 2, 1, 'Completed', detail)['play']['CanAct'], True, 'promoted input')
+    for name in ('host2.NET', 'guest2.NET'):
+        verify_save(fixed / name, 2, 6, True, 67)
+    verify_save(fixed / 'post.NET', 2, 4, True, 67)
+    for turn in range(3, 8):
+        task(fixed, f'next{turn}', turn, turn-1, 'Completed', detail)
+        verify_save(fixed / f'post{turn}.NET', turn, 4, True, 67)
 
 
 def verify_timed_settlement(folder, task, flood_save):

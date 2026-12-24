@@ -207,7 +207,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 ReceiveResult(Messages.DecodeArguments(Messages.Encode(packet)));
                 break;
             case 7 or 8 when !Host && sender == 0:
-                pendingCalendarTurn = null;
+                pendingCalendar = null;
                 ReceiveImage(packet);
                 break;
             case 14 when sender == 0 && !Host && transfer == Transfer.None:
@@ -323,7 +323,7 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 else if (popup.Arguments[0] is 92 or 93)
                 { ReceiveDevice(popup); }
                 else if (popup.Arguments[0] == 79)
-                { ReceiveLines(popup); }
+                { ReceiveLines(sender, popup); }
                 else if (Host || sender != 0)
                 { break; }
                 else if (popup.Arguments[0] is >= 7 and <= 10)
@@ -392,8 +392,8 @@ public sealed partial class NetworkTurns : LocalGameplaySession, INetworkMovemen
                 image.ReceiveDifferences(runtime, packet, () => RefreshCityWindow());
                 if (World.Globals.Turn != previousTurn)
                 {
-                    pendingCalendarTurn = !Host && sender == 0 && World.Events.Loaded &&
-                        World.Globals.Turn == previousTurn + 1 ? World.Globals.Turn : null;
+                    pendingCalendar = !Host && sender == 0 && World.Events.Loaded &&
+                        World.Globals.Turn == previousTurn + 1 ? new(World.Globals.Turn) : null;
                 }
                 break;
             case 105 when !simultaneous && !Host && sender == 0 && packet.Body.Count == 4:
