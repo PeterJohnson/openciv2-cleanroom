@@ -272,6 +272,97 @@ def owned_cities(data, civilization):
     return owned
 
 
+def verify_roman_village(root, validation):
+    trial = root / 'seat299'
+    hashes = json.loads((validation / 'm6-windows-roman-village-2026-12-23.json').read_bytes())
+    for name, digest in hashes.items():
+        check(hashlib.sha256((trial / name).read_bytes()).hexdigest(), digest, name)
+    source = (root / 'Sandbox-AB/Results/mixed259/after262.net').read_bytes()
+    for folder in ('original', 'store', 'fixed/store'):
+        check((trial / folder / 'roman.net').read_bytes(), source, 'turn 19 input')
+    check(struct.unpack_from('<ihhh', source, 3708), (61, 0, 8, 12), 'before resumed upkeep')
+
+    def unit(save, slot):
+        return struct.unpack_from('<hh2xBBB6xB', save, unit_offset(save) + 32 * slot)
+
+    prior = (trial / 'original/pre21.net').read_bytes()
+    check(struct.unpack_from('<hh', prior, 28), (21, -3600), 'autosave date')
+    check([unit(prior, i)[0] for i in (2, 4)], [63, 61], 'before Viking movement')
+    check([unit(prior, i)[4] for i in (1, 3)], [3, 3], 'before Roman refresh')
+    for step in range(4):
+        year = -3640 + step * 20
+        name = f'ca_b{-year}.net'
+        original = (trial / 'original' / name).read_bytes()
+        verify_saved_claims(original, 2, 1, 60000)
+        folders = ['original', 'store']
+        if step in (1, 2):
+            folders.append('fixed/store')
+        for folder in folders:
+            save = (trial / folder / name).read_bytes()
+            mounted = folder != 'original' and step >= 2
+            count = 5 + int(mounted)
+            check(struct.unpack_from('<hh', save, 28), (19 + step, year), 'date')
+            check(save[46:48], bytes([11, 2]), 'Roman solo')
+            check(save[-1172:], original[-1172:], 'multiplayer block')
+            check(struct.unpack_from('<ihhh', save, 3708), (62 + step, 0, 9 + step, 12), 'gold and research')
+            check(struct.unpack_from('<HH', save, 58), (count, 2), 'army and cities')
+            check(owned_cities(save, 1), [(4, 22, b'Rome')], 'capital')
+            check(struct.unpack_from('<hh', save, unit_offset(save) + 32 * count + 26),
+                  (18 + 2 * step, 6 + 3 * step - (step - 1 if mounted else 0)), 'food and shields')
+            for slot, x in [(1, 8 if step >= 2 else 6), (3, 4)]:
+                check(unit(save, slot), (x, 22, 3, 1, 0 if step else 3, 255), 'Roman Phalanx')
+            check(save[3805] & 1, int(step >= 2 and not mounted), 'Writing')
+            if mounted:
+                check(unit(save, 5), (8, 22, 15, 1, 0, 255), 'one Horsemen unit')
+            for slot in (0, 2, 4):
+                if step == 3 and slot == 2:
+                    check(unit(save, slot)[:2], (66, 32 if mounted else 30), 'different Viking paths')
+                else:
+                    check(unit(save, slot), unit(original, slot), 'matched Viking Warrior')
+            if step < 3:
+                check([unit(save, i)[0] for i in (2, 4)], [61 + step * 2, 59 + step * 2], 'Viking advance')
+
+
+    exported = (trial / 'fixed/store/ca_b3600.net').read_bytes()
+    check((trial / 'return/fromdesk.net').read_bytes(), exported, 'original reload input')
+    for step, year in enumerate((3600, 3580)):
+        returned = (trial / f'return/ca_b{year}.net').read_bytes()
+        check(struct.unpack_from('<hh', returned, 28), (21 + step, -year), 'return date')
+        check(returned[-1172:], exported[-1172:], 'return multiplayer block')
+        check(struct.unpack_from('<ihhh', returned, 3708), (65 + step, 0, 12 + step, 12), 'resumed upkeep')
+        check(struct.unpack_from('<HH', returned, 58), (6, 2), 'no duplicate village unit')
+        start = unit_offset(returned)
+        check(struct.unpack_from('<hh', returned, start + 192 + 26), (24 + step * 2, 13 + step * 2),
+              'resumed production')
+        for slot, x, kind, moves in [(1, 8, 3, 3), (3, 4, 3, 3), (5, 8, 15, 6)]:
+            check(unit(returned, slot), (x, 22, kind, 1, 0 if step else moves, 255), 'return movement')
+        if step:
+            desktop = (trial / 'store/ca_b3580.net').read_bytes()
+            check(unit_offset(desktop), start, 'same unit array offset')
+            check([i for i in range(192) if desktop[start + i] != returned[start + i]],
+                  list(range(26, 192, 32)), 'turn 22 unit records differ only in renewed IDs')
+
+    for sample, turn, seconds, active in [
+            (59, 19, '0:50', None), (63, 20, '0:49', None), (101, 20, '0:53', 1),
+            (125, 20, '0:43', 3), (127, 20, '0:43', 1), (130, 21, '0:42', None)]:
+        state = json.loads((trial / f'fixed/seen-{sample}.json').read_bytes())
+        play = state['play']
+        check((play['Turn'], play['CompletedRounds'], play['Gold']), (turn, turn - 19, turn + 43), 'one step')
+        check(state['turnTimer'].split()[-1], seconds, 'before expiry')
+        check(play['ActiveUnit'] and play['ActiveUnit']['Slot']['Value'], active, 'selected Phalanx')
+        check(play['CanAct'], sample not in (63, 130), 'turn input boundary')
+        if play['CanAct']:
+            check((state['mode'], state['turnOptions']['EndOfTurn'], state['turnOptions']['ResumeMovement']),
+                  ('MoveUnits', turn == 19, False), 'network wait')
+        else:
+            check(state['visiblePrompt'].startswith('Dictator Caesar'), True, 'announcement')
+    for sample, seconds in [(454, '0:00'), (502, '1:00')]:
+        state = json.loads((trial / f'seen-{sample}.json').read_bytes())
+        play = state['play']
+        check((state['turnTimer'].split()[-1], play['Turn'], play['CompletedRounds'], len(play['Units'])),
+              (seconds, 22, 3, 3), 'timer rollover without duplicate reward')
+
+
 def verify_roman_reload(root, validation):
     archive = root / 'Sandbox-AB/Results/mixed259'
     historical = json.loads((validation / 'm6-sandbox-mixed259-2026-12-22.json').read_bytes())
@@ -3350,6 +3441,7 @@ def main():
     corpus.add_argument('--sandbox-installed', action='store_true', help='Replay both installed path rejections')
     corpus.add_argument('--sandbox-rounds', action='store_true', help='Replay the stalled simultaneous timer vote')
     corpus.add_argument('--sandbox-mixed-turns', action='store_true', help='Check three original-host simultaneous turns')
+    corpus.add_argument('--roman-village', action='store_true', help='Compare Roman turn 19 through 22 after resynchronization')
     corpus.add_argument('--roman-reload', action='store_true', help='Compare the simultaneous Roman turn eleven controls')
     corpus.add_argument('--sandbox-profiles', dest='profile_trial', action='store_const', const='profiles',
                         help='Check running profiles after simultaneous loss')
@@ -3378,6 +3470,10 @@ def main():
     corpus.add_argument('--sandbox-roster', dest='profile_trial', action='store_const', const='roster',
                         help='Check simultaneous running profiles with and without a second live joiner')
     args = parser.parse_args()
+    if args.roman_village:
+        verify_roman_village(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation')
+        print('Verified Roman network wait, movement, village outcomes and timer rollover')
+        return
     if args.roman_reload:
         verify_roman_reload(args.archive, Path(__file__).resolve().parents[1] / 'docs/validation')
         print('Verified Roman production, movement, empty ship previews and three turn twelve reloads')

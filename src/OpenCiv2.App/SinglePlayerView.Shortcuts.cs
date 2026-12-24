@@ -286,6 +286,12 @@ internal sealed partial class SinglePlayerView
                 Refresh();
             }
         }
+        else if (e.Key == Key.Enter && owner is INetworkSetup && play.ActiveUnit is null &&
+            options is { EndOfTurn: true, ResumeMovement: false })
+        {
+            // An exhausted network army can reach idle input while still in Move Units.
+            DispatchCommand("end", menuGeneration, null, null, CurrentMenuContext());
+        }
         else if (!moving && e.Key == Key.Enter && options.EndOfTurn)
         {
             Submit(LocalGameplaySession.AcceptWait);
