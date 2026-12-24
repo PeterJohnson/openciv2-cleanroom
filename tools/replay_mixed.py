@@ -4193,21 +4193,37 @@ def verify_linux_tasks(root, validation, checker):
         check(campaign_event_content(data), events, 'consumed events across abrupt loss and transfer')
         check(struct.unpack_from('<i', data, 12 + 0x14a + 8 * 0xf2 + 2 * 0x594 + 2)[0], 67, save)
 
-    # Same turn-two event, varying the admission time and host build.
-    def flood_save(path, turn, mask):
+    def flood_save(path, turn, mask, due=2):
         data = path.read_bytes()
         check((struct.unpack_from('<h', data, 28)[0], data[47]), (turn, mask), path.name)
-        strings = b'Flood warning\0Second flood\0Scenario People 2\0'
+        title = {2: b'Second', 3: b'Third'}[due]
+        strings = b'Flood warning\0' + title + b' flood\0Scenario People 2\0'
         start = len(data) - len(strings) - 2 * 444 - 8
         check(data[start:start + 8], b'EVNT\x02\0\0\0', 'two flood events')
         award = start + 452
-        check(struct.unpack_from('<II', data, award), (4, 0x49 if turn == 1 else 0x2049), 'one-shot award')
-        check(struct.unpack_from('<i', data, award + 44)[0], 2, 'scheduled turn')
+        check(struct.unpack_from('<II', data, award), (4, 0x49 if turn < due else 0x2049), 'one-shot award')
+        check(struct.unpack_from('<i', data, award + 44)[0], due, 'scheduled turn')
         check(struct.unpack_from('<ii', data, award + 376), (2, 17), 'recipient and amount')
         check(data[award + 444:], strings, 'event text')
         check(struct.unpack_from('<i', data, 12 + 0x14a + 8 * 0xf2 + 2 * 0x594 + 2)[0],
-              50 if turn == 1 else 67, 'seat two treasury')
+              50 if turn < due else 67, 'seat two treasury')
 
+    # The successor received an unconsumed turn-three award on turn two.
+    folder = root / 'lxunspent'
+    task(folder, 'saved', 2, 1, 'Paused', first)
+    done = task(folder, 'transfer', 2, 1, 'Stopped', 'Network session ended')
+    check((done['play']['Stopped'], done['message']), (True, 'Host transfer sent.'), 'departing player')
+    link, = json.loads((folder / 'final.json').read_bytes())['turnSignals']
+    check([s['kind'] for s in link['signals']][-4:], [14, 16, 15, 22], 'original promotion')
+    sent = [n for n, _ in river_packets((folder / (link['link'] + '-tx.bin')).read_bytes())]
+    check(sent[sent.index(14) - 2:sent.index(14)], [7, 37], 'event pool before handoff')
+    check(sent.count(106), 0, 'no event notification from the departing host')
+    flood_save(folder / 'ui/host/scenarios/rivers/Network-1.NET', 2, 6, 3)
+    flood_save(folder / 'successor.NET', 2, 4, 3)
+    flood_save(folder / 'award.NET', 3, 4, 3)
+    flood_save(folder / 'next.NET', 4, 4, 3)
+
+    # Same turn-two event, varying the admission time and host build.
     flood_save(root / 'lxevent/before.NET', 1, 6)
     for name in ('lxevent', 'lxcontrol', 'lxgate', 'lxagain'):
         folder = root / name
