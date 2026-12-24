@@ -4339,6 +4339,7 @@ def verify_linux_tasks(root, validation, checker):
     verify_step_flood(root / 'lxstepflood', task, flood_save)
     verify_step_return(root / 'lxstepreturn', task, flood_save)
     verify_lan_return(root / 'lxlantask', task, flood_save)
+    verify_lan_expiry(root / 'lxlanopen', task, flood_save)
     verify_lan_naming(root / 'lxlanname', task, flood_save)
     verify_lan_naming(root / 'lxlancancel', task, flood_save, cancel=True)
     verify_mixed_offer(root / 'lxreply', task)
@@ -4679,17 +4680,44 @@ def verify_lan_return(folder, task, flood_save):
     check(task(folder, 'resumed', 3, 2, 'Running', two)['prompt'], 'Titan has joined the game.', 'original return')
     task(folder, 'complete', 3, 2, 'Completed', two)
     check(task(folder, 'sent', 3, 2, 'Completed', two)['message'], 'Host transfer sent.', 'return transfer')
+    check((folder / 'post.NET').read_bytes()[586], 0, 'empty ruler after promotion')
+    flood_save(folder / 'post.NET', 2, 4)
+    verify_lan_steps(folder, flood_save, blank=True)
+
+
+def verify_lan_expiry(folder, task, flood_save):
+    one = 'network-steps.lua (1 submitted)'
+    two = 'network-steps.lua (2 submitted)'
+    turn = 'Leader Scenario Leader 2, it is your turn.'
+    event = task(folder, 'flood', 2, 1, 'Running', one)
+    held = task(folder, 'beforequit', 2, 1, 'Running', one)
+    check((held['prompt'], held['play']['Gold']), ('Second flood', 50), 'held popup')
+    check(held['command']['Correlation'], event['command']['Correlation'], 'same popup')
+    expired = task(folder, 'still', 2, 1, 'Running', one)
+    check((expired['prompt'], expired['play']['Gold']), (None, 67), 'award after expiry')
+    check(task(folder, 'quit', 2, 1, 'Running', one)['message'], 'You are now hosting.', 'promotion')
+    for name in ('returning', 'selected', 'preclaim'):
+        check(task(folder, name, 2, 1, 'Running', one)['prompt'], turn, 'return during turn notice')
+    for name in ('waiting', 'afterend'):
+        check(task(folder, name, 3, 2, 'Running', two)['prompt'], 'Titan has joined the game.', 'arrival')
+    check(task(folder, 'third', 3, 2, 'Running', two)['prompt'], turn, 'third turn')
+    task(folder, 'complete', 3, 2, 'Completed', two)
+    check(task(folder, 'sent', 3, 2, 'Completed', two)['message'], 'Host transfer sent.', 'transfer back')
+    verify_lan_steps(folder, flood_save, blank=False)
+
+
+def verify_lan_steps(folder, flood_save, blank):
     guest, host = json.loads((folder / 'final.json').read_bytes())['turnSignals']
     for trace, direction in ((guest, 'tx'), (host, 'rx')):
         signals = trace['signals']
         check([s['kind'] for s in signals if s['direction'] == direction], [162, 16], 'one guest end and ack')
         check([s['kind'] for s in signals][-4:], [14, 16, 15, 22], 'orderly transfer')
     check([s['kind'] for s in host['signals'][:4]], [101, 22, 156, 102], 'running join')
-    for name, turn, mask in [('input.NET', 1, 6), ('host2.NET', 2, 6), ('post.NET', 2, 4),
+    for name, turn, mask in [('input.NET', 1, 6), ('host2.NET', 2, 6),
                              ('room3.NET', 3, 6), ('orig3.NET', 3, 6), ('sole4.NET', 4, 2), ('sole5.NET', 5, 2)]:
         flood_save(folder / name, turn, mask)
         if turn >= 2:
-            check((folder / name).read_bytes()[586], 0, 'empty seat-one ruler through both transfers')
+            check((folder / name).read_bytes()[586] == 0, blank, 'seat-one ruler through both transfers')
 
 
 def verify_lan_naming(folder, task, flood_save, cancel=False):
