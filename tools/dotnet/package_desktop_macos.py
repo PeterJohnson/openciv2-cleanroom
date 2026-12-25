@@ -21,6 +21,8 @@ START = """OpenCiv2 for Apple silicon
 Unzip the whole archive, move OpenCiv2.app to a writable local folder and
 double-click it in Finder. This unsigned test build may be blocked by macOS.
 The .NET runtime is included. No SDK, checkout or original installation is needed.
+Allow 250 MiB of temporary disk space per loaded graphics pack. The app keeps
+a private copy while in use. The system releases it when the app exits.
 
 Choose Start a New Game for one player or Hotseat for shared play.
 Use the game's Save command and keep any related files together. The default

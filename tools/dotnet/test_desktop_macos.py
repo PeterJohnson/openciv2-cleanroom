@@ -57,7 +57,27 @@ def test_archive(archive):
             raise AssertionError((result.returncode, result.stderr))
         if 'CoreCLR path = ' + repr(str(mac / 'libcoreclr.dylib')) not in trace.read_text():
             raise AssertionError('Runtime was not loaded from the extracted bundle')
-        print('Verified archive, arm64 executables, notices, local CoreCLR and missing-media failure')
+        # Exercise the snapshot path with a same-size change at the very end.
+        # Admission must fail before launching the UI, even for unused sprites.
+        resources = app / 'Contents/Resources'
+        assets = resources / 'assets'
+        with (assets / 'data/atlas-hd.pack').open('r+b') as pack:
+            pack.seek(-1, os.SEEK_END)
+            changed = pack.read(1)[0] ^ 1
+            pack.seek(-1, os.SEEK_END)
+            pack.write(bytes([changed]))
+        scratch = root / 'scratch'
+        scratch.mkdir()
+        result = subprocess.run([binary, '--game', 'riverbend', '--assets', assets,
+                                 '--fonts', resources / 'fonts', '--storage-directory', root / 'storage',
+                                 '--renderer-settings', root / 'renderer.json'],
+                                cwd=root, env=dict(env, TMPDIR=str(scratch)), capture_output=True,
+                                text=True, timeout=30)
+        if result.returncode <= 0 or "SHA-256 mismatch for 'data/atlas-hd.pack'" not in result.stderr:
+            raise AssertionError((result.returncode, result.stderr))
+        if any(scratch.iterdir()):
+            raise AssertionError('Failed admission left temporary files')
+        print('Verified archive, arm64 executables, notices, local CoreCLR, missing media and atlas rejection')
 
 
 if __name__ == '__main__':
