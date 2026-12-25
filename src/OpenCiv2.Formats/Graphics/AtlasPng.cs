@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
+using System.Runtime.CompilerServices;
 using System.Runtime.Intrinsics;
 using System.Runtime.Intrinsics.X86;
 
@@ -198,6 +199,9 @@ public static class AtlasPng
         }
     }
 
+    // The first texture batch runs these pixel loops concurrently on many sprites.
+    // Optimize them on first use to avoid tier transitions during that burst.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static int AddAdlerSsse3(ref uint a, ref uint b, ReadOnlySpan<byte> filtered)
     {
         var weights = Vector128.Create((sbyte)16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1);
@@ -269,6 +273,7 @@ public static class AtlasPng
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void UnfilterSub(Span<byte> row)
     {
         const int pixel = 4;
@@ -301,6 +306,7 @@ public static class AtlasPng
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void UnfilterUp(Span<byte> row, ReadOnlySpan<byte> above)
     {
         int x = 0;
@@ -318,6 +324,7 @@ public static class AtlasPng
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void UnfilterPaeth(Span<byte> row, ReadOnlySpan<byte> above)
     {
         var left = Vector128<short>.Zero;
@@ -367,6 +374,7 @@ public static class AtlasPng
         return (name[2] & 32) == 0;
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static uint Crc(ReadOnlySpan<byte> bytes)
     {
         uint crc = uint.MaxValue;
