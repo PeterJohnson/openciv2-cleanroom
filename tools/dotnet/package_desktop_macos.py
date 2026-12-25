@@ -14,12 +14,14 @@ from package_cli import ROOT, archive_tree, host_rid, inventory, sha, verify_not
 from stage_browser_content import verified_graphics
 
 RID = 'osx-arm64'
+GRAPHICS = 'OpenCiv2 Graphics'
+MARKER = 'ExternalGraphics'
 PROJECT = ROOT / 'src/OpenCiv2.Desktop'
 CONTENT = ROOT / 'build/desktop/content'
 VIDEO = ROOT / 'build/video/native'
 START = """OpenCiv2 for Apple silicon
-Unzip the whole archive, move OpenCiv2.app to a writable local folder and
-double-click it in Finder. This unsigned test build may be blocked by macOS.
+{instructions}
+This unsigned test build may be blocked by macOS.
 The .NET runtime is included. No SDK, checkout or original installation is needed.
 Allow 250 MiB of temporary disk space per loaded graphics pack. The app keeps
 a private copy while in use. The system releases it when the app exits.
@@ -72,6 +74,11 @@ def publish(work, output):
     shutil.copyfile(work / 'OpenCiv2.Desktop.json', output / 'desktop.lock.json')
 
 
+def graphics_root(app):
+    resources = app / 'Contents/Resources'
+    return app.parent / GRAPHICS if (resources / MARKER).is_file() else resources
+
+
 def verify(app):
     contents = app / 'Contents'
     mac = contents / 'MacOS'
@@ -89,7 +96,15 @@ def verify(app):
         raise ValueError('Unexpected bundle recipe')
     if files != manifest['files'] or any(p.is_symlink() for p in app.rglob('*')):
         raise ValueError('Bundle inventory mismatch')
-    verified_graphics(resources / 'assets', resources / 'fonts')
+    graphics = graphics_root(app)
+    if graphics != resources:
+        if graphics.is_symlink() or any(p.is_symlink() for p in graphics.rglob('*')):
+            raise ValueError('Unexpected link in graphics folder')
+        if inventory(graphics) != manifest.get('graphics'):
+            raise ValueError('Graphics folder inventory mismatch')
+    elif 'graphics' in manifest:
+        raise ValueError('Missing external graphics marker')
+    verified_graphics(graphics / 'assets', graphics / 'fonts')
     report = verify_notices(mac)
     if (report['runtime'].get('pack') != RID or report['lockSha256'] != sha(mac / 'desktop.lock.json')
             or report['native']['miniaudio']['build']['testOnly'] or not (mac / 'libcoreclr.dylib').is_file()):
@@ -103,49 +118,66 @@ def verify(app):
         raise ValueError('Optional dependency in ordinary desktop')
 
 
-def package(destination):
+def package(destination, folder=False):
+    instructions = (
+        "Unzip and move the entire OpenCiv2 folder to a writable local folder.\n"
+        "Keep OpenCiv2 Graphics beside OpenCiv2.app. Double-click the app in Finder."
+        if folder else
+        "Unzip the whole archive, move OpenCiv2.app to a writable local folder and\n"
+        "double-click it in Finder."
+    )
+    notes = START.format(instructions=instructions)
     destination.mkdir(exist_ok=True, parents=True)
-    archive = destination / ('OpenCiv2-' + RID + '.zip')
+    archive = destination / ('OpenCiv2-' + RID + ('-folder.zip' if folder else '.zip'))
     checksum = archive.with_suffix('.zip.sha256')
     if archive.exists() or checksum.exists() or (destination / 'START.txt').exists():
         raise FileExistsError('Choose a fresh output directory')
     with tempfile.TemporaryDirectory(dir=destination) as directory:
         work = Path(directory)
-        app = work / 'OpenCiv2.app'
+        installation = work / 'OpenCiv2' if folder else work
+        app = installation / 'OpenCiv2.app'
         contents = app / 'Contents'
         mac = contents / 'MacOS'
         (mac / 'video').mkdir(parents=True)
         publish(work, mac)
         resources = contents / 'Resources'
+        resources.mkdir(exist_ok=True)
+        if folder:
+            (resources / MARKER).touch()
+        graphics = graphics_root(app)
         for source, relative in verified_graphics(CONTENT / 'assets', CONTENT / 'fonts'):
-            path = resources / relative
+            path = graphics / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, path)
-        (resources / 'START.txt').write_text(START)
+        (resources / 'START.txt').write_text(notes)
         (contents / 'Info.plist').write_bytes(plistlib.dumps(dict(
             CFBundleExecutable='OpenCiv2.Desktop', CFBundleIdentifier='org.openciv2.desktop',
             CFBundleName='OpenCiv2', CFBundlePackageType='APPL', CFBundleVersion='1',
             CFBundleInfoDictionaryVersion='6.0', NSHighResolutionCapable=True,
             LSApplicationCategoryType='public.app-category.strategy-games')))
         manifest = dict(rid=RID, builderSha256=sha(Path(__file__)), files=inventory(app))
+        if folder:
+            manifest['graphics'] = inventory(graphics)
         (resources / 'PACKAGE.json').write_text(json.dumps(manifest, indent=2) + '\n')
         verify(app)
         candidate = work / archive.name
-        archive_tree(app, candidate)
+        archive_tree(installation if folder else app, candidate)
         candidate.rename(archive)
     checksum.write_text(sha(archive) + '  ' + archive.name + '\n')
-    (destination / 'START.txt').write_text(START)
+    (destination / 'START.txt').write_text(notes)
     print(checksum.read_text())
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=ROOT / 'build/packages/macos')
-    parser.add_argument('--verify', type=Path, metavar='APP')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--verify', type=Path, metavar='APP')
+    mode.add_argument('--folder', action='store_true', help='Keep pinned graphics next to the app in a movable folder')
     args = parser.parse_args()
     if host_rid() != RID:
         parser.error('Run on Apple silicon with native Python')
     if args.verify:
         verify(args.verify.resolve())
     else:
-        package(args.output.resolve())
+        package(args.output.resolve(), args.folder)

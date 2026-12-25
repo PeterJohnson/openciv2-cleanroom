@@ -13,7 +13,14 @@ internal static class MacBundle
         if (executable.Name != "MacOS" || contents?.Name != "Contents" || !File.Exists(Path.Combine(contents.FullName, "Info.plist")))
         { return null; }
 
-        return Path.Combine(contents.FullName, "Resources");
+        string resources = Path.Combine(contents.FullName, "Resources");
+        // Only the folder distribution opts in. Never interpret a path from
+        // the marker or search neighbouring folders for a broken standalone app.
+        if (File.Exists(Path.Combine(resources, "ExternalGraphics")) && contents.Parent?.Parent is { } installation)
+        {
+            return Path.Combine(installation.FullName, "OpenCiv2 Graphics");
+        }
+        return resources;
     }
 
     internal static bool HasProvider(string decoder, string probe) =>

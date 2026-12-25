@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from package_desktop_macos import RID, host_rid, sha, verify
+from package_desktop_macos import GRAPHICS, MARKER, RID, graphics_root, host_rid, sha, verify
 
 
 def rejected(app):
@@ -25,7 +25,23 @@ def test_archive(archive):
     with tempfile.TemporaryDirectory(prefix='Mac release 試 ') as directory:
         root = Path(directory).resolve()
         subprocess.run(['ditto', '-x', '-k', archive, root], check=True)
-        app = root / 'OpenCiv2.app'
+        folder = root / 'OpenCiv2'
+        if folder.is_dir():
+            folder = folder.rename(root / 'Moved game 京都')
+            app = folder / 'OpenCiv2.app'
+            if graphics_root(app) != folder / GRAPHICS or (app / 'Contents/Resources/assets').exists():
+                raise AssertionError('Folder package must use adjacent graphics')
+            displaced = (folder / GRAPHICS).rename(root / 'Detached graphics')
+            rejected(app)
+            displaced.rename(folder / GRAPHICS)
+            marker = app / 'Contents/Resources' / MARKER
+            marker.unlink()
+            rejected(app)
+            marker.touch()
+        else:
+            app = root / 'OpenCiv2.app'
+            if graphics_root(app) != app / 'Contents/Resources':
+                raise AssertionError('Standalone app must use internal resources')
         mac = app / 'Contents/MacOS'
         binary = mac / 'OpenCiv2.Desktop'
         verify(app)
@@ -59,13 +75,14 @@ def test_archive(archive):
             raise AssertionError('Runtime was not loaded from the extracted bundle')
         # Exercise the snapshot path with a same-size change at the very end.
         # Admission must fail before launching the UI, even for unused sprites.
-        resources = app / 'Contents/Resources'
+        resources = graphics_root(app)
         assets = resources / 'assets'
         with (assets / 'data/atlas-hd.pack').open('r+b') as pack:
             pack.seek(-1, os.SEEK_END)
             changed = pack.read(1)[0] ^ 1
             pack.seek(-1, os.SEEK_END)
             pack.write(bytes([changed]))
+        rejected(app)
         scratch = root / 'scratch'
         scratch.mkdir()
         result = subprocess.run([binary, '--game', 'riverbend', '--assets', assets,
