@@ -21,8 +21,8 @@ internal static partial class NativeMapMatrix
         RendererLibraryChecks.Run(atlas, fonts);
         ViewportDamageCoverageChecks(atlas, fonts);
         Console.WriteLine("Viewport damage and offscreen route regressions passed.");
-        var (_, damageArt) = OverrideChecks(contentCases);
-        RetainedGroundAtlasChecks(atlas, fonts, damageArt);
+        var (native, replacement) = OverrideChecks(contentCases);
+        RetainedGroundAtlasChecks(atlas, fonts, replacement);
         Console.WriteLine("Retained terrain atlas and replacement regressions passed.");
         MapPresentationChecks.Run(atlas, fonts, output);
         Directory.CreateDirectory(output);
@@ -122,7 +122,7 @@ internal static partial class NativeMapMatrix
         OcclusionPixelChecks(atlas, fonts, output);
         CachedTintChecks(atlas);
         ModernUnitFootprintChecks(atlas, fonts, output);
-        UnitCompositionChecks(painter, output);
+        UnitCompositionChecks(painter, atlas, fonts, native, output);
         UnitStatusPixelChecks(atlas, fonts, output);
         StationaryAircraftPixelChecks(atlas, fonts, output);
         RouteOverlayChecks(painter, output);
@@ -147,7 +147,6 @@ internal static partial class NativeMapMatrix
         SameTierBodyPreparationChecks(atlas, fonts);
         HighTierGroundBatchChecks(atlas, fonts);
         OverviewPixelsChecks(painter, output);
-        var (native, replacement) = OverrideChecks(contentCases);
         var loose = OpenCiv2.Platform.Native.ClassicArtwork.Capture(
             Path.Combine(contentCases, "scenario"), Path.Combine(contentCases, "installation")).Selection;
         var world = MapGallery.Open("Mixed").Map;
@@ -731,11 +730,10 @@ internal static partial class NativeMapMatrix
             "observer replacement interrupts and suppresses the old effect");
     }
 
-    private static void UnitCompositionChecks(MapPainter painter, string output)
+    private static void UnitCompositionChecks(MapPainter painter, AssetAtlas atlas, PinnedFonts fonts, MapArtSelection nativeArt, string output)
     {
         var board = MapGallery.Open("MV10").Map;
         var point = new MapPoint(4, 4);
-        // Use a solid vehicle body so the scaled silhouette has a fully opaque interior.
         var first = board.Units[6] with { Position = point };
         const int width = 400, height = 260;
         using var surface = SKSurface.Create(new SKImageInfo(width, height));
@@ -753,18 +751,18 @@ internal static partial class NativeMapMatrix
                 $"bar pixel uses {color} for thirty hit points and damage {damage}");
         }
 
-        int InspectBody(SKColor target, out int colors)
+        bool MatchesBody(SKPixmap reference, out int colors)
         {
             var shades = new HashSet<uint>();
             using var pixels = surface.PeekPixels();
             int minX = (int)camera.ScreenX(point.X) - 11, maxX = (int)camera.ScreenX(point.X) + 11;
             int minY = (int)camera.ScreenY(point.Y) - 10, maxY = (int)camera.ScreenY(point.Y) + 15;
-            int matching = 0;
+            bool matching = true;
             for (int y = minY; y <= maxY; y++)
                 for (int x = minX; x <= maxX; x++)
                 {
                     var pixel = pixels.GetPixelColor(x, y);
-                    if (pixel == target) matching++;
+                    if (pixel != reference.GetPixelColor(x, y)) matching = false;
                     if (Math.Abs(pixel.Red - pixel.Green) <= 1 && Math.Abs(pixel.Green - pixel.Blue) <= 1)
                         shades.Add((uint)pixel);
                 }
@@ -772,17 +770,40 @@ internal static partial class NativeMapMatrix
             return matching;
         }
 
-        var pose = first with { Details = first.Details with { Order = MapFact<UnitOrder>.Known(UnitOrder.Sleeping) } };
+        // Keep the veteran dot out of the body comparison.
+        var pose = first with { Details = first.Details with { Veteran = default, Order = MapFact<UnitOrder>.Known(UnitOrder.Sleeping) } };
         uint shade = MapArtCatalog.Stock.DisplayColors["sentrySilhouette"];
         var silhouette = new SKColor(0xff000000 | shade);
         Draw(pose, new(Sentry: SentryAppearance.Silhouette));
-        int solid = InspectBody(silhouette, out _);
+        // The stock mask can have no fully opaque texels at 1x. Compare every
+        // body pixel against the shadow and straight-alpha tint over bare ground.
+        using var referenceSurface = SKSurface.Create(new SKImageInfo(width, height));
+        using var textures = new MapTextures(atlas);
+        long empty = painter.SetScene(new(map with { Units = new([]), Annotations = MapAnnotations.Stock }));
+        painter.Draw(referenceSurface.Canvas, empty, camera, width, height, 1, null);
+        float left = (float)camera.ScreenX(point.X) - 25.6f;
+        float top = (float)camera.ScreenY(point.Y) - 22.4f;
+        PaintObject(referenceSurface.Canvas, textures, "unit/6", left + 1.6f, top + 1.6f, new SKColor(0xff000000 | MapArtCatalog.Stock.DisplayColors["unitShadow"]), .8f);
+        PaintObject(referenceSurface.Canvas, textures, "unit/6", left, top, silhouette, .8f);
+        using var reference = referenceSurface.PeekPixels();
+        Require(MatchesBody(reference, out _), "stock sentry matches every composited body pixel");
         Encode(surface, Path.Combine(output, "MV14-sentry-silhouette.png"));
-        Require(solid > 0, "the sentry silhouette contains the exact neutral body color");
+
         Draw(pose, new(Sentry: SentryAppearance.Greyscale));
-        Require(InspectBody(silhouette, out int shades) != solid && shades > 5,
+        Require(!MatchesBody(reference, out int shades) && shades > 5,
             "detailed sleeping art uses different neutral luminances");
         Encode(surface, Path.Combine(output, "MV14-sentry-greyscale.png"));
+
+        // The authored replacement has a known opaque interior and a keyed hole.
+        using var opaque = new MapPainter(atlas, fonts, nativeArt);
+        long epoch = opaque.SetScene(new(map with { Units = new([pose with { Type = new(32) }]) }));
+        opaque.Draw(surface.Canvas, epoch, camera, width, height, 1, null, new(Sentry: SentryAppearance.Silhouette));
+        using (var pixels = surface.PeekPixels())
+        {
+            int x = (int)camera.ScreenX(point.X), y = (int)camera.ScreenY(point.Y);
+            Require(pixels.GetPixelColor(x, y) == silhouette && pixels.GetPixelColor(x, y - 8) != silhouette,
+                "opaque sentry interior has the exact neutral body color and preserves its hole");
+        }
 
         for (byte role = 0; role < 8; role++)
         {
@@ -810,7 +831,7 @@ internal static partial class NativeMapMatrix
     {
         using var textures = new MapTextures(atlas);
         bool clear = false, partial = false, solid = false;
-        foreach (string key in new[] { "unit/1", MapArtCatalog.Stock.Shield, MapArtCatalog.Stock.Disorder })
+        foreach (string key in new[] { "unit/1", "unit/6", MapArtCatalog.Stock.Shield, MapArtCatalog.Stock.Disorder })
             foreach (double density in new[] { 1d, 2d })
             {
                 var mask = textures.Get(key, density);
