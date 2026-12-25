@@ -62,7 +62,7 @@ public sealed partial class ClassicStorage
                     stream.Flush(flushToDisk: true);
                 }
                 probe?.Invoke(SaveStage.Publish);
-                File.Move(staging, target, overwrite: true);
+                NativeByteStore.Publish(staging, target);
                 return true;
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)

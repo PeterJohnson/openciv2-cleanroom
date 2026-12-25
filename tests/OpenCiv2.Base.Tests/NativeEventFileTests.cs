@@ -49,6 +49,20 @@ public sealed class NativeEventFileTests : IDisposable
         Assert.Equal(2, Directory.GetFiles(root).Length); Assert.Equal(before.Events.Count, events.Count); NoStaging();
     }
     [Fact]
+    public void Windows_denied_replacement_retains_previous_backup()
+    {
+        if (!OperatingSystem.IsWindows())
+        { return; }
+        File.WriteAllBytes(PathFor("events.txt"), [1]);
+        File.WriteAllBytes(PathFor("events.bak"), [2]);
+        using var reader = File.OpenRead(PathFor("events.txt"));
+        var storage = new ClassicStorage(root);
+        Assert.ThrowsAny<IOException>(() => storage.ReplaceWithBackup("events.txt", "events.bak", [3]));
+        Assert.Equal(new byte[] { 1 }, storage.ReadAll("events.txt"));
+        Assert.Equal(new byte[] { 2 }, storage.ReadAll("events.bak"));
+        NoStaging();
+    }
+    [Fact]
     public void Invalid_content_keeps_both_existing_files_and_accepted_events()
     {
         byte[] bad = "not an event envelope"u8.ToArray(); File.WriteAllBytes(PathFor("EVENTS.TXT"), bad);

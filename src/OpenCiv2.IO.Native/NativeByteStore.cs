@@ -75,7 +75,7 @@ public sealed class NativeByteStore(string directory) : IByteStore
     }
 
     /// <summary>Publish a closed staging file, retaining readers of the previous value.</summary>
-    private static void Publish(string temporary, string path)
+    internal static void Publish(string temporary, string path)
     {
         if (!OperatingSystem.IsWindows())
         {

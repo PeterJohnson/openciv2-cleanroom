@@ -33,7 +33,7 @@ public sealed partial class ClassicStorage : IExportFileStorage
         string target = Resolve("", path, true) ?? throw new IOException("Cannot resolve export destination");
         if ((File.Exists(target) || Directory.Exists(target)) && !Regular(target))
         { throw new IOException("Export destination must be a regular file"); }
-        PublishPrepared(target, bytes, staging => File.Move(staging, target, overwrite: true));
+        PublishPrepared(target, bytes, staging => NativeByteStore.Publish(staging, target));
     }
 
     public byte[]? ReadAll(string path)
@@ -69,7 +69,30 @@ public sealed partial class ClassicStorage : IExportFileStorage
             return;
         }
 
-        PublishPrepared(target, bytes, staging => File.Replace(staging, target, backup));
+        PublishPrepared(target, bytes, staging =>
+        {
+            if (!OperatingSystem.IsWindows() || !File.Exists(backup))
+            {
+                File.Replace(staging, target, backup);
+                return;
+            }
+
+            // ReplaceFile cannot overwrite a backup still held by a delete-sharing
+            // reader. Rename that entry first and restore it if publication fails.
+            string retired = backup + ".oc2-tmp-" + Guid.NewGuid().ToString("N");
+            File.Move(backup, retired);
+            try
+            { File.Replace(staging, target, backup); }
+            catch
+            {
+                if (!File.Exists(backup))
+                { File.Move(retired, backup); }
+                throw;
+            }
+            try
+            { File.Delete(retired); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+        });
     }
 
     private static void PublishPrepared(string target, ReadOnlySpan<byte> bytes, Action<string> publish)
