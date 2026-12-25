@@ -16,6 +16,9 @@ from stage_browser_content import verified_graphics
 RID = 'osx-arm64'
 GRAPHICS = 'OpenCiv2 Graphics'
 MARKER = 'ExternalGraphics'
+ATLAS = Path('data/atlas-hd.pack')
+PART_SIZE = 32 * 1024 * 1024
+PARTS = tuple(f'part-{i}' for i in range(8))
 PROJECT = ROOT / 'src/OpenCiv2.Desktop'
 CONTENT = ROOT / 'build/desktop/content'
 VIDEO = ROOT / 'build/video/native'
@@ -79,6 +82,45 @@ def graphics_root(app):
     return app.parent / GRAPHICS if (resources / MARKER).is_file() else resources
 
 
+def package_atlas(source, target):
+    # The Mac host starts much faster on first launch with smaller resources.
+    # This is a physical layout only. The published content pin never changes.
+    target.mkdir()
+    with source.open('rb') as stream:
+        for name in PARTS:
+            block = stream.read(PART_SIZE)
+            if not block:
+                raise ValueError('Too few atlas bytes for Mac layout')
+            (target / name).write_bytes(block)
+        if stream.read(1):
+            raise ValueError('Atlas exceeds Mac layout capacity')
+
+
+def verify_graphics(graphics, standalone):
+    assets, fonts = graphics / 'assets', graphics / 'fonts'
+    if not standalone:
+        verified_graphics(assets, fonts)
+        return
+
+    parts = assets / ATLAS
+    if not parts.is_dir() or sorted(p.name for p in parts.iterdir()) != list(PARTS):
+        raise ValueError('Unexpected Mac atlas parts')
+    # Reuse the standard release verifier on a temporary logical package.
+    # This happens only during packaging and offline verification.
+    with tempfile.TemporaryDirectory() as scratch:
+        logical = Path(scratch) / 'assets'
+        shutil.copytree(assets, logical, ignore=shutil.ignore_patterns(ATLAS.name))
+        with (logical / ATLAS).open('xb') as output:
+            for name in PARTS:
+                part = parts / name
+                size = part.stat().st_size
+                if not 0 < size <= PART_SIZE or (name != PARTS[-1] and size != PART_SIZE):
+                    raise ValueError('Invalid atlas part size: ' + name)
+                with part.open('rb') as source:
+                    shutil.copyfileobj(source, output)
+        verified_graphics(logical, fonts)
+
+
 def verify(app):
     contents = app / 'Contents'
     mac = contents / 'MacOS'
@@ -104,7 +146,7 @@ def verify(app):
             raise ValueError('Graphics folder inventory mismatch')
     elif 'graphics' in manifest:
         raise ValueError('Missing external graphics marker')
-    verified_graphics(graphics / 'assets', graphics / 'fonts')
+    verify_graphics(graphics, standalone=graphics == resources)
     report = verify_notices(mac)
     if (report['runtime'].get('pack') != RID or report['lockSha256'] != sha(mac / 'desktop.lock.json')
             or report['native']['miniaudio']['build']['testOnly'] or not (mac / 'libcoreclr.dylib').is_file()):
@@ -148,7 +190,10 @@ def package(destination, folder=False):
         for source, relative in verified_graphics(CONTENT / 'assets', CONTENT / 'fonts'):
             path = graphics / relative
             path.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source, path)
+            if not folder and relative == Path('assets') / ATLAS:
+                package_atlas(source, path)
+            else:
+                shutil.copyfile(source, path)
         (resources / 'START.txt').write_text(notes)
         (contents / 'Info.plist').write_bytes(plistlib.dumps(dict(
             CFBundleExecutable='OpenCiv2.Desktop', CFBundleIdentifier='org.openciv2.desktop',

@@ -7,7 +7,9 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from package_desktop_macos import GRAPHICS, MARKER, RID, graphics_root, host_rid, sha, verify
+from package_desktop_macos import (
+    ATLAS, GRAPHICS, MARKER, PARTS, RID, graphics_root, host_rid, sha, verify, verify_graphics,
+)
 
 
 def rejected(app):
@@ -73,27 +75,60 @@ def test_archive(archive):
             raise AssertionError((result.returncode, result.stderr))
         if 'CoreCLR path = ' + repr(str(mac / 'libcoreclr.dylib')) not in trace.read_text():
             raise AssertionError('Runtime was not loaded from the extracted bundle')
-        # Exercise the snapshot path with a same-size change at the very end.
-        # Admission must fail before launching the UI, even for unused sprites.
         resources = graphics_root(app)
         assets = resources / 'assets'
-        with (assets / 'data/atlas-hd.pack').open('r+b') as pack:
+        scratch = root / 'scratch'
+        scratch.mkdir()
+
+        def reject_atlas(message=None):
+            rejected(app)
+            result = subprocess.run([binary, '--game', 'riverbend', '--assets', assets,
+                                     '--fonts', resources / 'fonts', '--storage-directory', root / 'storage',
+                                     '--renderer-settings', root / 'renderer.json'],
+                                    cwd=root, env=dict(env, TMPDIR=str(scratch)), capture_output=True,
+                                    text=True, timeout=30)
+            if result.returncode != 2 or not result.stderr or (message and message not in result.stderr):
+                raise AssertionError((result.returncode, result.stderr))
+            if any(scratch.iterdir()):
+                raise AssertionError('Failed admission left temporary files')
+
+        atlas = assets / ATLAS
+        if folder.is_dir():
+            if not atlas.is_file():
+                raise AssertionError('Folder package must keep the original atlas')
+            last = atlas
+        else:
+            # Even the correct bytes must come from inside the selected mount.
+            middle = atlas / PARTS[3]
+            detached = middle.rename(root / 'displaced')
+            reject_atlas()
+            middle.symlink_to(detached)
+            reject_atlas('Content path leaves its mounted directory')
+            middle.unlink()
+            detached.rename(middle)
+            last = atlas / PARTS[-1]
+            length = last.stat().st_size
+            with last.open('ab') as stream:
+                stream.write(b'x')
+            reject_atlas('Unexpected trailing bytes')
+            with last.open('r+b') as stream:
+                stream.truncate(length)
+
+        # A same-size change must fail the logical release pin independently
+        # of the physical inventory, even at the end of the final part.
+        with last.open('r+b') as pack:
             pack.seek(-1, os.SEEK_END)
             changed = pack.read(1)[0] ^ 1
             pack.seek(-1, os.SEEK_END)
             pack.write(bytes([changed]))
-        rejected(app)
-        scratch = root / 'scratch'
-        scratch.mkdir()
-        result = subprocess.run([binary, '--game', 'riverbend', '--assets', assets,
-                                 '--fonts', resources / 'fonts', '--storage-directory', root / 'storage',
-                                 '--renderer-settings', root / 'renderer.json'],
-                                cwd=root, env=dict(env, TMPDIR=str(scratch)), capture_output=True,
-                                text=True, timeout=30)
-        if result.returncode <= 0 or "SHA-256 mismatch for 'data/atlas-hd.pack'" not in result.stderr:
-            raise AssertionError((result.returncode, result.stderr))
-        if any(scratch.iterdir()):
-            raise AssertionError('Failed admission left temporary files')
+        try:
+            verify_graphics(resources, standalone=atlas.is_dir())
+        except ValueError as error:
+            if 'Pinned content mismatch' not in str(error):
+                raise
+        else:
+            raise AssertionError('Packaging accepted a changed atlas')
+        reject_atlas("SHA-256 mismatch for 'data/atlas-hd.pack'")
         print('Verified archive, arm64 executables, notices, local CoreCLR, missing media and atlas rejection')
 
 
