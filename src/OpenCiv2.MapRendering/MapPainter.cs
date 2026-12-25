@@ -656,7 +656,7 @@ public sealed partial class MapPainter : IDisposable
         {
             var labels = LayoutLabels();
             var damage = baseImage is not null && key == requested && rasterScene is { } former
-                ? MeasureDamage(former, scene, requested, rasterLabels, labels, (int)pixelWidth, (int)pixelHeight)
+                ? MeasureDamage(former, scene, requested, rasterLabels, labels, (int)pixelWidth, (int)pixelHeight, guardedRaster: true)
                 : null;
             // Local world changes repeatedly pack the same nearby art. A
             // camera change can need the full chunk budget for a new tier.

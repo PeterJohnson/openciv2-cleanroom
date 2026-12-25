@@ -480,7 +480,7 @@ internal static partial class NativeMapMatrix
             incremental.SetScene(new(changed));
             var world = changed with { Revision = 3, Cities = new([changed.Cities[0] with { Name = city.Name }, neighbor]) };
             var damaged = Frame(world, MapRedraw.Dirty, effects);
-            Require(damaged.DamagePixels < width * height * density * density / 2 && damaged.PreparedChunks > 0 &&
+            Require(damaged.DamagePixels < width * height * density * density / 8 && damaged.PreparedChunks > 0 &&
                 damaged.GroundChunks < initial.GroundChunks, "local world change bounds both chunk composition and viewport repaint");
             Encode(target, Path.Combine(output, $"MV29-local-damage-{density}x.png"));
             var settled = Frame(world with { Revision = 4 }, MapRedraw.Cached, effects);

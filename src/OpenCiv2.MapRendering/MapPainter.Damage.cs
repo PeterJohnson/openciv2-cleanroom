@@ -181,8 +181,8 @@ public sealed partial class MapPainter
     // Null selects a full repaint. An empty rect means the new observation
     // leaves every displayed pixel unchanged. Damage is rounded in backing pixels.
     private SKRectI? MeasureDamage(MapScene before, MapScene after, FrameKey frame,
-        List<CityLabel> oldLabels, List<CityLabel> newLabels, int width, int height) =>
-        MeasureDamageRegions(before, after, frame, oldLabels, newLabels, width, height, multiple: false) is { } regions
+        List<CityLabel> oldLabels, List<CityLabel> newLabels, int width, int height, bool guardedRaster = false) =>
+        MeasureDamageRegions(before, after, frame, oldLabels, newLabels, width, height, multiple: false, guardedRaster: guardedRaster) is { } regions
             ? regions.Count == 0 ? SKRectI.Empty : regions[0] : null;
 
     private List<SKRectI>? MeasureDamageRegions(
@@ -194,7 +194,8 @@ public sealed partial class MapPainter
         int width,
         int height,
         bool multiple = true,
-        bool? sparseOverride = null)
+        bool? sparseOverride = null,
+        bool guardedRaster = false)
     {
         if (!SameLayout(before, after))
         {
@@ -350,19 +351,16 @@ public sealed partial class MapPainter
             box = SKRect.Intersect(area, box);
             if (!multiple)
             {
-                // Preserve the established single-rectangle raster path, whose
-                // union starts at the empty origin rectangle. Its larger clip
-                // also preserves antialiasing at fractional detail boundaries.
-                var union = dirty.Count == 0 ? SKRect.Empty : dirty[0];
-                union.Union(box);
+                // TryPaintDamage saves and restores a guard around the clip.
+                // Start its union at the first edit to avoid repainting to (0, 0).
+                // Unguarded GPU pictures keep their existing clip.
                 if (dirty.Count == 0)
                 {
-                    dirty.Add(union);
+                    dirty.Add(guardedRaster ? box : SKRect.Empty);
                 }
-                else
-                {
-                    dirty[0] = union;
-                }
+                var union = dirty[0];
+                union.Union(box);
+                dirty[0] = union;
 
                 return;
             }
