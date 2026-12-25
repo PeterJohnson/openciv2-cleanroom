@@ -47,6 +47,7 @@ public sealed partial class SeamApp
         bool confirmed = false;
         var window = new Window { Title = "OpenCiv2", Width = 1200, Height = 850, MinWidth = 800, MinHeight = 600 };
         desktop.MainWindow = window;
+        EnableWindowsFullscreen(window);
         void Finish(IDesktopGame candidate, SinglePlayerView next)
         {
             if (candidate is HotseatDesktopGame hotseat)

@@ -279,6 +279,7 @@ public sealed partial class SeamApp : Application
                 MinHeight = 640,
                 Content = view
             };
+            EnableWindowsFullscreen(desktop.MainWindow);
             view.AttachMenu(desktop.MainWindow);
             // Window-manager fullscreen/restore can clear Avalonia's focused element.
             // Restore only a pending modal's focus, after native activation/layout settles.
