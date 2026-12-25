@@ -195,14 +195,16 @@ public static class DesktopHost
             }
             if ((artOnly ?? installation) is { } artworkRoot && !GraphicsPreferences.IsInstallation(artworkRoot))
             { throw new ArgumentException("Classic artwork requires the original game folder containing RULES.TXT."); }
-            var mediaDecoder = new NativeVideoDecoder(Path.Combine(AppContext.BaseDirectory, "video", "ffmpeg"),
-                Path.Combine(AppContext.BaseDirectory, "video", "ffprobe"));
+            string videoRoot = Path.Combine(AppContext.BaseDirectory, "video");
+            bool videoAvailable = OperatingSystem.IsLinux() || WindowsVideo.Installed(videoRoot);
+            var mediaDecoder = new NativeVideoDecoder(Path.Combine(videoRoot, WindowsVideo.Tool("ffmpeg")),
+                Path.Combine(videoRoot, WindowsVideo.Tool("ffprobe")));
             mediaRoot ??= Path.Combine(AppContext.BaseDirectory, "content", "media");
-            DesktopStockMedia.Configure(Path.GetFullPath(mediaRoot), OperatingSystem.IsLinux() ? mediaDecoder : null);
+            DesktopStockMedia.Configure(Path.GetFullPath(mediaRoot), videoAvailable ? mediaDecoder : null);
             SeamApp.ConfigureStockMedia(DesktopStockMedia.Catalog!, mediaDecoder.DecodeAudioAsync);
             SeamApp.ConfigureServicesAsync(new NativeByteStore(storageDirectory ?? Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenCiv2", "storage")), media: new NativeAudio(),
-                video: new WebpVideoPlayer(new NativeAudio(), OperatingSystem.IsLinux() ? new NativeVideoPlayer(mediaDecoder, new NativeAudio()) : null))
+                video: new WebpVideoPlayer(new NativeAudio(), videoAvailable ? new NativeVideoPlayer(mediaDecoder, new NativeAudio()) : null))
                 .GetAwaiter().GetResult();
             SeamApp.ConfigureMapRenderer(RendererPreferences.Load(rendererSettings, renderer, gpuCache));
             bool overrides = native is not null || scenario is not null || installation is not null || artOnly is not null;
@@ -333,8 +335,8 @@ public static class DesktopHost
                     {
                         SeamApp.Opening = async (frame, token) =>
                         {
-                            if (!OperatingSystem.IsLinux())
-                            { return new(OpenCiv2.Base.MediaResult.Unavailable, "AVI playback requires the Linux decoder."); }
+                            if (!videoAvailable)
+                            { return new(OpenCiv2.Base.MediaResult.Unavailable, "AVI playback requires the bundled decoder."); }
                             using var input = source.OpenReadStream(source.Working, opening, out _)
                                 ?? throw new FileNotFoundException("The selected opening movie has moved.");
                             if (input.Length is <= 0 or > NativeVideoDecoder.MaximumEncodedBytes)

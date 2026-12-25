@@ -99,6 +99,13 @@ def supplements(name, version, meta):
     return rule[2]
 
 
+def verify_video(directory):
+    if (directory / 'ffmpeg.exe').exists():
+        import build_video_windows
+        return build_video_windows.verify(directory)
+    return build_video.verify(directory, execute=False)
+
+
 def generate(project, assets_path, lock_path, output, dotnet_root, sdk, runtime, rid, browser, self_contained=False, native_aot=False):
     if sdk != json.loads((ROOT / 'global.json').read_text())['sdk']['version']:
         raise ValueError('Unpinned publication SDK')
@@ -206,7 +213,7 @@ def generate(project, assets_path, lock_path, output, dotnet_root, sdk, runtime,
             if (output / receipt).is_file():
                 native[kind]['build'] = json.loads((output / receipt).read_text())
     if (output / 'video').exists():
-        video = build_video.verify(output / 'video', execute=False)
+        video = verify_video(output / 'video')
         for name in ('FFMPEG-LICENSE.txt', 'FFMPEG-REBUILD.txt'):
             add('ffmpeg/' + name, (output / 'video' / name).read_bytes())
         native['ffmpeg'] = {'build': video, 'directory': 'video'}
@@ -251,7 +258,7 @@ def verify(output):
         if not package['notices'] or not set(package['notices']) <= actual.keys():
             raise ValueError('Package notice inventory is incomplete')
     if (output / 'video').exists() or 'ffmpeg' in report['native']:
-        if report['native'].get('ffmpeg') != {'build': build_video.verify(output / 'video', execute=False), 'directory': 'video'}:
+        if report['native'].get('ffmpeg') != {'build': verify_video(output / 'video'), 'directory': 'video'}:
             raise ValueError('Published video dependency changed')
     if (output / 'content/media').exists() or report.get('media') is not None:
         manifest = stage_media.inventory()
