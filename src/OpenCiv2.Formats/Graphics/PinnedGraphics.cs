@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("OpenCiv2.Desktop")]
+
 namespace OpenCiv2.Formats.Graphics;
 
 /// <summary>P03/F03. The caller provides read-once streams from a selected content root.
@@ -11,7 +13,9 @@ public static partial class PinnedGraphics
 
     private sealed record FilePin(int Size, string Sha256);
 
-    public static AssetAtlas LoadAtlas(Func<string, Stream> open)
+    public static AssetAtlas LoadAtlas(Func<string, Stream> open) => LoadAtlas(open, null);
+
+    internal static AssetAtlas LoadAtlas(Func<string, Stream> open, Stream? snapshot)
     {
         using var inventory = Inventory("assets");
         var release = inventory.RootElement.GetProperty("runtimeRelease");
@@ -30,17 +34,17 @@ public static partial class PinnedGraphics
         {
             var pin = files[path];
             using var source = open(path);
-            if (path == AtlasPath)
+            if (path == AtlasPath && snapshot is null)
             {
                 atlas = ReadExact(source, pin.Size, AssetAtlas.MaxBytes, path);
                 CheckHash(SHA256.HashData(atlas), pin, path);
             }
             else
             {
-                VerifyStream(source, pin, path);
+                VerifyStream(source, pin, path, path == AtlasPath ? snapshot : null);
             }
         }
-        return AssetAtlas.Parse(atlas!);
+        return snapshot is null ? AssetAtlas.Parse(atlas!) : AssetAtlas.Parse(snapshot);
     }
 
     private static void ValidateManifest(Stream manifest, JsonElement release, Dictionary<string, FilePin> files)
@@ -134,7 +138,7 @@ public static partial class PinnedGraphics
         return bytes;
     }
 
-    private static void VerifyStream(Stream stream, FilePin pin, string path)
+    private static void VerifyStream(Stream stream, FilePin pin, string path, Stream? snapshot = null)
     {
         if (stream.CanSeek && stream.Length - stream.Position != pin.Size)
         {
@@ -153,6 +157,7 @@ public static partial class PinnedGraphics
             }
 
             hash.AppendData(buffer, 0, read);
+            snapshot?.Write(buffer, 0, read);
             remaining -= read;
         }
         if (stream.ReadByte() != -1)

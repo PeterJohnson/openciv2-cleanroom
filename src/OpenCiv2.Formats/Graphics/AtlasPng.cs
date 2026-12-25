@@ -24,7 +24,7 @@ public sealed class RgbaImage
 public static class AtlasPng
 {
     public const int MaxPixels = 5_000_000;
-    private const int MaxEncodedBytes = 32 * 1024 * 1024;
+    internal const int MaxEncodedBytes = 32 * 1024 * 1024;
     private const int CrcTableWidth = 256;
     private static ReadOnlySpan<byte> Signature => [137, 80, 78, 71, 13, 10, 26, 10];
     private static ReadOnlySpan<byte> Rgba8 => [8, 6, 0, 0, 0];
