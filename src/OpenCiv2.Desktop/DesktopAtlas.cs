@@ -1,12 +1,14 @@
 using OpenCiv2.Formats.Graphics;
+using OpenCiv2.IO.Native;
 
 internal static class DesktopAtlas
 {
-    internal static AssetAtlas Load(Func<string, Stream> open)
+    internal static AssetAtlas Load(string assets)
     {
+        var directory = new ContentDirectory(assets);
         if (!OperatingSystem.IsMacOS())
         {
-            return PinnedGraphics.LoadAtlas(open);
+            return PinnedGraphics.LoadAtlas(directory.OpenRead);
         }
 
         // Never page from a potentially mutable installation after admission.
@@ -22,7 +24,11 @@ internal static class DesktopAtlas
         try
         {
             File.Delete(path);
-            return PinnedGraphics.LoadAtlas(open, snapshot);
+            Stream Open(string name) =>
+                name == MacAtlasParts.Atlas && Directory.Exists(Path.Combine(assets, name))
+                    ? new MacAtlasParts(directory)
+                    : directory.OpenRead(name);
+            return PinnedGraphics.LoadAtlas(Open, snapshot);
         }
         catch
         {

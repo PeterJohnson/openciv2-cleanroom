@@ -306,7 +306,7 @@ if (args.Length != 3 && !presentation && !optimizationChecks && !samplingChecks 
 
 Func<string, Stream> Root(string directory) => name => File.OpenRead(Path.Combine(directory, name));
 var start = Stopwatch.GetTimestamp();
-var atlas = DesktopAtlas.Load(Root(args[0]));
+var atlas = DesktopAtlas.Load(args[0]);
 double admissionMilliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
 start = Stopwatch.GetTimestamp();
 var fonts = PinnedGraphics.LoadFonts(Root(args[1]));

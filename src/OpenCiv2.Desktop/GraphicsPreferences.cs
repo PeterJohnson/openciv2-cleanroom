@@ -67,7 +67,7 @@ internal sealed partial class GraphicsPreferences(string directory) : IGraphicsP
     private static (AssetAtlas, PinnedFonts) Validate(string assets, string fonts)
     {
         var faces = PinnedGraphics.LoadFonts(new ContentDirectory(fonts).OpenRead);
-        return (DesktopAtlas.Load(new ContentDirectory(assets).OpenRead), faces);
+        return (DesktopAtlas.Load(assets), faces);
     }
 
     public async Task<string> SaveAsync(string assets, string fonts)

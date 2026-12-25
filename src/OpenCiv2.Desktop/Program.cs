@@ -250,7 +250,7 @@ public static class DesktopHost
             if (fonts is not null || native is not null || overrides && directArt)
             {
                 admissionStart = Stopwatch.GetTimestamp();
-                var atlas = assets is null ? savedGraphics?.Atlas : DesktopAtlas.Load(new ContentDirectory(assets).OpenRead);
+                var atlas = assets is null ? savedGraphics?.Atlas : DesktopAtlas.Load(assets);
                 var fontBytes = fonts is null ? savedGraphics?.Fonts : PinnedGraphics.LoadFonts(new ContentDirectory(fonts).OpenRead);
                 var selected = overrides && directArt ? MapArtSelection.Load(
                     native is not null ? new ContentDirectory(native).OpenRead : null,
