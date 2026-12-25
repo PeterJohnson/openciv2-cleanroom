@@ -18,8 +18,12 @@ internal sealed partial class GraphicsPreferences(string directory) : IGraphicsP
     public (AssetAtlas Atlas, PinnedFonts Fonts)? Load(string? checkoutContent = null)
     {
         var saved = LoadSaved();
-        if (saved is not null || checkoutContent is null)
+        if (saved is not null)
         { return saved; }
+        bool packaged = checkoutContent is null;
+        checkoutContent ??= Path.Combine(AppContext.BaseDirectory, "content");
+        if (packaged && !Directory.Exists(Path.Combine(checkoutContent, "assets")))
+        { return null; }
 
         // Use the same pin checks as a manual selection, without changing the player's profile.
         Assets = Path.Combine(checkoutContent, "assets");
@@ -27,12 +31,13 @@ internal sealed partial class GraphicsPreferences(string directory) : IGraphicsP
         try
         {
             var graphics = Validate(Assets, Fonts);
-            Diagnostic = "Using Modern graphics from the checkout. " + Diagnostic;
+            Diagnostic = (packaged ? "Using installed Modern graphics. " : "Using Modern graphics from the checkout. ") + Diagnostic;
             return graphics;
         }
         catch (Exception error) when (Recoverable(error))
         {
-            Diagnostic = "Checkout graphics unavailable. Run play.py to repair them. " + error.Message;
+            Diagnostic = (packaged ? "Installed graphics unavailable. Extract the complete package again. "
+                : "Checkout graphics unavailable. Run play.py to repair them. ") + error.Message;
             return null;
         }
     }
