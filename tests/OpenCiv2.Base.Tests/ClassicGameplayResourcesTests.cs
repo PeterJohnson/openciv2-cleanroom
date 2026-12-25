@@ -251,8 +251,9 @@ public sealed partial class ClassicGameplayResourcesTests : IDisposable
             new(Enumerable.Range(0, 128).Select(i => new ClassicGameplayWave("missing" + i, null))));
         Assert.Throws<InvalidDataException>(() => full.PrepareWaveReplacement(storage, target, new([2])));
         var large = new OwnedList<byte>(new byte[ClassicGameplayResourcesCodec.MaximumWaveBytes / 2]);
-        // A new destination spelling plus the two captured case spellings exceeds the aggregate byte limit.
-        Assert.Throws<InvalidDataException>(() => before.PrepareWaveReplacement(storage, target, large));
+        // Use a third spelling even where native and classic separators coincide.
+        string alias = Path.Combine(Scenario, "SOUND", "Fire---.Wav");
+        Assert.Throws<InvalidDataException>(() => before.PrepareWaveReplacement(storage, alias, large));
         Assert.Equal(new byte[] { 1 }, File.ReadAllBytes(target));
         Assert.Equal(new byte[] { 1 }, before.ReadWave(Scenario + "\\SOUND\\FIRE---.WAV")!.ToArray());
     }

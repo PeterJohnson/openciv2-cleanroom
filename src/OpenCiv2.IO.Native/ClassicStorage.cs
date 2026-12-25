@@ -15,7 +15,21 @@ public sealed partial class ClassicStorage : IFileStorage
             throw new ArgumentException("Classic working path must be a directory", nameof(working));
         }
 
-        Working = FileMetadata.Canonical(working);
+        Working = WorkingDirectory(working);
+    }
+
+    private static string WorkingDirectory(string directory)
+    {
+        string path = FileMetadata.Canonical(directory);
+        // Replay keys use ordinary absolute paths. Keep the extended spelling for
+        // device paths and names that Windows would normalize differently.
+        if (!OperatingSystem.IsWindows() || !path.StartsWith(@"\\?\", StringComparison.Ordinal))
+        { return path; }
+        string ordinary = path.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase)
+            ? @"\\" + path[8..] : path[4..];
+        return Path.IsPathFullyQualified(ordinary) && Path.GetFullPath(ordinary) == ordinary
+            && !ordinary.Split('\\').Any(part => part.EndsWith('.') || part.EndsWith(' '))
+            ? ordinary : path;
     }
 
     public static string ClassicPath(string native) => Path.GetFullPath(native).Replace('/', '\\');
@@ -159,7 +173,7 @@ public sealed partial class ClassicStorage : IFileStorage
             throw new IOException("Cannot select classic working directory");
         }
 
-        Working = FileMetadata.Canonical(selected);
+        Working = WorkingDirectory(selected);
     }
 
     public bool Exists(string directory, string name) => Resolve(directory, name) is { } path && Regular(path);
