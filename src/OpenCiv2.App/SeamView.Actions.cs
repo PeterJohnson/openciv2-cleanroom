@@ -148,7 +148,7 @@ public sealed partial class SeamView
         ["interaction"] = dialog.Model?.Identity.Interaction.ToString(),
         ["submitted"] = dialog.Model?.Submitted,
         ["target"] = dialog.Target,
-        ["powerHistory"] = dialog.Model?.Spec.PowerHistory is { } history ? System.Text.Json.JsonSerializer.SerializeToNode(history) : null,
+        ["powerHistory"] = dialog.Model?.Spec.PowerHistory is { } history ? System.Text.Json.JsonSerializer.SerializeToNode(history, AppJson.Default.PowerHistoryReport) : null,
         ["console"] = bounds(dialog.ReplyInput),
         ["textInput"] = dialog.Model?.Spec.TextInput is null ? null : bounds(dialog.TextEditor),
         ["regions"] = new JsonObject(dialog.Choices.Select(entry =>

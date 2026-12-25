@@ -52,7 +52,7 @@ internal sealed partial class GraphicsPreferences(string directory) : IGraphicsP
                 return null;
             }
 
-            if (JsonSerializer.Deserialize<string[]>(bytes) is not [string assets, string fonts]
+            if (JsonSerializer.Deserialize(bytes, GraphicsJson.Default.StringArray) is not [string assets, string fonts]
                 || !Path.IsPathFullyQualified(assets) || !Path.IsPathFullyQualified(fonts))
             {
                 throw new InvalidDataException("Invalid graphics settings.");
@@ -87,7 +87,7 @@ internal sealed partial class GraphicsPreferences(string directory) : IGraphicsP
             assets = Path.GetFullPath(assets);
             fonts = Path.GetFullPath(fonts);
             await Task.Run(() => Validate(assets, fonts));
-            await store.WriteAsync(Key, JsonSerializer.SerializeToUtf8Bytes(new[] { assets, fonts }));
+            await store.WriteAsync(Key, JsonSerializer.SerializeToUtf8Bytes(new[] { assets, fonts }, GraphicsJson.Default.StringArray));
             Assets = assets;
             Fonts = fonts;
             Diagnostic = "";

@@ -435,6 +435,10 @@ public static class DesktopHost
             // Explicit read-only test observation; ordinary launches perform no report-file writes.
             if (observation is not null)
             {
+                // Setup and single-player snapshots serialize anonymous diagnostic objects.
+                if (!System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported
+                    && !localGame && showcase is null && gameMode != "riverbend")
+                { throw new ArgumentException("Setup and single-player observation require the managed desktop."); }
                 string path = Path.GetFullPath(observation);
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 void WriteIdentity() =>

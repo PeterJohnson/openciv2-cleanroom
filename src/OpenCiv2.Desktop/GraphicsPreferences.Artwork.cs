@@ -52,7 +52,7 @@ internal sealed partial class GraphicsPreferences
             var bytes = store.ReadAsync(ArtworkKey).GetAwaiter().GetResult();
             if (bytes is null)
             { return; }
-            var value = JsonSerializer.Deserialize<ArtworkPreferences>(bytes);
+            var value = JsonSerializer.Deserialize(bytes, GraphicsJson.Default.ArtworkPreferences);
             if (value is null || !Enum.IsDefined(value.Sound) || !Enum.IsDefined(value.Articles) || !Enum.IsDefined(value.Mode) ||
                 !Enum.IsDefined(value.Music) || !Enum.IsDefined(value.Game) || value.Installation is null ||
                 value.Installation.Length != 0 && !Path.IsPathFullyQualified(value.Installation))
@@ -96,7 +96,7 @@ internal sealed partial class GraphicsPreferences
             value = value with { Installation = folder };
             if (remember)
             {
-                await store.WriteAsync(ArtworkKey, JsonSerializer.SerializeToUtf8Bytes(value));
+                await store.WriteAsync(ArtworkKey, JsonSerializer.SerializeToUtf8Bytes(value, GraphicsJson.Default.ArtworkPreferences));
                 remembered = value;
             }
             Artwork = value;

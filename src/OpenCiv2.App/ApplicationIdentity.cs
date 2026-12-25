@@ -30,4 +30,5 @@ public static class ApplicationIdentity
     }
 }
 [JsonSerializable(typeof(CompiledInputs))]
+[JsonSerializable(typeof(OpenCiv2.Contracts.PowerHistoryReport))]
 internal partial class AppJson : JsonSerializerContext;

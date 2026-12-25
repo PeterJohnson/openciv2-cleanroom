@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
@@ -268,17 +269,21 @@ public sealed partial class SeamApp
                     { Finish(candidate, loading); }
                     else if (candidate.Stopped)
                     { Discard("Could not complete loading: " + loading.Failure); }
-                    if (pendingView is not null || gameView == loading)
+                    if (RuntimeFeature.IsDynamicCodeSupported && (pendingView is not null || gameView == loading))
                     { Observe?.Invoke(loading.Snapshot()); }
                 }
                 catch (Exception error) { Discard("Could not complete loading: " + error.Message); }
             }
             else if (setupView is { } setup)
-            { Observe?.Invoke(setup.Snapshot()); }
+            {
+                if (RuntimeFeature.IsDynamicCodeSupported)
+                { Observe?.Invoke(setup.Snapshot()); }
+            }
             else if (gameView is { } game)
             {
                 game.Tick();
-                Observe?.Invoke(game.Snapshot());
+                if (RuntimeFeature.IsDynamicCodeSupported)
+                { Observe?.Invoke(game.Snapshot()); }
                 bool canRestart = newGameFactory is not null && allowReplacement;
                 if (game.DisconnectReason != null || game.GameClosed && canRestart)
                 {
